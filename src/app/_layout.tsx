@@ -15,7 +15,11 @@ import { PostHogProvider, useFeatureFlag } from "posthog-react-native";
 import { useNotificationTaps, useScreenTracking } from "@/hooks";
 import { promptAppUpdate } from "@/store";
 import { darkTheme } from "@/theme";
-import { stackHostNativeProps, stackScreenOptions } from "@/utils";
+import {
+  stackHostNativeProps,
+  stackScreenOptions,
+  studentScreenId,
+} from "@/utils";
 
 // must run before the first render: iOS hides the splash as soon as any RN content appears,
 // unless prevent was already called. The splash route hides it once its logo is laid out.
@@ -59,10 +63,14 @@ function RootNavigator(): React.JSX.Element {
         <Stack.Protected guard={chatEnabled}>
           <Stack.Screen name="chat" />
         </Stack.Protected>
-        <Stack.Screen name="profile" />
+        {/* one of each profile in the stack: profile → follows → your own row moves it up, not a copy */}
+        <Stack.Screen name="profile" dangerouslySingular />
         <Stack.Screen name="feed" />
         <Stack.Screen name="post" />
-        <Stack.Screen name="student/[id]" />
+        <Stack.Screen
+          name="student/[id]"
+          dangerouslySingular={studentScreenId}
+        />
         <Stack.Screen name="students" />
         <Stack.Screen name="follows" />
         <Stack.Protected guard={coinsEnabled}>

@@ -102,3 +102,10 @@ export const profileHref = (authorId: string, myId?: string): Href =>
   authorId === myId
     ? "/profile"
     : { pathname: "/student/[id]", params: { id: authorId } };
+
+// one screen per student in the stack (the root Stack's dangerouslySingular): opening a profile that is
+// already open, e.g. profile → post → its author, moves that profile up instead of stacking a copy
+export const studentScreenId = (
+  _name: string,
+  params: Record<string, string | string[] | undefined>,
+) => (typeof params.id === "string" ? params.id : undefined);
