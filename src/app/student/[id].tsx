@@ -40,7 +40,11 @@ import { Icon, UIGlass, UIPage, UIPressable, UIQueryError, UIText } from "@/ui";
 import { authorName, HEADER_COMPACT_OFFSET, GENDER_LABELS } from "@/utils";
 
 export default function PublicProfileScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // fromChat: opened from the chat with this student, so Message goes back to it
+  const { id, fromChat } = useLocalSearchParams<{
+    id: string;
+    fromChat?: string;
+  }>();
   const { t } = useTranslation();
   const chatEnabled = useFeatureFlag("chat") === true;
   const { data: profile, isPending, isError, refetch } = usePublicProfile(id);
@@ -106,7 +110,7 @@ export default function PublicProfileScreen() {
       attributes: { destructive: true },
     },
   ];
-  const handleMessagePress = () => openChat(id);
+  const handleMessagePress = () => (fromChat ? router.back() : openChat(id));
 
   // writing is a button of its own; the rest sits in the same native menu as the own profile's ellipsis
   const reportAction = profile ? (

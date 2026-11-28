@@ -41,7 +41,6 @@ import {
   authorName,
   chatStudentName,
   conversationTitle,
-  profileHref,
   refreshChatPhotos,
 } from "@/utils";
 import {
@@ -214,7 +213,12 @@ export default function ConversationScreen() {
       return router.push({ pathname: "/chat/group/[id]", params: { id } });
     }
     const peerId = conversation?.peer?.id ?? userId;
-    if (peerId) router.push(profileHref(peerId, profile?.id));
+    // fromChat: the profile's Message button comes back here instead of opening this chat again
+    if (peerId)
+      router.push({
+        pathname: "/student/[id]",
+        params: { id: peerId, fromChat: "1" },
+      });
   };
 
   const handleBackPress = () => {
