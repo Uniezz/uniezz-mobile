@@ -10,6 +10,7 @@ import {
 import { router, useSegments } from "expo-router";
 import { useEffect } from "react";
 import { $api, registerMyPushToken } from "@/api";
+import { openConversation } from "./useChat";
 
 const projectId: string | undefined =
   Constants.expoConfig?.extra?.eas?.projectId;
@@ -75,7 +76,7 @@ export function useNotificationTaps(sessionToken: string | undefined) {
     const { conversationId, userId } =
       response.notification.request.content.data ?? {};
     if (typeof conversationId === "string") {
-      router.push({ pathname: "/chat/[id]", params: { id: conversationId } });
+      openConversation(conversationId);
     } else if (typeof userId === "string") {
       router.push({ pathname: "/student/[id]", params: { id: userId } });
     }

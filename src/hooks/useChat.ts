@@ -179,6 +179,13 @@ export const useChatPeerRead = (id: string) =>
     gcTime: Infinity,
   });
 
+// a conversation opens over the Chat tab, not over the screen it was opened from, so Back leads to the
+// list and a chat already open is not stacked again
+export const openConversation = (id: string) => {
+  router.dismissTo("/(tabs)/chat");
+  router.push({ pathname: "/chat/[id]", params: { id } });
+};
+
 // opens the direct conversation with a student, starting it when there is none, toasting a failure.
 // One the loaded list already holds opens at once; a new one opens as soon as the API answers, and
 // the list catches up after the screen has moved on
@@ -190,11 +197,6 @@ export function useOpenDirectChat() {
     "/chat/conversations/direct",
     { meta: { analyticsAction: "chat_direct_open" } },
   );
-  // the chat opens over the Chat tab, not over the screen it was opened from, so Back leads to the list
-  const openConversation = (id: string) => {
-    router.dismissTo("/(tabs)/chat");
-    router.push({ pathname: "/chat/[id]", params: { id } });
-  };
   const openChat = async (userId: string) => {
     const cached = findCachedConversation(
       queryClient,
