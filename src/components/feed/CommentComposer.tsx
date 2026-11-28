@@ -140,7 +140,8 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.vs(24),
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: theme.colors.white,
-    opacity: isDisabled ? 0.5 : 1,
+    backgroundColor: isDisabled
+      ? theme.colors.whiteDisabled
+      : theme.colors.white,
   }),
 }));

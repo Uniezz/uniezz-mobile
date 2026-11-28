@@ -18,10 +18,13 @@ const colors = {
   white5: "rgba(255, 255, 255, 0.05)",
   white8: "rgba(255, 255, 255, 0.08)",
   white0: "rgba(255, 255, 255, 0)",
+  // white at 50% over the ink page, opaque: a disabled white button that content scrolls under
+  whiteDisabled: "rgb(134, 134, 137)",
   ink: "rgb(12, 13, 20)",
   ink90: "rgba(12, 13, 20, 0.9)",
   ink70: "rgba(12, 13, 20, 0.7)",
   ink40: "rgba(12, 13, 20, 0.4)",
+  ink50: "rgba(12, 13, 20, 0.5)",
   ink0: "rgba(12, 13, 20, 0)",
   surface: "rgb(22, 24, 34)",
   surface85: "rgba(22, 24, 34, 0.85)",

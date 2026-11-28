@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { PressableProps } from "react-native";
+import { PressableProps, View } from "react-native";
 import { StyleSheet, UnistylesVariants } from "react-native-unistyles";
 import { UIPressable } from "./UIPressable";
 
@@ -17,24 +17,29 @@ export const UIButton = ({
   ...props
 }: UIButtonProps) => {
   styles.useVariants({ size, type, radius });
+  // disabled, a solid button dims under an ink layer instead of turning see-through over scrolling content
+  const isSolid = type !== "secondary" && type !== "ghost";
+  const isDimmed = !!disabled && isSolid;
 
   return (
     <UIPressable
       {...props}
       disabled={disabled}
       style={(state) => [
-        styles.button(state.pressed, !!disabled),
+        styles.button(state.pressed, !!disabled && !isSolid),
         typeof style === "function" ? style(state) : style,
       ]}
     >
       {children}
+      {isDimmed ? <View style={styles.dim} /> : null}
     </UIPressable>
   );
 };
 
 const styles = StyleSheet.create((theme) => ({
-  button: (pressed: boolean, disabled: boolean) => ({
+  button: (pressed: boolean, isFaded: boolean) => ({
     width: "100%",
+    overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
     variants: {
@@ -74,6 +79,11 @@ const styles = StyleSheet.create((theme) => ({
         },
       },
     },
-    opacity: disabled ? 0.5 : pressed ? 0.9 : 1,
+    opacity: isFaded ? 0.5 : pressed ? 0.9 : 1,
   }),
+  // the look of 50% opacity over the ink page, kept opaque
+  dim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: theme.colors.ink50,
+  },
 }));
