@@ -152,6 +152,7 @@
     "members_few": "{{count}} учасники",
     "members_many": "{{count}} учасників",
     "members_other": "{{count}} учасників",
+    "latestMessages": "Останні повідомлення",
     "deleteMessageTitle": "Видалити повідомлення?",
     "deleteMessageDescription": "Його буде видалено для всіх у чаті.",
     "removeMemberTitle": "Видалити {{name}} з групи?",

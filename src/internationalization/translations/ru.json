@@ -152,6 +152,7 @@
     "members_few": "{{count}} участника",
     "members_many": "{{count}} участников",
     "members_other": "{{count}} участников",
+    "latestMessages": "Последние сообщения",
     "deleteMessageTitle": "Удалить сообщение?",
     "deleteMessageDescription": "Оно удалится у всех в чате.",
     "removeMemberTitle": "Удалить {{name}} из группы?",

@@ -142,6 +142,7 @@
     "systemOther": "Grupo actualizado",
     "members_one": "{{count}} miembro",
     "members_other": "{{count}} miembros",
+    "latestMessages": "Últimos mensajes",
     "deleteMessageTitle": "¿Eliminar mensaje?",
     "deleteMessageDescription": "Se eliminará para todos en este chat.",
     "removeMemberTitle": "¿Quitar a {{name}} del grupo?",

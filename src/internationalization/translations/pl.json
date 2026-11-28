@@ -152,6 +152,7 @@
     "members_few": "{{count}} członków",
     "members_many": "{{count}} członków",
     "members_other": "{{count}} członków",
+    "latestMessages": "Najnowsze wiadomości",
     "deleteMessageTitle": "Usunąć wiadomość?",
     "deleteMessageDescription": "Zniknie u wszystkich w tym czacie.",
     "removeMemberTitle": "Usunąć {{name}} z grupy?",

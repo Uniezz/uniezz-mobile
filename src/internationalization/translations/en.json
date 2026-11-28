@@ -146,6 +146,7 @@
     "systemOther": "The group was updated",
     "members_one": "{{count}} member",
     "members_other": "{{count}} members",
+    "latestMessages": "Latest messages",
     "deleteMessageTitle": "Delete message?",
     "deleteMessageDescription": "It will be deleted for everyone.",
     "removeMemberTitle": "Remove {{name}}?",

@@ -148,6 +148,7 @@
     "members_few": "{{count}} удзельнікі",
     "members_many": "{{count}} удзельнікаў",
     "members_other": "{{count}} удзельнікаў",
+    "latestMessages": "Апошнія паведамленні",
     "deleteMessageTitle": "Выдаліць паведамленне?",
     "deleteMessageDescription": "Яно знікне для ўсіх у чаце.",
     "removeMemberTitle": "Выдаліць {{name}} з групы?",

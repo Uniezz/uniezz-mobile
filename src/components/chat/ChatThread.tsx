@@ -1,5 +1,6 @@
-import { FlashList } from "@shopify/flash-list";
-import { ScrollViewProps } from "react-native";
+import { FlashList, FlashListRef } from "@shopify/flash-list";
+import { Ref } from "react";
+import { ActivityIndicator, ScrollViewProps } from "react-native";
 import { KeyboardChatScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
@@ -14,6 +15,7 @@ const ThreadScrollView = (props: ScrollViewProps) => {
 };
 
 type ChatThreadProps = {
+  ref?: Ref<FlashListRef<ApiChatMessage>>;
   /** newest first, as the API pages them */
   messages: ApiChatMessage[];
   /** the signed-in student, whose messages sit on the right */
@@ -22,6 +24,10 @@ type ChatThreadProps = {
   composerHeight: number;
   /** scrolled up to the oldest loaded message, e.g. to load older pages */
   onEndReached: () => void;
+  /** an older page is loading: a spinner shows above the oldest message */
+  isFetchingOlder: boolean;
+  /** the newest message came into view or left it */
+  onLatestVisible: (visible: boolean) => void;
   /** a group chat names who wrote each run of messages from someone else */
   isGroup: boolean;
   /** names for the ids system messages carry, e.g. the group's members */
@@ -38,10 +44,13 @@ type ChatThreadProps = {
 // inverted, so the newest message sits at the bottom and the list starts there, with room for the
 // composer that floats over it; messages scroll on under the composer
 export function ChatThread({
+  ref,
   messages,
   myId,
   composerHeight,
   onEndReached,
+  isFetchingOlder,
+  onLatestVisible,
   isGroup,
   names,
   peerReadSeq = 0,
@@ -59,6 +68,7 @@ export function ChatThread({
 
   return (
     <FlashList
+      ref={ref}
       inverted
       // FlashList keeps what is on screen in place when items arrive at the start, and its autoscroll
       // exists only for the end; here the start is the bottom, so a new message would land out of view.
@@ -69,6 +79,14 @@ export function ChatThread({
       data={messages}
       keyExtractor={(message) => message.id}
       onEndReached={onEndReached}
+      // reaches KeyboardChatScrollView, which tracks its own end, the keyboard's lift included
+      overrideProps={{ onEndVisible: onLatestVisible }}
+      // the inverted list's footer is its top, above the oldest message
+      ListFooterComponent={
+        isFetchingOlder ? (
+          <ActivityIndicator color="white" style={styles.older} />
+        ) : null
+      }
       keyboardDismissMode="interactive"
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
@@ -98,4 +116,7 @@ const styles = StyleSheet.create((theme) => ({
   list: (composerHeight: number) => ({
     paddingTop: composerHeight + theme.vs(8),
   }),
+  older: {
+    paddingVertical: theme.vs(12),
+  },
 }));

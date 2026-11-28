@@ -142,6 +142,7 @@
     "systemOther": "Gruppe aktualisiert",
     "members_one": "{{count}} Mitglied",
     "members_other": "{{count}} Mitglieder",
+    "latestMessages": "Neueste Nachrichten",
     "deleteMessageTitle": "Nachricht löschen?",
     "deleteMessageDescription": "Sie wird für alle gelöscht.",
     "removeMemberTitle": "{{name}} entfernen?",

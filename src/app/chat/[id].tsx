@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router, useLocalSearchParams } from "expo-router";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
+import type { FlashListRef } from "@shopify/flash-list";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -8,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { Alert, LayoutChangeEvent, View } from "react-native";
 import {
   KeyboardAvoidingView,
+  KeyboardController,
   KeyboardStickyView,
 } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -46,6 +48,7 @@ import {
   Icon,
   UIAvatar,
   UIEmpty,
+  UIGlass,
   UIIconButton,
   UIPage,
   UIPressable,
@@ -185,6 +188,16 @@ export default function ConversationScreen() {
   const handleEndReached = () => {
     if (hasNextPage && !isFetchingNextPage) return fetchNextPage();
   };
+  // scrolled up the thread, a round button over the composer jumps back to the newest message
+  const threadRef = useRef<FlashListRef<ApiChatMessage>>(null);
+  const [isLatestVisible, setIsLatestVisible] = useState(true);
+  // with the keyboard open the newest message sits below offset 0, by KeyboardChatScrollView's lift
+  const handleLatestPress = () => {
+    const lift = KeyboardController.isVisible()
+      ? Math.max(0, KeyboardController.state().height - bottomInset)
+      : 0;
+    threadRef.current?.scrollToOffset({ offset: -lift, animated: true });
+  };
   // the thread leaves room under its newest message for the composer floating over it
   const [composerHeight, setComposerHeight] = useState(0);
   const handleComposerLayout = (event: LayoutChangeEvent) => {
@@ -262,10 +275,13 @@ export default function ConversationScreen() {
           <ChatThreadSkeleton composerHeight={composerHeight} />
         ) : (
           <ChatThread
+            ref={threadRef}
             messages={messages}
             myId={profile?.id}
             composerHeight={composerHeight}
             onEndReached={handleEndReached}
+            isFetchingOlder={isFetchingNextPage}
+            onLatestVisible={setIsLatestVisible}
             peerReadSeq={peerReadSeq}
             isGroup={isGroup}
             names={memberNames}
@@ -282,6 +298,22 @@ export default function ConversationScreen() {
             style={styles.composer}
             onLayout={handleComposerLayout}
           >
+            {isLatestVisible ? null : (
+              <UIPressable
+                accessibilityRole="button"
+                accessibilityLabel={t("chat.latestMessages")}
+                onPress={handleLatestPress}
+                style={styles.latest}
+              >
+                <UIGlass radius={22} style={styles.latestGlass}>
+                  <Icon
+                    name="chevron-down"
+                    size={20}
+                    uniProps={(theme) => ({ color: theme.colors.white80 })}
+                  />
+                </UIGlass>
+              </UIPressable>
+            )}
             {!conversation && !isDraft ? (
               // the composer's 44pt field, until the conversation loads
               <UISkeleton height={44} borderRadius={22} />
@@ -362,5 +394,18 @@ const styles = StyleSheet.create((theme) => ({
     bottom: 0,
     paddingHorizontal: theme.s(16),
     paddingBottom: theme.vs(12),
+  },
+  // the 44pt send button's size, 8pt over the composer's top edge (a "100%" bottom ignores its padding)
+  latest: {
+    position: "absolute",
+    right: theme.s(16),
+    top: -theme.vs(44 + 8),
+    width: theme.vs(44),
+    height: theme.vs(44),
+  },
+  latestGlass: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
   },
 }));
