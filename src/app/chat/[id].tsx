@@ -100,6 +100,7 @@ export default function ConversationScreen() {
     control,
     handleSubmit,
     reset,
+    getValues,
     formState: { isValid },
   } = useForm<MessageFormValues>({
     resolver: zodResolver(messageSchema),
@@ -140,8 +141,12 @@ export default function ConversationScreen() {
       { text, photos },
       {
         onError: (error) => {
-          reset({ text, photos });
           toast.error(t(apiErrorKey(error)));
+          // back only into an empty field, never over a newer draft; keepDefaultValues, or the next
+          // send's reset() would restore this text instead of clearing
+          const current = getValues();
+          if (!current.text && current.photos.length === 0)
+            reset({ text, photos }, { keepDefaultValues: true });
         },
       },
     );
