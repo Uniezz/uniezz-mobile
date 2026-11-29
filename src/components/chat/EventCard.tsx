@@ -4,7 +4,11 @@ import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatMessage } from "@/@types";
 import { useAnswerChatEvent } from "@/hooks";
 import { Icon, UIChip, UIText } from "@/ui";
-import { CHAT_EVENT_ANSWERS, formatCompactCount } from "@/utils";
+import {
+  CHAT_EVENT_ANSWERS,
+  formatCompactCount,
+  isPendingChatMessage,
+} from "@/utils";
 
 type EventCardProps = {
   message: ApiChatMessage;
@@ -64,7 +68,8 @@ export const EventCard = ({ message, event }: EventCardProps) => {
           maybe: formatCompactCount(event.maybe, locale),
         })}
       </UIText>
-      {isClosed ? null : (
+      {/* an event still on its way takes answers once stored */}
+      {isClosed || isPendingChatMessage(message) ? null : (
         <View style={styles.answers}>
           {CHAT_EVENT_ANSWERS.map(([value, label]) => {
             const isChosen = event.myAnswer === value;

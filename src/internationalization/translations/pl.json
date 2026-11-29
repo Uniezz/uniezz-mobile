@@ -199,7 +199,6 @@
     "poll": "Ankieta",
     "newPoll": "Nowa ankieta",
     "pollQuestion": "Pytanie",
-    "pollOptions": "Odpowiedzi",
     "pollOption": "Odpowiedź {{number}}",
     "addPollOption": "Dodaj odpowiedź",
     "removePollOption": "Usuń odpowiedź",
@@ -237,7 +236,8 @@
     "liveLocation": "Lokalizacja na żywo",
     "liveUntil": "Na żywo do {{time}}",
     "liveEnded": "Udostępnianie zakończone",
-    "openInMaps": "Otwórz w Mapach"
+    "openInMaps": "Otwórz w Mapach",
+    "pollNoVoters": "Nikt jeszcze nie głosował"
   },
   "connections": {
     "subtitle": "Poznawaj studentów lubelskich uczelni",

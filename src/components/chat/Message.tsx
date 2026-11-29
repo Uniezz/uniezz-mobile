@@ -83,7 +83,6 @@ export const Message = ({
     !previous || !isSameDay(Date.parse(previous.createdAt), createdAt);
   const hasPhotos = (message.attachments?.length ?? 0) > 0;
   const text = chatMessageText(message, t, names);
-  const hasText = Boolean(message.deletedAt || message.body);
   const time = chatMessageTime(message.createdAt, locale);
   // shown before the API stored it: dimmed, and no menu yet
   const isPending = isPendingChatMessage(message);
@@ -92,6 +91,11 @@ export const Message = ({
   const event = message.deletedAt ? undefined : message.event;
   const { mutate: cancelEvent } = useCancelChatEvent(message.conversationId);
   const location = message.deletedAt ? undefined : message.location;
+  const card = shownChatCard(message);
+  // a poll, event, location or card carries its text in the body too, for clients that cannot draw
+  // it; the card is drawn instead, so the body would repeat it
+  const hasContent = Boolean(poll || event || location || card);
+  const hasText = !hasContent && Boolean(message.deletedAt || message.body);
   // in a group, the last of someone else's run (before another sender, a system line or a new day)
   // carries the sender's avatar and name under it
   const isSenderShown =
@@ -115,7 +119,7 @@ export const Message = ({
     );
   // Copy for text; Delete on your own message, Report on someone else's
   const menuActions: MenuAction[] = [
-    ...(message.body ? [{ id: "copy", title: t("chat.copy") }] : []),
+    ...(hasText && message.body ? [{ id: "copy", title: t("chat.copy") }] : []),
     // the creator closes their poll; votes stop from then on
     ...(poll && isMine && !poll.closed
       ? [{ id: "closePoll", title: t("chat.closePoll") }]
@@ -151,7 +155,6 @@ export const Message = ({
   };
   // pending and deleted messages have nothing to act on
   const hasMenu = !isPending && !message.deletedAt;
-  const card = shownChatCard(message);
 
   const textContent = (
     <>

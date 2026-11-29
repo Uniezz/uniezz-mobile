@@ -193,7 +193,6 @@
     "poll": "Poll",
     "newPoll": "New poll",
     "pollQuestion": "Question",
-    "pollOptions": "Options",
     "pollOption": "Option {{number}}",
     "addPollOption": "Add option",
     "removePollOption": "Remove option",
@@ -227,7 +226,8 @@
     "liveLocation": "Live location",
     "liveUntil": "Live until {{time}}",
     "liveEnded": "Live location ended",
-    "openInMaps": "Open in Maps"
+    "openInMaps": "Open in Maps",
+    "pollNoVoters": "No votes yet"
   },
   "connections": {
     "subtitle": "Meet students from Lublin universities",

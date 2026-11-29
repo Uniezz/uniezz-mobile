@@ -189,7 +189,6 @@
     "poll": "Umfrage",
     "newPoll": "Neue Umfrage",
     "pollQuestion": "Frage",
-    "pollOptions": "Antworten",
     "pollOption": "Antwort {{number}}",
     "addPollOption": "Antwort hinzufügen",
     "removePollOption": "Antwort entfernen",
@@ -223,7 +222,8 @@
     "liveLocation": "Live-Standort",
     "liveUntil": "Live bis {{time}}",
     "liveEnded": "Live-Standort beendet",
-    "openInMaps": "In Karten öffnen"
+    "openInMaps": "In Karten öffnen",
+    "pollNoVoters": "Noch keine Stimmen"
   },
   "connections": {
     "subtitle": "Studierende Lubliner Hochschulen",

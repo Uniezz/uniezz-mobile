@@ -34,8 +34,7 @@ export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
     isFetchingNextPage,
     fetchNextPage,
   } = useChatConversations();
-  const { mutateAsync: sendContent, isPending: isSending } =
-    useSendChatContent();
+  const { sendContentAsync, isPending: isSending } = useSendChatContent();
   const conversations = (
     data?.pages.flatMap((page) => page.items ?? []) ?? []
   ).filter(({ status }) => status !== "pending");
@@ -43,7 +42,7 @@ export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
   const handleOpen = async (conversationId: string) => {
     if (isSending) return;
     try {
-      await sendContent({ conversationId, content: { card } });
+      await sendContentAsync({ conversationId, content: { card } });
       toast.success(t("chat.cardSent"));
       dismiss();
     } catch (error) {

@@ -28,12 +28,15 @@ import {
   answeredEvent,
   apiErrorKey,
   catchUpChatThread,
+  chatChoiceKeys,
   chatKeys,
   findCachedConversation,
   forgetChatConversation,
   idempotencyKey,
   mergeChatMessages,
+  pendingChatContent,
   pendingChatMessage,
+  pendingChatSender,
   refetchChatConversation,
   removeChatMessage,
   updateChatMessage,
@@ -178,18 +181,54 @@ export const useChatMessages = (id: string, isEnabled = true) =>
 // The thread and the list catch up on it rather than taking the response (it would move the cursor)
 export function useSendChatContent() {
   const queryClient = useQueryClient();
-  return useMutation({
+  const { mutate, mutateAsync, isPending } = useMutation({
     meta: { analyticsAction: "chat_content_send" },
     mutationFn: ({
       conversationId,
       content,
+      key,
     }: {
       conversationId: string;
       content: ChatContentInput;
-    }) => sendChatMessage(conversationId, content, idempotencyKey()),
+      key: string;
+    }) => sendChatMessage(conversationId, content, key),
+    // a poll or event shows at once, as a text message does; a card waits, as its title comes from
+    // the API, and is sent from outside the chat anyway
+    onMutate: async ({ conversationId, content, key }) => {
+      const pending = pendingChatContent(content);
+      if (!pending) return;
+      await queryClient.cancelQueries({
+        queryKey: chatKeys.messages(conversationId),
+      });
+      mergeChatMessages(queryClient, conversationId, [
+        pendingChatMessage({
+          conversationId,
+          key,
+          text: "",
+          photos: [],
+          sender: pendingChatSender(
+            queryClient.getQueryData<Profile>(["profile", "me"]),
+          ),
+          content: pending,
+        }),
+      ]);
+    },
+    onError: (_error, { conversationId, key }) =>
+      removeChatMessage(queryClient, conversationId, `pending:${key}`),
     onSuccess: (_message, { conversationId }) =>
       refetchChatConversation(queryClient, conversationId),
   });
+  // each send gets its own idempotency key, shared by the pending message and the request
+  type SendVariables = { conversationId: string; content: ChatContentInput };
+  return {
+    sendContent: (
+      variables: SendVariables,
+      options?: { onError?: (error: Error) => void },
+    ) => mutate({ ...variables, key: idempotencyKey() }, options),
+    sendContentAsync: (variables: SendVariables) =>
+      mutateAsync({ ...variables, key: idempotencyKey() }),
+    isPending,
+  };
 }
 
 // like a follow: a tap shows the vote at once; taps queue one request each (scope), so the last choice
@@ -197,7 +236,7 @@ export function useSendChatContent() {
 export function useVoteChatPoll(conversationId: string, messageId: string) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const mutationKey = ["chat", "poll-vote", messageId];
+  const [mutationKey] = chatChoiceKeys(messageId);
   return useMutation({
     meta: { analyticsAction: "chat_poll_vote" },
     mutationKey,
@@ -216,7 +255,7 @@ export function useVoteChatPoll(conversationId: string, messageId: string) {
     onError: (error) => toast.error(t(apiErrorKey(error))),
     onSettled: () =>
       queryClient.isMutating({ mutationKey }) === 1 &&
-      catchUpChatThread(queryClient, conversationId),
+      catchUpChatThread(queryClient, conversationId, messageId),
   });
 }
 
@@ -234,7 +273,7 @@ export function useCloseChatPoll(conversationId: string) {
 export function useAnswerChatEvent(conversationId: string, messageId: string) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const mutationKey = ["chat", "event-answer", messageId];
+  const [, mutationKey] = chatChoiceKeys(messageId);
   return useMutation({
     meta: { analyticsAction: "chat_event_answer" },
     mutationKey,
@@ -254,7 +293,7 @@ export function useAnswerChatEvent(conversationId: string, messageId: string) {
     onError: (error) => toast.error(t(apiErrorKey(error))),
     onSettled: () =>
       queryClient.isMutating({ mutationKey }) === 1 &&
-      catchUpChatThread(queryClient, conversationId),
+      catchUpChatThread(queryClient, conversationId, messageId),
   });
 }
 
@@ -497,14 +536,7 @@ export function useSendChatMessage(id: string) {
           key,
           text,
           photos,
-          sender: {
-            id: me?.id ?? null,
-            firstName: me?.firstName ?? null,
-            lastName: me?.lastName ?? null,
-            avatarUrl: me?.avatarUrl ?? null,
-            universityId: me?.universityId ?? null,
-            deleted: false,
-          },
+          sender: pendingChatSender(me),
         }),
       ]);
     },

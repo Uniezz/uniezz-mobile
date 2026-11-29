@@ -1,10 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { EaseView } from "react-native-ease";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatMessage } from "@/@types";
 import { useVoteChatPoll } from "@/hooks";
 import { Icon, UIPressable, UIText } from "@/ui";
-import { formatCompactCount } from "@/utils";
+import {
+  POLL_BAR_TRANSITION,
+  POLL_SHARE_TRANSITION,
+  formatCompactCount,
+  isPendingChatMessage,
+} from "@/utils";
 
 type PollCardProps = {
   message: ApiChatMessage;
@@ -14,12 +20,15 @@ type PollCardProps = {
 };
 
 // a poll in a chat: its question, how it works, and the options. A tap votes at once (one option, or
-// a set when several may be picked; tapping the chosen one again takes it back). The shares show once
-// the viewer has voted or the poll has closed
+// a set when several may be picked; tapping the chosen one again takes it back). As in Telegram, the
+// shares show once the viewer voted or the poll closed, so they do not sway the vote; they keep their
+// place before, so voting never changes the card's size
 export const PollCard = ({ message, poll, isMine }: PollCardProps) => {
   const { t, i18n } = useTranslation();
   const { mutate: vote } = useVoteChatPoll(message.conversationId, message.id);
   const myVote = poll.myVote ?? [];
+  // a poll still on its way has no id the API knows, so it takes votes once stored
+  const isDisabled = poll.closed || isPendingChatMessage(message);
   const isShown = myVote.length > 0 || poll.closed;
   const locale = i18n.resolvedLanguage ?? "en";
   const kind = [
@@ -55,9 +64,9 @@ export const PollCard = ({ message, poll, isMine }: PollCardProps) => {
           <UIPressable
             key={option.id}
             accessibilityRole={poll.multipleChoice ? "checkbox" : "radio"}
-            accessibilityState={{ checked: isChosen, disabled: poll.closed }}
+            accessibilityState={{ checked: isChosen, disabled: isDisabled }}
             accessibilityLabel={`${option.text}, ${t("chat.pollVotes", { count: option.votes })}`}
-            disabled={poll.closed}
+            disabled={isDisabled}
             onPress={handlePress}
             style={styles.option}
           >
@@ -68,41 +77,64 @@ export const PollCard = ({ message, poll, isMine }: PollCardProps) => {
               <UIText size="sm" style={styles.optionText}>
                 {option.text}
               </UIText>
-              {isShown ? (
+              {/* hidden but laid out before the vote; a new share remounts and slides up into place */}
+              <EaseView
+                key={`${isShown}-${share}`}
+                initialAnimate={{ opacity: 0, translateY: isShown ? 6 : 0 }}
+                animate={{ opacity: isShown ? 1 : 0, translateY: 0 }}
+                transition={POLL_SHARE_TRANSITION}
+                accessibilityElementsHidden={!isShown}
+                importantForAccessibility={
+                  isShown ? "auto" : "no-hide-descendants"
+                }
+              >
                 <UIText size="sm" weight="semibold">
                   {`${share}%`}
                 </UIText>
-              ) : null}
+              </EaseView>
             </View>
-            {isShown ? (
-              <View style={styles.track}>
-                <View style={styles.bar(share, isMine)} />
-              </View>
-            ) : null}
+            <View style={styles.track}>
+              {/* a full-width bar scaled from its left edge, so its growth runs on the native thread; empty
+                  before the vote */}
+              <EaseView
+                initialAnimate={{ scaleX: 0 }}
+                animate={{ scaleX: isShown ? share / 100 : 0 }}
+                transformOrigin={{ x: 0 }}
+                transition={POLL_BAR_TRANSITION}
+                style={styles.bar(isMine)}
+              />
+            </View>
           </UIPressable>
         );
       })}
       <UIText
         size="xs"
         color="soft"
-        accessibilityLabel={t("chat.pollVoters", { count: poll.totalVoters })}
+        accessibilityLabel={
+          poll.totalVoters
+            ? t("chat.pollVoters", { count: poll.totalVoters })
+            : undefined
+        }
       >
-        {t("chat.pollVoters", {
-          count: poll.totalVoters,
-          formatted: formatCompactCount(poll.totalVoters, locale),
-        })}
+        {poll.totalVoters
+          ? t("chat.pollVoters", {
+              count: poll.totalVoters,
+              formatted: formatCompactCount(poll.totalVoters, locale),
+            })
+          : t("chat.pollNoVoters")}
       </UIText>
     </View>
   );
 };
 
 const styles = StyleSheet.create((theme) => ({
+  // room between the options, so each one with its bar reads as its own row
   poll: {
     width: theme.s(232),
-    gap: theme.vs(8),
+    gap: theme.vs(14),
   },
   option: {
-    gap: theme.vs(4),
+    gap: theme.vs(6),
   },
   optionLine: {
     flexDirection: "row",
@@ -129,8 +161,8 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.white10,
     overflow: "hidden",
   },
-  bar: (share: number, isMine: boolean) => ({
-    width: `${share}%`,
+  bar: (isMine: boolean) => ({
+    width: "100%",
     height: "100%",
     backgroundColor: isMine ? theme.colors.white : theme.colors.blue,
   }),

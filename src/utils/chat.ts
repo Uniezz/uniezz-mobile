@@ -4,6 +4,8 @@ import type { Transition } from "react-native-ease";
 import type {
   ApiChatLocation,
   ApiChatMessage,
+  ChatContentInput,
+  Profile,
   ChatEventAnswer,
   ApiChatStudent,
   ApiConversation,
@@ -158,6 +160,18 @@ export const isLiveChatLocation = (location: ApiChatLocation) =>
 
 // a new event's form starts empty; the date is picked
 export const EVENT_DEFAULT_VALUES = { title: "", startsAt: null, place: "" };
+
+// a poll's bars grow to their share and its percentages slide in as they change
+export const POLL_BAR_TRANSITION: Transition = {
+  type: "timing",
+  duration: 350,
+  easing: "easeOut",
+};
+export const POLL_SHARE_TRANSITION: Transition = {
+  type: "timing",
+  duration: 220,
+  easing: "easeOut",
+};
 
 // a new poll starts with two empty options; the API takes up to ten
 export const POLL_DEFAULT_VALUES = {
@@ -341,12 +355,15 @@ export const pendingChatMessage = ({
   text,
   photos,
   sender,
+  content,
 }: {
   conversationId: string;
   key: string;
   text: string;
   photos: PickedImage[];
   sender: ApiChatMessage["sender"];
+  /** a poll or an event, drawn as its card until the stored one replaces it */
+  content?: Pick<ApiChatMessage, "kind" | "poll" | "event">;
 }): ApiChatMessage => ({
   id: `${PENDING_PREFIX}${key}`,
   clientId: key,
@@ -365,7 +382,75 @@ export const pendingChatMessage = ({
   deletedAt: null,
   payload: {},
   sender,
+  ...content,
 });
+
+// the signed-in student as the sender of a message still on its way
+export const pendingChatSender = (
+  me: Profile | undefined,
+): ApiChatMessage["sender"] => ({
+  id: me?.id ?? null,
+  firstName: me?.firstName ?? null,
+  lastName: me?.lastName ?? null,
+  avatarUrl: me?.avatarUrl ?? null,
+  universityId: me?.universityId ?? null,
+  deleted: false,
+});
+
+// a poll or event as it shows before the API stores it: no votes or answers yet
+export const pendingChatContent = (
+  content: ChatContentInput,
+): Pick<ApiChatMessage, "kind" | "poll" | "event"> | undefined => {
+  if (content.poll)
+    return {
+      kind: "poll",
+      poll: {
+        question: content.poll.question,
+        options: (content.poll.options ?? []).map(({ text }, index) => ({
+          id: index + 1,
+          text,
+          votes: 0,
+        })),
+        anonymous: content.poll.anonymous ?? false,
+        multipleChoice: content.poll.multipleChoice ?? false,
+        closed: false,
+        closedAt: null,
+        closesAt: content.poll.closesAt ?? null,
+        myVote: [],
+        totalVoters: 0,
+        voters: [],
+      },
+    };
+  if (content.event)
+    return {
+      kind: "event",
+      event: {
+        title: content.event.title,
+        startsAt: content.event.startsAt,
+        endsAt: content.event.endsAt ?? null,
+        place: content.event.place ?? null,
+        canceledAt: null,
+        ended: false,
+        attendees: [],
+        going: 0,
+        maybe: 0,
+        no: 0,
+        myAnswer: null,
+      },
+    };
+  return undefined;
+};
+
+// the mutation keys of a vote in a poll and an answer to an event, queued one after another per message
+export const chatChoiceKeys = (messageId: string) => [
+  ["chat", "poll-vote", messageId],
+  ["chat", "event-answer", messageId],
+];
+
+const hasQueuedChoice = (queryClient: QueryClient, messageId: string) =>
+  chatChoiceKeys(messageId).some(
+    (mutationKey) => queryClient.isMutating({ mutationKey }) > 0,
+  );
 
 // writes fetched messages into a loaded thread (newest first): a known one is replaced (a pending one
 // by its clientId), a newer one joins the first page, and an older one the loaded pages lack stays out
@@ -373,6 +458,8 @@ export const mergeChatMessages = (
   queryClient: QueryClient,
   id: string,
   fetched: ApiChatMessage[],
+  /** a message whose last queued vote or answer just settled: the server's state applies to it */
+  settledId?: string,
 ) =>
   queryClient.setQueriesData<MessagePages>(
     { queryKey: chatKeys.messages(id) },
@@ -398,12 +485,26 @@ export const mergeChatMessages = (
           !pendingKeys.has(message.clientId) &&
           (isPendingChatMessage(message) || message.seq > newestSeq),
       );
-      const replace = (message: ApiChatMessage) =>
-        byId.get(message.id) ??
-        (isPendingChatMessage(message) && message.clientId
-          ? byClientId.get(message.clientId)
-          : undefined) ??
-        message;
+      const replace = (message: ApiChatMessage) => {
+        const fresh =
+          byId.get(message.id) ??
+          (isPendingChatMessage(message) && message.clientId
+            ? byClientId.get(message.clientId)
+            : undefined);
+        if (!fresh) return message;
+        // a vote or an answer still queued keeps the poll or event as the student left it, as the
+        // follow button does: the server's in-between state would flip it back until the last one lands.
+        // Its changeSeq stays too, so the catch-up after the last one fetches it again
+        return message.id !== settledId &&
+          hasQueuedChoice(queryClient, message.id)
+          ? {
+              ...fresh,
+              poll: message.poll,
+              event: message.event,
+              changeSeq: message.changeSeq,
+            }
+          : fresh;
+      };
       return {
         ...data,
         pages: data.pages.map((page, index) => {
@@ -459,6 +560,8 @@ export const removeChatMessage = (
 export const catchUpChatThread = async (
   queryClient: QueryClient,
   id: string,
+  /** see mergeChatMessages */
+  settledId?: string,
 ) => {
   const queryKey = chatKeys.messages(id);
   const queries = queryClient.getQueryCache().findAll({ queryKey });
@@ -474,7 +577,7 @@ export const catchUpChatThread = async (
     );
   try {
     const changes = await getChatMessageChanges(id, Math.max(0, ...changeSeqs));
-    mergeChatMessages(queryClient, id, changes);
+    mergeChatMessages(queryClient, id, changes, settledId);
   } catch {
     return queryClient.invalidateQueries({ queryKey });
   }

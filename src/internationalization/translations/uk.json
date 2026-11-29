@@ -199,7 +199,6 @@
     "poll": "Опитування",
     "newPoll": "Нове опитування",
     "pollQuestion": "Питання",
-    "pollOptions": "Варіанти",
     "pollOption": "Варіант {{number}}",
     "addPollOption": "Додати варіант",
     "removePollOption": "Видалити варіант",
@@ -237,7 +236,8 @@
     "liveLocation": "Трансляція геопозиції",
     "liveUntil": "В ефірі до {{time}}",
     "liveEnded": "Трансляцію завершено",
-    "openInMaps": "Відкрити в Картах"
+    "openInMaps": "Відкрити в Картах",
+    "pollNoVoters": "Поки ніхто не голосував"
   },
   "connections": {
     "subtitle": "Студенти університетів Любліна",

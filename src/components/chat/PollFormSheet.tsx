@@ -33,7 +33,7 @@ type PollFormSheetProps = {
 export const PollFormSheet = ({ ref, conversationId }: PollFormSheetProps) => {
   const { t } = useTranslation();
   const { dismiss } = useBottomSheetModal();
-  const { mutateAsync: sendContent, isPending } = useSendChatContent();
+  const { sendContent } = useSendChatContent();
   const {
     control,
     handleSubmit,
@@ -48,14 +48,14 @@ export const PollFormSheet = ({ ref, conversationId }: PollFormSheetProps) => {
     name: "options",
   });
 
-  const handleSendPress = handleSubmit(async (poll) => {
-    try {
-      await sendContent({ conversationId, content: { poll } });
-      reset();
-      dismiss();
-    } catch (error) {
-      toast.error(t(apiErrorKey(error)));
-    }
+  // the poll shows in the thread at once, so the sheet closes without waiting; a failed send says so
+  const handleSendPress = handleSubmit((poll) => {
+    sendContent(
+      { conversationId, content: { poll } },
+      { onError: (error) => toast.error(t(apiErrorKey(error))) },
+    );
+    reset();
+    dismiss();
   });
   const handleAddOptionPress = () => append({ text: "" });
   // a closed sheet starts over next time
@@ -66,10 +66,10 @@ export const PollFormSheet = ({ ref, conversationId }: PollFormSheetProps) => {
       ref={ref}
       title={t("chat.newPoll")}
       actionLabel={t("app.send")}
-      isActionDisabled={isPending}
+      isActionDisabled={false}
       onActionPress={handleSendPress}
       onDismiss={handleDismiss}
-      isDirty={isDirty && !isPending}
+      isDirty={isDirty}
     >
       <Controller
         control={control}
@@ -87,9 +87,6 @@ export const PollFormSheet = ({ ref, conversationId }: PollFormSheetProps) => {
         )}
       />
       <View style={styles.group}>
-        <UIText size="xs" weight="semibold" color="secondary">
-          {t("chat.pollOptions")}
-        </UIText>
         {fields.map((option, index) => {
           const handleRemovePress = () => remove(index);
           return (
@@ -101,7 +98,8 @@ export const PollFormSheet = ({ ref, conversationId }: PollFormSheetProps) => {
                   render={({ field, fieldState }) => (
                     <UIInput
                       isInSheet
-                      placeholder={t("chat.pollOption", { number: index + 1 })}
+                      // a caption like the question's: UIInput keeps its caption row even when empty
+                      captionText={t("chat.pollOption", { number: index + 1 })}
                       value={field.value}
                       onChangeText={field.onChange}
                       onBlur={field.onBlur}
@@ -118,6 +116,7 @@ export const PollFormSheet = ({ ref, conversationId }: PollFormSheetProps) => {
                   accessibilityRole="button"
                   accessibilityLabel={t("chat.removePollOption")}
                   onPress={handleRemovePress}
+                  style={styles.removeOption}
                 >
                   <Icon name="x" size={18} />
                 </UIIconButton>
@@ -126,7 +125,11 @@ export const PollFormSheet = ({ ref, conversationId }: PollFormSheetProps) => {
           );
         })}
         {fields.length < MAX_POLL_OPTIONS ? (
-          <UIButton type="secondary" onPress={handleAddOptionPress}>
+          <UIButton
+            type="secondary"
+            onPress={handleAddOptionPress}
+            style={styles.addOption}
+          >
             <Icon name="plus" size={18} />
             <UIText weight="semibold">{t("chat.addPollOption")}</UIText>
           </UIButton>
@@ -158,13 +161,24 @@ const styles = StyleSheet.create((theme) => ({
   group: {
     gap: theme.vs(8),
   },
+  // the remove button lines up with the field, under its caption
   option: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-end",
     gap: theme.s(8),
   },
   optionInput: {
     flex: 1,
+  },
+  // centred on the 48pt field it sits beside: the 40pt button is bottom-aligned, so it rises by half
+  // the difference
+  removeOption: {
+    marginBottom: theme.vs(4),
+  },
+  // the plus beside its label, as the course form's file button
+  addOption: {
+    flexDirection: "row",
+    gap: theme.s(8),
   },
   switchRow: {
     flexDirection: "row",

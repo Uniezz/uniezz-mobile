@@ -189,7 +189,6 @@
     "poll": "Encuesta",
     "newPoll": "Nueva encuesta",
     "pollQuestion": "Pregunta",
-    "pollOptions": "Opciones",
     "pollOption": "Opción {{number}}",
     "addPollOption": "Añadir opción",
     "removePollOption": "Quitar opción",
@@ -223,7 +222,8 @@
     "liveLocation": "Ubicación en tiempo real",
     "liveUntil": "En directo hasta las {{time}}",
     "liveEnded": "Ubicación en tiempo real finalizada",
-    "openInMaps": "Abrir en Mapas"
+    "openInMaps": "Abrir en Mapas",
+    "pollNoVoters": "Aún no hay votos"
   },
   "connections": {
     "subtitle": "Estudiantes de las universidades de Lublin",

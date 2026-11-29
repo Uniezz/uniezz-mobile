@@ -27,7 +27,7 @@ export const EventFormSheet = ({
 }: EventFormSheetProps) => {
   const { t } = useTranslation();
   const { dismiss } = useBottomSheetModal();
-  const { mutateAsync: sendContent, isPending } = useSendChatContent();
+  const { sendContent } = useSendChatContent();
   const {
     control,
     handleSubmit,
@@ -38,10 +38,11 @@ export const EventFormSheet = ({
     defaultValues: EVENT_DEFAULT_VALUES,
   });
 
-  const handleSendPress = handleSubmit(async ({ title, startsAt, place }) => {
+  // the event shows in the thread at once, so the sheet closes without waiting; a failed send says so
+  const handleSendPress = handleSubmit(({ title, startsAt, place }) => {
     if (!startsAt) return;
-    try {
-      await sendContent({
+    sendContent(
+      {
         conversationId,
         content: {
           event: {
@@ -50,12 +51,11 @@ export const EventFormSheet = ({
             place: place || undefined,
           },
         },
-      });
-      reset();
-      dismiss();
-    } catch (error) {
-      toast.error(t(apiErrorKey(error)));
-    }
+      },
+      { onError: (error) => toast.error(t(apiErrorKey(error))) },
+    );
+    reset();
+    dismiss();
   });
   // a closed sheet starts over next time
   const handleDismiss = () => reset();
@@ -65,10 +65,10 @@ export const EventFormSheet = ({
       ref={ref}
       title={t("chat.newEvent")}
       actionLabel={t("app.send")}
-      isActionDisabled={isPending}
+      isActionDisabled={false}
       onActionPress={handleSendPress}
       onDismiss={handleDismiss}
-      isDirty={isDirty && !isPending}
+      isDirty={isDirty}
     >
       <Controller
         control={control}
@@ -90,6 +90,7 @@ export const EventFormSheet = ({
         name="startsAt"
         render={({ field, fieldState }) => (
           <PostEventField
+            appearance="input"
             value={field.value}
             onChange={field.onChange}
             errorText={fieldState.error?.message && t(fieldState.error.message)}
