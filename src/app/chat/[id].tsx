@@ -36,6 +36,8 @@ import {
   useChatPeerRead,
   useChatThreadMessages,
   useChatThreadSearch,
+  useLiveChatLocationUpdates,
+  useSendChatLocation,
   useCreateChatRequest,
   useDeleteChatMessage,
   useMarkChatRead,
@@ -121,6 +123,9 @@ export default function ConversationScreen() {
     matchIndexInThread,
   } = useChatThreadMessages(id, matchId, !isDraft);
   const { sendMessage } = useSendChatMessage(id);
+  const { sendLocation } = useSendChatLocation(id);
+  // the student's own live locations follow them while this chat is open
+  useLiveChatLocationUpdates(messages, profile?.id);
   const { mutateAsync: deleteMessage } = useDeleteChatMessage(id);
   const { mutate: markRead } = useMarkChatRead(id);
   const { data: peerReadSeq } = useChatPeerRead(id);
@@ -448,6 +453,7 @@ export default function ConversationScreen() {
                 onPollPress={handlePollPress}
                 // the API takes events in groups only
                 onEventPress={isGroup ? handleEventPress : undefined}
+                onLocationPress={sendLocation}
               />
             )}
           </KeyboardStickyView>

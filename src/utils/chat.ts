@@ -2,6 +2,7 @@ import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import type { Transition } from "react-native-ease";
 import type {
+  ApiChatLocation,
   ApiChatMessage,
   ChatEventAnswer,
   ApiChatStudent,
@@ -151,6 +152,16 @@ export const answeredEvent = (
   return { ...event, ...counts, myAnswer: answer };
 };
 
+// a live location still moving: the API sets stoppedAt when the sender stops it or its hour is up
+export const isLiveChatLocation = (location: ApiChatLocation) =>
+  Boolean(location.live && !location.live.stoppedAt);
+
+// how often a live location reports while the chat is open: the API keeps one update per 10 seconds
+export const LIVE_LOCATION_WATCH = {
+  timeInterval: 15_000,
+  distanceInterval: 20,
+};
+
 // a new event's form starts empty; the date is picked
 export const EVENT_DEFAULT_VALUES = { title: "", startsAt: null, place: "" };
 
@@ -186,6 +197,8 @@ export const chatMessageText = (
     return t("chat.pollPreview", { question: message.poll.question });
   if (message.event)
     return t("chat.eventPreview", { title: message.event.title });
+  if (message.location)
+    return t(message.location.live ? "chat.liveLocation" : "chat.location");
   if (message.kind !== "system") {
     return message.body || (message.attachments?.length ? t("chat.photo") : "");
   }

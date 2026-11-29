@@ -5,6 +5,7 @@ export type MessageFormValues = { text: string; photos: PickedImage[] };
 export type CreateGroupFormValues = { groupName: string; members: string[] };
 export type RenameGroupFormValues = { groupName: string };
 export type ChatSearchFormValues = { search: string };
+export type ApiChatLocation = NonNullable<ApiChatMessage["location"]>;
 export type ChatEventAnswer = NonNullable<
   NonNullable<ApiChatMessage["event"]>["myAnswer"]
 >;
@@ -63,6 +64,19 @@ export type ChatStreamEvent =
         userId: string;
         lastReadSeq: number;
         unreadCount?: number;
+      };
+    }
+  // a live location moved; members get it here, not as message.updated, and changeSeq stays
+  | {
+      event: "location.updated";
+      data: {
+        conversationId: string;
+        messageId: string;
+        lat: number;
+        lng: number;
+        accuracy?: number;
+        heading?: number;
+        updatedAt: string;
       };
     }
   | { event: "reconnect"; data: { afterMs: number } }

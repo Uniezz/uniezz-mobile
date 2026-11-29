@@ -29,6 +29,8 @@ type MessageComposerProps = {
   onPollPress: () => void;
   /** the + menu's Event; only groups have it */
   onEventPress?: () => void;
+  /** the + menu's Location: a place now, or a live location for an hour */
+  onLocationPress: (live: boolean) => void;
 };
 
 // the message field under a conversation; picked photos wait in a row above it, full width
@@ -39,6 +41,7 @@ export const MessageComposer = ({
   isAttachHidden,
   onPollPress,
   onEventPress,
+  onLocationPress,
 }: MessageComposerProps) => {
   const { t } = useTranslation();
 
@@ -78,11 +81,22 @@ export const MessageComposer = ({
           },
           { id: "poll", title: t("chat.poll") },
           ...(onEventPress ? [{ id: "event", title: t("chat.event") }] : []),
+          {
+            id: "location",
+            title: t("chat.location"),
+            subactions: [
+              { id: "location", title: t("chat.sendCurrentLocation") },
+              { id: "liveLocation", title: t("chat.shareLiveLocation") },
+            ],
+          },
         ];
         const handleAttachAction = ({ nativeEvent }: NativeActionEvent) => {
           if (nativeEvent.event === "photo") return handleAttachPress();
           if (nativeEvent.event === "poll") return onPollPress();
           if (nativeEvent.event === "event") return onEventPress?.();
+          if (nativeEvent.event === "location") return onLocationPress(false);
+          if (nativeEvent.event === "liveLocation")
+            return onLocationPress(true);
         };
 
         return (

@@ -10,6 +10,7 @@ import {
   chatKeys,
   forgetChatConversation,
   refetchChatConversation,
+  updateChatMessage,
 } from "@/utils";
 
 type ChatEventName = ChatStreamEvent["event"];
@@ -28,6 +29,7 @@ const CHAT_EVENTS: ChatEventName[] = [
   "conversation.updated",
   "conversation.removed",
   "read.updated",
+  "location.updated",
   "reconnect",
   "auth_expired",
 ];
@@ -87,6 +89,27 @@ export function useChatStream(isEnabled: boolean) {
           return queryClient.setQueryData<number>(
             chatKeys.peerRead(conversationId),
             (current) => Math.max(current ?? 0, lastReadSeq),
+          );
+        }
+        // a live position is patched in place: it changes no changeSeq, so a catch-up would miss it
+        case "location.updated": {
+          const { conversationId, messageId, lat, lng, ...live } = event.data;
+          return updateChatMessage(
+            queryClient,
+            conversationId,
+            messageId,
+            (message) =>
+              message.location?.live
+                ? {
+                    ...message,
+                    location: {
+                      ...message.location,
+                      lat,
+                      lng,
+                      live: { ...message.location.live, ...live },
+                    },
+                  }
+                : message,
           );
         }
         case "conversation.removed":

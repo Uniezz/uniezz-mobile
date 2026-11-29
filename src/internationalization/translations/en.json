@@ -222,7 +222,16 @@
     "eventCanceled": "Canceled",
     "eventEnded": "Ended",
     "cancelEvent": "Cancel event",
-    "eventPreview": "Event: {{title}}"
+    "eventPreview": "Event: {{title}}",
+    "location": "Location",
+    "liveLocation": "Live location",
+    "sendCurrentLocation": "Send my location",
+    "shareLiveLocation": "Share live location for 1 hour",
+    "liveUntil": "Live until {{time}}",
+    "liveEnded": "Live location ended",
+    "openInMaps": "Open in Maps",
+    "stopLocation": "Stop sharing location",
+    "locationDenied": "Allow location access in Settings to send it."
   },
   "connections": {
     "subtitle": "Meet students from Lublin universities",

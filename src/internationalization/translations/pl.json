@@ -232,7 +232,16 @@
     "eventCanceled": "Odwołane",
     "eventEnded": "Zakończone",
     "cancelEvent": "Odwołaj wydarzenie",
-    "eventPreview": "Wydarzenie: {{title}}"
+    "eventPreview": "Wydarzenie: {{title}}",
+    "location": "Lokalizacja",
+    "liveLocation": "Lokalizacja na żywo",
+    "sendCurrentLocation": "Wyślij moją lokalizację",
+    "shareLiveLocation": "Udostępniaj na żywo przez 1 godzinę",
+    "liveUntil": "Na żywo do {{time}}",
+    "liveEnded": "Udostępnianie zakończone",
+    "openInMaps": "Otwórz w Mapach",
+    "stopLocation": "Przestań udostępniać",
+    "locationDenied": "Zezwól na dostęp do lokalizacji w Ustawieniach, aby ją wysłać."
   },
   "connections": {
     "subtitle": "Poznawaj studentów lubelskich uczelni",

@@ -20,10 +20,16 @@ import {
   chatMessageTime,
   chatStudentName,
   isPendingChatMessage,
+  isLiveChatLocation,
   isSameDay,
   shownChatCard,
 } from "@/utils";
-import { useCancelChatEvent, useCloseChatPoll } from "@/hooks";
+import {
+  useCancelChatEvent,
+  useCloseChatPoll,
+  useStopChatLocation,
+} from "@/hooks";
+import { LocationCard } from "./LocationCard";
 import { EventCard } from "./EventCard";
 import { LinkPreviewCard } from "./LinkPreviewCard";
 import { PollCard } from "./PollCard";
@@ -88,6 +94,8 @@ export const Message = ({
   const { mutate: closePoll } = useCloseChatPoll(message.conversationId);
   const event = message.deletedAt ? undefined : message.event;
   const { mutate: cancelEvent } = useCancelChatEvent(message.conversationId);
+  const location = message.deletedAt ? undefined : message.location;
+  const { mutate: stopLocation } = useStopChatLocation(message.conversationId);
   // in a group, the last of someone else's run (before another sender, a system line or a new day)
   // carries the sender's avatar and name under it
   const isSenderShown =
@@ -120,6 +128,10 @@ export const Message = ({
     ...(event && isMine && !event.canceledAt && !event.ended
       ? [{ id: "cancelEvent", title: t("chat.cancelEvent") }]
       : []),
+    // and their live location, before its hour is up
+    ...(location && isMine && isLiveChatLocation(location)
+      ? [{ id: "stopLocation", title: t("chat.stopLocation") }]
+      : []),
     isMine
       ? {
           id: "delete",
@@ -138,6 +150,8 @@ export const Message = ({
       return closePoll({ params: { path: { id: message.id } } });
     if (nativeEvent.event === "cancelEvent")
       return cancelEvent({ params: { path: { id: message.id } } });
+    if (nativeEvent.event === "stopLocation")
+      return stopLocation({ params: { path: { id: message.id } } });
     if (nativeEvent.event === "delete") return onDelete(message);
     if (nativeEvent.event === "report") return onReport(message);
   };
@@ -178,6 +192,14 @@ export const Message = ({
       {poll ? (
         <View style={styles.cardContent}>
           <PollCard message={message} poll={poll} isMine={isMine} />
+          <UIText size="xs" style={styles.time(isMine)}>
+            {time}
+          </UIText>
+        </View>
+      ) : null}
+      {location ? (
+        <View style={styles.cardContent}>
+          <LocationCard location={location} />
           <UIText size="xs" style={styles.time(isMine)}>
             {time}
           </UIText>

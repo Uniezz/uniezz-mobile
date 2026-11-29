@@ -2,7 +2,7 @@
   "expo": {
     "name": "uniezz",
     "slug": "uniezz",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "uniezz",
@@ -75,6 +75,12 @@
       ],
       "expo-localization",
       "expo-notifications",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Uniezz uses your location only when you send it to a chat."
+        }
+      ],
       [
         "expo-font",
         {

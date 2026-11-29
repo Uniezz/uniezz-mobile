@@ -18,3 +18,4 @@ export { PollCard } from "./PollCard";
 export { PollFormSheet } from "./PollFormSheet";
 export { EventCard } from "./EventCard";
 export { EventFormSheet } from "./EventFormSheet";
+export { LocationCard } from "./LocationCard";

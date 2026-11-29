@@ -22,3 +22,4 @@ export * from "./useStudyFiles";
 export * from "./useRewards";
 export * from "./usePush";
 export * from "./useChatThread";
+export * from "./useChatLocation";
