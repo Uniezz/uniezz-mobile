@@ -39,6 +39,7 @@ const colors = {
   sky15: "rgba(169, 186, 255, 0.15)",
   sky5: "rgba(169, 186, 255, 0.05)",
   iconMuted: "#A8AEBE",
+  violetDark: "rgb(76, 29, 149)",
   violet20: "rgba(139, 92, 246, 0.2)",
   violet0: "rgba(139, 92, 246, 0)",
   amber: "rgb(255, 194, 77)",

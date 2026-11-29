@@ -4,6 +4,7 @@ import type { components } from "./schema";
 export type MessageFormValues = { text: string; photos: PickedImage[] };
 export type CreateGroupFormValues = { groupName: string; members: string[] };
 export type RenameGroupFormValues = { groupName: string };
+export type ChatSearchFormValues = { search: string };
 
 // the /chat API
 export type ApiConversation = components["schemas"]["Conversation"];

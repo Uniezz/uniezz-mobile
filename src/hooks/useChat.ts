@@ -1,9 +1,20 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner-native";
 import type { CreateChatGroupInput, PickedImage, Profile } from "@/@types";
-import { $api, ApiRequestError, sendChatMessage, uploadImage } from "@/api";
+import {
+  $api,
+  ApiRequestError,
+  getChatMessagesAround,
+  sendChatMessage,
+  uploadImage,
+} from "@/api";
 import {
   DRAFT_CHAT_ID,
   apiErrorKey,
@@ -150,6 +161,44 @@ export const useChatMessages = (id: string, isEnabled = true) =>
       getNextPageParam: (page) => page.nextCursor,
     },
   );
+
+// the messages matching a search, newest first as the thread reads them; runs only with a query
+export const useChatMessageSearch = (id: string, q: string | undefined) =>
+  $api.useInfiniteQuery(
+    "get",
+    "/chat/conversations/{id}/messages/search",
+    { params: { path: { id }, query: { q: q ?? "", limit: 30 } } },
+    {
+      enabled: Boolean(q),
+      staleTime: 30_000,
+      gcTime: 5 * 60_000,
+      // 20 searches a minute; a refused one is not repeated
+      retry: false,
+      initialPageParam: null,
+      getNextPageParam: (page) => page.nextCursor,
+    },
+  );
+
+// the pages around a search match older than the loaded thread, newest first. Its key sits outside the
+// thread's, so a new message or a catch-up never lands in these pages
+export const useChatMessagesAround = (
+  id: string,
+  aroundId: string | undefined,
+) =>
+  useInfiniteQuery({
+    queryKey: chatKeys.around(id, aroundId ?? ""),
+    queryFn: ({ pageParam }) => getChatMessagesAround(id, aroundId!, pageParam),
+    enabled: Boolean(aroundId),
+    staleTime: 30_000,
+    gcTime: 5 * 60_000,
+    // a match deleted since the search answers 404 at once, not after three retries
+    retry: (failureCount, error) =>
+      !(error instanceof ApiRequestError && error.status === 404) &&
+      failureCount < 3,
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page.nextCursor,
+    getPreviousPageParam: (page) => page.newerCursor,
+  });
 
 // unread totals over every conversation, for the chat tab's badge; off where chat is switched off
 export const useChatUnread = (isEnabled: boolean) =>

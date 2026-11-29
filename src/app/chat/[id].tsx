@@ -4,9 +4,9 @@ import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import type { FlashListRef } from "@shopify/flash-list";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Alert, LayoutChangeEvent, View } from "react-native";
+import { Alert, Keyboard, LayoutChangeEvent, View } from "react-native";
 import {
   KeyboardAvoidingView,
   KeyboardController,
@@ -15,9 +15,14 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
-import type { ApiChatMessage, MessageFormValues } from "@/@types";
+import type {
+  ApiChatMessage,
+  ChatSearchFormValues,
+  MessageFormValues,
+} from "@/@types";
 import {
   ChatRequestBar,
+  ChatSearchBar,
   ChatThread,
   ChatThreadSkeleton,
   MessageComposer,
@@ -26,8 +31,9 @@ import { ReportSheet } from "@/components/report";
 import {
   useChatConversation,
   useChatMembers,
-  useChatMessages,
   useChatPeerRead,
+  useChatThreadMessages,
+  useChatThreadSearch,
   useCreateChatRequest,
   useDeleteChatMessage,
   useMarkChatRead,
@@ -35,7 +41,7 @@ import {
   usePublicProfile,
   useSendChatMessage,
 } from "@/hooks";
-import { messageSchema } from "@/schemas";
+import { chatSearchSchema, messageSchema } from "@/schemas";
 import {
   apiErrorKey,
   authorName,
@@ -52,6 +58,7 @@ import {
   UIPage,
   UIPressable,
   UIQueryError,
+  UISearchOverlay,
   UISkeleton,
   UIText,
 } from "@/ui";
@@ -73,16 +80,44 @@ export default function ConversationScreen() {
   const { data: student } = usePublicProfile(userId ?? "", isDraft);
   const { createRequest, isPending: isCreatingRequest } =
     useCreateChatRequest();
+  // `query` is applied only on submit, as in the feed; the form holds the text being typed. The thread
+  // stays whole and the bar under the header steps through the matches
   const {
-    data: messagePages,
+    control: searchControl,
+    handleSubmit: handleSearchFormSubmit,
+    reset: resetSearch,
+  } = useForm<ChatSearchFormValues>({
+    resolver: zodResolver(chatSearchSchema),
+    defaultValues: { search: "" },
+  });
+  const [isSearching, setIsSearching] = useState(false);
+  const {
+    query: searchQuery,
+    matchIndex,
+    matchCount,
+    matchId,
+    jump,
+    hasOlderMatches,
+    isSearchFetching,
+    searchError,
+    search,
+    clearSearch,
+    showOlderMatch,
+    showNewerMatch,
+  } = useChatThreadSearch(id);
+  const {
+    messages,
     isPending: areMessagesPending,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useChatMessages(id, !isDraft);
-  // newest first, as the API pages them and the inverted thread reads them
-  const messages =
-    messagePages?.pages.flatMap((page) => page.items ?? []) ?? [];
+    isAroundMatch,
+    isMatchDeleted,
+    aroundError,
+    refetchAround,
+    isFetchingOlder,
+    isFetchingNewer,
+    loadOlder,
+    loadNewer,
+    matchIndexInThread,
+  } = useChatThreadMessages(id, matchId, !isDraft);
   const { sendMessage } = useSendChatMessage(id);
   const { mutateAsync: deleteMessage } = useDeleteChatMessage(id);
   const { mutate: markRead } = useMarkChatRead(id);
@@ -139,6 +174,8 @@ export default function ConversationScreen() {
       return;
     }
     reset();
+    // the sent message shows in the whole thread, not among the matches
+    handleSearchClear();
     sendMessage(
       { text, photos },
       {
@@ -183,15 +220,49 @@ export default function ConversationScreen() {
   const handlePhotoError = (message: ApiChatMessage) =>
     refreshChatPhotos(queryClient, message).catch(() => undefined);
 
-  // the inverted thread's end is its top, where older pages load
-  const handleEndReached = () => {
-    if (hasNextPage && !isFetchingNextPage) return fetchNextPage();
+  const handleSearchSubmit = handleSearchFormSubmit(
+    ({ search: text }) => {
+      search(text);
+      Keyboard.dismiss();
+    },
+    // the API's 1 to 5 words of 3+ characters; the overlay stays open to fix the text
+    ({ search: field }) => {
+      if (field?.message) toast.error(t(field.message));
+    },
+  );
+  const handleSearchClear = () => {
+    clearSearch();
+    resetSearch();
   };
+  // the search field only exists while the keyboard is up; blurring it closes it, the query stays
+  const handleSearchPress = () => setIsSearching(true);
+  const handleSearchBlur = () => setIsSearching(false);
   // scrolled up the thread, a round button over the composer jumps back to the newest message
   const threadRef = useRef<FlashListRef<ApiChatMessage>>(null);
   const [isLatestVisible, setIsLatestVisible] = useState(true);
+  // each search or arrow press brings its match to the middle once its pages load; newer pages joining
+  // under it later shift its index but do not pull the thread back
+  const scrolledJumpRef = useRef(0);
+  useEffect(() => {
+    if (matchIndexInThread < 0 || scrolledJumpRef.current === jump) return;
+    scrolledJumpRef.current = jump;
+    threadRef.current?.scrollToIndex({
+      index: matchIndexInThread,
+      viewPosition: 0.5,
+      animated: true,
+    });
+  }, [matchIndexInThread, jump]);
+  // the match scrolled to lights up once per search or arrow press, then fades back
+  const [highlightEndedJump, setHighlightEndedJump] = useState(0);
+  const highlightedId =
+    matchIndexInThread >= 0 && highlightEndedJump !== jump
+      ? matchId
+      : undefined;
+  const handleHighlightEnd = () => setHighlightEndedJump(jump);
   // with the keyboard open the newest message sits below offset 0, by KeyboardChatScrollView's lift
   const handleLatestPress = () => {
+    // the pages around an old match do not reach the newest message: back to the whole thread
+    if (isAroundMatch) return handleSearchClear();
     const lift = KeyboardController.isVisible()
       ? Math.max(0, KeyboardController.state().height - bottomInset)
       : 0;
@@ -272,9 +343,40 @@ export default function ConversationScreen() {
               <UISkeleton width={140} height={16} borderRadius={8} />
             </View>
           )}
+          {conversation ? (
+            <UIIconButton
+              size="lg"
+              accessibilityRole="button"
+              accessibilityLabel={t("chat.threadSearch")}
+              onPress={handleSearchPress}
+            >
+              <Icon name="search" size={18} />
+            </UIIconButton>
+          ) : null}
         </View>
+        {searchQuery ? (
+          <ChatSearchBar
+            query={searchQuery}
+            index={matchIndex}
+            count={matchCount}
+            hasMore={hasOlderMatches}
+            isBusy={isSearchFetching}
+            errorMessage={
+              searchError
+                ? t(apiErrorKey(searchError))
+                : isMatchDeleted
+                  ? t("chat.deletedMessage")
+                  : undefined
+            }
+            onOlder={showOlderMatch}
+            onNewer={showNewerMatch}
+            onClose={handleSearchClear}
+          />
+        ) : null}
         {isError ? (
           <UIQueryError message={t("apiState.error")} onRetry={refetch} />
+        ) : isAroundMatch && aroundError ? (
+          <UIQueryError message={t("apiState.error")} onRetry={refetchAround} />
         ) : !isDraft && areMessagesPending ? (
           <ChatThreadSkeleton composerHeight={composerHeight} />
         ) : (
@@ -283,8 +385,10 @@ export default function ConversationScreen() {
             messages={messages}
             myId={profile?.id}
             composerHeight={composerHeight}
-            onEndReached={handleEndReached}
-            isFetchingOlder={isFetchingNextPage}
+            onEndReached={loadOlder}
+            isFetchingOlder={isFetchingOlder}
+            onStartReached={isAroundMatch ? loadNewer : undefined}
+            isFetchingNewer={isFetchingNewer}
             onLatestVisible={setIsLatestVisible}
             peerReadSeq={peerReadSeq}
             isGroup={isGroup}
@@ -292,17 +396,22 @@ export default function ConversationScreen() {
             onDeleteMessage={handleDeleteMessage}
             onReportMessage={handleReportMessage}
             onPhotoError={handlePhotoError}
+            isKeyboardFrozen={isSearching}
+            highlightedId={highlightedId}
+            onHighlightEnd={handleHighlightEnd}
           />
         )}
         {isError ? null : (
           // over the list's bottom, so messages scroll on under it; the inverted thread keeps its newest
           // message above it. UIPage already lifts it off the home indicator; above the keyboard that gap is dropped
           <KeyboardStickyView
+            // the search field owns the keyboard while it is open
+            enabled={!isSearching}
             offset={{ opened: bottomInset }}
             style={styles.composer}
             onLayout={handleComposerLayout}
           >
-            {isLatestVisible ? null : (
+            {isLatestVisible && !isAroundMatch ? null : (
               <UIPressable
                 accessibilityRole="button"
                 accessibilityLabel={t("chat.latestMessages")}
@@ -356,6 +465,21 @@ export default function ConversationScreen() {
           </View>
         </KeyboardAvoidingView>
       ) : null}
+      <Controller
+        control={searchControl}
+        name="search"
+        render={({ field: { value, onChange } }) => (
+          <UISearchOverlay
+            isOpen={isSearching}
+            value={value}
+            onChangeText={onChange}
+            onSubmit={handleSearchSubmit}
+            onClose={handleSearchBlur}
+            placeholder={t("chat.threadSearch")}
+            submitLabel={t("topbar.search")}
+          />
+        )}
+      />
       <ReportSheet
         ref={reportRef}
         targetId={reportedMessageId}

@@ -175,7 +175,13 @@
     "requestWaiting": "Solicitud enviada. Podrás escribir más cuando {{name}} acepte o responda.",
     "requestPending": "Hasta que acepten tu solicitud, puedes enviar un mensaje de texto sin enlaces ni fotos.",
     "rateLimit": "Demasiados mensajes. Espera un momento.",
-    "cannotMessage": "Esta persona no acepta tus mensajes."
+    "cannotMessage": "Esta persona no acepta tus mensajes.",
+    "threadSearch": "Buscar en este chat",
+    "searchBroad": "Prueba con una búsqueda más específica.",
+    "searchLimit": "Has alcanzado el límite. Inténtalo más tarde.",
+    "searchRules": "Escribe de 1 a 5 palabras de al menos 3 caracteres cada una.",
+    "olderMatch": "Coincidencia anterior",
+    "newerMatch": "Coincidencia más reciente"
   },
   "connections": {
     "subtitle": "Estudiantes de las universidades de Lublin",

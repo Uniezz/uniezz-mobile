@@ -175,7 +175,13 @@
     "requestWaiting": "Anfrage gesendet. Mehr geht, sobald {{name}} annimmt oder antwortet.",
     "requestPending": "Bis zur Annahme geht nur eine Textnachricht ohne Links und Fotos.",
     "rateLimit": "Zu viele Nachrichten. Warte kurz.",
-    "cannotMessage": "Du kannst dieser Person nicht schreiben."
+    "cannotMessage": "Du kannst dieser Person nicht schreiben.",
+    "threadSearch": "Diesen Chat durchsuchen",
+    "searchBroad": "Grenze deine Suche weiter ein.",
+    "searchLimit": "Limit erreicht. Versuche es später erneut.",
+    "searchRules": "Gib 1–5 Wörter mit jeweils mindestens 3 Zeichen ein.",
+    "olderMatch": "Älterer Treffer",
+    "newerMatch": "Neuerer Treffer"
   },
   "connections": {
     "subtitle": "Studierende Lubliner Hochschulen",

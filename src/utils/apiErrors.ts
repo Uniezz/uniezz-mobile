@@ -7,6 +7,8 @@ import {
 import {
   CHAT_DIRECT_ERRORS,
   CHAT_REQUEST_ERRORS,
+  CHAT_SEARCH_CODES,
+  CHAT_SEARCH_ERRORS,
   CHAT_SEND_CODES,
 } from "./chatErrors";
 import { FAQ_PROPOSAL_ERRORS } from "./faq";
@@ -38,6 +40,10 @@ export const ENDPOINT_ERRORS: Partial<Record<string, EndpointErrors>> = {
   "/chat/conversations/direct": { statuses: CHAT_DIRECT_ERRORS },
   "/chat/requests": { statuses: CHAT_REQUEST_ERRORS, codes: CHAT_SEND_CODES },
   "/chat/conversations/{id}/messages": { statuses: {}, codes: CHAT_SEND_CODES },
+  "/chat/conversations/{id}/messages/search": {
+    statuses: CHAT_SEARCH_ERRORS,
+    codes: CHAT_SEARCH_CODES,
+  },
   "/connections/candidates/{id}": { statuses: CANDIDATE_ERRORS },
   "/connections/me": {
     statuses: CONNECTION_PREFERENCES_ERRORS,

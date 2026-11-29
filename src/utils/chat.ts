@@ -1,5 +1,6 @@
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
+import type { Transition } from "react-native-ease";
 import type {
   ApiChatMessage,
   ApiChatStudent,
@@ -78,6 +79,18 @@ export const WHO_CAN_MESSAGE = [
 export const DRAFT_CHAT_ID = "draft";
 
 // the thread's loading placeholder: one-line text bubbles, newest last, mine on the right. Message's
+// a search match's bubble lights up once the scroll lands (the delay), then holds and fades back
+export const MESSAGE_HIGHLIGHT_IN: Transition = {
+  type: "timing",
+  duration: 150,
+  delay: 300,
+};
+export const MESSAGE_HIGHLIGHT_OUT: Transition = {
+  type: "timing",
+  duration: 700,
+  delay: 600,
+};
+
 // 10pt + 8pt paddings around a line of text and its time make a 56pt bubble with a 16pt radius
 export const CHAT_SKELETON_BUBBLES = [
   { isMine: false, width: 180 },
@@ -180,12 +193,29 @@ export const chatKeys = {
   // the other student's read position in a direct chat; the API has no field for it, so it lives
   // only in this cache, filled by read.updated events while the app runs
   peerRead: (id: string) => ["chat-peer-read", id],
+  // the pages around a search match, outside the thread's key so new messages never land in them
+  around: (id: string, aroundId: string) => ["chat", "around", id, aroundId],
 };
 
 type MessagePages = InfiniteData<{
   items: ApiChatMessage[] | null;
   nextCursor: string | null;
 }>;
+
+// whether the cached pages around one search match hold another, so the thread keeps them
+export const isInChatAround = (
+  queryClient: QueryClient,
+  id: string,
+  aroundId: string,
+  messageId: string,
+) =>
+  Boolean(
+    queryClient
+      .getQueryData<MessagePages>(chatKeys.around(id, aroundId))
+      ?.pages.some((page) =>
+        page.items?.some((message) => message.id === messageId),
+      ),
+  );
 
 // a message shown before the API stored it (optimistic send): its id is made from the
 // Idempotency-Key, which the stored message carries back as clientId

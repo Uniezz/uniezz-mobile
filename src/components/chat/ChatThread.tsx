@@ -26,6 +26,11 @@ type ChatThreadProps = {
   onEndReached: () => void;
   /** an older page is loading: a spinner shows above the oldest message */
   isFetchingOlder: boolean;
+  /** scrolled down to the newest loaded message, around a search match: newer pages load there, and
+   * the list keeps what is on screen in place as they join under it */
+  onStartReached?: () => void;
+  /** a newer page is loading: a spinner shows under the newest message */
+  isFetchingNewer?: boolean;
   /** the newest message came into view or left it */
   onLatestVisible: (visible: boolean) => void;
   /** a group chat names who wrote each run of messages from someone else */
@@ -39,6 +44,11 @@ type ChatThreadProps = {
   onReportMessage: (message: ApiChatMessage) => void;
   /** a photo in a message failed to load */
   onPhotoError: (message: ApiChatMessage) => void;
+  /** the search match just scrolled to: its bubble lights up, then fades back */
+  highlightedId?: string;
+  onHighlightEnd?: () => void;
+  /** another field, e.g. the search overlay, owns the keyboard: the messages stay where they are */
+  isKeyboardFrozen?: boolean;
 };
 
 // inverted, so the newest message sits at the bottom and the list starts there, with room for the
@@ -50,6 +60,8 @@ export function ChatThread({
   composerHeight,
   onEndReached,
   isFetchingOlder,
+  onStartReached,
+  isFetchingNewer = false,
   onLatestVisible,
   isGroup,
   names,
@@ -57,6 +69,9 @@ export function ChatThread({
   onDeleteMessage,
   onReportMessage,
   onPhotoError,
+  isKeyboardFrozen = false,
+  highlightedId,
+  onHighlightEnd,
 }: ChatThreadProps) {
   // only the newest of the student's own messages carries the "Read" mark
   const lastOwnIndex = messages.findIndex(
@@ -73,14 +88,25 @@ export function ChatThread({
       // FlashList keeps what is on screen in place when items arrive at the start, and its autoscroll
       // exists only for the end; here the start is the bottom, so a new message would land out of view.
       // Without it, offset 0 is the bottom and a new message shows while the reader is there; older
-      // pages join at the end, above, and move nothing
-      maintainVisibleContentPosition={{ disabled: true }}
+      // pages join at the end, above, and move nothing.
+      // Around a search match no new message arrives, so it stays on: newer pages keep the place
+      maintainVisibleContentPosition={{ disabled: !onStartReached }}
       renderScrollComponent={ThreadScrollView}
       data={messages}
       keyExtractor={(message) => message.id}
       onEndReached={onEndReached}
+      onStartReached={onStartReached}
       // reaches KeyboardChatScrollView, which tracks its own end, the keyboard's lift included
-      overrideProps={{ onEndVisible: onLatestVisible }}
+      overrideProps={{
+        onEndVisible: onLatestVisible,
+        freeze: isKeyboardFrozen,
+      }}
+      // the inverted list's header is its bottom, under the newest message
+      ListHeaderComponent={
+        isFetchingNewer ? (
+          <ActivityIndicator color="white" style={styles.older} />
+        ) : null
+      }
       // the inverted list's footer is its top, above the oldest message
       ListFooterComponent={
         isFetchingOlder ? (
@@ -105,6 +131,8 @@ export function ChatThread({
           onDelete={onDeleteMessage}
           onReport={onReportMessage}
           onPhotoError={onPhotoError}
+          isHighlighted={item.id === highlightedId}
+          onHighlightEnd={onHighlightEnd}
         />
       )}
     />

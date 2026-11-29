@@ -35,3 +35,19 @@ export async function sendChatMessage(
 
   return data!;
 }
+
+// jump mode: the page around a message (it and older ones, then newer ones), newest first; older
+// (nextCursor) and newer (newerCursor) pages go by cursor alone, as the API refuses aroundId with one
+export async function getChatMessagesAround(
+  id: string,
+  aroundId: string,
+  cursor: string | null,
+) {
+  const { data } = await api.GET("/chat/conversations/{id}/messages", {
+    params: {
+      path: { id },
+      query: cursor ? { cursor, limit: 30 } : { aroundId, limit: 30 },
+    },
+  });
+  return data!;
+}

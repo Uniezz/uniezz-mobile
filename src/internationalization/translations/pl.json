@@ -185,7 +185,13 @@
     "requestWaiting": "Prośba wysłana. Napiszesz więcej, gdy {{name}} ją przyjmie lub odpowie.",
     "requestPending": "Do akceptacji prośby możesz wysłać jedną wiadomość, bez linków i zdjęć.",
     "rateLimit": "Za dużo wiadomości naraz. Poczekaj chwilę.",
-    "cannotMessage": "Ta osoba nie przyjmuje od Ciebie wiadomości."
+    "cannotMessage": "Ta osoba nie przyjmuje od Ciebie wiadomości.",
+    "threadSearch": "Szukaj w tym czacie",
+    "searchBroad": "Spróbuj dokładniej określić, czego szukasz.",
+    "searchLimit": "Osiągnięto limit. Spróbuj ponownie później.",
+    "searchRules": "Wpisz od 1 do 5 słów, każde co najmniej 3 znaki.",
+    "olderMatch": "Starszy wynik",
+    "newerMatch": "Nowszy wynik"
   },
   "connections": {
     "subtitle": "Poznawaj studentów lubelskich uczelni",

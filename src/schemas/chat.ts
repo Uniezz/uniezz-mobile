@@ -1,4 +1,6 @@
 import * as z from "zod";
+// a file, not the @/utils barrel: utils imports @/schemas back, so the barrel cycles
+import { isThreadSearchValid } from "@/utils/search";
 
 const groupName = z.string().trim().min(1, "app.required").max(80);
 
@@ -14,6 +16,16 @@ export const addGroupMembersSchema = z.object({
 });
 
 export const renameGroupSchema = z.object({ groupName });
+
+// a search in one chat; an empty one shows the whole thread again
+export const chatSearchSchema = z.object({
+  search: z
+    .string()
+    .refine(
+      (value) => !value.trim() || isThreadSearchValid(value),
+      "chat.searchRules",
+    ),
+});
 
 // a message needs text or at least one photo; the API takes up to 5 images
 export const messageSchema = z

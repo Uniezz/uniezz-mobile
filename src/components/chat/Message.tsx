@@ -7,11 +7,14 @@ import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { EaseView } from "react-native-ease";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { ApiChatMessage } from "@/@types";
 import { UIAvatar, UIPressable, UIText } from "@/ui";
 import {
+  MESSAGE_HIGHLIGHT_IN,
+  MESSAGE_HIGHLIGHT_OUT,
   chatDay,
   chatMessageText,
   chatMessageTime,
@@ -41,6 +44,10 @@ type MessageProps = {
   onReport: (message: ApiChatMessage) => void;
   /** one of its photos failed to load, e.g. because its link expired */
   onPhotoError: (message: ApiChatMessage) => void;
+  /** the search match just scrolled to: the bubble lights up, then fades back */
+  isHighlighted?: boolean;
+  /** the highlight is up; the caller drops `isHighlighted`, and it fades back */
+  onHighlightEnd?: () => void;
 };
 
 // one message in a thread: a bubble with its album, text and time, or a centred system line.
@@ -57,6 +64,8 @@ export const Message = ({
   onDelete,
   onReport,
   onPhotoError,
+  isHighlighted = false,
+  onHighlightEnd,
 }: MessageProps) => {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en";
@@ -111,6 +120,9 @@ export const Message = ({
     if (nativeEvent.event === "report") return onReport(message);
   };
   const handlePhotoError = () => onPhotoError(message);
+  const handleHighlightEnd = () => {
+    if (isHighlighted) onHighlightEnd?.();
+  };
   // pending and deleted messages have nothing to act on
   const hasMenu = !isPending && !message.deletedAt;
 
@@ -125,6 +137,18 @@ export const Message = ({
 
   const bubble = (
     <View style={styles.bubble(isMine, hasPhotos, isPending)}>
+      {/* a lighter layer under the content; from hidden on mount too, so a match whose cell appears
+          with the scroll still lights up */}
+      <EaseView
+        pointerEvents="none"
+        initialAnimate={{ opacity: 0 }}
+        animate={{ opacity: isHighlighted ? 1 : 0 }}
+        transition={
+          isHighlighted ? MESSAGE_HIGHLIGHT_IN : MESSAGE_HIGHLIGHT_OUT
+        }
+        onTransitionEnd={handleHighlightEnd}
+        style={styles.highlight}
+      />
       {hasPhotos ? (
         <View>
           <MessagePhotos
@@ -236,6 +260,12 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: mine ? theme.colors.blue : theme.colors.surface60,
     opacity: isPending ? 0.6 : 1,
   }),
+  // over the whole bubble, its corners included
+  highlight: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: theme.vs(16),
+    backgroundColor: theme.colors.violetDark,
+  },
   // under an album the text is as wide as the album and wraps there
   text: (underPhotos: boolean) => ({
     maxWidth: underPhotos ? theme.s(252) : undefined,

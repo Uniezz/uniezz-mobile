@@ -179,7 +179,13 @@
     "requestWaiting": "Request sent. You can write more once {{name}} accepts or replies.",
     "requestPending": "Until they accept, you can send one text message, no links or photos.",
     "rateLimit": "Too many messages. Try again in a moment.",
-    "cannotMessage": "This student doesn't accept your messages."
+    "cannotMessage": "This student doesn't accept your messages.",
+    "threadSearch": "Search this chat",
+    "searchBroad": "Try a more specific search.",
+    "searchLimit": "Limit reached. Try again later.",
+    "searchRules": "Enter 1–5 words with at least 3 characters each.",
+    "olderMatch": "Older match",
+    "newerMatch": "Newer match"
   },
   "connections": {
     "subtitle": "Meet students from Lublin universities",

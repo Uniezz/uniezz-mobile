@@ -15,3 +15,13 @@ export const CHAT_REQUEST_ERRORS: Record<number, string> = {
   404: "chat.cannotMessage",
   429: "chat.rateLimit",
 };
+
+// a search that takes the server over 2 seconds is refused as too broad
+export const CHAT_SEARCH_CODES: Record<string, string> = {
+  search_too_broad: "chat.searchBroad",
+};
+
+// at most 20 searches a minute
+export const CHAT_SEARCH_ERRORS: Record<number, string> = {
+  429: "chat.searchLimit",
+};
