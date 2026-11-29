@@ -5,6 +5,14 @@ export type MessageFormValues = { text: string; photos: PickedImage[] };
 export type CreateGroupFormValues = { groupName: string; members: string[] };
 export type RenameGroupFormValues = { groupName: string };
 export type ChatSearchFormValues = { search: string };
+export type ChatEventAnswer = NonNullable<
+  NonNullable<ApiChatMessage["event"]>["myAnswer"]
+>;
+export type EventFormValues = {
+  title: string;
+  startsAt: Date | null;
+  place: string;
+};
 export type PollFormValues = {
   question: string;
   options: { text: string }[];

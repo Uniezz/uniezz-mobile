@@ -205,7 +205,20 @@
     "pollVotes_one": "{{count}} voto",
     "pollVotes_other": "{{count}} votos",
     "pollVoters_one": "{{formatted}} persona votó",
-    "pollVoters_other": "{{formatted}} personas votaron"
+    "pollVoters_other": "{{formatted}} personas votaron",
+    "event": "Evento",
+    "newEvent": "Nuevo evento",
+    "eventTitle": "Título",
+    "eventPlace": "Lugar (opcional)",
+    "eventInPast": "Elige una hora futura",
+    "eventGoing": "Voy",
+    "eventMaybe": "Quizás",
+    "eventNo": "No voy",
+    "eventCounts": "{{going}} van · {{maybe}} quizás",
+    "eventCanceled": "Cancelado",
+    "eventEnded": "Terminado",
+    "cancelEvent": "Cancelar evento",
+    "eventPreview": "Evento: {{title}}"
   },
   "connections": {
     "subtitle": "Estudiantes de las universidades de Lublin",

@@ -209,7 +209,20 @@
     "pollVotes_one": "{{count}} vote",
     "pollVotes_other": "{{count}} votes",
     "pollVoters_one": "{{formatted}} voter",
-    "pollVoters_other": "{{formatted}} voters"
+    "pollVoters_other": "{{formatted}} voters",
+    "event": "Event",
+    "newEvent": "New event",
+    "eventTitle": "Title",
+    "eventPlace": "Place (optional)",
+    "eventInPast": "Pick a time in the future",
+    "eventGoing": "Going",
+    "eventMaybe": "Maybe",
+    "eventNo": "Not going",
+    "eventCounts": "{{going}} going · {{maybe}} maybe",
+    "eventCanceled": "Canceled",
+    "eventEnded": "Ended",
+    "cancelEvent": "Cancel event",
+    "eventPreview": "Event: {{title}}"
   },
   "connections": {
     "subtitle": "Meet students from Lublin universities",

@@ -215,7 +215,20 @@
     "pollVoters_one": "{{formatted}} прагаласаваў",
     "pollVoters_few": "{{formatted}} прагаласавалі",
     "pollVoters_many": "{{formatted}} прагаласавалі",
-    "pollVoters_other": "{{formatted}} прагаласавалі"
+    "pollVoters_other": "{{formatted}} прагаласавалі",
+    "event": "Падзея",
+    "newEvent": "Новая падзея",
+    "eventTitle": "Назва",
+    "eventPlace": "Месца (неабавязкова)",
+    "eventInPast": "Выберыце час у будучыні",
+    "eventGoing": "Пайду",
+    "eventMaybe": "Магчыма",
+    "eventNo": "Не пайду",
+    "eventCounts": "Ідуць: {{going}} · магчыма: {{maybe}}",
+    "eventCanceled": "Адменена",
+    "eventEnded": "Завершана",
+    "cancelEvent": "Адмяніць падзею",
+    "eventPreview": "Падзея: {{title}}"
   },
   "connections": {
     "subtitle": "Студэнты ўніверсітэтаў Любліна",

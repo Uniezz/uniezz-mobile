@@ -23,7 +23,8 @@ import {
   isSameDay,
   shownChatCard,
 } from "@/utils";
-import { useCloseChatPoll } from "@/hooks";
+import { useCancelChatEvent, useCloseChatPoll } from "@/hooks";
+import { EventCard } from "./EventCard";
 import { LinkPreviewCard } from "./LinkPreviewCard";
 import { PollCard } from "./PollCard";
 import { SharedCardBubble } from "./SharedCardBubble";
@@ -85,6 +86,8 @@ export const Message = ({
   const isPending = isPendingChatMessage(message);
   const poll = message.deletedAt ? undefined : message.poll;
   const { mutate: closePoll } = useCloseChatPoll(message.conversationId);
+  const event = message.deletedAt ? undefined : message.event;
+  const { mutate: cancelEvent } = useCancelChatEvent(message.conversationId);
   // in a group, the last of someone else's run (before another sender, a system line or a new day)
   // carries the sender's avatar and name under it
   const isSenderShown =
@@ -113,6 +116,10 @@ export const Message = ({
     ...(poll && isMine && !poll.closed
       ? [{ id: "closePoll", title: t("chat.closePoll") }]
       : []),
+    // and their event, until it is canceled or over
+    ...(event && isMine && !event.canceledAt && !event.ended
+      ? [{ id: "cancelEvent", title: t("chat.cancelEvent") }]
+      : []),
     isMine
       ? {
           id: "delete",
@@ -129,6 +136,8 @@ export const Message = ({
     if (nativeEvent.event === "copy") return handleCopy();
     if (nativeEvent.event === "closePoll")
       return closePoll({ params: { path: { id: message.id } } });
+    if (nativeEvent.event === "cancelEvent")
+      return cancelEvent({ params: { path: { id: message.id } } });
     if (nativeEvent.event === "delete") return onDelete(message);
     if (nativeEvent.event === "report") return onReport(message);
   };
@@ -169,6 +178,14 @@ export const Message = ({
       {poll ? (
         <View style={styles.cardContent}>
           <PollCard message={message} poll={poll} isMine={isMine} />
+          <UIText size="xs" style={styles.time(isMine)}>
+            {time}
+          </UIText>
+        </View>
+      ) : null}
+      {event ? (
+        <View style={styles.cardContent}>
+          <EventCard message={message} event={event} />
           <UIText size="xs" style={styles.time(isMine)}>
             {time}
           </UIText>

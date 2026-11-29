@@ -219,7 +219,20 @@
     "pollVoters_one": "{{formatted}} osoba głosowała",
     "pollVoters_few": "{{formatted}} osoby głosowały",
     "pollVoters_many": "{{formatted}} osób głosowało",
-    "pollVoters_other": "{{formatted}} osoby głosowało"
+    "pollVoters_other": "{{formatted}} osoby głosowało",
+    "event": "Wydarzenie",
+    "newEvent": "Nowe wydarzenie",
+    "eventTitle": "Tytuł",
+    "eventPlace": "Miejsce (opcjonalnie)",
+    "eventInPast": "Wybierz przyszły termin",
+    "eventGoing": "Będę",
+    "eventMaybe": "Może",
+    "eventNo": "Nie będę",
+    "eventCounts": "Będzie: {{going}} · może: {{maybe}}",
+    "eventCanceled": "Odwołane",
+    "eventEnded": "Zakończone",
+    "cancelEvent": "Odwołaj wydarzenie",
+    "eventPreview": "Wydarzenie: {{title}}"
   },
   "connections": {
     "subtitle": "Poznawaj studentów lubelskich uczelni",

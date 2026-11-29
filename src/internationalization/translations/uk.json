@@ -219,7 +219,20 @@
     "pollVoters_one": "{{formatted}} проголосував",
     "pollVoters_few": "{{formatted}} проголосували",
     "pollVoters_many": "{{formatted}} проголосували",
-    "pollVoters_other": "{{formatted}} проголосували"
+    "pollVoters_other": "{{formatted}} проголосували",
+    "event": "Подія",
+    "newEvent": "Нова подія",
+    "eventTitle": "Назва",
+    "eventPlace": "Місце (необов’язково)",
+    "eventInPast": "Виберіть час у майбутньому",
+    "eventGoing": "Піду",
+    "eventMaybe": "Можливо",
+    "eventNo": "Не піду",
+    "eventCounts": "Йдуть: {{going}} · можливо: {{maybe}}",
+    "eventCanceled": "Скасовано",
+    "eventEnded": "Завершено",
+    "cancelEvent": "Скасувати подію",
+    "eventPreview": "Подія: {{title}}"
   },
   "connections": {
     "subtitle": "Студенти університетів Любліна",

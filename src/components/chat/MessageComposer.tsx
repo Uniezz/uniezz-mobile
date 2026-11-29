@@ -27,6 +27,8 @@ type MessageComposerProps = {
   isAttachHidden?: boolean;
   /** the + menu's Poll */
   onPollPress: () => void;
+  /** the + menu's Event; only groups have it */
+  onEventPress?: () => void;
 };
 
 // the message field under a conversation; picked photos wait in a row above it, full width
@@ -36,6 +38,7 @@ export const MessageComposer = ({
   onSendPress,
   isAttachHidden,
   onPollPress,
+  onEventPress,
 }: MessageComposerProps) => {
   const { t } = useTranslation();
 
@@ -74,10 +77,12 @@ export const MessageComposer = ({
             attributes: { disabled: isAttachDisabled },
           },
           { id: "poll", title: t("chat.poll") },
+          ...(onEventPress ? [{ id: "event", title: t("chat.event") }] : []),
         ];
         const handleAttachAction = ({ nativeEvent }: NativeActionEvent) => {
           if (nativeEvent.event === "photo") return handleAttachPress();
           if (nativeEvent.event === "poll") return onPollPress();
+          if (nativeEvent.event === "event") return onEventPress?.();
         };
 
         return (

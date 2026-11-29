@@ -219,7 +219,20 @@
     "pollVoters_one": "{{formatted}} проголосовал",
     "pollVoters_few": "{{formatted}} проголосовали",
     "pollVoters_many": "{{formatted}} проголосовали",
-    "pollVoters_other": "{{formatted}} проголосовали"
+    "pollVoters_other": "{{formatted}} проголосовали",
+    "event": "Событие",
+    "newEvent": "Новое событие",
+    "eventTitle": "Название",
+    "eventPlace": "Место (необязательно)",
+    "eventInPast": "Выберите время в будущем",
+    "eventGoing": "Пойду",
+    "eventMaybe": "Может быть",
+    "eventNo": "Не пойду",
+    "eventCounts": "Идут: {{going}} · может: {{maybe}}",
+    "eventCanceled": "Отменено",
+    "eventEnded": "Завершено",
+    "cancelEvent": "Отменить событие",
+    "eventPreview": "Событие: {{title}}"
   },
   "connections": {
     "subtitle": "Студенты вузов Люблина",

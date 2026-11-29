@@ -5,7 +5,7 @@ import { test } from "node:test";
 process.env.EXPO_PUBLIC_API_URL = "https://api.test";
 process.env.EXPO_PUBLIC_PROJECT_TOKEN = "phc_test";
 // utils/chat reaches the API client, which reads the env when it loads
-const { votedPoll } = await import("../src/utils/chat");
+const { answeredEvent, votedPoll } = await import("../src/utils/chat");
 
 const poll = {
   question: "Where?",
@@ -38,4 +38,26 @@ test("a first vote adds a voter and taking it back removes them", () => {
   const first = votedPoll({ ...poll, myVote: [] }, [3]);
   assert.equal(first.totalVoters, 4);
   assert.equal(votedPoll(poll, []).totalVoters, 2);
+});
+
+const event = {
+  title: "Study session",
+  startsAt: "2026-12-01T10:00:00Z",
+  endsAt: null,
+  place: null,
+  canceledAt: null,
+  ended: false,
+  attendees: [],
+  going: 2,
+  maybe: 1,
+  no: 0,
+  myAnswer: "maybe" as const,
+};
+
+test("changing an answer moves it between counts, and null takes it back", () => {
+  const going = answeredEvent(event, "going");
+  assert.deepEqual([going.going, going.maybe, going.no], [3, 0, 0]);
+  assert.equal(going.myAnswer, "going");
+  const back = answeredEvent(event, null);
+  assert.deepEqual([back.going, back.maybe, back.no], [2, 0, 0]);
 });

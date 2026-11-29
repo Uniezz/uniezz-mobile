@@ -205,7 +205,20 @@
     "pollVotes_one": "{{count}} Stimme",
     "pollVotes_other": "{{count}} Stimmen",
     "pollVoters_one": "{{formatted}} Person hat abgestimmt",
-    "pollVoters_other": "{{formatted}} Personen haben abgestimmt"
+    "pollVoters_other": "{{formatted}} Personen haben abgestimmt",
+    "event": "Termin",
+    "newEvent": "Neuer Termin",
+    "eventTitle": "Titel",
+    "eventPlace": "Ort (optional)",
+    "eventInPast": "Wähle eine Zeit in der Zukunft",
+    "eventGoing": "Dabei",
+    "eventMaybe": "Vielleicht",
+    "eventNo": "Nicht dabei",
+    "eventCounts": "{{going}} dabei · {{maybe}} vielleicht",
+    "eventCanceled": "Abgesagt",
+    "eventEnded": "Vorbei",
+    "cancelEvent": "Termin absagen",
+    "eventPreview": "Termin: {{title}}"
   },
   "connections": {
     "subtitle": "Studierende Lubliner Hochschulen",

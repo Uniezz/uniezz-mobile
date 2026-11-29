@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import type { Transition } from "react-native-ease";
 import type {
   ApiChatMessage,
+  ChatEventAnswer,
   ApiChatStudent,
   ApiConversation,
   PickedImage,
@@ -126,6 +127,33 @@ export const chatMessageTime = (createdAt: string, locale: string) =>
 // a message as one line of text: its body, or what stands in for it. A system message names who did
 // what from its payload (backend chat/system_message.go); `names` resolves the ids it carries, e.g.
 // from the group's members, and an id it lacks reads as "someone"
+type ApiEvent = NonNullable<ApiChatMessage["event"]>;
+
+// the answers to an event, in the order the card shows them
+export const CHAT_EVENT_ANSWERS: readonly (readonly [
+  ChatEventAnswer,
+  string,
+])[] = [
+  ["going", "chat.eventGoing"],
+  ["maybe", "chat.eventMaybe"],
+  ["no", "chat.eventNo"],
+];
+
+// the event as it reads once the viewer's answer becomes `answer`, before the API answers; null takes
+// the answer back
+export const answeredEvent = (
+  event: ApiEvent,
+  answer: ChatEventAnswer | null,
+): ApiEvent => {
+  const counts = { going: event.going, maybe: event.maybe, no: event.no };
+  if (event.myAnswer) counts[event.myAnswer] -= 1;
+  if (answer) counts[answer] += 1;
+  return { ...event, ...counts, myAnswer: answer };
+};
+
+// a new event's form starts empty; the date is picked
+export const EVENT_DEFAULT_VALUES = { title: "", startsAt: null, place: "" };
+
 // a new poll starts with two empty options; the API takes up to ten
 export const POLL_DEFAULT_VALUES = {
   question: "",
@@ -156,6 +184,8 @@ export const chatMessageText = (
   if (card) return card.title ?? t("chat.cardUnavailable");
   if (message.poll)
     return t("chat.pollPreview", { question: message.poll.question });
+  if (message.event)
+    return t("chat.eventPreview", { title: message.event.title });
   if (message.kind !== "system") {
     return message.body || (message.attachments?.length ? t("chat.photo") : "");
   }

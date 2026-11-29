@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner-native";
 import type {
   ChatContentInput,
+  ChatEventAnswer,
   CreateChatGroupInput,
   PickedImage,
   Profile,
@@ -16,6 +17,7 @@ import type {
 import {
   $api,
   ApiRequestError,
+  answerChatEvent,
   getChatMessagesAround,
   sendChatMessage,
   voteChatPoll,
@@ -23,6 +25,7 @@ import {
 } from "@/api";
 import {
   DRAFT_CHAT_ID,
+  answeredEvent,
   apiErrorKey,
   catchUpChatThread,
   chatKeys,
@@ -222,6 +225,44 @@ export function useCloseChatPoll(conversationId: string) {
   const queryClient = useQueryClient();
   return $api.useMutation("post", "/chat/messages/{id}/poll/close", {
     meta: { analyticsAction: "chat_poll_close" },
+    onSuccess: () => catchUpChatThread(queryClient, conversationId),
+  });
+}
+
+// an answer to an event works like a poll vote: shown at once, queued in one scope, and only the last
+// one catches up
+export function useAnswerChatEvent(conversationId: string, messageId: string) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const mutationKey = ["chat", "event-answer", messageId];
+  return useMutation({
+    meta: { analyticsAction: "chat_event_answer" },
+    mutationKey,
+    scope: { id: `chat-event-answer-${messageId}` },
+    mutationFn: (answer: ChatEventAnswer | null) =>
+      answerChatEvent(messageId, answer),
+    onMutate: async (answer) => {
+      await queryClient.cancelQueries({
+        queryKey: chatKeys.messages(conversationId),
+      });
+      updateChatMessage(queryClient, conversationId, messageId, (message) =>
+        message.event
+          ? { ...message, event: answeredEvent(message.event, answer) }
+          : message,
+      );
+    },
+    onError: (error) => toast.error(t(apiErrorKey(error))),
+    onSettled: () =>
+      queryClient.isMutating({ mutationKey }) === 1 &&
+      catchUpChatThread(queryClient, conversationId),
+  });
+}
+
+// the event's creator cancels it; answers are refused from then on
+export function useCancelChatEvent(conversationId: string) {
+  const queryClient = useQueryClient();
+  return $api.useMutation("post", "/chat/messages/{id}/event/cancel", {
+    meta: { analyticsAction: "chat_event_cancel" },
     onSuccess: () => catchUpChatThread(queryClient, conversationId),
   });
 }

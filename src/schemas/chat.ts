@@ -68,3 +68,13 @@ export const pollSchema = z.object({
   multipleChoice: z.boolean(),
   anonymous: z.boolean(),
 });
+
+// the API's event: a title and place of up to 100 characters and a start in the future
+export const eventSchema = z.object({
+  title: z.string().trim().min(1, "app.required").max(100, "chat.pollTooLong"),
+  startsAt: z
+    .date()
+    .nullable()
+    .refine((date) => date !== null && date > new Date(), "chat.eventInPast"),
+  place: z.string().trim().max(100, "chat.pollTooLong"),
+});

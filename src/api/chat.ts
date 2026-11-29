@@ -1,4 +1,8 @@
-import type { ApiChatMessage, SendChatMessageInput } from "@/@types";
+import type {
+  ApiChatMessage,
+  ChatEventAnswer,
+  SendChatMessageInput,
+} from "@/@types";
 import { api } from "./client";
 
 // the rest of chat goes through openapi-react-query hooks (src/hooks/useChat.ts); these run inside
@@ -44,6 +48,19 @@ export async function voteChatPoll(messageId: string, optionIds: number[]) {
   });
 
   return data!;
+}
+
+// the viewer's answer to an event, replacing an earlier one; null takes it back
+export async function answerChatEvent(
+  messageId: string,
+  answer: ChatEventAnswer | null,
+) {
+  const params = { path: { id: messageId } };
+  if (answer) {
+    await api.PUT("/chat/messages/{id}/rsvp", { params, body: { answer } });
+    return;
+  }
+  await api.DELETE("/chat/messages/{id}/rsvp", { params });
 }
 
 // jump mode: the page around a message (it and older ones, then newer ones), newest first; older
