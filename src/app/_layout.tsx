@@ -18,7 +18,7 @@ import { darkTheme } from "@/theme";
 import {
   stackHostNativeProps,
   stackScreenOptions,
-  studentScreenId,
+  screenIdParam,
 } from "@/utils";
 
 // must run before the first render: iOS hides the splash as soon as any RN content appears,
@@ -67,17 +67,17 @@ function RootNavigator(): React.JSX.Element {
         <Stack.Screen name="profile" dangerouslySingular />
         <Stack.Screen name="feed" />
         <Stack.Screen name="post" />
-        <Stack.Screen
-          name="student/[id]"
-          dangerouslySingular={studentScreenId}
-        />
-        <Stack.Screen name="students" />
-        <Stack.Screen name="follows" />
+        <Stack.Screen name="student/[id]" dangerouslySingular={screenIdParam} />
+        <Stack.Screen name="students" dangerouslySingular />
+        <Stack.Screen name="follows" dangerouslySingular={screenIdParam} />
         <Stack.Protected guard={coinsEnabled}>
-          <Stack.Screen name="rewards" />
+          <Stack.Screen name="rewards" dangerouslySingular />
         </Stack.Protected>
-        <Stack.Screen name="course/[id]" />
-        <Stack.Screen name="professor/[id]" />
+        <Stack.Screen name="course/[id]" dangerouslySingular={screenIdParam} />
+        <Stack.Screen
+          name="professor/[id]"
+          dangerouslySingular={screenIdParam}
+        />
       </Stack.Protected>
     </Stack>
   );

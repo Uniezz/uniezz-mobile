@@ -8,7 +8,8 @@ export default function AuthLayout() {
       unstable_nativeProps={stackHostNativeProps}
     >
       <Stack.Screen name="index" />
-      <Stack.Screen name="otp" />
+      {/* a double tap on Continue opens the code screen once */}
+      <Stack.Screen name="otp" dangerouslySingular />
     </Stack>
   );
 }
