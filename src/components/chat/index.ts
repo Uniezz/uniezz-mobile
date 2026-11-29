@@ -14,3 +14,5 @@ export * from "./ChatSearchBar";
 export { LinkPreviewCard } from "./LinkPreviewCard";
 export { SharedCardBubble } from "./SharedCardBubble";
 export { ShareToChatSheet } from "./ShareToChatSheet";
+export { PollCard } from "./PollCard";
+export { PollFormSheet } from "./PollFormSheet";

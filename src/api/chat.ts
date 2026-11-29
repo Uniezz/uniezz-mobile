@@ -36,6 +36,16 @@ export async function sendChatMessage(
   return data!;
 }
 
+// the viewer's whole choice in a poll, replacing an earlier vote; an empty list takes it back
+export async function voteChatPoll(messageId: string, optionIds: number[]) {
+  const { data } = await api.PUT("/chat/messages/{id}/poll/vote", {
+    params: { path: { id: messageId } },
+    body: { optionIds },
+  });
+
+  return data!;
+}
+
 // jump mode: the page around a message (it and older ones, then newer ones), newest first; older
 // (nextCursor) and newer (newerCursor) pages go by cursor alone, as the API refuses aroundId with one
 export async function getChatMessagesAround(

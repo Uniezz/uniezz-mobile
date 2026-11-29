@@ -45,3 +45,26 @@ export const messageSchema = z
     path: ["text"],
     message: "app.required",
   });
+
+// the API's poll: a question of up to 300 characters and 2 to 10 options of up to 100
+export const pollSchema = z.object({
+  question: z
+    .string()
+    .trim()
+    .min(1, "app.required")
+    .max(300, "chat.pollTooLong"),
+  options: z
+    .array(
+      z.object({
+        text: z
+          .string()
+          .trim()
+          .min(1, "app.required")
+          .max(100, "chat.pollTooLong"),
+      }),
+    )
+    .min(2)
+    .max(10),
+  multipleChoice: z.boolean(),
+  anonymous: z.boolean(),
+});

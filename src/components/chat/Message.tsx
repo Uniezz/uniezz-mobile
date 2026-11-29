@@ -23,7 +23,9 @@ import {
   isSameDay,
   shownChatCard,
 } from "@/utils";
+import { useCloseChatPoll } from "@/hooks";
 import { LinkPreviewCard } from "./LinkPreviewCard";
+import { PollCard } from "./PollCard";
 import { SharedCardBubble } from "./SharedCardBubble";
 import { MessagePhotos } from "./MessagePhotos";
 
@@ -81,6 +83,8 @@ export const Message = ({
   const time = chatMessageTime(message.createdAt, locale);
   // shown before the API stored it: dimmed, and no menu yet
   const isPending = isPendingChatMessage(message);
+  const poll = message.deletedAt ? undefined : message.poll;
+  const { mutate: closePoll } = useCloseChatPoll(message.conversationId);
   // in a group, the last of someone else's run (before another sender, a system line or a new day)
   // carries the sender's avatar and name under it
   const isSenderShown =
@@ -105,6 +109,10 @@ export const Message = ({
   // Copy for text; Delete on your own message, Report on someone else's
   const menuActions: MenuAction[] = [
     ...(message.body ? [{ id: "copy", title: t("chat.copy") }] : []),
+    // the creator closes their poll; votes stop from then on
+    ...(poll && isMine && !poll.closed
+      ? [{ id: "closePoll", title: t("chat.closePoll") }]
+      : []),
     isMine
       ? {
           id: "delete",
@@ -119,6 +127,8 @@ export const Message = ({
   ];
   const handleMenuAction = ({ nativeEvent }: NativeActionEvent) => {
     if (nativeEvent.event === "copy") return handleCopy();
+    if (nativeEvent.event === "closePoll")
+      return closePoll({ params: { path: { id: message.id } } });
     if (nativeEvent.event === "delete") return onDelete(message);
     if (nativeEvent.event === "report") return onReport(message);
   };
@@ -156,6 +166,14 @@ export const Message = ({
         onTransitionEnd={handleHighlightEnd}
         style={styles.highlight}
       />
+      {poll ? (
+        <View style={styles.cardContent}>
+          <PollCard message={message} poll={poll} isMine={isMine} />
+          <UIText size="xs" style={styles.time(isMine)}>
+            {time}
+          </UIText>
+        </View>
+      ) : null}
       {card ? (
         <View style={styles.cardContent}>
           <SharedCardBubble card={card} />

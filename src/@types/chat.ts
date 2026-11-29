@@ -5,6 +5,12 @@ export type MessageFormValues = { text: string; photos: PickedImage[] };
 export type CreateGroupFormValues = { groupName: string; members: string[] };
 export type RenameGroupFormValues = { groupName: string };
 export type ChatSearchFormValues = { search: string };
+export type PollFormValues = {
+  question: string;
+  options: { text: string }[];
+  multipleChoice: boolean;
+  anonymous: boolean;
+};
 
 // the /chat API
 export type ApiConversation = components["schemas"]["Conversation"];
@@ -13,6 +19,11 @@ export type ApiLinkPreview = components["schemas"]["LinkPreview"];
 export type ApiSharedCard = components["schemas"]["SharedCard"];
 // a post, course or notes shared into a chat
 export type ChatCardInput = components["schemas"]["CardRequest"];
+// a message that is not text: one of a card, a poll, an event or a location
+export type ChatContentInput = Pick<
+  SendChatMessageInput,
+  "card" | "poll" | "event" | "location"
+>;
 export type ApiChatMember = components["schemas"]["Member"];
 export type ApiChatStudent = components["schemas"]["Student"];
 export type CreateChatGroupInput = components["schemas"]["GroupRequest"];

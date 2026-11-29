@@ -26,6 +26,7 @@ import {
   ChatThread,
   ChatThreadSkeleton,
   MessageComposer,
+  PollFormSheet,
 } from "@/components/chat";
 import { ReportSheet } from "@/components/report";
 import {
@@ -132,6 +133,7 @@ export default function ConversationScreen() {
   );
   const queryClient = useQueryClient();
   const reportRef = useRef<BottomSheetModal>(null);
+  const pollRef = useRef<BottomSheetModal>(null);
   const [reportedMessageId, setReportedMessageId] = useState("");
   const {
     control,
@@ -191,6 +193,7 @@ export default function ConversationScreen() {
     );
   };
   const handleSendPress = handleSubmit(send);
+  const handlePollPress = () => pollRef.current?.present();
 
   // the message menu: Report opens the report sheet; Delete removes your own message for everyone,
   // and it stays as a "Message deleted" line
@@ -439,6 +442,7 @@ export default function ConversationScreen() {
                 isAttachHidden={isDraft}
                 isSendDisabled={!isValid || isCreatingRequest}
                 onSendPress={handleSendPress}
+                onPollPress={handlePollPress}
               />
             )}
           </KeyboardStickyView>
@@ -480,6 +484,7 @@ export default function ConversationScreen() {
           />
         )}
       />
+      <PollFormSheet ref={pollRef} conversationId={id} />
       <ReportSheet
         ref={reportRef}
         targetId={reportedMessageId}

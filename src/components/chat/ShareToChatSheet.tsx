@@ -9,7 +9,7 @@ import { ActivityIndicator } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { ChatCardInput } from "@/@types";
-import { useChatConversations, useSendChatCard } from "@/hooks";
+import { useChatConversations, useSendChatContent } from "@/hooks";
 import { UIBottomSheet, UIButton, UIQueryError, UIText } from "@/ui";
 import { apiErrorKey } from "@/utils";
 import { ConversationRow } from "./ConversationRow";
@@ -34,7 +34,8 @@ export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
     isFetchingNextPage,
     fetchNextPage,
   } = useChatConversations();
-  const { mutateAsync: sendCard, isPending: isSending } = useSendChatCard();
+  const { mutateAsync: sendContent, isPending: isSending } =
+    useSendChatContent();
   const conversations = (
     data?.pages.flatMap((page) => page.items ?? []) ?? []
   ).filter(({ status }) => status !== "pending");
@@ -42,7 +43,7 @@ export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
   const handleOpen = async (conversationId: string) => {
     if (isSending) return;
     try {
-      await sendCard({ conversationId, card });
+      await sendContent({ conversationId, content: { card } });
       toast.success(t("chat.cardSent"));
       dismiss();
     } catch (error) {

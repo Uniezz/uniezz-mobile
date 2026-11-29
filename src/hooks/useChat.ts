@@ -8,7 +8,7 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner-native";
 import type {
-  ChatCardInput,
+  ChatContentInput,
   CreateChatGroupInput,
   PickedImage,
   Profile,
@@ -18,11 +18,13 @@ import {
   ApiRequestError,
   getChatMessagesAround,
   sendChatMessage,
+  voteChatPoll,
   uploadImage,
 } from "@/api";
 import {
   DRAFT_CHAT_ID,
   apiErrorKey,
+  catchUpChatThread,
   chatKeys,
   findCachedConversation,
   forgetChatConversation,
@@ -31,6 +33,8 @@ import {
   pendingChatMessage,
   refetchChatConversation,
   removeChatMessage,
+  updateChatMessage,
+  votedPoll,
 } from "@/utils";
 
 // mutations and useChatStream mark what changed stale, and what is on screen refetches; the stale
@@ -167,20 +171,58 @@ export const useChatMessages = (id: string, isEnabled = true) =>
     },
   );
 
-// shares a post, course or notes into a conversation as a card; the thread and the list catch up on it
-export function useSendChatCard() {
+// sends something other than text: a card for a post, course or notes, a poll, an event or a location.
+// The thread and the list catch up on it rather than taking the response (it would move the cursor)
+export function useSendChatContent() {
   const queryClient = useQueryClient();
   return useMutation({
-    meta: { analyticsAction: "chat_card_send" },
+    meta: { analyticsAction: "chat_content_send" },
     mutationFn: ({
       conversationId,
-      card,
+      content,
     }: {
       conversationId: string;
-      card: ChatCardInput;
-    }) => sendChatMessage(conversationId, { card }, idempotencyKey()),
+      content: ChatContentInput;
+    }) => sendChatMessage(conversationId, content, idempotencyKey()),
     onSuccess: (_message, { conversationId }) =>
       refetchChatConversation(queryClient, conversationId),
+  });
+}
+
+// like a follow: a tap shows the vote at once; taps queue one request each (scope), so the last choice
+// wins, and only the last one catches up, which a waiting tap would otherwise flip back
+export function useVoteChatPoll(conversationId: string, messageId: string) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const mutationKey = ["chat", "poll-vote", messageId];
+  return useMutation({
+    meta: { analyticsAction: "chat_poll_vote" },
+    mutationKey,
+    scope: { id: `chat-poll-vote-${messageId}` },
+    mutationFn: (optionIds: number[]) => voteChatPoll(messageId, optionIds),
+    onMutate: async (optionIds) => {
+      await queryClient.cancelQueries({
+        queryKey: chatKeys.messages(conversationId),
+      });
+      updateChatMessage(queryClient, conversationId, messageId, (message) =>
+        message.poll
+          ? { ...message, poll: votedPoll(message.poll, optionIds) }
+          : message,
+      );
+    },
+    onError: (error) => toast.error(t(apiErrorKey(error))),
+    onSettled: () =>
+      queryClient.isMutating({ mutationKey }) === 1 &&
+      catchUpChatThread(queryClient, conversationId),
+  });
+}
+
+// the poll's creator closes it; votes are refused from then on
+export function useCloseChatPoll(conversationId: string) {
+  const queryClient = useQueryClient();
+  return $api.useMutation("post", "/chat/messages/{id}/poll/close", {
+    meta: { analyticsAction: "chat_poll_close" },
+    onSuccess: () => catchUpChatThread(queryClient, conversationId),
   });
 }
 

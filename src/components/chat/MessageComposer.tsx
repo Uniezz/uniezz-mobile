@@ -1,3 +1,8 @@
+import {
+  type MenuAction,
+  MenuView,
+  type NativeActionEvent,
+} from "@react-native-menu/menu";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { Control, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -20,6 +25,8 @@ type MessageComposerProps = {
   onSendPress: () => void;
   /** a message request's first message is text only */
   isAttachHidden?: boolean;
+  /** the + menu's Poll */
+  onPollPress: () => void;
 };
 
 // the message field under a conversation; picked photos wait in a row above it, full width
@@ -28,6 +35,7 @@ export const MessageComposer = ({
   isSendDisabled,
   onSendPress,
   isAttachHidden,
+  onPollPress,
 }: MessageComposerProps) => {
   const { t } = useTranslation();
 
@@ -58,6 +66,19 @@ export const MessageComposer = ({
         };
         const handleRemovePhoto = (uri: string) =>
           field.onChange(photos.filter((photo) => photo.uri !== uri));
+        // the + menu: photos join the message being typed; a poll is a message of its own
+        const attachActions: MenuAction[] = [
+          {
+            id: "photo",
+            title: t("chat.photo"),
+            attributes: { disabled: isAttachDisabled },
+          },
+          { id: "poll", title: t("chat.poll") },
+        ];
+        const handleAttachAction = ({ nativeEvent }: NativeActionEvent) => {
+          if (nativeEvent.event === "photo") return handleAttachPress();
+          if (nativeEvent.event === "poll") return onPollPress();
+        };
 
         return (
           <View>
@@ -68,20 +89,25 @@ export const MessageComposer = ({
             ) : null}
             <View style={styles.row}>
               {isAttachHidden ? null : (
-                <UIIconButton
-                  size="lg"
-                  disabled={isAttachDisabled}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("app.attach")}
-                  accessibilityState={{ disabled: isAttachDisabled }}
-                  onPress={handleAttachPress}
+                <MenuView
+                  actions={attachActions}
+                  onPressAction={handleAttachAction}
                 >
-                  <Icon
-                    name="plus"
-                    size={20}
-                    uniProps={(theme) => ({ color: theme.colors.white80 })}
-                  />
-                </UIIconButton>
+                  {/* the menu takes the tap; the button only draws it */}
+                  <View pointerEvents="none">
+                    <UIIconButton
+                      size="lg"
+                      accessibilityRole="button"
+                      accessibilityLabel={t("app.attach")}
+                    >
+                      <Icon
+                        name="plus"
+                        size={20}
+                        uniProps={(theme) => ({ color: theme.colors.white80 })}
+                      />
+                    </UIIconButton>
+                  </View>
+                </MenuView>
               )}
               <UIGlass
                 // half the 44pt height: a pill on one line, a rounded box (not an oval) once it grows

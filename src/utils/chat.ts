@@ -126,6 +126,15 @@ export const chatMessageTime = (createdAt: string, locale: string) =>
 // a message as one line of text: its body, or what stands in for it. A system message names who did
 // what from its payload (backend chat/system_message.go); `names` resolves the ids it carries, e.g.
 // from the group's members, and an id it lacks reads as "someone"
+// a new poll starts with two empty options; the API takes up to ten
+export const POLL_DEFAULT_VALUES = {
+  question: "",
+  options: [{ text: "" }, { text: "" }],
+  multipleChoice: false,
+  anonymous: false,
+};
+export const MAX_POLL_OPTIONS = 10;
+
 // the shared items a chat shows as cards; an unknown type, added later, shows as the message body
 export const CHAT_CARD_TYPES = ["post", "course", "notes"];
 
@@ -145,6 +154,8 @@ export const chatMessageText = (
   if (message.deletedAt) return t("chat.deletedMessage");
   const card = shownChatCard(message);
   if (card) return card.title ?? t("chat.cardUnavailable");
+  if (message.poll)
+    return t("chat.pollPreview", { question: message.poll.question });
   if (message.kind !== "system") {
     return message.body || (message.attachments?.length ? t("chat.photo") : "");
   }
@@ -214,6 +225,56 @@ type MessagePages = InfiniteData<{
   items: ApiChatMessage[] | null;
   nextCursor: string | null;
 }>;
+
+// changes one cached message in place, in the thread and in the pages around a search match, e.g. an
+// optimistic vote. Its changeSeq stays, so the catch-up cursor does not move past others' messages
+export const updateChatMessage = (
+  queryClient: QueryClient,
+  conversationId: string,
+  messageId: string,
+  update: (message: ApiChatMessage) => ApiChatMessage,
+) =>
+  [
+    chatKeys.messages(conversationId),
+    ["chat", "around", conversationId],
+  ].forEach((queryKey) =>
+    queryClient.setQueriesData<MessagePages>({ queryKey }, (data) =>
+      data
+        ? {
+            ...data,
+            pages: data.pages.map((page) => ({
+              ...page,
+              items:
+                page.items?.map((message) =>
+                  message.id === messageId ? update(message) : message,
+                ) ?? null,
+            })),
+          }
+        : data,
+    ),
+  );
+
+type ApiPoll = NonNullable<ApiChatMessage["poll"]>;
+
+// the poll as it reads once the viewer's choice becomes optionIds, before the API answers; an empty
+// choice takes the vote back
+export const votedPoll = (poll: ApiPoll, optionIds: number[]): ApiPoll => {
+  const before = new Set(poll.myVote ?? []);
+  const after = new Set(optionIds);
+  return {
+    ...poll,
+    myVote: optionIds,
+    totalVoters:
+      poll.totalVoters + (after.size > 0 ? 1 : 0) - (before.size > 0 ? 1 : 0),
+    options: (poll.options ?? []).map((option) => ({
+      ...option,
+      votes:
+        option.votes +
+        (after.has(option.id) ? 1 : 0) -
+        (before.has(option.id) ? 1 : 0),
+    })),
+  };
+};
 
 // whether the cached pages around one search match hold another, so the thread keeps them
 export const isInChatAround = (
