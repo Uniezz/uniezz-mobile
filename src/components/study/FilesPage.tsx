@@ -18,7 +18,6 @@ type FilesPageProps = {
   /** the submitted search */
   query: string;
   universityId?: string;
-  semester?: number;
   headerHeight: number;
   onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 };
@@ -26,7 +25,6 @@ type FilesPageProps = {
 export function FilesPage({
   query,
   universityId,
-  semester,
   headerHeight,
   onScroll,
 }: FilesPageProps) {
@@ -42,7 +40,6 @@ export function FilesPage({
   } = useStudyFiles({
     q: query || undefined,
     universityId,
-    semester,
     mine: true,
   });
   const { mutateAsync: deleteFile } = useDeleteStudyFile();

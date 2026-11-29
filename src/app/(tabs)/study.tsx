@@ -43,7 +43,6 @@ export default function StudyScreen() {
   // the selected page; the chips and a swipe both change it
   const [tabIndex, setTabIndex] = useState(0);
   const [universityId, setUniversityId] = useState<string>();
-  const [semester, setSemester] = useState<number>();
   const searchPlaceholder =
     [
       t("app.searchCourses"),
@@ -81,8 +80,6 @@ export default function StudyScreen() {
   const handleTabPress = (index: number) => pagerRef.current?.setPage(index);
   const handleUniversityChange = (value: string | undefined) =>
     setUniversityId(value);
-  const handleSemesterChange = (value: number | undefined) =>
-    setSemester(value);
   // the search field only exists while the keyboard is up; blurring it closes it, the query stays
   const handleSearchPress = () => setIsSearching(true);
   const handleSearchClose = () => setIsSearching(false);
@@ -116,10 +113,7 @@ export default function StudyScreen() {
       </UIIconButton>
       <StudyFilters
         universityId={universityId}
-        semester={semester}
-        showSemester={tabIndex !== 1}
         onUniversityChange={handleUniversityChange}
-        onSemesterChange={handleSemesterChange}
       />
       <UIIconButton
         accessibilityRole="button"
@@ -158,7 +152,6 @@ export default function StudyScreen() {
           <CoursesPage
             query={query}
             universityId={universityId}
-            semester={semester}
             headerHeight={headerHeight}
             onScroll={handleCoursesScroll}
           />
@@ -175,7 +168,6 @@ export default function StudyScreen() {
           <FilesPage
             query={query}
             universityId={universityId}
-            semester={semester}
             headerHeight={headerHeight}
             onScroll={handleFilesScroll}
           />

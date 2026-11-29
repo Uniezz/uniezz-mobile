@@ -218,10 +218,7 @@ export default function CourseScreen() {
             <View style={styles.page}>
               <UIGlass radius={16} style={styles.card}>
                 <View style={styles.meta}>
-                  <UIText weight="semibold">{course.subject}</UIText>
-                  <UIText size="sm" color="secondary">
-                    {`${course.faculty} · ${t("study.semesterShort", { semester: course.semester })}`}
-                  </UIText>
+                  <UIText weight="semibold">{course.faculty}</UIText>
                 </View>
                 {course.description ? (
                   <UIText color="soft" style={styles.description}>

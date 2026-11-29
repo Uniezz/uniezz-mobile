@@ -26,7 +26,7 @@ export type AddCourseFileInput =
   components["schemas"]["AddCourseFileInputBody"];
 export type CourseFormValues = Omit<
   CreateCourseInput,
-  "universityId" | "description"
+  "description" | "confirmNew"
 > & {
   description: string;
   /** create only: uploaded and attached once the course exists */

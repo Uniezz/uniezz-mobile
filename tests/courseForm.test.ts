@@ -9,7 +9,7 @@ const profile = {
     {
       id: "a",
       programme: "Informatyka",
-      faculty: "Wydział MFI",
+      faculty: "Wydział Chemii",
       isPrimary: false,
     },
     {
@@ -21,27 +21,23 @@ const profile = {
   ],
 } as never;
 
-test("a new course starts in the primary programme with difficulty 3", () => {
-  const values = toCourseValues(profile);
-  assert.equal(values.faculty, "Wydział MFI");
+const faculties = [
+  { id: "chem", name: "Wydział Chemii" },
+  { id: "mfi", name: " wydział mfi " },
+] as never;
+
+test("a new course starts in the primary programme's faculty with difficulty 3", () => {
+  const values = toCourseValues(profile, undefined, faculties);
+  assert.equal(values.facultyId, "mfi");
   assert.equal(values.difficulty, 3);
-  assert.equal(values.semester, 1);
 });
 
-test("materials need the student's university and primary programme", () => {
-  const course = {
-    universityId: "umcs",
-    subject: " matematyka ",
-    faculty: "wydział mfi",
-  };
-  assert.equal(canUploadCourseMaterial(profile, course), true);
-  assert.equal(
-    canUploadCourseMaterial(profile, { ...course, subject: "Informatyka" }),
-    false,
-  );
-  assert.equal(
-    canUploadCourseMaterial(profile, { ...course, universityId: "kul" }),
-    false,
-  );
-  assert.equal(canUploadCourseMaterial(undefined, course), false);
+test("a new course has no faculty when the programme's is not listed", () => {
+  assert.equal(toCourseValues(profile, undefined, []).facultyId, "");
+});
+
+test("materials need a course of the student's university", () => {
+  assert.equal(canUploadCourseMaterial(profile, "umcs"), true);
+  assert.equal(canUploadCourseMaterial(profile, "kul"), false);
+  assert.equal(canUploadCourseMaterial(undefined, "umcs"), false);
 });

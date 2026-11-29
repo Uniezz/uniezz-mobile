@@ -139,7 +139,7 @@ export interface paths {
     get: operations["getUniversity"];
     /**
      * Replace a supported university's name, login method, domains and faculties
-     * @description Every field is replaced, so send the full lists of domains and faculties. Students who already signed up keep their accounts. Admins only.
+     * @description Every field is replaced, so send the full lists of domains and faculties. A faculty sent with its id keeps the id; one left out is removed, which fails with 409 faculty_in_use while courses refer to it. Admins only.
      */
     put: operations["replaceUniversity"];
     post?: never;
@@ -1669,7 +1669,10 @@ export interface paths {
     /** List the logged-in student's study programmes */
     get: operations["listMyProgrammes"];
     put?: never;
-    /** Add a study programme */
+    /**
+     * Add a study programme
+     * @description The programme must be one of the student's university in listProgrammes; any other id is invalid input.
+     */
     post: operations["createMyProgramme"];
     delete?: never;
     options?: never;
@@ -1687,7 +1690,7 @@ export interface paths {
     get?: never;
     /**
      * Replace a study programme
-     * @description Overwrites every field; omitted optional fields become null.
+     * @description Overwrites every field; omitted optional fields become null. The programme must be one of the student's university in listProgrammes.
      */
     put: operations["replaceMyProgramme"];
     post?: never;
@@ -2017,9 +2020,29 @@ export interface paths {
     put?: never;
     /**
      * Create a course
-     * @description Adds a course to the catalogue of a university. A student may create, upload and comment up to 30 times an hour in total.
+     * @description Adds a course to the catalogue of a faculty; an unknown faculty is invalid input. A name the faculty already has, ignoring case and accents, is 409 course_exists; a similar name is 409 similar_courses unless confirmNew is true. A student may create, upload and comment up to 30 times an hour in total.
      */
     post: operations["createCourse"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/study/courses/similar": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List courses of a faculty whose names are similar to a given name
+     * @description Up to 5 courses, most similar first, ignoring case, accents and small typos. Not paginated by design: it suggests existing courses before a student creates a new one.
+     */
+    get: operations["listSimilarCourses"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -2270,6 +2293,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/study/programmes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the study programmes of a university
+     * @description Programmes (kierunki) that the university runs or is closing, as listed in POL-on, ordered by name. The list is refreshed monthly; a programme POL-on no longer lists drops out.
+     */
+    get: operations["listProgrammes"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2405,6 +2448,29 @@ export interface components {
       itemId: string;
       /** @enum {string} */
       itemType: "post" | "course" | "notes";
+    };
+    CatalogueProgramme: {
+      /**
+       * @description Name of the faculty; null when facultyId is null
+       * @example Wydział Matematyki, Fizyki i Informatyki
+       */
+      faculty: string | null;
+      /**
+       * Format: uuid
+       * @description One of the faculties listed by getUniversities; null when POL-on names none of them
+       */
+      facultyId: string | null;
+      /** Format: uuid */
+      id: string;
+      /**
+       * @description First-cycle (licencjat, inżynier), second-cycle (magister) or long-cycle (jednolite magisterskie) studies
+       * @enum {string}
+       */
+      level: "first_cycle" | "second_cycle" | "long_cycle";
+      /** @example Informatyka */
+      name: string;
+      /** @example umcs */
+      universityId: string;
     };
     Challenge: {
       /** @description What counts. More values may be added. */
@@ -2564,8 +2630,16 @@ export interface components {
        * @example 4
        */
       difficulty: number;
-      /** @example Faculty of Mathematics, Physics and Computer Science */
+      /**
+       * @description Name of the faculty
+       * @example Wydział Matematyki, Fizyki i Informatyki
+       */
       faculty: string;
+      /**
+       * Format: uuid
+       * @description One of the faculties listed by getUniversities
+       */
+      facultyId: string;
       /** Format: uuid */
       id: string;
       /** @description True when the signed-in student created the course and may edit it */
@@ -2589,13 +2663,6 @@ export interface components {
        * @example 17
        */
       ratingCount: number;
-      /**
-       * Format: int64
-       * @example 1
-       */
-      semester: number;
-      /** @example Computer Science */
-      subject: string;
       /** @example umcs */
       universityId: string;
     };
@@ -2723,6 +2790,8 @@ export interface components {
       replyToCommentId: string | null;
     };
     CreateCourseInputBody: {
+      /** @description Create the course even when the faculty has courses with similar names, as listed by listSimilarCourses */
+      confirmNew?: boolean;
       /** @description Up to 5000 characters after HTML is stripped */
       description: string;
       /**
@@ -2730,25 +2799,16 @@ export interface components {
        * @example 4
        */
       difficulty: number;
-      /** @description 3 to 150 characters after HTML is stripped */
-      faculty: string;
+      /**
+       * Format: uuid
+       * @description One of the faculties listed by getUniversities; the course belongs to its university
+       */
+      facultyId: string;
       /**
        * @description 3 to 150 characters after HTML is stripped
        * @example Calculus I
        */
       name: string;
-      /**
-       * Format: int64
-       * @example 1
-       */
-      semester: number;
-      /**
-       * @description 3 to 150 characters after HTML is stripped
-       * @example Computer Science
-       */
-      subject: string;
-      /** @example umcs */
-      universityId: string;
     };
     CreatePostInputBody: {
       /** @description 10–5000 characters after HTML is stripped */
@@ -3002,6 +3062,11 @@ export interface components {
        * @example pl. Marii Curie-Skłodowskiej 2
        */
       address: string;
+      /**
+       * Format: uuid
+       * @description Stable identifier of the faculty; courses refer to it
+       */
+      id: string;
       /** @description Geographic location of the faculty building */
       location: components["schemas"]["GeoPoint"];
       /**
@@ -3016,6 +3081,11 @@ export interface components {
        * @example pl. Marii Curie-Skłodowskiej 2
        */
       address: string;
+      /**
+       * Format: uuid
+       * @description On replace, an existing faculty of this university to keep and update; omit to add a new faculty
+       */
+      id?: string;
       /**
        * Format: double
        * @description Latitude in decimal degrees (WGS 84)
@@ -3268,10 +3338,18 @@ export interface components {
     ListProgrammesOutputBody: {
       programmes: components["schemas"]["Programme"][] | null;
     };
+    ListProgrammesOutputBody1: {
+      items: components["schemas"]["CatalogueProgramme"][] | null;
+      /** @description Null on the last page */
+      nextCursor: string | null;
+    };
     ListQueueOutputBody: {
       items: components["schemas"]["QueuedReport"][] | null;
       /** @description Pass as cursor to get the next page; null on the last page */
       nextCursor: string | null;
+    };
+    ListSimilarCoursesOutputBody: {
+      items: components["schemas"]["Course"][] | null;
     };
     ListUnreviewedImagesOutputBody: {
       items: components["schemas"]["Image"][] | null;
@@ -3789,8 +3867,11 @@ export interface components {
       universityId: string;
     };
     Programme: {
-      /** @example Wydział Matematyki, Fizyki i Informatyki */
-      faculty: string;
+      /**
+       * @description Null when the faculty is unknown
+       * @example Wydział Matematyki, Fizyki i Informatyki
+       */
+      faculty: string | null;
       /** Format: uuid */
       id: string;
       isPrimary: boolean;
@@ -3806,6 +3887,11 @@ export interface components {
       modeOfStudies: "full_time" | "part_time" | null;
       /** @example Informatyka */
       programme: string;
+      /**
+       * Format: uuid
+       * @description The programme from listProgrammes; null for a programme imported from USOS that the catalogue does not have, or typed before the catalogue existed
+       */
+      programmeId: string | null;
       /** @enum {string} */
       status: "active" | "graduated" | "suspended" | "cancelled";
       /**
@@ -3815,19 +3901,15 @@ export interface components {
       yearOfStudy: number | null;
     };
     ProgrammeRequest: {
-      faculty: string;
       /** @description Making a programme primary clears the flag on the others. A student with programmes always has one primary: when none is marked, the oldest becomes primary */
       isPrimary?: boolean;
       /** @enum {string} */
-      level?:
-        | "first_cycle"
-        | "second_cycle"
-        | "long_cycle"
-        | "third_cycle"
-        | "phd_school";
-      /** @enum {string} */
       modeOfStudies?: "full_time" | "part_time";
-      programme: string;
+      /**
+       * Format: uuid
+       * @description A programme of the student's university from listProgrammes; its name, faculty and level are copied
+       */
+      programmeId: string;
       /**
        * @default active
        * @enum {string}
@@ -4087,7 +4169,7 @@ export interface components {
       itemId: string;
       /** @description More types may be added; show an unknown one as the message body */
       itemType: string;
-      /** @description The post author, the course subject or the course of the notes; null when not available */
+      /** @description The post author, the faculty of the course or the course of the notes; null when not available */
       subtitle: string | null;
       /** @description Null when the card is not available */
       title: string | null;
@@ -12708,13 +12790,9 @@ export interface operations {
         /** @description Maximum number of items in the page */
         limit?: number;
         universityId?: string;
-        /** @description Exact faculty name */
-        faculty?: string;
-        /** @description Exact subject name */
-        subject?: string;
-        /** @description 0 or omitted for every semester */
-        semester?: number;
-        /** @description Up to 5 words of at least 3 characters, matched against the course name and subject */
+        /** @description Only courses of this faculty; omitted for every faculty */
+        facultyId?: string;
+        /** @description Up to 5 words of at least 3 characters, matched against the course name */
         q?: string;
       };
       header?: never;
@@ -12810,6 +12888,15 @@ export interface operations {
           "application/json": components["schemas"]["ErrorBody"];
         };
       };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
       /** @description Unprocessable Entity */
       422: {
         headers: {
@@ -12821,6 +12908,66 @@ export interface operations {
       };
       /** @description Too Many Requests */
       429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  listSimilarCourses: {
+    parameters: {
+      query: {
+        facultyId: string;
+        /** @description The name a student is typing, 3 to 150 characters after HTML is stripped */
+        name: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListSimilarCoursesOutputBody"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
         headers: {
           [name: string]: unknown;
         };
@@ -13397,15 +13544,11 @@ export interface operations {
         cursor?: string;
         /** @description Maximum number of items in the page */
         limit?: number;
-        /** @description Up to 5 words of at least 3 characters, matched against the file title and the course subject */
+        /** @description Up to 5 words of at least 3 characters, matched against the file title and the course name */
         q?: string;
         universityId?: string;
-        /** @description Exact faculty name of the course */
-        faculty?: string;
-        /** @description Exact subject name of the course */
-        subject?: string;
-        /** @description 0 or omitted for every semester */
-        semester?: number;
+        /** @description Only files of courses of this faculty; omitted for every faculty */
+        facultyId?: string;
         /** @description Only files uploaded by the signed-in student */
         mine?: boolean;
       };
@@ -13932,6 +14075,72 @@ export interface operations {
       };
       /** @description Not Found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  listProgrammes: {
+    parameters: {
+      query: {
+        /** @description nextCursor from the previous page; omit for the first page */
+        cursor?: string;
+        /** @description Maximum number of items in the page */
+        limit?: number;
+        universityId: string;
+        /** @description Only programmes of this faculty; omitted for every faculty */
+        facultyId?: string;
+        /** @description Up to 5 words of at least 3 characters, matched against the programme name */
+        q?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListProgrammesOutputBody1"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
         headers: {
           [name: string]: unknown;
         };

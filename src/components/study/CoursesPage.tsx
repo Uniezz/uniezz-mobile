@@ -4,14 +4,13 @@ import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import { toast } from "sonner-native";
 import type { Course } from "@/@types";
 import { useCourses, useRateCourse, useUniversities } from "@/hooks";
-import { apiErrorKey } from "@/utils";
+import { apiErrorKey, toSearchQuery } from "@/utils";
 import { StudyList } from "./StudyList";
 import { StudyRow } from "./StudyRow";
 
 type CoursesPageProps = {
   query: string;
   universityId?: string;
-  semester?: number;
   headerHeight: number;
   onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 };
@@ -19,7 +18,6 @@ type CoursesPageProps = {
 export function CoursesPage({
   query,
   universityId,
-  semester,
   headerHeight,
   onScroll,
 }: CoursesPageProps) {
@@ -40,8 +38,7 @@ export function CoursesPage({
     refetch,
   } = useCourses({
     universityId,
-    semester,
-    subject: query || undefined,
+    q: toSearchQuery(query),
   });
   const courses = data?.pages.flatMap((page) => page.items ?? []) ?? [];
 
@@ -63,7 +60,7 @@ export function CoursesPage({
     return (
       <StudyRow
         title={course.name}
-        subtitle={`${course.subject} · ${t("study.semesterShort", { semester: course.semester })}`}
+        subtitle={course.faculty}
         university={
           universities.find(({ id }) => id === course.universityId)?.name ??
           course.universityId

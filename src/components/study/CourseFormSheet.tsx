@@ -7,7 +7,7 @@ import { getDocumentAsync } from "expo-document-picker";
 import { router } from "expo-router";
 import { usePostHog } from "posthog-react-native";
 import type { Ref } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Alert, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -20,6 +20,7 @@ import {
   useUploadImages,
   useMyProfile,
   useAddCourseFile,
+  useFindSimilarCourses,
   useUniversities,
 } from "@/hooks";
 import { courseSchema } from "@/schemas";
@@ -37,7 +38,6 @@ import {
 import {
   canUploadCourseMaterial,
   FILE_TYPES,
-  SEMESTERS,
   toCourseValues,
   captureAction,
   apiErrorKey,
@@ -54,14 +54,19 @@ type CourseFormSheetProps = {
   course?: Course;
 };
 
-// creates or edits a course, as the web course form: materials, university, programme, subject and semester only when creating
+// creates or edits a course, as the web course form: materials, university and faculty only when creating
 export const CourseFormSheet = ({ ref, course }: CourseFormSheetProps) => {
   const { t } = useTranslation();
   const posthog = usePostHog();
   const { dismiss } = useBottomSheetModal();
   const { data: profile } = useMyProfile();
   const { data: universities = [] } = useUniversities();
+  const universityId = profile?.universityId ?? "";
+  const university = universities.find(({ id }) => id === universityId);
+  const universityName = university?.name ?? universityId;
+  const faculties = university?.faculties ?? [];
   const { mutateAsync: create, isPending: isCreating } = useCreateCourse();
+  const findSimilarCourses = useFindSimilarCourses();
   const { mutateAsync: update, isPending: isUpdating } = useUpdateCourse();
   const { mutateAsync: upload, isPending: isUploading } =
     useUploadImages("exam");
@@ -74,17 +79,29 @@ export const CourseFormSheet = ({ ref, course }: CourseFormSheetProps) => {
     control,
     handleSubmit,
     reset,
-    setValue,
     formState: { isDirty },
   } = useForm<CourseFormValues>({
     resolver: zodResolver(courseSchema),
-    values: toCourseValues(profile, course),
+    values: toCourseValues(profile, course, faculties),
   });
-  const faculty = useWatch({ control, name: "faculty" });
-  const programmes = profile?.programmes ?? [];
-  const universityId = profile?.universityId ?? "";
-  const universityName =
-    universities.find(({ id }) => id === universityId)?.name ?? universityId;
+
+  // the faculty's courses named like the new one come first; the student creates theirs only on purpose
+  const confirmNewCourse = (similar: Course[]) =>
+    new Promise<boolean>((resolve) =>
+      Alert.alert(
+        t("study.similarCoursesTitle"),
+        similar.map(({ name }) => name).join("\n"),
+        [
+          {
+            text: t("postComposer.cancel"),
+            style: "cancel",
+            onPress: () => resolve(false),
+          },
+          { text: t("study.createAnyway"), onPress: () => resolve(true) },
+        ],
+        { cancelable: true, onDismiss: () => resolve(false) },
+      ),
+    );
 
   const onSubmit = handleSubmit(
     async ({ materials, materialType, ...values }) => {
@@ -106,18 +123,27 @@ export const CourseFormSheet = ({ ref, course }: CourseFormSheetProps) => {
         }
         if (
           materials.length > 0 &&
-          !canUploadCourseMaterial(profile, { ...values, universityId })
+          !canUploadCourseMaterial(profile, universityId)
         ) {
           toast.error(t("study.uploadEligibility"));
           return;
         }
+        // asked before the materials upload, so a cancelled course uploads nothing
+        const { items: similar } = await findSimilarCourses(
+          values.facultyId,
+          values.name,
+        );
+        if (similar?.length && !(await confirmNewCourse(similar))) return;
         if (materials.length > 0)
           progressId = toast.loading(t("study.uploadingMaterials"));
         const mediaIds = await upload(materials);
         progressId = toast.loading(t("study.creatingCourse"), {
           id: progressId,
         });
-        const created = await create({ ...values, universityId });
+        const created = await create({
+          ...values,
+          confirmNew: Boolean(similar?.length),
+        });
         try {
           await Promise.all(
             materials.map(({ name }, index) =>
@@ -342,69 +368,30 @@ export const CourseFormSheet = ({ ref, course }: CourseFormSheetProps) => {
               <UIText style={styles.fileName}>{universityName}</UIText>
             </View>
           </View>
-          {programmes.length > 1 ? (
-            <UIFilterRow label={t("app.studyProgrammes")}>
-              {programmes.map((programme) => (
-                <UIChip
-                  key={programme.id}
-                  label={programme.programme}
-                  selected={faculty === programme.faculty}
-                  onPress={() =>
-                    setValue("faculty", programme.faculty, {
-                      shouldDirty: true,
-                    })
-                  }
-                />
-              ))}
-            </UIFilterRow>
-          ) : null}
           <Controller
             control={control}
-            name="faculty"
+            name="facultyId"
             render={({ field, fieldState }) => (
-              <UIInput
-                isInSheet
-                captionText={t("study.faculty")}
-                value={field.value}
-                editable={false}
-                errorText={
-                  fieldState.error?.message && t(fieldState.error.message)
-                }
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name="subject"
-            render={({ field, fieldState }) => (
-              <UIInput
-                isInSheet
-                captionText={t("app.programme")}
-                placeholder={t("study.subjectPlaceholder")}
-                value={field.value}
-                onChangeText={field.onChange}
-                onBlur={field.onBlur}
-                errorText={
-                  fieldState.error?.message && t(fieldState.error.message)
-                }
-                maxLength={150}
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name="semester"
-            render={({ field }) => (
-              <UIFilterRow label={t("study.semester")}>
-                {SEMESTERS.map((semester) => (
-                  <UIChip
-                    key={semester}
-                    label={String(semester)}
-                    selected={field.value === semester}
-                    onPress={() => field.onChange(semester)}
-                  />
-                ))}
-              </UIFilterRow>
+              <View style={styles.group}>
+                <UIFilterRow label={t("study.faculty")}>
+                  {faculties.map(({ id, name }) => {
+                    const handleFacultyPress = () => field.onChange(id);
+                    return (
+                      <UIChip
+                        key={id}
+                        label={name}
+                        selected={field.value === id}
+                        onPress={handleFacultyPress}
+                      />
+                    );
+                  })}
+                </UIFilterRow>
+                {fieldState.error?.message ? (
+                  <UIText size="sm" color="error">
+                    {t(fieldState.error.message)}
+                  </UIText>
+                ) : null}
+              </View>
             )}
           />
         </>

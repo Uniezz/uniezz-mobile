@@ -15,6 +15,15 @@ export async function getCourses(filters: CourseFilters, cursor?: string) {
   return data!;
 }
 
+// up to 5 courses of a faculty with names like the given one, most similar first
+export async function getSimilarCourses(facultyId: string, name: string) {
+  const { data } = await api.GET("/study/courses/similar", {
+    params: { query: { facultyId, name } },
+  });
+
+  return data!;
+}
+
 export async function getCourse(id: string) {
   const { data } = await api.GET("/study/courses/{id}", {
     params: { path: { id } },

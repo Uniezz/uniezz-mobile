@@ -4,6 +4,7 @@ import type {
   Course,
   CourseFileType,
   CourseFormValues,
+  Faculty,
   MaterialTab,
 } from "@/@types";
 
@@ -25,42 +26,45 @@ export const STUDY_CREATE_ERRORS: Record<number, string> = {
   429: "study.rateLimit",
 };
 
-export const SEMESTERS = Array.from({ length: 12 }, (_, index) => index + 1);
+// a course name the faculty already has; a similar one only when another student created it after
+// the form's check
+export const COURSE_CREATE_CODES: Record<string, string> = {
+  course_exists: "study.courseExists",
+  similar_courses: "study.similarCourses",
+};
 
 export const primaryProgramme = (profile?: Profile): Programme | undefined =>
   profile?.programmes?.find(({ isPrimary }) => isPrimary) ??
   profile?.programmes?.[0];
 
-// a new course starts in the student's primary programme, as on the web; an edited one from itself
-export const toCourseValues = (
-  profile?: Profile,
-  course?: Course,
-): CourseFormValues => ({
-  name: course?.name ?? "",
-  description: course?.description ?? "",
-  difficulty: course?.difficulty ?? 3,
-  faculty: course?.faculty ?? primaryProgramme(profile)?.faculty ?? "",
-  // the course belongs to a programme; uploads need it to match the primary one
-  subject: course?.subject ?? primaryProgramme(profile)?.programme ?? "",
-  semester: course?.semester ?? 1,
-  materials: [],
-  materialType: "exam",
-});
-
 const sameText = (a: string, b: string) =>
   a.trim().toLocaleLowerCase("pl") === b.trim().toLocaleLowerCase("pl");
 
-// the API accepts materials only for the student's university and primary programme
+// a new course starts in the faculty of the student's primary programme, matched by name among the
+// university's faculties; an edited one keeps its own
+export const toCourseValues = (
+  profile?: Profile,
+  course?: Course,
+  faculties: Faculty[] = [],
+): CourseFormValues => {
+  const programmeFaculty = primaryProgramme(profile)?.faculty;
+  return {
+    name: course?.name ?? "",
+    description: course?.description ?? "",
+    difficulty: course?.difficulty ?? 3,
+    facultyId:
+      course?.facultyId ??
+      (programmeFaculty
+        ? faculties.find(({ name }) => sameText(name, programmeFaculty))?.id
+        : undefined) ??
+      "",
+    materials: [],
+    materialType: "exam",
+  };
+};
+
+// materials can be added only to courses of the student's own university
 export const canUploadCourseMaterial = (
   profile: Profile | undefined,
-  course: Pick<Course, "universityId" | "subject" | "faculty">,
-) => {
-  const programme = profile?.programmes?.find(({ isPrimary }) => isPrimary);
-  return (
-    !!profile &&
-    !!programme &&
-    profile.universityId === course.universityId &&
-    sameText(programme.programme, course.subject) &&
-    sameText(programme.faculty, course.faculty)
-  );
-};
+  universityId: string,
+) => !!profile && profile.universityId === universityId;

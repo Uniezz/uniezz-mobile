@@ -15,7 +15,7 @@ import { FAQ_PROPOSAL_ERRORS } from "./faq";
 import { OTP_REQUEST_ERRORS, OTP_VERIFY_ERRORS } from "./otp";
 import { REDEEM_INVITE_CODES } from "./invites";
 import { REPORT_ERRORS } from "./report";
-import { STUDY_CREATE_ERRORS } from "./study";
+import { COURSE_CREATE_CODES, STUDY_CREATE_ERRORS } from "./study";
 
 type EndpointErrors = {
   statuses: Record<number, string>;
@@ -49,7 +49,10 @@ export const ENDPOINT_ERRORS: Partial<Record<string, EndpointErrors>> = {
     statuses: CONNECTION_PREFERENCES_ERRORS,
     codes: CONNECTION_PREFERENCES_CODES,
   },
-  "/study/courses": { statuses: STUDY_CREATE_ERRORS },
+  "/study/courses": {
+    statuses: STUDY_CREATE_ERRORS,
+    codes: COURSE_CREATE_CODES,
+  },
   "/study/courses/{id}/comments": { statuses: STUDY_CREATE_ERRORS },
   "/study/courses/{id}/files": { statuses: STUDY_CREATE_ERRORS },
   "/faq/proposals": {

@@ -6,21 +6,8 @@ export const courseSchema = z.object({
     .trim()
     .min(3, "study.lengthError")
     .max(150, "study.lengthError"),
-  subject: z
-    .string()
-    .trim()
-    .min(3, "study.lengthError")
-    .max(150, "study.lengthError"),
-  faculty: z
-    .string()
-    .trim()
-    .min(3, "study.lengthError")
-    .max(150, "study.lengthError"),
-  semester: z
-    .number()
-    .int()
-    .min(1, "study.semesterError")
-    .max(12, "study.semesterError"),
+  // one of the faculties of the student's university, from getUniversities
+  facultyId: z.string().min(1, "app.required"),
   difficulty: z.number().int().min(1, "study.difficultyError").max(5),
   description: z
     .string()

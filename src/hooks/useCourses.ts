@@ -12,6 +12,7 @@ import {
   deleteCourse,
   getCourse,
   getCourses,
+  getSimilarCourses,
   rateCourse,
   updateCourse,
 } from "@/api";
@@ -41,13 +42,29 @@ export function useCourse(id: string) {
   });
 }
 
+// asked before a course is created: the faculty's courses with names like the new one
+export function useFindSimilarCourses() {
+  const queryClient = useQueryClient();
+  return (facultyId: string, name: string) =>
+    queryClient.fetchQuery({
+      staleTime: 60_000,
+      gcTime: 10 * 60_000,
+      queryKey: ["study", "similar", facultyId, name],
+      queryFn: () => getSimilarCourses(facultyId, name),
+    });
+}
+
 export function useCreateCourse() {
   const queryClient = useQueryClient();
   return useMutation({
     meta: { analyticsAction: "course_create" },
     mutationFn: createCourse,
+    // the new course is now one of the similar ones for the next check
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["study", "courses"] }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["study", "courses"] }),
+        queryClient.invalidateQueries({ queryKey: ["study", "similar"] }),
+      ]),
   });
 }
 
