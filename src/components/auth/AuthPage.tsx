@@ -17,6 +17,8 @@ type AuthPageProps = {
   labelText?: string;
   /** headline under the top bar and content filling the page, which then handles the keyboard itself (e.g. onboarding) */
   isTopAligned?: boolean;
+  /** lift the content above the keyboard, for a page with its own input (e.g. the email code) */
+  avoidsKeyboard?: boolean;
 };
 
 export const AuthPage = ({
@@ -25,6 +27,7 @@ export const AuthPage = ({
   bottomText,
   labelText,
   isTopAligned,
+  avoidsKeyboard,
 }: AuthPageProps) => {
   return (
     <UIPage style={styles.page}>
@@ -34,7 +37,7 @@ export const AuthPage = ({
       </View>
       <KeyboardAvoidingView
         behavior="padding"
-        enabled={!isTopAligned}
+        enabled={avoidsKeyboard}
         style={styles.body}
       >
         <View style={isTopAligned ? styles.top : styles.grow} />

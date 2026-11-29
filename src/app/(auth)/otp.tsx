@@ -34,7 +34,7 @@ export default function OtpScreen() {
   } = useOtpScreen();
 
   return (
-    <AuthPage topText={topText} bottomText={bottomText}>
+    <AuthPage topText={topText} bottomText={bottomText} avoidsKeyboard>
       {isEmailStep ? (
         <UIInput
           accessibilityLabel={t("otp.email")}
