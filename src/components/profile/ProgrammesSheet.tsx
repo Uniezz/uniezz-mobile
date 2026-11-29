@@ -18,20 +18,19 @@ import {
   useReplaceMyProgramme,
 } from "@/hooks";
 import { programmeSchema } from "@/schemas";
+import { CatalogueProgrammePicker } from "./CatalogueProgrammePicker";
 import {
   UIPressable,
   Icon,
   UIChip,
   UIFadeScrollView,
   UIFormSheet,
-  UIInput,
   UISegmented,
   UIText,
   UIUniversityLogo,
 } from "@/ui";
 import {
   STUDY_YEARS,
-  STUDY_LEVELS,
   STUDY_MODES,
   STUDY_STATUSES,
   toProgrammeBody,
@@ -135,31 +134,24 @@ export const ProgrammesSheet = ({
 
   const form = (
     <>
-      {(
-        [
-          ["programme", "app.programme"],
-          ["faculty", "app.faculty"],
-        ] as const
-      ).map(([name, label]) => (
-        <Controller
-          key={name}
-          control={control}
-          name={name}
-          render={({ field, fieldState }) => (
-            <UIInput
-              isInSheet
-              captionText={t(label)}
-              value={field.value}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              errorText={
-                fieldState.error?.message && t(fieldState.error.message)
-              }
-              maxLength={120}
-            />
-          )}
-        />
-      ))}
+      {programme && !programme.programmeId ? (
+        <UIText size="sm" color="secondary">
+          {t("app.programmeFromCatalogue")}
+        </UIText>
+      ) : null}
+      <Controller
+        control={control}
+        name="programmeId"
+        render={({ field, fieldState }) => (
+          <CatalogueProgrammePicker
+            universityId={universityId}
+            value={field.value}
+            onChange={field.onChange}
+            initialSearch={programme?.programme}
+            errorText={fieldState.error?.message && t(fieldState.error.message)}
+          />
+        )}
+      />
       <Controller
         control={control}
         name="yearOfStudy"
@@ -178,7 +170,6 @@ export const ProgrammesSheet = ({
       />
       {(
         [
-          ["level", "app.studyLevel", STUDY_LEVELS],
           ["modeOfStudies", "app.modeOfStudies", STUDY_MODES],
           ["status", "app.studyStatus", STUDY_STATUSES],
         ] as const
@@ -212,7 +203,8 @@ export const ProgrammesSheet = ({
           )}
         />
       ))}
-      {programme && !programme.isPrimary ? (
+      {/* PUT needs a catalogue programme, which an older one picks first */}
+      {programme && !programme.isPrimary && programme.programmeId ? (
         <UIPressable
           hitSlop={8}
           accessibilityRole="button"

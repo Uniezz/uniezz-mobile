@@ -15,6 +15,19 @@ export async function getCourses(filters: CourseFilters, cursor?: string) {
   return data!;
 }
 
+// the programmes of a university's catalogue, by name when q is given
+export async function getCatalogueProgrammes(
+  universityId: string,
+  q: string | undefined,
+  cursor?: string,
+) {
+  const { data } = await api.GET("/study/programmes", {
+    params: { query: { universityId, q, cursor, limit: 20 } },
+  });
+
+  return data!;
+}
+
 // up to 5 courses of a faculty with names like the given one, most similar first
 export async function getSimilarCourses(facultyId: string, name: string) {
   const { data } = await api.GET("/study/courses/similar", {

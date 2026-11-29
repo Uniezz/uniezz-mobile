@@ -495,7 +495,10 @@
     "notNow": "Ahora no",
     "updateTitle": "Actualización disponible",
     "updateMessage": "Hay una nueva versión de uniezz en la tienda. Actualiza para tener las últimas funciones y correcciones.",
-    "update": "Actualizar"
+    "update": "Actualizar",
+    "searchProgrammes": "Buscar titulaciones",
+    "noProgrammes": "No se encontraron titulaciones.",
+    "programmeFromCatalogue": "Elige esta titulación de la lista de tu universidad para guardar los cambios."
   },
   "postComposer": {
     "duplicatePhoto": "Esta foto ya está añadida.",

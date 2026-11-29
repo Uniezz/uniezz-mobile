@@ -495,7 +495,10 @@
     "notNow": "Nicht jetzt",
     "updateTitle": "Update verfügbar",
     "updateMessage": "Eine neue Version von uniezz ist im Store. Aktualisiere, um die neuesten Funktionen und Fehlerbehebungen zu erhalten.",
-    "update": "Aktualisieren"
+    "update": "Aktualisieren",
+    "searchProgrammes": "Studiengänge suchen",
+    "noProgrammes": "Keine Studiengänge gefunden.",
+    "programmeFromCatalogue": "Wähle diesen Studiengang aus der Liste deiner Hochschule, um Änderungen zu speichern."
   },
   "postComposer": {
     "duplicatePhoto": "Foto schon hinzugefügt.",

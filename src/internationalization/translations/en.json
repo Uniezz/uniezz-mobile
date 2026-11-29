@@ -504,7 +504,10 @@
     "notNow": "Not now",
     "updateTitle": "Update available",
     "updateMessage": "A new version of uniezz is in the store. Update to get the latest features and fixes.",
-    "update": "Update"
+    "update": "Update",
+    "searchProgrammes": "Search programmes",
+    "noProgrammes": "No programmes found.",
+    "programmeFromCatalogue": "Pick this programme from your university's list to save changes."
   },
   "postComposer": {
     "audience": "Who can see it",

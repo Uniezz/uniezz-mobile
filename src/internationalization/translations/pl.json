@@ -512,7 +512,10 @@
     "notNow": "Nie teraz",
     "updateTitle": "Dostępna aktualizacja",
     "updateMessage": "Nowa wersja uniezz jest już w sklepie. Zaktualizuj, aby mieć najnowsze funkcje i poprawki.",
-    "update": "Aktualizuj"
+    "update": "Aktualizuj",
+    "searchProgrammes": "Szukaj kierunków",
+    "noProgrammes": "Nie znaleziono kierunków.",
+    "programmeFromCatalogue": "Wybierz ten kierunek z listy swojej uczelni, aby zapisać zmiany."
   },
   "postComposer": {
     "audience": "Kto to zobaczy",

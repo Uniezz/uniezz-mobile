@@ -25,18 +25,9 @@ export const personalDetailsSchema = z.object({
 });
 
 export const programmeSchema = z.object({
-  programme: z.string().trim().min(1, "app.required").max(120),
-  faculty: z.string().trim().min(1, "app.required").max(120),
+  // picked from the catalogue of the student's university; its name, faculty and level come with it
+  programmeId: z.string().min(1, "app.required"),
   yearOfStudy: z.number().int().min(1).max(10).nullable(),
-  level: z
-    .enum([
-      "first_cycle",
-      "second_cycle",
-      "long_cycle",
-      "third_cycle",
-      "phd_school",
-    ])
-    .nullable(),
   modeOfStudies: z.enum(["full_time", "part_time"]).nullable(),
   status: z.enum(["active", "graduated", "suspended", "cancelled"]),
 });

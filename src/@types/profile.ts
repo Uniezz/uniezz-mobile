@@ -5,6 +5,8 @@ export type Profile = components["schemas"]["Profile"];
 export type Programme = components["schemas"]["Programme"];
 export type UpdateProfileInput = components["schemas"]["UpdateMeBody"];
 export type ProgrammeInput = components["schemas"]["ProgrammeRequest"];
+// a programme of a university, from the catalogue the student picks theirs from
+export type CatalogueProgramme = components["schemas"]["CatalogueProgramme"];
 export type PersonalDetailsFormValues = {
   firstName: string;
   lastName: string;
@@ -13,9 +15,9 @@ export type PersonalDetailsFormValues = {
   gender: Profile["gender"];
   songUrl: string;
 };
-export type ProgrammeFormValues = { programme: string; faculty: string } & Pick<
+export type ProgrammeFormValues = { programmeId: string } & Pick<
   Programme,
-  "yearOfStudy" | "level" | "modeOfStudies" | "status"
+  "yearOfStudy" | "modeOfStudies" | "status"
 >;
 /** programmes sheet: a programme's id to edit it, "new" for an empty form, null for the list */
 export type ProgrammeSelection = Programme["id"] | "new" | null;

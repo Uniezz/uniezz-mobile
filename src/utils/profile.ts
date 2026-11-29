@@ -75,10 +75,9 @@ export const PROFILE_HEADER_TITLE_SHIFT = vs(10);
 export const toProgrammeValues = (
   programme?: Programme,
 ): ProgrammeFormValues => ({
-  programme: programme?.programme ?? "",
-  faculty: programme?.faculty ?? "",
+  // a programme from USOS or typed before the catalogue has none until one is picked
+  programmeId: programme?.programmeId ?? "",
   yearOfStudy: programme?.yearOfStudy ?? null,
-  level: programme?.level ?? null,
   modeOfStudies: programme?.modeOfStudies ?? null,
   status: programme?.status ?? "active",
 });
@@ -88,12 +87,10 @@ export const toProgrammeBody = (
   values: ProgrammeFormValues,
   isPrimary: boolean,
 ): ProgrammeInput => ({
-  programme: values.programme,
-  faculty: values.faculty,
+  programmeId: values.programmeId,
   status: values.status,
   isPrimary,
   yearOfStudy: values.yearOfStudy ?? undefined,
-  level: values.level ?? undefined,
   modeOfStudies: values.modeOfStudies ?? undefined,
 });
 
