@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { FlashList } from "@shopify/flash-list";
 import ExpoQuickLook from "@magrinj/expo-quick-look";
 import { router, useLocalSearchParams } from "expo-router";
-import { usePostHog } from "posthog-react-native";
+import { useFeatureFlag, usePostHog } from "posthog-react-native";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -24,7 +24,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { toast } from "sonner-native";
-import type { CommentFormValues, CourseComment } from "@/@types";
+import type { ChatCardInput, CommentFormValues, CourseComment } from "@/@types";
+import { ShareToChatSheet } from "@/components/chat";
 import { CommentComposer } from "@/components/feed";
 import { ReportSheet } from "@/components/report";
 import {
@@ -95,6 +96,13 @@ export default function CourseScreen() {
     useAddCourseComment();
   const { mutateAsync: deleteComment } = useDeleteCourseComment(id);
   const reportRef = useRef<BottomSheetModal>(null);
+  // the course, or one of its files as notes, sent to a chat as a card
+  const shareRef = useRef<BottomSheetModal>(null);
+  const isChatEnabled = useFeatureFlag("chat") === true;
+  const [sharedCard, setSharedCard] = useState<ChatCardInput>({
+    itemType: "course",
+    itemId: id,
+  });
   const editRef = useRef<BottomSheetModal>(null);
   // the picked stars show while the rating saves, then the API's
   const myRating = (isRating ? rating?.rating : course?.myRating) ?? 0;
@@ -119,6 +127,11 @@ export default function CourseScreen() {
   const showError = (error: unknown) => toast.error(t(apiErrorKey(error)));
   const handleBackPress = () => router.back();
   const handleReportPress = () => reportRef.current?.present();
+  const shareCard = (card: ChatCardInput) => {
+    setSharedCard(card);
+    shareRef.current?.present();
+  };
+  const handleSharePress = () => shareCard({ itemType: "course", itemId: id });
   // someone else's comment: the second report sheet takes its id
   const commentReportRef = useRef<BottomSheetModal>(null);
   const [reportedCommentId, setReportedCommentId] = useState("");
@@ -177,6 +190,15 @@ export default function CourseScreen() {
           onPress={handleEditPress}
         >
           <Icon name="pencil" size={18} />
+        </UIIconButton>
+      ) : null}
+      {isChatEnabled ? (
+        <UIIconButton
+          accessibilityRole="button"
+          accessibilityLabel={t("chat.sendToChat")}
+          onPress={handleSharePress}
+        >
+          <Icon name="send" size={18} />
         </UIIconButton>
       ) : null}
       <UIIconButton
@@ -300,12 +322,25 @@ export default function CourseScreen() {
                         toast.error(t("apiState.error"));
                       }
                     };
+                    const handleFileSharePress = () =>
+                      shareCard({ itemType: "notes", itemId: file.id });
                     return (
                       <StudyRow
                         key={file.id}
                         title={file.title}
                         subtitle={t(label)}
                         onPress={handlePress}
+                        action={
+                          isChatEnabled ? (
+                            <UIIconButton
+                              accessibilityRole="button"
+                              accessibilityLabel={t("chat.sendToChat")}
+                              onPress={handleFileSharePress}
+                            >
+                              <Icon name="send" size={18} />
+                            </UIIconButton>
+                          ) : undefined
+                        }
                       />
                     );
                   })}
@@ -346,6 +381,9 @@ export default function CourseScreen() {
         </KeyboardStickyView>
       ) : null}
       <ReportSheet ref={reportRef} targetId={id} targetType="course" />
+      {isChatEnabled ? (
+        <ShareToChatSheet ref={shareRef} card={sharedCard} />
+      ) : null}
       <ReportSheet
         ref={commentReportRef}
         targetId={reportedCommentId}

@@ -21,8 +21,10 @@ import {
   chatStudentName,
   isPendingChatMessage,
   isSameDay,
+  shownChatCard,
 } from "@/utils";
 import { LinkPreviewCard } from "./LinkPreviewCard";
+import { SharedCardBubble } from "./SharedCardBubble";
 import { MessagePhotos } from "./MessagePhotos";
 
 type MessageProps = {
@@ -126,6 +128,7 @@ export const Message = ({
   };
   // pending and deleted messages have nothing to act on
   const hasMenu = !isPending && !message.deletedAt;
+  const card = shownChatCard(message);
 
   const textContent = (
     <>
@@ -153,6 +156,14 @@ export const Message = ({
         onTransitionEnd={handleHighlightEnd}
         style={styles.highlight}
       />
+      {card ? (
+        <View style={styles.cardContent}>
+          <SharedCardBubble card={card} />
+          <UIText size="xs" style={styles.time(isMine)}>
+            {time}
+          </UIText>
+        </View>
+      ) : null}
       {hasPhotos ? (
         <View>
           <MessagePhotos
@@ -264,6 +275,13 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: mine ? theme.colors.blue : theme.colors.surface60,
     opacity: isPending ? 0.6 : 1,
   }),
+  // the same insets as a text bubble, the time under the card
+  cardContent: {
+    paddingTop: theme.vs(10),
+    paddingBottom: theme.vs(8),
+    paddingHorizontal: theme.s(14),
+    gap: theme.vs(4),
+  },
   // over the whole bubble, its corners included
   highlight: {
     ...StyleSheet.absoluteFillObject,

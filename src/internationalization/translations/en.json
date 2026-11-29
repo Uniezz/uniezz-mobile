@@ -185,7 +185,11 @@
     "searchLimit": "Limit reached. Try again later.",
     "searchRules": "Enter 1–5 words with at least 3 characters each.",
     "olderMatch": "Older match",
-    "newerMatch": "Newer match"
+    "newerMatch": "Newer match",
+    "sendToChat": "Send to chat",
+    "cardSent": "Sent",
+    "cardUnavailable": "This item is no longer available",
+    "noChatsToShare": "No chats yet"
   },
   "connections": {
     "subtitle": "Meet students from Lublin universities",

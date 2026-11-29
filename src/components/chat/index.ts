@@ -12,3 +12,5 @@ export { ChatSettingsSheet } from "./ChatSettingsSheet";
 export { ChatThreadSkeleton } from "./ChatThreadSkeleton";
 export * from "./ChatSearchBar";
 export { LinkPreviewCard } from "./LinkPreviewCard";
+export { SharedCardBubble } from "./SharedCardBubble";
+export { ShareToChatSheet } from "./ShareToChatSheet";

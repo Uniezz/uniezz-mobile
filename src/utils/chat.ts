@@ -126,12 +126,25 @@ export const chatMessageTime = (createdAt: string, locale: string) =>
 // a message as one line of text: its body, or what stands in for it. A system message names who did
 // what from its payload (backend chat/system_message.go); `names` resolves the ids it carries, e.g.
 // from the group's members, and an id it lacks reads as "someone"
+// the shared items a chat shows as cards; an unknown type, added later, shows as the message body
+export const CHAT_CARD_TYPES = ["post", "course", "notes"];
+
+// the card a message shows: none when it was deleted or its type is unknown
+export const shownChatCard = (message: ApiChatMessage) =>
+  message.card &&
+  !message.deletedAt &&
+  CHAT_CARD_TYPES.includes(message.card.itemType)
+    ? message.card
+    : undefined;
+
 export const chatMessageText = (
   message: ApiChatMessage,
   t: TFunction,
   names?: ReadonlyMap<string, string>,
 ) => {
   if (message.deletedAt) return t("chat.deletedMessage");
+  const card = shownChatCard(message);
+  if (card) return card.title ?? t("chat.cardUnavailable");
   if (message.kind !== "system") {
     return message.body || (message.attachments?.length ? t("chat.photo") : "");
   }

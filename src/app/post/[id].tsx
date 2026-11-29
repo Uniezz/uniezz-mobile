@@ -2,7 +2,7 @@ import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router, useLocalSearchParams } from "expo-router";
-import { usePostHog } from "posthog-react-native";
+import { useFeatureFlag, usePostHog } from "posthog-react-native";
 import { useForm } from "react-hook-form";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { CommentFormValues, FeedComment, FeedFilters } from "@/@types";
+import { ShareToChatSheet } from "@/components/chat";
 import { CommentComposer, PostPage } from "@/components/feed";
 import { ReportSheet } from "@/components/report";
 import {
@@ -79,6 +80,8 @@ export default function PostScreen() {
     useDeleteFeedPost();
   const pagerRef = useRef<FlashListRef<string>>(null);
   const postReportRef = useRef<BottomSheetModal>(null);
+  const shareRef = useRef<BottomSheetModal>(null);
+  const isChatEnabled = useFeatureFlag("chat") === true;
   const commentReportRef = useRef<BottomSheetModal>(null);
   const [replyTo, setReplyTo] = useState<FeedComment | null>(null);
   const [editing, setEditing] = useState<FeedComment | null>(null);
@@ -124,6 +127,7 @@ export default function PostScreen() {
   const handleEditPress = () =>
     router.push({ pathname: "/post/edit/[id]", params: { id } });
   const handleReportPress = () => postReportRef.current?.present();
+  const handleSharePress = () => shareRef.current?.present();
   const handleCommentReport = (comment: FeedComment) => {
     setReportTarget(comment);
     commentReportRef.current?.present();
@@ -224,6 +228,15 @@ export default function PostScreen() {
               <Icon name="trash" size={18} />
             </UIIconButton>
           ) : null}
+          {post && isChatEnabled ? (
+            <UIIconButton
+              accessibilityRole="button"
+              accessibilityLabel={t("chat.sendToChat")}
+              onPress={handleSharePress}
+            >
+              <Icon name="send" size={18} />
+            </UIIconButton>
+          ) : null}
           {post && !isAuthor ? (
             <UIIconButton
               accessibilityRole="button"
@@ -299,6 +312,12 @@ export default function PostScreen() {
         ) : null}
       </View>
       <ReportSheet ref={postReportRef} targetId={id} targetType="post" />
+      {isChatEnabled ? (
+        <ShareToChatSheet
+          ref={shareRef}
+          card={{ itemType: "post", itemId: id }}
+        />
+      ) : null}
       <ReportSheet
         ref={commentReportRef}
         targetId={reportTarget?.id ?? ""}

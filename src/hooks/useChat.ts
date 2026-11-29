@@ -7,7 +7,12 @@ import {
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner-native";
-import type { CreateChatGroupInput, PickedImage, Profile } from "@/@types";
+import type {
+  ChatCardInput,
+  CreateChatGroupInput,
+  PickedImage,
+  Profile,
+} from "@/@types";
 import {
   $api,
   ApiRequestError,
@@ -161,6 +166,23 @@ export const useChatMessages = (id: string, isEnabled = true) =>
       getNextPageParam: (page) => page.nextCursor,
     },
   );
+
+// shares a post, course or notes into a conversation as a card; the thread and the list catch up on it
+export function useSendChatCard() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    meta: { analyticsAction: "chat_card_send" },
+    mutationFn: ({
+      conversationId,
+      card,
+    }: {
+      conversationId: string;
+      card: ChatCardInput;
+    }) => sendChatMessage(conversationId, { card }, idempotencyKey()),
+    onSuccess: (_message, { conversationId }) =>
+      refetchChatConversation(queryClient, conversationId),
+  });
+}
 
 // the messages matching a search, newest first as the thread reads them; runs only with a query
 export const useChatMessageSearch = (id: string, q: string | undefined) =>

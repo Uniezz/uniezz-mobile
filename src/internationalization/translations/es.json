@@ -181,7 +181,11 @@
     "searchLimit": "Has alcanzado el límite. Inténtalo más tarde.",
     "searchRules": "Escribe de 1 a 5 palabras de al menos 3 caracteres cada una.",
     "olderMatch": "Coincidencia anterior",
-    "newerMatch": "Coincidencia más reciente"
+    "newerMatch": "Coincidencia más reciente",
+    "sendToChat": "Enviar al chat",
+    "cardSent": "Enviado",
+    "cardUnavailable": "Esto ya no está disponible",
+    "noChatsToShare": "Aún no tienes chats"
   },
   "connections": {
     "subtitle": "Estudiantes de las universidades de Lublin",

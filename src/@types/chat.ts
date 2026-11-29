@@ -10,6 +10,9 @@ export type ChatSearchFormValues = { search: string };
 export type ApiConversation = components["schemas"]["Conversation"];
 export type ApiChatMessage = components["schemas"]["Message"];
 export type ApiLinkPreview = components["schemas"]["LinkPreview"];
+export type ApiSharedCard = components["schemas"]["SharedCard"];
+// a post, course or notes shared into a chat
+export type ChatCardInput = components["schemas"]["CardRequest"];
 export type ApiChatMember = components["schemas"]["Member"];
 export type ApiChatStudent = components["schemas"]["Student"];
 export type CreateChatGroupInput = components["schemas"]["GroupRequest"];

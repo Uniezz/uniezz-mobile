@@ -191,7 +191,11 @@
     "searchLimit": "Osiągnięto limit. Spróbuj ponownie później.",
     "searchRules": "Wpisz od 1 do 5 słów, każde co najmniej 3 znaki.",
     "olderMatch": "Starszy wynik",
-    "newerMatch": "Nowszy wynik"
+    "newerMatch": "Nowszy wynik",
+    "sendToChat": "Wyślij na czat",
+    "cardSent": "Wysłano",
+    "cardUnavailable": "Ten element nie jest już dostępny",
+    "noChatsToShare": "Nie masz jeszcze czatów"
   },
   "connections": {
     "subtitle": "Poznawaj studentów lubelskich uczelni",

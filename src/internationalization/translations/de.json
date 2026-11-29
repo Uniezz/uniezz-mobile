@@ -181,7 +181,11 @@
     "searchLimit": "Limit erreicht. Versuche es später erneut.",
     "searchRules": "Gib 1–5 Wörter mit jeweils mindestens 3 Zeichen ein.",
     "olderMatch": "Älterer Treffer",
-    "newerMatch": "Neuerer Treffer"
+    "newerMatch": "Neuerer Treffer",
+    "sendToChat": "In den Chat senden",
+    "cardSent": "Gesendet",
+    "cardUnavailable": "Das ist nicht mehr verfügbar",
+    "noChatsToShare": "Noch keine Chats"
   },
   "connections": {
     "subtitle": "Studierende Lubliner Hochschulen",
