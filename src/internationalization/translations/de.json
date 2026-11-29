@@ -221,13 +221,9 @@
     "eventPreview": "Termin: {{title}}",
     "location": "Standort",
     "liveLocation": "Live-Standort",
-    "sendCurrentLocation": "Meinen Standort senden",
-    "shareLiveLocation": "Live-Standort 1 Stunde teilen",
     "liveUntil": "Live bis {{time}}",
     "liveEnded": "Live-Standort beendet",
-    "openInMaps": "In Karten öffnen",
-    "stopLocation": "Teilen beenden",
-    "locationDenied": "Erlaube den Standortzugriff in den Einstellungen, um ihn zu senden."
+    "openInMaps": "In Karten öffnen"
   },
   "connections": {
     "subtitle": "Studierende Lubliner Hochschulen",

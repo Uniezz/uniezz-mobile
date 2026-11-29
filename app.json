@@ -76,12 +76,6 @@
       "expo-localization",
       "expo-notifications",
       [
-        "expo-location",
-        {
-          "locationWhenInUsePermission": "Uniezz needs your location only when you choose to send it in a chat, so the people there can see where you are or follow you to a meetup for up to an hour. It is never collected in the background."
-        }
-      ],
-      [
         "expo-font",
         {
           "fonts": ["./assets/fonts/Geist-VariableFont_wght.ttf"]

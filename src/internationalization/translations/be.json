@@ -231,13 +231,9 @@
     "eventPreview": "Падзея: {{title}}",
     "location": "Геапазіцыя",
     "liveLocation": "Трансляцыя геапазіцыі",
-    "sendCurrentLocation": "Адправіць маю геапазіцыю",
-    "shareLiveLocation": "Трансляваць 1 гадзіну",
     "liveUntil": "У эфіры да {{time}}",
     "liveEnded": "Трансляцыя завершана",
-    "openInMaps": "Адкрыць у Картах",
-    "stopLocation": "Спыніць трансляцыю",
-    "locationDenied": "Дазвольце доступ да геапазіцыі ў Наладах, каб адправіць яе."
+    "openInMaps": "Адкрыць у Картах"
   },
   "connections": {
     "subtitle": "Студэнты ўніверсітэтаў Любліна",

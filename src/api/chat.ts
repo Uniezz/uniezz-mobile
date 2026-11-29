@@ -63,17 +63,6 @@ export async function answerChatEvent(
   await api.DELETE("/chat/messages/{id}/rsvp", { params });
 }
 
-// the next position of the sender's live location; the API keeps one update per 10 seconds
-export async function updateChatLocation(
-  messageId: string,
-  position: { lat: number; lng: number; accuracy?: number; heading?: number },
-) {
-  await api.POST("/chat/messages/{id}/location", {
-    params: { path: { id: messageId } },
-    body: position,
-  });
-}
-
 // jump mode: the page around a message (it and older ones, then newer ones), newest first; older
 // (nextCursor) and newer (newerCursor) pages go by cursor alone, as the API refuses aroundId with one
 export async function getChatMessagesAround(

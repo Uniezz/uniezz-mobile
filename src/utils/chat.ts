@@ -156,12 +156,6 @@ export const answeredEvent = (
 export const isLiveChatLocation = (location: ApiChatLocation) =>
   Boolean(location.live && !location.live.stoppedAt);
 
-// how often a live location reports while the chat is open: the API keeps one update per 10 seconds
-export const LIVE_LOCATION_WATCH = {
-  timeInterval: 15_000,
-  distanceInterval: 20,
-};
-
 // a new event's form starts empty; the date is picked
 export const EVENT_DEFAULT_VALUES = { title: "", startsAt: null, place: "" };
 

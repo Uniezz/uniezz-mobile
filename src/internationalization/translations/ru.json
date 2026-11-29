@@ -235,13 +235,9 @@
     "eventPreview": "Событие: {{title}}",
     "location": "Геопозиция",
     "liveLocation": "Трансляция геопозиции",
-    "sendCurrentLocation": "Отправить мою геопозицию",
-    "shareLiveLocation": "Транслировать 1 час",
     "liveUntil": "В эфире до {{time}}",
     "liveEnded": "Трансляция завершена",
-    "openInMaps": "Открыть в Картах",
-    "stopLocation": "Остановить трансляцию",
-    "locationDenied": "Разрешите доступ к геопозиции в Настройках, чтобы отправить её."
+    "openInMaps": "Открыть в Картах"
   },
   "connections": {
     "subtitle": "Студенты вузов Люблина",

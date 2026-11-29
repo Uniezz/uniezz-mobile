@@ -221,13 +221,9 @@
     "eventPreview": "Evento: {{title}}",
     "location": "Ubicación",
     "liveLocation": "Ubicación en tiempo real",
-    "sendCurrentLocation": "Enviar mi ubicación",
-    "shareLiveLocation": "Compartir en tiempo real 1 hora",
     "liveUntil": "En directo hasta las {{time}}",
     "liveEnded": "Ubicación en tiempo real finalizada",
-    "openInMaps": "Abrir en Mapas",
-    "stopLocation": "Dejar de compartir",
-    "locationDenied": "Permite el acceso a la ubicación en Ajustes para enviarla."
+    "openInMaps": "Abrir en Mapas"
   },
   "connections": {
     "subtitle": "Estudiantes de las universidades de Lublin",
