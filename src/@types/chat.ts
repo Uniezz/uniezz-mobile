@@ -5,6 +5,8 @@ export type MessageFormValues = { text: string; photos: PickedImage[] };
 export type CreateGroupFormValues = { groupName: string; members: string[] };
 export type RenameGroupFormValues = { groupName: string };
 export type ChatSearchFormValues = { search: string };
+// a message body split into plain text and links
+export type ChatTextPart = { kind: "text" | "link"; value: string };
 export type ApiChatLocation = NonNullable<ApiChatMessage["location"]>;
 export type ChatEventAnswer = NonNullable<
   NonNullable<ApiChatMessage["event"]>["myAnswer"]

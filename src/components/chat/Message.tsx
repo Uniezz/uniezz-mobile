@@ -22,11 +22,13 @@ import {
   isPendingChatMessage,
   isSameDay,
   shownChatCard,
+  splitChatText,
 } from "@/utils";
 import { useCancelChatEvent, useCloseChatPoll } from "@/hooks";
 import { LocationCard } from "./LocationCard";
 import { EventCard } from "./EventCard";
 import { LinkPreviewCard } from "./LinkPreviewCard";
+import { MessageLink } from "./MessageLink";
 import { PollCard } from "./PollCard";
 import { SharedCardBubble } from "./SharedCardBubble";
 import { MessagePhotos } from "./MessagePhotos";
@@ -153,7 +155,17 @@ export const Message = ({
 
   const textContent = (
     <>
-      <UIText color={message.deletedAt ? "secondary" : "white"}>{text}</UIText>
+      <UIText color={message.deletedAt ? "secondary" : "white"}>
+        {message.body && !message.deletedAt
+          ? splitChatText(message.body).map((part, index) =>
+              part.kind === "link" ? (
+                <MessageLink key={index} link={part.value} isMine={isMine} />
+              ) : (
+                part.value
+              ),
+            )
+          : text}
+      </UIText>
       {message.linkPreview && !message.deletedAt ? (
         <LinkPreviewCard preview={message.linkPreview} isMine={isMine} />
       ) : null}

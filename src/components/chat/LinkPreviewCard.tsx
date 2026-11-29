@@ -31,7 +31,8 @@ export const LinkPreviewCard = ({ preview, isMine }: LinkPreviewCardProps) => {
       onPress={handlePress}
       style={styles.card(isMine)}
     >
-      {preview.siteName ? (
+      {/* a site that names itself in its title, such as Google Maps, shows it once */}
+      {preview.siteName && preview.siteName !== preview.title ? (
         <UIText size="xs" weight="semibold" numberOfLines={1}>
           {preview.siteName}
         </UIText>
@@ -63,16 +64,20 @@ export const LinkPreviewCard = ({ preview, isMine }: LinkPreviewCardProps) => {
 };
 
 const styles = StyleSheet.create((theme) => ({
+  // a fixed width fills the text bubble (260 less its 14pt sides), so the bubble grows to hold it; a
+  // shrink-wrapped bubble around an aspect-ratio image measured it too short and the card spilled out
   card: (isMine: boolean) => ({
+    width: theme.s(232),
     gap: theme.vs(2),
     marginTop: theme.vs(6),
     paddingLeft: theme.s(8),
     borderLeftWidth: 2,
     borderLeftColor: isMine ? theme.colors.white : theme.colors.blue,
   }),
+  // the 1.91:1 of Open Graph images, at the card's width less its accent line
   image: {
     marginTop: theme.vs(4),
-    aspectRatio: 1.91,
+    height: theme.s(116),
     borderRadius: theme.vs(8),
     overflow: "hidden",
   },

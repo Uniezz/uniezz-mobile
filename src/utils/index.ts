@@ -30,3 +30,4 @@ export * from "./quickLook";
 export * from "./navigation";
 export * from "./links";
 export * from "./review";
+export * from "./chatText";
