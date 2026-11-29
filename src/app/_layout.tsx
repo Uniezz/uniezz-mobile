@@ -95,6 +95,8 @@ export default function RootLayout() {
       options={{
         // the EU cloud keeps analytics in Frankfurt, as the privacy policy says
         host: "https://eu.i.posthog.com",
+        // dev sends nothing; feature flags still load
+        defaultOptIn: !__DEV__,
       }}
     >
       <KeyboardProvider>
