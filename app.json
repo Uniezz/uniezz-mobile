@@ -2,7 +2,7 @@
   "expo": {
     "name": "uniezz",
     "slug": "uniezz",
-    "version": "1.1.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "uniezz",
@@ -78,7 +78,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Uniezz uses your location only when you send it to a chat."
+          "locationWhenInUsePermission": "Uniezz needs your location only when you choose to send it in a chat, so the people there can see where you are or follow you to a meetup for up to an hour. It is never collected in the background."
         }
       ],
       [
