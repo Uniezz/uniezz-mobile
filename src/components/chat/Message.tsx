@@ -22,6 +22,7 @@ import {
   isPendingChatMessage,
   isSameDay,
 } from "@/utils";
+import { LinkPreviewCard } from "./LinkPreviewCard";
 import { MessagePhotos } from "./MessagePhotos";
 
 type MessageProps = {
@@ -129,6 +130,9 @@ export const Message = ({
   const textContent = (
     <>
       <UIText color={message.deletedAt ? "secondary" : "white"}>{text}</UIText>
+      {message.linkPreview && !message.deletedAt ? (
+        <LinkPreviewCard preview={message.linkPreview} isMine={isMine} />
+      ) : null}
       <UIText size="xs" style={styles.time(isMine)}>
         {time}
       </UIText>

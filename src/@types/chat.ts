@@ -9,6 +9,7 @@ export type ChatSearchFormValues = { search: string };
 // the /chat API
 export type ApiConversation = components["schemas"]["Conversation"];
 export type ApiChatMessage = components["schemas"]["Message"];
+export type ApiLinkPreview = components["schemas"]["LinkPreview"];
 export type ApiChatMember = components["schemas"]["Member"];
 export type ApiChatStudent = components["schemas"]["Student"];
 export type CreateChatGroupInput = components["schemas"]["GroupRequest"];
