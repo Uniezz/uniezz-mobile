@@ -1,5 +1,4 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { FlashList } from "@shopify/flash-list";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -9,17 +8,19 @@ import {
   NativeSyntheticEvent,
   View,
 } from "react-native";
+import PagerView, {
+  type PagerViewOnPageSelectedEvent,
+} from "react-native-pager-view";
 import { StyleSheet } from "react-native-unistyles";
-import { FaqItem, FaqProposalSheet, FaqItemSkeleton } from "@/components/faq";
+import type { FaqEntry } from "@/@types";
+import { FaqList, FaqProposalSheet } from "@/components/faq";
 import { useFaqEntries, useMyFaqProposals } from "@/hooks";
 import { ProfileButton } from "@/components/profile";
 import {
   Icon,
   UICollapsingHeader,
-  UIEmpty,
   UIIconButton,
   UIPage,
-  UIQueryError,
   UISearchOverlay,
   UISubTabs,
 } from "@/ui";
@@ -27,56 +28,79 @@ import { HEADER_COMPACT_OFFSET } from "@/utils";
 
 export default function FaqScreen() {
   const { t } = useTranslation();
-  // 0: published questions, 1: the student's own proposals; moderation lives on the web only
-  const [tab, setTab] = useState(0);
-  const isMine = tab === 1;
-  const all = useFaqEntries();
-  // loaded with the screen, so switching tabs neither waits for it nor refetches it
-  const mine = useMyFaqProposals();
+  // 0: published questions, 1: the student's own proposals; moderation lives on the web only.
+  // The tabs and a swipe both change the page
+  const [tabIndex, setTabIndex] = useState(0);
   const {
-    data,
-    isPending,
-    isError,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = isMine ? mine : all;
+    data: entries,
+    isPending: areEntriesPending,
+    isError: isEntriesError,
+    refetch: refetchEntries,
+    fetchNextPage: fetchMoreEntries,
+    hasNextPage: hasMoreEntries,
+    isFetchingNextPage: isFetchingMoreEntries,
+  } = useFaqEntries();
+  // loaded with the screen, so switching pages neither waits for it nor refetches it
+  const {
+    data: proposals,
+    isPending: areProposalsPending,
+    isError: isProposalsError,
+    refetch: refetchProposals,
+    fetchNextPage: fetchMoreProposals,
+    hasNextPage: hasMoreProposals,
+    isFetchingNextPage: isFetchingMoreProposals,
+  } = useMyFaqProposals();
   const proposalRef = useRef<BottomSheetModal>(null);
+  const pagerRef = useRef<PagerView>(null);
+  const scrollOffsets = useRef<number[]>([0, 0]);
   const [search, setSearch] = useState("");
   const [isSearching, setIsSearching] = useState(false);
-  // the header floats over the list; the list starts below it and turns the header compact once scrolled
+  // the header floats over the pages; they start below it and turn it compact once scrolled
   const [headerHeight, setHeaderHeight] = useState(0);
   const [isHeaderCompact, setIsHeaderCompact] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
 
-  const entries = data?.pages.flatMap((page) => page.items ?? []) ?? [];
   // shortcut: search filters only the loaded pages; use a server query once GET /faq takes one
   const needle = search.trim().toLowerCase();
-  const visible = needle
-    ? entries.filter((entry) =>
-        `${entry.question} ${entry.answer}`.toLowerCase().includes(needle),
-      )
-    : entries;
+  const visibleOf = (pages: { items?: FaqEntry[] | null }[] | undefined) => {
+    const entries = pages?.flatMap((page) => page.items ?? []) ?? [];
+    return needle
+      ? entries.filter((entry) =>
+          `${entry.question} ${entry.answer}`.toLowerCase().includes(needle),
+        )
+      : entries;
+  };
 
+  const handlePageScroll =
+    (index: number) => (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const offset = event.nativeEvent.contentOffset.y;
+      scrollOffsets.current[index] = offset;
+      if (index === tabIndex) {
+        setIsHeaderCompact(offset > HEADER_COMPACT_OFFSET);
+      }
+    };
+  const handleAllScroll = handlePageScroll(0);
+  const handleMineScroll = handlePageScroll(1);
   const handleHeaderLayout = (event: LayoutChangeEvent) => {
     setHeaderHeight(event.nativeEvent.layout.height);
   };
-  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+  const handlePageSelected = (event: PagerViewOnPageSelectedEvent) => {
+    const index = event.nativeEvent.position;
+    setTabIndex(index);
     setIsHeaderCompact(
-      event.nativeEvent.contentOffset.y > HEADER_COMPACT_OFFSET,
+      (scrollOffsets.current[index] ?? 0) > HEADER_COMPACT_OFFSET,
     );
   };
+  const handleTabPress = (index: number) => pagerRef.current?.setPage(index);
   // the search field only exists while the keyboard is up; blurring it closes it
   const handleSearchPress = () => setIsSearching(true);
   const handleSearchClose = () => setIsSearching(false);
   const handleAskPress = () => proposalRef.current?.present();
-  const handleEndReached = () => {
-    if (hasNextPage && !isFetchingNextPage) return fetchNextPage();
+  const handleAllEndReached = () => {
+    if (hasMoreEntries && !isFetchingMoreEntries) return fetchMoreEntries();
   };
-  const handleRefresh = () => {
-    setRefreshing(true);
-    return refetch().finally(() => setRefreshing(false));
+  const handleMineEndReached = () => {
+    if (hasMoreProposals && !isFetchingMoreProposals)
+      return fetchMoreProposals();
   };
 
   const headerActions = (
@@ -109,45 +133,44 @@ export default function FaqScreen() {
       >
         <UISubTabs
           items={[t("faq.allQuestions"), t("faq.myProposals")]}
-          selectedItemIndex={tab}
-          onPress={setTab}
+          selectedItemIndex={tabIndex}
+          onPress={handleTabPress}
         />
       </UICollapsingHeader>
-      <FlashList
-        data={visible}
-        // on by default, it keeps a row in place when a search changes the rows above it, so clearing
-        // a search could leave the list scrolled down
-        maintainVisibleContentPosition={{ disabled: true }}
-        keyExtractor={(entry) => entry.id}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
-        showsVerticalScrollIndicator={false}
-        progressViewOffset={headerHeight}
-        contentContainerStyle={styles.list(headerHeight)}
-        onRefresh={handleRefresh}
-        refreshing={refreshing}
-        onEndReached={handleEndReached}
-        ListEmptyComponent={
-          isPending ? (
-            <FaqItemSkeleton count={8} />
-          ) : isError ? (
-            <UIQueryError message={t("apiState.error")} onRetry={refetch} />
-          ) : null
-        }
-        ListFooterComponent={isFetchingNextPage ? <FaqItemSkeleton /> : null}
-        renderItem={({ item }) => (
-          <View style={styles.cell}>
-            <FaqItem entry={item} hasStatus={isMine} />
-          </View>
-        )}
-      />
-      {/* beside the list, not inside it, so the cat centres on the screen like every other empty state */}
-      {!isPending && !isError && visible.length === 0 ? (
-        <UIEmpty
-          isScreenCentred
-          message={t(isMine ? "faq.noProposals" : "faq.empty")}
-        />
-      ) : null}
+      <PagerView
+        ref={pagerRef}
+        style={styles.pager}
+        initialPage={0}
+        onPageSelected={handlePageSelected}
+      >
+        <View key="all" style={styles.pager}>
+          <FaqList
+            entries={visibleOf(entries?.pages)}
+            isPending={areEntriesPending}
+            isError={isEntriesError}
+            isFetchingNextPage={isFetchingMoreEntries}
+            onRefresh={refetchEntries}
+            onEndReached={handleAllEndReached}
+            emptyMessage={t("faq.empty")}
+            headerHeight={headerHeight}
+            onScroll={handleAllScroll}
+          />
+        </View>
+        <View key="mine" style={styles.pager}>
+          <FaqList
+            entries={visibleOf(proposals?.pages)}
+            isPending={areProposalsPending}
+            isError={isProposalsError}
+            isFetchingNextPage={isFetchingMoreProposals}
+            onRefresh={refetchProposals}
+            onEndReached={handleMineEndReached}
+            hasStatus
+            emptyMessage={t("faq.noProposals")}
+            headerHeight={headerHeight}
+            onScroll={handleMineScroll}
+          />
+        </View>
+      </PagerView>
       <UISearchOverlay
         isOpen={isSearching}
         value={search}
@@ -162,13 +185,6 @@ export default function FaqScreen() {
   );
 }
 
-const styles = StyleSheet.create((theme, rt) => ({
-  // UIPage already pads the status bar; the rest of the header height is added here
-  list: (headerHeight: number) => ({
-    // the gap the subtabs used to leave above the first question
-    paddingTop: Math.max(headerHeight - rt.insets.top, 0) + theme.vs(12),
-    paddingHorizontal: theme.s(16),
-    paddingBottom: theme.vs(110),
-  }),
-  cell: { paddingBottom: theme.vs(8) },
-}));
+const styles = StyleSheet.create({
+  pager: { flex: 1 },
+});
