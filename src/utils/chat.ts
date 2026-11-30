@@ -84,6 +84,11 @@ export const DRAFT_CHAT_ID = "draft";
 
 // the thread's loading placeholder: one-line text bubbles, newest last, mine on the right. Message's
 // a search match's bubble lights up once the scroll lands (the delay), then holds and fades back
+// how "Read" fades in under the student's newest message
+export const MESSAGE_READ_TRANSITION: Transition = {
+  type: "timing",
+  duration: 250,
+};
 export const MESSAGE_HIGHLIGHT_IN: Transition = {
   type: "timing",
   duration: 150,
