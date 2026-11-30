@@ -39,7 +39,8 @@ export const CatalogueProgrammePicker = ({
     const levelLabel = STUDY_LEVELS.find(([id]) => id === level)?.[1];
     return {
       topText: name,
-      bottomText: [faculty, levelLabel && t(levelLabel)]
+      // the level first: it tells same-named programmes apart, and a long faculty name truncates after it
+      bottomText: [levelLabel && t(levelLabel), faculty]
         .filter(Boolean)
         .join(" · "),
     };
