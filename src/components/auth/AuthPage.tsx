@@ -27,7 +27,9 @@ export const AuthPage = ({
   bottomText,
   labelText,
   isTopAligned,
-  avoidsKeyboard,
+  // off unless asked: the keyboard controller's view avoids the keyboard by default, so a page without
+  // inputs rose when USOS's login closed with its keyboard still open
+  avoidsKeyboard = false,
 }: AuthPageProps) => {
   return (
     <UIPage style={styles.page}>
