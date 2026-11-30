@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { RowPicker } from "@/components/RowPicker";
 import { useCatalogueProgrammes } from "@/hooks";
-import { UIButton, UIInput, UIQueryError, UIText } from "@/ui";
+import { UIInput, UIQueryError, UIText } from "@/ui";
 import { STUDY_LEVELS, toSearchQuery } from "@/utils";
 
 type CatalogueProgrammePickerProps = {
@@ -17,8 +17,8 @@ type CatalogueProgrammePickerProps = {
   errorText?: string;
 };
 
-// the student's programme, picked from their university's catalogue: a search applied on submit and
-// one inset list of the matches, a page at a time
+// the student's programme, picked from their university's catalogue: a search applied as they type and
+// one inset list of the first 3 matches by name
 export const CatalogueProgrammePicker = ({
   universityId,
   value,
@@ -28,16 +28,12 @@ export const CatalogueProgrammePicker = ({
 }: CatalogueProgrammePickerProps) => {
   const { t } = useTranslation();
   const [search, setSearch] = useState(initialSearch);
-  const [query, setQuery] = useState(toSearchQuery(initialSearch));
-  const {
-    data,
-    isPending,
-    isError,
-    refetch,
-    hasNextPage,
-    isFetchingNextPage,
-    fetchNextPage,
-  } = useCatalogueProgrammes(universityId, query);
+  // searched as the student types; React defers the value while it is busy, so fast typing skips requests
+  const query = toSearchQuery(useDeferredValue(search));
+  const { data, isPending, isError, refetch } = useCatalogueProgrammes(
+    universityId,
+    query,
+  );
   const programmes = data?.pages.flatMap((page) => page.items ?? []) ?? [];
   const items = programmes.map(({ name, faculty, level }) => {
     const levelLabel = STUDY_LEVELS.find(([id]) => id === level)?.[1];
@@ -49,12 +45,10 @@ export const CatalogueProgrammePicker = ({
     };
   });
 
-  const handleSearchSubmit = () => setQuery(toSearchQuery(search));
   const handleItemPress = (index: number) => {
     const picked = programmes[index];
     if (picked) onChange(picked.id);
   };
-  const handleLoadMorePress = () => fetchNextPage();
 
   return (
     <View style={styles.picker}>
@@ -64,8 +58,7 @@ export const CatalogueProgrammePicker = ({
         placeholder={t("app.searchProgrammes")}
         value={search}
         onChangeText={setSearch}
-        onSubmitEditing={handleSearchSubmit}
-        returnKeyType="search"
+        returnKeyType="done"
         maxLength={120}
       />
       {errorText ? (
@@ -89,15 +82,6 @@ export const CatalogueProgrammePicker = ({
           onItemPress={handleItemPress}
         />
       )}
-      {hasNextPage ? (
-        <UIButton
-          type="secondary"
-          disabled={isFetchingNextPage}
-          onPress={handleLoadMorePress}
-        >
-          <UIText weight="semibold">{t("apiState.loadMore")}</UIText>
-        </UIButton>
-      ) : null}
     </View>
   );
 };

@@ -1,5 +1,9 @@
 import { getCatalogueProgrammes, getUniversities } from "@/api";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/react-query";
 
 export function useUniversities() {
   return useQuery({
@@ -20,6 +24,8 @@ export function useCatalogueProgrammes(
     staleTime: 60 * 60_000,
     gcTime: 2 * 60 * 60_000,
     queryKey: ["catalogue-programmes", universityId, q],
+    // searched as the student types: the last matches stay on screen until the new ones arrive
+    placeholderData: keepPreviousData,
     queryFn: ({ pageParam }) =>
       getCatalogueProgrammes(universityId, q, pageParam),
     initialPageParam: undefined as string | undefined,

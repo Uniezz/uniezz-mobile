@@ -22,7 +22,8 @@ export async function getCatalogueProgrammes(
   cursor?: string,
 ) {
   const { data } = await api.GET("/study/programmes", {
-    params: { query: { universityId, q, cursor, limit: 20 } },
+    // the first 3 matches by name: the picker narrows the search instead of paging
+    params: { query: { universityId, q, cursor, limit: 3 } },
   });
 
   return data!;
