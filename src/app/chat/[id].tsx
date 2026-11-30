@@ -120,7 +120,7 @@ export default function ConversationScreen() {
     loadNewer,
     matchIndexInThread,
   } = useChatThreadMessages(id, matchId, !isDraft);
-  const { sendMessage } = useSendChatMessage(id);
+  const { sendMessage, isSending } = useSendChatMessage(id);
   const { mutateAsync: deleteMessage } = useDeleteChatMessage(id);
   const { mutate: markRead } = useMarkChatRead(id);
   const { data: peerReadSeq } = useChatPeerRead(id);
@@ -164,7 +164,8 @@ export default function ConversationScreen() {
   }, [id, lastSeq, isBehind, markRead]);
 
   // the photos picked in the composer go out with the text in one message (the text may be empty then).
-  // Optimistic: the field clears and the message shows at once; a failed send puts both back
+  // The message shows at once, but the field keeps its text until the API takes it: a refused text (such
+  // as a banned word) stays there to fix, and a multiline field set back from code kept a one-line height
   const send = async ({ text, photos }: MessageFormValues) => {
     if (userId) {
       try {
@@ -177,20 +178,22 @@ export default function ConversationScreen() {
       }
       return;
     }
-    reset();
     // the sent message shows in the whole thread, not among the matches
     handleSearchClear();
     sendMessage(
       { text, photos },
       {
-        onError: (error) => {
-          toast.error(t(apiErrorKey(error)));
-          // back only into an empty field, never over a newer draft; keepDefaultValues, or the next
-          // send's reset() would restore this text instead of clearing
+        // clears only what was sent, never a draft changed while it went out
+        onSuccess: () => {
           const current = getValues();
-          if (!current.text && current.photos.length === 0)
-            reset({ text, photos }, { keepDefaultValues: true });
+          // handleSubmit passes a copy, so the photos compare by uri
+          const isSame =
+            current.text === text &&
+            current.photos.map(({ uri }) => uri).join() ===
+              photos.map(({ uri }) => uri).join();
+          if (isSame) reset();
         },
+        onError: (error) => toast.error(t(apiErrorKey(error))),
       },
     );
   };
@@ -450,7 +453,7 @@ export default function ConversationScreen() {
                 control={control}
                 // a request's first message is text only
                 isAttachHidden={isDraft}
-                isSendDisabled={!isValid || isCreatingRequest}
+                isSendDisabled={!isValid || isCreatingRequest || isSending}
                 onSendPress={handleSendPress}
                 onPollPress={handlePollPress}
                 // the API takes events in groups only

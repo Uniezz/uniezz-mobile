@@ -510,7 +510,7 @@ type SendChatVariables = { text: string; photos: PickedImage[]; key: string };
 // one takes its place (matched by clientId), and a failed one leaves the thread
 export function useSendChatMessage(id: string) {
   const queryClient = useQueryClient();
-  const { mutate, isError, variables } = useMutation({
+  const { mutate, isError, isPending, variables } = useMutation({
     meta: { analyticsAction: "chat_message_send" },
     // photos upload one at a time: each is decoded into a bitmap of tens of MB while it is compressed
     mutationFn: async ({ text, photos, key }: SendChatVariables) => {
@@ -559,7 +559,11 @@ export function useSendChatMessage(id: string) {
   return {
     sendMessage: (
       { text, photos }: { text: string; photos: PickedImage[] },
-      options?: { onError?: (error: Error) => void },
+      options?: {
+        onSuccess?: () => void;
+        onError?: (error: Error) => void;
+      },
     ) => mutate({ text, photos, key: keyFor(text, photos) }, options),
+    isSending: isPending,
   };
 }
