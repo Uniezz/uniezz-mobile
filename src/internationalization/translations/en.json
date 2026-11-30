@@ -228,9 +228,7 @@
     "liveEnded": "Live location ended",
     "openInMaps": "Open in Maps",
     "pollNoVoters": "No votes yet",
-    "photoShared": "Shared a photo",
-    "camera": "Take photo",
-    "cameraDenied": "Allow camera access in Settings to take a photo."
+    "photoShared": "Shared a photo"
   },
   "connections": {
     "subtitle": "Meet students from Lublin universities",
@@ -553,7 +551,10 @@
     "update": "Update",
     "searchProgrammes": "Search programmes",
     "noProgrammes": "No programmes found.",
-    "programmeFromCatalogue": "Pick this programme from your university's list to save changes."
+    "programmeFromCatalogue": "Pick this programme from your university's list to save changes.",
+    "takePhoto": "Take photo",
+    "photoLibrary": "Photo library",
+    "cameraDenied": "Allow camera access in Settings to take a photo."
   },
   "postComposer": {
     "audience": "Who can see it",
@@ -751,7 +752,8 @@
     "courseExists": "This faculty already has a course with this name.",
     "similarCourses": "This faculty already has courses with similar names.",
     "similarCoursesTitle": "Similar courses already exist",
-    "createAnyway": "Create anyway"
+    "createAnyway": "Create anyway",
+    "notesPhoto": "Notes photo"
   },
   "rewards": {
     "title": "Rewards",

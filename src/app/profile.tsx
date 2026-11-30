@@ -86,8 +86,11 @@ export default function ProfileScreen() {
     // the avatar is removed from the menu, through its own endpoint
     id: isAvatar ? undefined : id,
   }));
-  const { pickPhotos: handleAddPhotosPress, isPending: isAddingPhotos } =
-    usePickProfilePhotos(MAX_PROFILE_PHOTOS - photos.length);
+  const {
+    pickPhotos: handleAddPhotosPress,
+    takeProfilePhoto: handleTakePhotoPress,
+    isPending: isAddingPhotos,
+  } = usePickProfilePhotos(MAX_PROFILE_PHOTOS - photos.length);
   const { mutateAsync: deletePhoto } = useDeleteMyProfilePhoto();
   const { isEnabled: areNotificationsEnabled, canAsk: canAskNotifications } =
     useNotificationPermission();
@@ -391,6 +394,7 @@ export default function ProfileScreen() {
         isUploadingPhoto={isUploadingPhoto}
         photos={galleryPhotos}
         onAddPhotos={handleAddPhotosPress}
+        onTakePhoto={handleTakePhotoPress}
         isAddingPhotos={isAddingPhotos}
         onRemovePhoto={handleRemoveGalleryPhotoPress}
       />

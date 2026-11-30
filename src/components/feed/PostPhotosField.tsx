@@ -1,5 +1,10 @@
 import { usePostHog } from "posthog-react-native";
-import { captureAction, MAX_POST_PHOTOS, previewImages } from "@/utils";
+import {
+  captureAction,
+  MAX_POST_PHOTOS,
+  previewImages,
+  takePhoto,
+} from "@/utils";
 import { Image } from "expo-image";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { useTranslation } from "react-i18next";
@@ -7,7 +12,13 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { PickedImage } from "@/@types";
-import { UIPressable, Icon, UIFadeScrollView, UIText } from "@/ui";
+import {
+  UIPressable,
+  Icon,
+  UIFadeScrollView,
+  UIPhotoSourceMenu,
+  UIText,
+} from "@/ui";
 
 type PostPhotosFieldProps = {
   value: PickedImage[];
@@ -17,6 +28,18 @@ type PostPhotosFieldProps = {
 export const PostPhotosField = ({ value, onChange }: PostPhotosFieldProps) => {
   const { t } = useTranslation();
   const posthog = usePostHog();
+
+  // any format and size goes: the upload converts and shrinks it to fit
+  const addPhotos = (picked: PickedImage[]) => {
+    const valid = picked.filter(
+      (photo) => !value.some((existing) => existing.uri === photo.uri),
+    );
+    if (valid.length < picked.length) {
+      captureAction(posthog, "post_photos", "validation_failed");
+      toast.error(t("postComposer.duplicatePhoto"));
+    }
+    onChange([...value, ...valid].slice(0, MAX_POST_PHOTOS));
+  };
 
   const handleAddPress = async () => {
     captureAction(posthog, "post_photos_pick", "attempted");
@@ -34,20 +57,18 @@ export const PostPhotosField = ({ value, onChange }: PostPhotosFieldProps) => {
       return;
     }
     captureAction(posthog, "post_photos_pick", "succeeded");
-    const picked = result.assets.map(({ uri, mimeType, fileSize }) => ({
-      uri,
-      mimeType,
-      fileSize,
-    }));
-    // any format and size goes: the upload converts and shrinks it to fit
-    const valid = picked.filter(
-      (photo) => !value.some((existing) => existing.uri === photo.uri),
+    addPhotos(
+      result.assets.map(({ uri, mimeType, fileSize }) => ({
+        uri,
+        mimeType,
+        fileSize,
+      })),
     );
-    if (valid.length < picked.length) {
-      captureAction(posthog, "post_photos", "validation_failed");
-      toast.error(t("postComposer.duplicatePhoto"));
-    }
-    onChange([...value, ...valid].slice(0, MAX_POST_PHOTOS));
+  };
+
+  const handleCameraPress = async () => {
+    const photo = await takePhoto();
+    if (photo) addPhotos([photo]);
   };
 
   const removePhoto = (uri: string) => {
@@ -78,14 +99,18 @@ export const PostPhotosField = ({ value, onChange }: PostPhotosFieldProps) => {
         contentContainerStyle={styles.row}
       >
         {value.length < MAX_POST_PHOTOS ? (
-          <UIPressable
-            accessibilityRole="button"
-            accessibilityLabel={t("postComposer.addPhoto")}
-            onPress={handleAddPress}
-            style={styles.add}
+          <UIPhotoSourceMenu
+            onLibraryPress={handleAddPress}
+            onCameraPress={handleCameraPress}
           >
-            <Icon name="plus" size={20} />
-          </UIPressable>
+            <View
+              accessibilityRole="button"
+              accessibilityLabel={t("postComposer.addPhoto")}
+              style={styles.add}
+            >
+              <Icon name="plus" size={20} />
+            </View>
+          </UIPhotoSourceMenu>
         ) : null}
         {value.map((photo, index) => (
           <UIPressable

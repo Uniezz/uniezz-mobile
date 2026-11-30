@@ -36,3 +36,4 @@ export * from "./UICoin";
 export * from "./UIBlur";
 export * from "./UISkeletonText";
 export * from "./UISkeletonRow";
+export * from "./UIPhotoSourceMenu";

@@ -3,20 +3,14 @@ import {
   MenuView,
   type NativeActionEvent,
 } from "@react-native-menu/menu";
-import {
-  type ImagePickerResult,
-  launchCameraAsync,
-  launchImageLibraryAsync,
-  requestCameraPermissionsAsync,
-} from "expo-image-picker";
+import { launchImageLibraryAsync } from "expo-image-picker";
 import { Control, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { TextInput, View } from "react-native";
-import { toast } from "sonner-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type { MessageFormValues } from "@/@types";
+import type { MessageFormValues, PickedImage } from "@/@types";
 import { UIPressable, Icon, UIGlass, UIIconButton } from "@/ui";
-import { MAX_CHAT_PHOTOS } from "@/utils";
+import { MAX_CHAT_PHOTOS, takePhoto } from "@/utils";
 import { DraftPhotos } from "./DraftPhotos";
 
 const ThemedTextInput = withUnistyles(TextInput, (theme) => ({
@@ -56,33 +50,34 @@ export const MessageComposer = ({
         const photos = field.value;
         const hasPhotos = photos.length > 0;
         const isAttachDisabled = photos.length >= MAX_CHAT_PHOTOS;
-        const addPicked = (result: ImagePickerResult) => {
+        const addPhotos = (picked: PickedImage[]) =>
+          field.onChange(
+            [
+              ...photos,
+              ...picked.filter(
+                ({ uri }) => !photos.some((photo) => photo.uri === uri),
+              ),
+            ].slice(0, MAX_CHAT_PHOTOS),
+          );
+        const handleAttachPress = async () => {
+          const result = await launchImageLibraryAsync({
+            mediaTypes: ["images"],
+            allowsMultipleSelection: true,
+            selectionLimit: MAX_CHAT_PHOTOS - photos.length,
+            quality: 0.8,
+          });
           if (result.canceled) return;
-          const picked = result.assets
-            .map(({ uri, mimeType, fileSize }) => ({
+          addPhotos(
+            result.assets.map(({ uri, mimeType, fileSize }) => ({
               uri,
               mimeType,
               fileSize,
-            }))
-            .filter(({ uri }) => !photos.some((photo) => photo.uri === uri));
-          field.onChange([...photos, ...picked].slice(0, MAX_CHAT_PHOTOS));
+            })),
+          );
         };
-        const handleAttachPress = async () =>
-          addPicked(
-            await launchImageLibraryAsync({
-              mediaTypes: ["images"],
-              allowsMultipleSelection: true,
-              selectionLimit: MAX_CHAT_PHOTOS - photos.length,
-              quality: 0.8,
-            }),
-          );
-        // the camera asks for its permission on first use; a refusal points to Settings
         const handleCameraPress = async () => {
-          const { granted } = await requestCameraPermissionsAsync();
-          if (!granted) return toast.error(t("chat.cameraDenied"));
-          addPicked(
-            await launchCameraAsync({ mediaTypes: ["images"], quality: 0.8 }),
-          );
+          const photo = await takePhoto();
+          if (photo) addPhotos([photo]);
         };
         const handleRemovePhoto = (uri: string) =>
           field.onChange(photos.filter((photo) => photo.uri !== uri));
@@ -95,7 +90,7 @@ export const MessageComposer = ({
           },
           {
             id: "camera",
-            title: t("chat.camera"),
+            title: t("app.takePhoto"),
             attributes: { disabled: isAttachDisabled },
           },
           { id: "poll", title: t("chat.poll") },

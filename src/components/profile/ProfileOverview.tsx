@@ -20,6 +20,7 @@ type ProfileOverviewProps = {
   isUploadingPhoto: boolean;
   photos: ProfileGalleryPhoto[];
   onAddPhotos: () => void;
+  onTakePhoto: () => void;
   isAddingPhotos: boolean;
   onRemovePhoto: (id: string) => void;
 };
@@ -34,6 +35,7 @@ export const ProfileOverview = ({
   isUploadingPhoto,
   photos,
   onAddPhotos,
+  onTakePhoto,
   isAddingPhotos,
   onRemovePhoto,
 }: ProfileOverviewProps) => {
@@ -83,6 +85,7 @@ export const ProfileOverview = ({
       <ProfilePhotos
         photos={photos}
         onAddPress={onAddPhotos}
+        onCameraPress={onTakePhoto}
         isAdding={isAddingPhotos}
         onRemovePress={onRemovePhoto}
       />

@@ -238,9 +238,7 @@
     "liveEnded": "Udostępnianie zakończone",
     "openInMaps": "Otwórz w Mapach",
     "pollNoVoters": "Nikt jeszcze nie głosował",
-    "photoShared": "Udostępniono zdjęcie",
-    "camera": "Zrób zdjęcie",
-    "cameraDenied": "Zezwól na dostęp do aparatu w Ustawieniach, aby zrobić zdjęcie."
+    "photoShared": "Udostępniono zdjęcie"
   },
   "connections": {
     "subtitle": "Poznawaj studentów lubelskich uczelni",
@@ -565,7 +563,10 @@
     "update": "Aktualizuj",
     "searchProgrammes": "Szukaj kierunków",
     "noProgrammes": "Nie znaleziono kierunków.",
-    "programmeFromCatalogue": "Wybierz ten kierunek z listy swojej uczelni, aby zapisać zmiany."
+    "programmeFromCatalogue": "Wybierz ten kierunek z listy swojej uczelni, aby zapisać zmiany.",
+    "takePhoto": "Zrób zdjęcie",
+    "photoLibrary": "Galeria",
+    "cameraDenied": "Zezwól na dostęp do aparatu w Ustawieniach, aby zrobić zdjęcie."
   },
   "postComposer": {
     "audience": "Kto to zobaczy",
@@ -763,7 +764,8 @@
     "courseExists": "Ten wydział ma już kurs o tej nazwie.",
     "similarCourses": "Ten wydział ma już kursy o podobnych nazwach.",
     "similarCoursesTitle": "Podobne kursy już istnieją",
-    "createAnyway": "Utwórz mimo to"
+    "createAnyway": "Utwórz mimo to",
+    "notesPhoto": "Zdjęcie notatek"
   },
   "rewards": {
     "title": "Nagrody",

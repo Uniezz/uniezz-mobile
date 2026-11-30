@@ -2,13 +2,22 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ProfileGalleryPhoto } from "@/@types";
-import { Icon, UIFadeScrollView, UIImage, UIPressable, UIText } from "@/ui";
+import {
+  Icon,
+  UIFadeScrollView,
+  UIImage,
+  UIPhotoSourceMenu,
+  UIPressable,
+  UIText,
+} from "@/ui";
 import { MAX_PROFILE_PHOTOS, previewImages } from "@/utils";
 
 type ProfilePhotosProps = {
   photos: ProfileGalleryPhoto[];
   /** shows an add tile while there is room, for the own profile */
   onAddPress?: () => void;
+  /** the add tile's Take photo, beside the library */
+  onCameraPress?: () => void;
   isAdding?: boolean;
   /** shows a remove button on every photo with an id */
   onRemovePress?: (id: string) => void;
@@ -18,6 +27,7 @@ type ProfilePhotosProps = {
 export const ProfilePhotos = ({
   photos,
   onAddPress,
+  onCameraPress,
   isAdding,
   onRemovePress,
 }: ProfilePhotosProps) => {
@@ -71,16 +81,21 @@ export const ProfilePhotos = ({
             ) : null}
           </UIPressable>
         ))}
-        {onAddPress && photos.length < MAX_PROFILE_PHOTOS ? (
-          <UIPressable
-            accessibilityRole="button"
-            accessibilityLabel={t("postComposer.addPhoto")}
-            disabled={isAdding}
-            onPress={onAddPress}
-            style={styles.add}
+        {onAddPress && onCameraPress && photos.length < MAX_PROFILE_PHOTOS ? (
+          <UIPhotoSourceMenu
+            onLibraryPress={onAddPress}
+            onCameraPress={onCameraPress}
+            isDisabled={isAdding}
           >
-            <Icon name="plus" size={20} />
-          </UIPressable>
+            <View
+              accessibilityRole="button"
+              accessibilityLabel={t("postComposer.addPhoto")}
+              accessibilityState={{ disabled: isAdding }}
+              style={styles.add}
+            >
+              <Icon name="plus" size={20} />
+            </View>
+          </UIPhotoSourceMenu>
         ) : null}
       </UIFadeScrollView>
     </View>
