@@ -3,10 +3,16 @@ import {
   MenuView,
   type NativeActionEvent,
 } from "@react-native-menu/menu";
-import { launchImageLibraryAsync } from "expo-image-picker";
+import {
+  type ImagePickerResult,
+  launchCameraAsync,
+  launchImageLibraryAsync,
+  requestCameraPermissionsAsync,
+} from "expo-image-picker";
 import { Control, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { TextInput, View } from "react-native";
+import { toast } from "sonner-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { MessageFormValues } from "@/@types";
 import { UIPressable, Icon, UIGlass, UIIconButton } from "@/ui";
@@ -50,13 +56,7 @@ export const MessageComposer = ({
         const photos = field.value;
         const hasPhotos = photos.length > 0;
         const isAttachDisabled = photos.length >= MAX_CHAT_PHOTOS;
-        const handleAttachPress = async () => {
-          const result = await launchImageLibraryAsync({
-            mediaTypes: ["images"],
-            allowsMultipleSelection: true,
-            selectionLimit: MAX_CHAT_PHOTOS - photos.length,
-            quality: 0.8,
-          });
+        const addPicked = (result: ImagePickerResult) => {
           if (result.canceled) return;
           const picked = result.assets
             .map(({ uri, mimeType, fileSize }) => ({
@@ -67,6 +67,23 @@ export const MessageComposer = ({
             .filter(({ uri }) => !photos.some((photo) => photo.uri === uri));
           field.onChange([...photos, ...picked].slice(0, MAX_CHAT_PHOTOS));
         };
+        const handleAttachPress = async () =>
+          addPicked(
+            await launchImageLibraryAsync({
+              mediaTypes: ["images"],
+              allowsMultipleSelection: true,
+              selectionLimit: MAX_CHAT_PHOTOS - photos.length,
+              quality: 0.8,
+            }),
+          );
+        // the camera asks for its permission on first use; a refusal points to Settings
+        const handleCameraPress = async () => {
+          const { granted } = await requestCameraPermissionsAsync();
+          if (!granted) return toast.error(t("chat.cameraDenied"));
+          addPicked(
+            await launchCameraAsync({ mediaTypes: ["images"], quality: 0.8 }),
+          );
+        };
         const handleRemovePhoto = (uri: string) =>
           field.onChange(photos.filter((photo) => photo.uri !== uri));
         // the + menu: photos join the message being typed; a poll is a message of its own
@@ -76,11 +93,17 @@ export const MessageComposer = ({
             title: t("chat.photo"),
             attributes: { disabled: isAttachDisabled },
           },
+          {
+            id: "camera",
+            title: t("chat.camera"),
+            attributes: { disabled: isAttachDisabled },
+          },
           { id: "poll", title: t("chat.poll") },
           ...(onEventPress ? [{ id: "event", title: t("chat.event") }] : []),
         ];
         const handleAttachAction = ({ nativeEvent }: NativeActionEvent) => {
           if (nativeEvent.event === "photo") return handleAttachPress();
+          if (nativeEvent.event === "camera") return handleCameraPress();
           if (nativeEvent.event === "poll") return onPollPress();
           if (nativeEvent.event === "event") return onEventPress?.();
         };

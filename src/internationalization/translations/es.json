@@ -224,7 +224,9 @@
     "liveEnded": "Ubicación en tiempo real finalizada",
     "openInMaps": "Abrir en Mapas",
     "pollNoVoters": "Aún no hay votos",
-    "photoShared": "Foto compartida"
+    "photoShared": "Foto compartida",
+    "camera": "Hacer foto",
+    "cameraDenied": "Permite el acceso a la cámara en Ajustes para hacer una foto."
   },
   "connections": {
     "subtitle": "Estudiantes de las universidades de Lublin",

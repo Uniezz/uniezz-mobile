@@ -228,7 +228,9 @@
     "liveEnded": "Live location ended",
     "openInMaps": "Open in Maps",
     "pollNoVoters": "No votes yet",
-    "photoShared": "Shared a photo"
+    "photoShared": "Shared a photo",
+    "camera": "Take photo",
+    "cameraDenied": "Allow camera access in Settings to take a photo."
   },
   "connections": {
     "subtitle": "Meet students from Lublin universities",

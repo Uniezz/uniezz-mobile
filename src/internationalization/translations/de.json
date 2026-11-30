@@ -224,7 +224,9 @@
     "liveEnded": "Live-Standort beendet",
     "openInMaps": "In Karten öffnen",
     "pollNoVoters": "Noch keine Stimmen",
-    "photoShared": "Foto geteilt"
+    "photoShared": "Foto geteilt",
+    "camera": "Foto aufnehmen",
+    "cameraDenied": "Erlaube den Kamerazugriff in den Einstellungen, um ein Foto aufzunehmen."
   },
   "connections": {
     "subtitle": "Studierende Lubliner Hochschulen",

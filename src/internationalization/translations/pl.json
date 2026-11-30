@@ -238,7 +238,9 @@
     "liveEnded": "Udostępnianie zakończone",
     "openInMaps": "Otwórz w Mapach",
     "pollNoVoters": "Nikt jeszcze nie głosował",
-    "photoShared": "Udostępniono zdjęcie"
+    "photoShared": "Udostępniono zdjęcie",
+    "camera": "Zrób zdjęcie",
+    "cameraDenied": "Zezwól na dostęp do aparatu w Ustawieniach, aby zrobić zdjęcie."
   },
   "connections": {
     "subtitle": "Poznawaj studentów lubelskich uczelni",
