@@ -237,7 +237,8 @@
     "liveUntil": "Na żywo do {{time}}",
     "liveEnded": "Udostępnianie zakończone",
     "openInMaps": "Otwórz w Mapach",
-    "pollNoVoters": "Nikt jeszcze nie głosował"
+    "pollNoVoters": "Nikt jeszcze nie głosował",
+    "photoShared": "Udostępniono zdjęcie"
   },
   "connections": {
     "subtitle": "Poznawaj studentów lubelskich uczelni",

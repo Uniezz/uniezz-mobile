@@ -237,7 +237,8 @@
     "liveUntil": "В эфире до {{time}}",
     "liveEnded": "Трансляция завершена",
     "openInMaps": "Открыть в Картах",
-    "pollNoVoters": "Пока никто не голосовал"
+    "pollNoVoters": "Пока никто не голосовал",
+    "photoShared": "Отправлено фото"
   },
   "connections": {
     "subtitle": "Студенты вузов Люблина",

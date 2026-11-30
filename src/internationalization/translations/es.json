@@ -223,7 +223,8 @@
     "liveUntil": "En directo hasta las {{time}}",
     "liveEnded": "Ubicación en tiempo real finalizada",
     "openInMaps": "Abrir en Mapas",
-    "pollNoVoters": "Aún no hay votos"
+    "pollNoVoters": "Aún no hay votos",
+    "photoShared": "Foto compartida"
   },
   "connections": {
     "subtitle": "Estudiantes de las universidades de Lublin",

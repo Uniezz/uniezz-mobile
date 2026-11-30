@@ -198,6 +198,17 @@ export const shownChatCard = (message: ApiChatMessage) =>
     ? message.card
     : undefined;
 
+// a message that is only photos, which a preview marks with a camera
+export const isChatPhotoMessage = (message: ApiChatMessage) =>
+  message.kind !== "system" &&
+  !message.deletedAt &&
+  !message.body &&
+  !shownChatCard(message) &&
+  !message.poll &&
+  !message.event &&
+  !message.location &&
+  Boolean(message.attachments?.length);
+
 export const chatMessageText = (
   message: ApiChatMessage,
   t: TFunction,
@@ -213,7 +224,9 @@ export const chatMessageText = (
   if (message.location)
     return t(message.location.live ? "chat.liveLocation" : "chat.location");
   if (message.kind !== "system") {
-    return message.body || (message.attachments?.length ? t("chat.photo") : "");
+    return (
+      message.body || (message.attachments?.length ? t("chat.photoShared") : "")
+    );
   }
   const { event, params } = message.payload as {
     event?: unknown;

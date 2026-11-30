@@ -223,7 +223,8 @@
     "liveUntil": "Live bis {{time}}",
     "liveEnded": "Live-Standort beendet",
     "openInMaps": "In Karten öffnen",
-    "pollNoVoters": "Noch keine Stimmen"
+    "pollNoVoters": "Noch keine Stimmen",
+    "photoShared": "Foto geteilt"
   },
   "connections": {
     "subtitle": "Studierende Lubliner Hochschulen",

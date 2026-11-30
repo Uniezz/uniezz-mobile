@@ -227,7 +227,8 @@
     "liveUntil": "Live until {{time}}",
     "liveEnded": "Live location ended",
     "openInMaps": "Open in Maps",
-    "pollNoVoters": "No votes yet"
+    "pollNoVoters": "No votes yet",
+    "photoShared": "Shared a photo"
   },
   "connections": {
     "subtitle": "Meet students from Lublin universities",

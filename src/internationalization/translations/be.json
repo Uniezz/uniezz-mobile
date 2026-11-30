@@ -233,7 +233,8 @@
     "liveUntil": "У эфіры да {{time}}",
     "liveEnded": "Трансляцыя завершана",
     "openInMaps": "Адкрыць у Картах",
-    "pollNoVoters": "Пакуль ніхто не галасаваў"
+    "pollNoVoters": "Пакуль ніхто не галасаваў",
+    "photoShared": "Адпраўлена фота"
   },
   "connections": {
     "subtitle": "Студэнты ўніверсітэтаў Любліна",
