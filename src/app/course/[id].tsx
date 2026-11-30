@@ -8,6 +8,7 @@ import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
+  Keyboard,
   Alert,
   LayoutChangeEvent,
   NativeScrollEvent,
@@ -126,8 +127,13 @@ export default function CourseScreen() {
 
   const showError = (error: unknown) => toast.error(t(apiErrorKey(error)));
   const handleBackPress = () => router.back();
-  const handleReportPress = () => reportRef.current?.present();
+  // the comment field's keyboard would cover the sheet
+  const handleReportPress = () => {
+    Keyboard.dismiss();
+    reportRef.current?.present();
+  };
   const shareCard = (card: ChatCardInput) => {
+    Keyboard.dismiss();
     setSharedCard(card);
     shareRef.current?.present();
   };
@@ -136,10 +142,14 @@ export default function CourseScreen() {
   const commentReportRef = useRef<BottomSheetModal>(null);
   const [reportedCommentId, setReportedCommentId] = useState("");
   const handleCommentReportPress = (comment: CourseComment) => {
+    Keyboard.dismiss();
     setReportedCommentId(comment.id);
     commentReportRef.current?.present();
   };
-  const handleEditPress = () => editRef.current?.present();
+  const handleEditPress = () => {
+    Keyboard.dismiss();
+    editRef.current?.present();
+  };
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     setIsHeaderCompact(
       event.nativeEvent.contentOffset.y > HEADER_COMPACT_OFFSET,

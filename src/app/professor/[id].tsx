@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Keyboard,
   Alert,
   LayoutChangeEvent,
   NativeScrollEvent,
@@ -106,6 +107,8 @@ export default function ProfessorScreen() {
     );
   };
   const handleReportPress = (item: ProfessorReview) => {
+    // the review field's keyboard would cover the sheet
+    Keyboard.dismiss();
     setReportedReviewId(item.id);
     reportRef.current?.present();
   };

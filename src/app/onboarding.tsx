@@ -126,7 +126,11 @@ export default function OnboardingScreen() {
     setStep(step + 1);
   };
   const handleBackPress = () => setStep(step - 1);
-  const handleProgrammesPress = () => programmesRef.current?.present();
+  // a field's keyboard would cover the sheet
+  const handleProgrammesPress = () => {
+    Keyboard.dismiss();
+    programmesRef.current?.present();
+  };
 
   return (
     <AuthPage

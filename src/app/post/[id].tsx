@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Keyboard,
   AccessibilityActionEvent,
   Alert,
   LayoutChangeEvent,
@@ -126,9 +127,17 @@ export default function PostScreen() {
   };
   const handleEditPress = () =>
     router.push({ pathname: "/post/edit/[id]", params: { id } });
-  const handleReportPress = () => postReportRef.current?.present();
-  const handleSharePress = () => shareRef.current?.present();
+  // the comment field's keyboard would cover the sheet
+  const handleReportPress = () => {
+    Keyboard.dismiss();
+    postReportRef.current?.present();
+  };
+  const handleSharePress = () => {
+    Keyboard.dismiss();
+    shareRef.current?.present();
+  };
   const handleCommentReport = (comment: FeedComment) => {
+    Keyboard.dismiss();
     setReportTarget(comment);
     commentReportRef.current?.present();
   };
