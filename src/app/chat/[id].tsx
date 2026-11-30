@@ -469,6 +469,8 @@ export default function ConversationScreen() {
       {!isError && (isDraft || !areMessagesPending) && messages.length === 0 ? (
         <KeyboardAvoidingView
           behavior="padding"
+          // search owns the keyboard and the composer stays down, so the cat stays put as well
+          enabled={!isSearching}
           pointerEvents="box-none"
           style={styles.empty}
         >
