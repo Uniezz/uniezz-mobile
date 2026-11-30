@@ -195,8 +195,15 @@ export default function ConversationScreen() {
     );
   };
   const handleSendPress = handleSubmit(send);
-  const handlePollPress = () => pollRef.current?.present();
-  const handleEventPress = () => eventRef.current?.present();
+  // the composer's keyboard would cover the sheet's form
+  const handlePollPress = () => {
+    Keyboard.dismiss();
+    pollRef.current?.present();
+  };
+  const handleEventPress = () => {
+    Keyboard.dismiss();
+    eventRef.current?.present();
+  };
 
   // the message menu: Report opens the report sheet; Delete removes your own message for everyone,
   // and it stays as a "Message deleted" line
