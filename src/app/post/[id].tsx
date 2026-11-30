@@ -86,6 +86,9 @@ export default function PostScreen() {
   const commentReportRef = useRef<BottomSheetModal>(null);
   const [replyTo, setReplyTo] = useState<FeedComment | null>(null);
   const [editing, setEditing] = useState<FeedComment | null>(null);
+  // while a sheet is open its own field owns the keyboard, so the comments and composer behind stay put
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const handleSheetDismiss = () => setIsSheetOpen(false);
   const [reportTarget, setReportTarget] = useState<FeedComment | null>(null);
   const isAuthor = Boolean(post && profile?.id === post.author.id);
   const [composerHeight, setComposerHeight] = useState(0);
@@ -130,6 +133,7 @@ export default function PostScreen() {
   // the comment field's keyboard would cover the sheet
   const handleReportPress = () => {
     Keyboard.dismiss();
+    setIsSheetOpen(true);
     postReportRef.current?.present();
   };
   const handleSharePress = () => {
@@ -138,6 +142,7 @@ export default function PostScreen() {
   };
   const handleCommentReport = (comment: FeedComment) => {
     Keyboard.dismiss();
+    setIsSheetOpen(true);
     setReportTarget(comment);
     commentReportRef.current?.present();
   };
@@ -281,7 +286,7 @@ export default function PostScreen() {
                 <PostPage
                   key={item}
                   id={item}
-                  isCurrent={item === id}
+                  isCurrent={item === id && !isSheetOpen}
                   width={width}
                   height={pagerHeight}
                   composerHeight={composerHeight}
@@ -297,6 +302,7 @@ export default function PostScreen() {
         {post ? (
           // UIPage already lifts the composer off the home indicator; above the keyboard that gap is dropped
           <KeyboardStickyView
+            enabled={!isSheetOpen}
             offset={{ opened: bottomInset }}
             style={styles.composer}
             onLayout={handleComposerLayout}
@@ -320,7 +326,12 @@ export default function PostScreen() {
           </KeyboardStickyView>
         ) : null}
       </View>
-      <ReportSheet ref={postReportRef} targetId={id} targetType="post" />
+      <ReportSheet
+        ref={postReportRef}
+        targetId={id}
+        targetType="post"
+        onDismiss={handleSheetDismiss}
+      />
       {isChatEnabled ? (
         <ShareToChatSheet
           ref={shareRef}
@@ -331,6 +342,7 @@ export default function PostScreen() {
         ref={commentReportRef}
         targetId={reportTarget?.id ?? ""}
         targetType="comment"
+        onDismiss={handleSheetDismiss}
       />
     </UIPage>
   );

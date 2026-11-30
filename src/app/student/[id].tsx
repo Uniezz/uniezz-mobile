@@ -36,7 +36,15 @@ import {
   useOpenDirectChat,
   usePublicProfile,
 } from "@/hooks";
-import { Icon, UIGlass, UIPage, UIPressable, UIQueryError, UIText } from "@/ui";
+import {
+  Icon,
+  UIEmpty,
+  UIGlass,
+  UIPage,
+  UIPressable,
+  UIQueryError,
+  UIText,
+} from "@/ui";
 import { authorName, HEADER_COMPACT_OFFSET, GENDER_LABELS } from "@/utils";
 
 export default function PublicProfileScreen() {
@@ -234,7 +242,7 @@ export default function PublicProfileScreen() {
               onRetry={refetchPosts}
             />
           ) : (
-            <UIText color="secondary">{t("students.noPosts")}</UIText>
+            <UIEmpty message={t("students.noPosts")} />
           )
         }
         ListFooterComponent={isFetchingNextPage ? <PostCardSkeleton /> : null}

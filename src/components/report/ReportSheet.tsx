@@ -21,6 +21,8 @@ type ReportSheetProps = {
   targetId: string;
   targetType: CreateReportInput["targetType"];
   onSent?: () => void;
+  /** the sheet closed, e.g. so the screen behind follows the keyboard again */
+  onDismiss?: () => void;
 };
 
 export const ReportSheet = ({
@@ -28,6 +30,7 @@ export const ReportSheet = ({
   targetId,
   targetType,
   onSent,
+  onDismiss,
 }: ReportSheetProps) => {
   const { t } = useTranslation();
   const { mutateAsync: report, isPending } = useCreateReport();
@@ -65,7 +68,10 @@ export const ReportSheet = ({
 
   const handleSubmitPress = () => onSubmit();
   // a closed sheet starts over next time
-  const handleDismiss = () => reset();
+  const handleDismiss = () => {
+    reset();
+    onDismiss?.();
+  };
 
   return (
     <UIFormSheet

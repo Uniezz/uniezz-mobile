@@ -46,6 +46,7 @@ import {
 } from "@/hooks";
 import { commentSchema } from "@/schemas";
 import {
+  UIEmpty,
   Icon,
   UICollapsingHeader,
   UIGlass,
@@ -68,7 +69,7 @@ const ThemedSymbol = withUnistyles(SymbolView, (theme) => ({
 }));
 
 // as on the post page: the keyboard pads the list instead of pushing it off screen, so all of it stays scrollable
-const CommentsScrollView = (props: ScrollViewProps) => {
+const CommentsScrollView = (props: ScrollViewProps & { freeze?: boolean }) => {
   const { bottom } = useSafeAreaInsets();
   return <KeyboardChatScrollView {...props} offset={bottom} />;
 };
@@ -107,6 +108,9 @@ export default function CourseScreen() {
   const editRef = useRef<BottomSheetModal>(null);
   // the picked stars show while the rating saves, then the API's
   const myRating = (isRating ? rating?.rating : course?.myRating) ?? 0;
+  // while a sheet is open its own field owns the keyboard, so the list and the field behind stay put
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const handleSheetDismiss = () => setIsSheetOpen(false);
   const [headerHeight, setHeaderHeight] = useState(0);
   const [composerHeight, setComposerHeight] = useState(0);
   const [isHeaderCompact, setIsHeaderCompact] = useState(false);
@@ -130,6 +134,7 @@ export default function CourseScreen() {
   // the comment field's keyboard would cover the sheet
   const handleReportPress = () => {
     Keyboard.dismiss();
+    setIsSheetOpen(true);
     reportRef.current?.present();
   };
   const shareCard = (card: ChatCardInput) => {
@@ -143,11 +148,13 @@ export default function CourseScreen() {
   const [reportedCommentId, setReportedCommentId] = useState("");
   const handleCommentReportPress = (comment: CourseComment) => {
     Keyboard.dismiss();
+    setIsSheetOpen(true);
     setReportedCommentId(comment.id);
     commentReportRef.current?.present();
   };
   const handleEditPress = () => {
     Keyboard.dismiss();
+    setIsSheetOpen(true);
     editRef.current?.present();
   };
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -225,7 +232,7 @@ export default function CourseScreen() {
     <UIPage>
       <UICollapsingHeader
         title={course?.name ?? ""}
-        isCompact={isHeaderCompact || isKeyboardVisible}
+        isCompact={isHeaderCompact || (isKeyboardVisible && !isSheetOpen)}
         onBackPress={handleBackPress}
         backLabel={t("app.back")}
         actions={headerActions}
@@ -233,6 +240,8 @@ export default function CourseScreen() {
       />
       <FlashList
         renderScrollComponent={CommentsScrollView}
+        // FlashList forwards these to its scroll component; a typed prop for it doesn't exist
+        overrideProps={{ freeze: isSheetOpen }}
         keyboardShouldPersistTaps="handled"
         data={course ? comments : []}
         keyExtractor={(comment) => comment.id}
@@ -361,7 +370,7 @@ export default function CourseScreen() {
               </UIText>
               {areCommentsPending ? <UISkeletonText count={3} /> : null}
               {!areCommentsPending && comments.length === 0 ? (
-                <UIText color="secondary">{t("study.noComments")}</UIText>
+                <UIEmpty message={t("study.noComments")} />
               ) : null}
             </View>
           )
@@ -379,6 +388,7 @@ export default function CourseScreen() {
         // absolute, so UIPage's bottom padding doesn't reach it: lifted off the home indicator or
         // Android's navigation buttons while closed, and right on the keyboard while open
         <KeyboardStickyView
+          enabled={!isSheetOpen}
           offset={{ closed: -bottomInset }}
           style={styles.composer}
           onLayout={handleComposerLayout}
@@ -390,7 +400,12 @@ export default function CourseScreen() {
           />
         </KeyboardStickyView>
       ) : null}
-      <ReportSheet ref={reportRef} targetId={id} targetType="course" />
+      <ReportSheet
+        ref={reportRef}
+        targetId={id}
+        targetType="course"
+        onDismiss={handleSheetDismiss}
+      />
       {isChatEnabled ? (
         <ShareToChatSheet ref={shareRef} card={sharedCard} />
       ) : null}
@@ -398,9 +413,14 @@ export default function CourseScreen() {
         ref={commentReportRef}
         targetId={reportedCommentId}
         targetType="course_comment"
+        onDismiss={handleSheetDismiss}
       />
       {course?.isMine ? (
-        <CourseFormSheet ref={editRef} course={course} />
+        <CourseFormSheet
+          ref={editRef}
+          course={course}
+          onDismiss={handleSheetDismiss}
+        />
       ) : null}
     </UIPage>
   );

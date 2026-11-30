@@ -53,10 +53,16 @@ type CourseFormSheetProps = {
   ref: Ref<BottomSheetModal>;
   /** edits this course; without it the sheet creates one */
   course?: Course;
+  /** the sheet closed, e.g. so the screen behind follows the keyboard again */
+  onDismiss?: () => void;
 };
 
 // creates or edits a course, as the web course form: materials, university and faculty only when creating
-export const CourseFormSheet = ({ ref, course }: CourseFormSheetProps) => {
+export const CourseFormSheet = ({
+  ref,
+  course,
+  onDismiss,
+}: CourseFormSheetProps) => {
   const { t, i18n } = useTranslation();
   const posthog = usePostHog();
   const { dismiss } = useBottomSheetModal();
@@ -177,7 +183,10 @@ export const CourseFormSheet = ({ ref, course }: CourseFormSheetProps) => {
 
   const handleSubmitPress = () => onSubmit();
   // a closed sheet starts over next time
-  const handleDismiss = () => reset();
+  const handleDismiss = () => {
+    reset();
+    onDismiss?.();
+  };
 
   // only the edit sheet deletes, and it lives on the course page, which closes with it
   const confirmDelete = async () => {
@@ -452,13 +461,16 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     gap: theme.s(8),
   },
+  // UIButton is full width by default; here the file picker takes what the camera button leaves
   pick: {
     flex: 1,
+    width: "auto",
     flexDirection: "row",
     gap: theme.s(8),
   },
+  // a square as tall as the default button (47pt)
   camera: {
-    aspectRatio: 1,
+    width: theme.vs(47),
   },
   description: { height: theme.vs(150) },
   descriptionInput: { alignSelf: "stretch" },

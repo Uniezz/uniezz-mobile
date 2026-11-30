@@ -5,7 +5,7 @@ import {
   BottomSheetScrollView,
   useBottomSheetModal,
 } from "@gorhom/bottom-sheet";
-import type { ReactNode, Ref } from "react";
+import type { ComponentProps, ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -13,6 +13,7 @@ import { UIBottomSheet } from "./UIBottomSheet";
 import { UIButton } from "./UIButton";
 import { SHEET_FOOTER_FADE } from "@/utils";
 import { UIText } from "./UIText";
+import { Icon } from "./icons";
 
 // the device inset, not the screen's: inside a tab, useSafeAreaInsets() also counts the tab bar the sheet covers
 const ThemedFooter = withUnistyles(BottomSheetFooter, (_theme, rt) => ({
@@ -23,6 +24,8 @@ type UIFormSheetProps = {
   ref: Ref<BottomSheetModal>;
   title: string;
   actionLabel: string;
+  /** drawn left of the action's label, e.g. a paper plane on Send */
+  actionIcon?: ComponentProps<typeof Icon>["name"];
   isActionDisabled: boolean;
   onActionPress: () => void;
   /** optional red button left of the action, e.g. delete */
@@ -35,6 +38,9 @@ type UIFormSheetProps = {
   onDismiss?: () => void;
   /** unsaved edits: swiping is off, and a backdrop tap or the back chevron asks before discarding them */
   isDirty?: boolean;
+  /** the children scroll themselves, e.g. a FlashList on the sheet's scrollable; a virtualized list needs
+   * a bounded height, so the sheet then opens at its usual 80% cap instead of sizing to its content */
+  hasOwnScroll?: boolean;
   children: ReactNode;
 };
 
@@ -43,6 +49,7 @@ export const UIFormSheet = ({
   ref,
   title,
   actionLabel,
+  actionIcon,
   isActionDisabled,
   onActionPress,
   destructiveLabel,
@@ -51,6 +58,7 @@ export const UIFormSheet = ({
   backLabel,
   onDismiss,
   isDirty,
+  hasOwnScroll,
   children,
 }: UIFormSheetProps) => {
   const { t } = useTranslation();
@@ -94,6 +102,13 @@ export const UIFormSheet = ({
           onPress={onActionPress}
           style={styles.action}
         >
+          {actionIcon ? (
+            <Icon
+              name={actionIcon}
+              size={18}
+              uniProps={(theme) => ({ color: theme.colors.ink })}
+            />
+          ) : null}
           <UIText size="md" color="black" weight="semibold">
             {actionLabel}
           </UIText>
@@ -108,21 +123,27 @@ export const UIFormSheet = ({
       title={title}
       onBackPress={handleBackPress}
       backLabel={backLabel}
+      snapPoints={hasOwnScroll ? ["80%"] : undefined}
+      enableDynamicSizing={!hasOwnScroll}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
       footerComponent={renderFooter}
       onDismiss={onDismiss}
       onDismissAttempt={isDirty ? handleDismissAttempt : undefined}
     >
-      <BottomSheetScrollView
-        enableFooterMarginAdjustment
-        keyboardDismissMode="none"
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}
-      >
-        {children}
-      </BottomSheetScrollView>
+      {hasOwnScroll ? (
+        children
+      ) : (
+        <BottomSheetScrollView
+          enableFooterMarginAdjustment
+          keyboardDismissMode="none"
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.content}
+        >
+          {children}
+        </BottomSheetScrollView>
+      )}
     </UIBottomSheet>
   );
 };
@@ -152,5 +173,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   action: {
     flex: 1,
     width: "auto",
+    flexDirection: "row",
+    gap: theme.s(12),
   },
 }));

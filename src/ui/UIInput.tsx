@@ -42,9 +42,12 @@ export const UIInput = ({
   const Input = isInSheet ? ThemedSheetTextInput : ThemedTextInput;
   return (
     <View style={styles.container}>
-      <UIText size="xs" weight="semibold" color="secondary">
-        {captionText}
-      </UIText>
+      {/* only with a caption: an empty one still took a line and the gap above the field */}
+      {captionText ? (
+        <UIText size="xs" weight="semibold" color="secondary">
+          {captionText}
+        </UIText>
+      ) : null}
 
       <UIGlass
         style={[

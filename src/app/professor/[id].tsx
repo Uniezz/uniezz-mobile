@@ -34,16 +34,16 @@ import {
   useProfessorReviews,
 } from "@/hooks";
 import {
+  UIEmpty,
   UICollapsingHeader,
   UIPage,
   UIQueryError,
-  UIText,
   UISkeletonText,
 } from "@/ui";
 import { HEADER_COMPACT_OFFSET } from "@/utils";
 
 // as on the course page: the keyboard pads the list instead of pushing it off screen
-const ReviewsScrollView = (props: ScrollViewProps) => {
+const ReviewsScrollView = (props: ScrollViewProps & { freeze?: boolean }) => {
   const { bottom } = useSafeAreaInsets();
   return <KeyboardChatScrollView {...props} offset={bottom} />;
 };
@@ -66,6 +66,9 @@ export default function ProfessorScreen() {
   const { mutateAsync: deleteReview } = useDeleteMyProfessorReview(id);
   const reportRef = useRef<BottomSheetModal>(null);
   const [reportedReviewId, setReportedReviewId] = useState("");
+  // while a sheet is open its own field owns the keyboard, so the list and the field behind stay put
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const handleSheetDismiss = () => setIsSheetOpen(false);
   const [headerHeight, setHeaderHeight] = useState(0);
   const [formHeight, setFormHeight] = useState(0);
   const [isHeaderCompact, setIsHeaderCompact] = useState(false);
@@ -109,6 +112,7 @@ export default function ProfessorScreen() {
   const handleReportPress = (item: ProfessorReview) => {
     // the review field's keyboard would cover the sheet
     Keyboard.dismiss();
+    setIsSheetOpen(true);
     setReportedReviewId(item.id);
     reportRef.current?.present();
   };
@@ -117,13 +121,15 @@ export default function ProfessorScreen() {
     <UIPage>
       <UICollapsingHeader
         title={t("study.reviews")}
-        isCompact={isHeaderCompact || isKeyboardVisible}
+        isCompact={isHeaderCompact || (isKeyboardVisible && !isSheetOpen)}
         onBackPress={handleBackPress}
         backLabel={t("app.back")}
         onLayout={handleHeaderLayout}
       />
       <FlashList
         renderScrollComponent={ReviewsScrollView}
+        // FlashList forwards these to its scroll component; a typed prop for it doesn't exist
+        overrideProps={{ freeze: isSheetOpen }}
         keyboardShouldPersistTaps="handled"
         data={professor ? reviews : []}
         keyExtractor={(item) => item.id}
@@ -145,7 +151,7 @@ export default function ProfessorScreen() {
               {/* the same card as in the list: average, and your stars to rate */}
               <ProfessorRow professor={professor} />
               {!areReviewsPending && reviews.length === 0 ? (
-                <UIText color="secondary">{t("study.noReviews")}</UIText>
+                <UIEmpty message={t("study.noReviews")} />
               ) : null}
             </View>
           )
@@ -164,6 +170,7 @@ export default function ProfessorScreen() {
         // absolute, so UIPage's bottom padding doesn't reach it: lifted off the home indicator or
         // Android's navigation buttons while closed, and right on the keyboard while open
         <KeyboardStickyView
+          enabled={!isSheetOpen}
           offset={{ closed: -bottomInset }}
           style={styles.form}
           onLayout={handleFormLayout}
@@ -181,6 +188,7 @@ export default function ProfessorScreen() {
         ref={reportRef}
         targetId={reportedReviewId}
         targetType="professor_review"
+        onDismiss={handleSheetDismiss}
       />
     </UIPage>
   );
