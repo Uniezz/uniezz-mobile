@@ -13,6 +13,9 @@ export const HEADER_TITLE_LIFT = vs(8);
 export const HEADER_TITLE_SCALE = 0.92;
 // shrinks from its left edge so it stays aligned with the subtitle
 export const HEADER_TITLE_ORIGIN = { x: 0, y: 1 };
+// how far a line pinned under the header slides down as it appears
+export const PINNED_LINE_SLIDE = vs(8);
+
 export const HEADER_TRANSITION: Transition = {
   type: "timing",
   duration: 220,

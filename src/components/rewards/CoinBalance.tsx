@@ -7,18 +7,24 @@ import { formatCompactCount } from "@/utils";
 
 type CoinBalanceProps = {
   coins: number;
+  /** off on the rewards screen itself, where it only shows the balance */
+  isPressable?: boolean;
 };
 
 // the student's balance in the profile header, styled like the glass menu button beside it; opens the rewards screen
-export const CoinBalance = ({ coins }: CoinBalanceProps) => {
+export const CoinBalance = ({
+  coins,
+  isPressable = true,
+}: CoinBalanceProps) => {
   const { t, i18n } = useTranslation();
   const handlePress = () => router.push("/rewards");
 
   return (
     <UIPressable
-      accessibilityRole="button"
+      accessibilityRole={isPressable ? "button" : "text"}
       accessibilityLabel={`${t("rewards.balance")}: ${coins}`}
-      onPress={handlePress}
+      onPress={isPressable ? handlePress : undefined}
+      disabled={!isPressable}
     >
       <UIGlass radius={12} style={styles.button}>
         <UICoin size="sm" />

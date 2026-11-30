@@ -1,6 +1,5 @@
-import { FlashList } from "@shopify/flash-list";
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type {
   LayoutChangeEvent,
@@ -8,23 +7,17 @@ import type {
   NativeSyntheticEvent,
 } from "react-native";
 import { View } from "react-native";
+import PagerView, {
+  type PagerViewOnPageSelectedEvent,
+} from "react-native-pager-view";
 import { StyleSheet } from "react-native-unistyles";
 import type { FollowList } from "@/@types";
-import { StudentRow } from "@/components/meet";
-import { useFollowers, useFollowing } from "@/hooks";
-import {
-  UICollapsingHeader,
-  UIEmpty,
-  UIPage,
-  UIQueryError,
-  UISkeletonRow,
-  UISubTabs,
-} from "@/ui";
-import { HEADER_COMPACT_OFFSET } from "@/utils";
+import { FollowsList } from "@/components/profile";
+import { UICollapsingHeader, UIPage, UISubTabs } from "@/ui";
+import { FOLLOW_LISTS, HEADER_COMPACT_OFFSET } from "@/utils";
 
-const LISTS: FollowList[] = ["followers", "following"];
-
-// followers and following of a student; without an id, of the signed-in student
+// followers and following of a student; without an id, of the signed-in student.
+// The tabs and a swipe both change the page, as on FAQ
 export default function FollowsScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{
@@ -32,96 +25,77 @@ export default function FollowsScreen() {
     name?: string;
     list?: FollowList;
   }>();
-  const [list, setList] = useState<FollowList>(
-    params.list === "following" ? "following" : "followers",
-  );
+  const [tabIndex, setTabIndex] = useState(params.list === "following" ? 1 : 0);
+  const pagerRef = useRef<PagerView>(null);
+  const scrollOffsets = useRef<number[]>([0, 0]);
   const [headerHeight, setHeaderHeight] = useState(0);
   const [isHeaderCompact, setIsHeaderCompact] = useState(false);
-  const followers = useFollowers(params.id);
-  const following = useFollowing(params.id);
-  const {
-    data,
-    isPending,
-    isError,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = list === "followers" ? followers : following;
-  const students = data?.pages.flatMap((page) => page.items ?? []) ?? [];
 
   const handleBackPress = () => router.back();
-  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) =>
-    setIsHeaderCompact(
-      event.nativeEvent.contentOffset.y > HEADER_COMPACT_OFFSET,
-    );
+  const handlePageScroll =
+    (index: number) => (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const offset = event.nativeEvent.contentOffset.y;
+      scrollOffsets.current[index] = offset;
+      if (index === tabIndex) {
+        setIsHeaderCompact(offset > HEADER_COMPACT_OFFSET);
+      }
+    };
+  const handleFollowersScroll = handlePageScroll(0);
+  const handleFollowingScroll = handlePageScroll(1);
   const handleHeaderLayout = (event: LayoutChangeEvent) =>
     setHeaderHeight(event.nativeEvent.layout.height);
-  const handleEndReached = () => {
-    if (hasNextPage && !isFetchingNextPage) return fetchNextPage();
+  const handlePageSelected = (event: PagerViewOnPageSelectedEvent) => {
+    const index = event.nativeEvent.position;
+    setTabIndex(index);
+    setIsHeaderCompact(
+      (scrollOffsets.current[index] ?? 0) > HEADER_COMPACT_OFFSET,
+    );
   };
-  const handleTabPress = (index: number) =>
-    setList(index === 0 ? "followers" : "following");
+  const handleTabPress = (index: number) => pagerRef.current?.setPage(index);
 
   return (
     <UIPage>
       <UICollapsingHeader
-        title={params.name || t(`follows.${list}`)}
+        title={params.name || t(`follows.${FOLLOW_LISTS[tabIndex]}`)}
         isCompact={isHeaderCompact}
         onBackPress={handleBackPress}
         backLabel={t("app.back")}
         onLayout={handleHeaderLayout}
-      />
-      <FlashList
-        data={students}
-        keyExtractor={(student) => student.id}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.list(headerHeight)}
-        onEndReached={handleEndReached}
-        ListHeaderComponent={
-          <View style={styles.tabs}>
-            <UISubTabs
-              items={LISTS.map((item) => t(`follows.${item}`))}
-              selectedItemIndex={LISTS.indexOf(list)}
-              onPress={handleTabPress}
-            />
-          </View>
-        }
-        ListEmptyComponent={
-          isPending ? (
-            <UISkeletonRow isGlass count={6} />
-          ) : isError ? (
-            <UIQueryError message={t("apiState.error")} onRetry={refetch} />
-          ) : (
-            <UIEmpty message={t("follows.empty")} />
-          )
-        }
-        ListFooterComponent={
-          isFetchingNextPage ? <UISkeletonRow isGlass /> : null
-        }
-        renderItem={({ item }) => (
-          <View style={styles.cell}>
-            <StudentRow student={item} />
-          </View>
-        )}
-      />
+      >
+        {/* pinned in the header, as on FAQ, so the rows never scroll over them */}
+        <UISubTabs
+          items={FOLLOW_LISTS.map((item) => t(`follows.${item}`))}
+          selectedItemIndex={tabIndex}
+          onPress={handleTabPress}
+        />
+      </UICollapsingHeader>
+      <PagerView
+        ref={pagerRef}
+        style={styles.pager}
+        initialPage={tabIndex}
+        onPageSelected={handlePageSelected}
+      >
+        <View key="followers" style={styles.pager}>
+          <FollowsList
+            list="followers"
+            profileId={params.id}
+            headerHeight={headerHeight}
+            onScroll={handleFollowersScroll}
+          />
+        </View>
+        <View key="following" style={styles.pager}>
+          <FollowsList
+            list="following"
+            profileId={params.id}
+            headerHeight={headerHeight}
+            onScroll={handleFollowingScroll}
+          />
+        </View>
+      </PagerView>
     </UIPage>
   );
 }
 
-const styles = StyleSheet.create((theme, rt) => ({
-  // UIPage already pads the status bar; the rest of the header height is added here
-  list: (headerHeight: number) => ({
-    paddingTop: Math.max(headerHeight - rt.insets.top, 0) + theme.vs(8),
-    paddingHorizontal: theme.s(16),
-    paddingBottom: theme.vs(40),
-  }),
-  tabs: {
-    paddingBottom: theme.vs(12),
-  },
-  cell: {
-    paddingBottom: theme.vs(10),
-  },
-}));
+const styles = StyleSheet.create({
+  pager: { flex: 1 },
+});

@@ -2,6 +2,7 @@ import type { Href } from "expo-router";
 import type { TFunction } from "i18next";
 import type {
   DiscoverCard,
+  FollowList,
   PersonalDetailsFormValues,
   Profile,
   Programme,
@@ -10,6 +11,9 @@ import type {
 } from "@/@types";
 import { vs } from "@/theme/scale";
 import { UNIVERSITY_SHORT_NAMES } from "./universities";
+
+// the two tabs of the followers screen, in order
+export const FOLLOW_LISTS: FollowList[] = ["followers", "following"];
 
 // labels for UISegmented; index + 1 is the year
 export const STUDY_YEARS = ["1", "2", "3", "4", "5", "6"];

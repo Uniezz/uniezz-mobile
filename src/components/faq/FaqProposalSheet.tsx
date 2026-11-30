@@ -27,9 +27,11 @@ export const FaqProposalSheet = ({ ref }: FaqProposalSheetProps) => {
     control,
     handleSubmit,
     reset,
-    formState: { isDirty },
+    formState: { isDirty, isValid },
   } = useForm<FaqProposalFormValues>({
     resolver: zodResolver(faqProposalSchema),
+    // validated as the student types, so Send stays off until both fields pass
+    mode: "onChange",
     defaultValues: { question: "", answer: "" },
   });
 
@@ -57,7 +59,7 @@ export const FaqProposalSheet = ({ ref }: FaqProposalSheetProps) => {
       ref={ref}
       title={t("faq.propose")}
       actionLabel={t("faq.proposalSubmit")}
-      isActionDisabled={isPending}
+      isActionDisabled={isPending || !isValid}
       onActionPress={handleSubmitPress}
       onDismiss={handleDismiss}
       isDirty={isDirty && !isPending}
@@ -91,6 +93,7 @@ export const FaqProposalSheet = ({ ref }: FaqProposalSheetProps) => {
           <UIInput
             isInSheet
             captionText={t("faq.answer")}
+            placeholder={t("faq.answerPlaceholder")}
             value={field.value}
             onChangeText={field.onChange}
             onBlur={field.onBlur}

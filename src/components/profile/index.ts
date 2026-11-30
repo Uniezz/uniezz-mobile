@@ -14,3 +14,4 @@ export { ProfileHeroSkeleton } from "./ProfileHeroSkeleton";
 export { ProfileFollows } from "./ProfileFollows";
 export { FollowButton } from "./FollowButton";
 export { CatalogueProgrammePicker } from "./CatalogueProgrammePicker";
+export { FollowsList } from "./FollowsList";
