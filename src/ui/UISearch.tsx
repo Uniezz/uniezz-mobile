@@ -41,8 +41,9 @@ export function UISearch({ onSubmit, submitLabel, ...props }: UISearchProps) {
           onPress={onSubmit}
           style={styles.submit}
         >
+          {/* a magnifier, as on the keyboard's search key, so it doesn't read as Send */}
           <Icon
-            name="arrow-up"
+            name="search"
             size={16}
             uniProps={(theme) => ({ color: theme.colors.ink })}
           />
