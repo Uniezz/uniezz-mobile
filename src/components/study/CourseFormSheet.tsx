@@ -41,6 +41,7 @@ import {
   toCourseValues,
   captureAction,
   apiErrorKey,
+  takePhoto,
 } from "@/utils";
 import { RatingInput } from "./RatingInput";
 
@@ -56,7 +57,7 @@ type CourseFormSheetProps = {
 
 // creates or edits a course, as the web course form: materials, university and faculty only when creating
 export const CourseFormSheet = ({ ref, course }: CourseFormSheetProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const posthog = usePostHog();
   const { dismiss } = useBottomSheetModal();
   const { data: profile } = useMyProfile();
@@ -236,6 +237,18 @@ export const CourseFormSheet = ({ ref, course }: CourseFormSheetProps) => {
                 [...field.value, ...picked].slice(0, MAX_MATERIALS),
               );
             };
+            // a photo of notes or a board, named by when it was taken
+            const handleCameraPress = async () => {
+              const photo = await takePhoto();
+              if (!photo) return;
+              const name = `${t("study.notesPhoto")} ${new Intl.DateTimeFormat(
+                i18n.resolvedLanguage,
+                { dateStyle: "short", timeStyle: "short" },
+              ).format(new Date())}`;
+              field.onChange(
+                [...field.value, { ...photo, name }].slice(0, MAX_MATERIALS),
+              );
+            };
             return (
               <View style={styles.group}>
                 <UIText size="xs" weight="semibold" color="secondary">
@@ -263,15 +276,28 @@ export const CourseFormSheet = ({ ref, course }: CourseFormSheetProps) => {
                   );
                 })}
                 {field.value.length < MAX_MATERIALS ? (
-                  <UIButton
-                    type="secondary"
-                    disabled={isSaving}
-                    onPress={handlePickPress}
-                    style={styles.pick}
-                  >
-                    <Icon name="upload" size={18} />
-                    <UIText weight="semibold">{t("study.chooseFiles")}</UIText>
-                  </UIButton>
+                  <View style={styles.pickRow}>
+                    <UIButton
+                      type="secondary"
+                      disabled={isSaving}
+                      onPress={handlePickPress}
+                      style={styles.pick}
+                    >
+                      <Icon name="upload" size={18} />
+                      <UIText weight="semibold">
+                        {t("study.chooseFiles")}
+                      </UIText>
+                    </UIButton>
+                    <UIButton
+                      type="secondary"
+                      disabled={isSaving}
+                      accessibilityLabel={t("app.takePhoto")}
+                      onPress={handleCameraPress}
+                      style={styles.camera}
+                    >
+                      <Icon name="camera" size={18} />
+                    </UIButton>
+                  </View>
                 ) : null}
                 <UIText
                   size="xs"
@@ -421,9 +447,18 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.s(8),
   },
-  pick: {
+  // the file picker takes the room left by the camera button beside it
+  pickRow: {
     flexDirection: "row",
     gap: theme.s(8),
+  },
+  pick: {
+    flex: 1,
+    flexDirection: "row",
+    gap: theme.s(8),
+  },
+  camera: {
+    aspectRatio: 1,
   },
   description: { height: theme.vs(150) },
   descriptionInput: { alignSelf: "stretch" },

@@ -93,6 +93,14 @@
         }
       ],
       "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Uniezz uses the camera so you can take a photo and send it in a chat.",
+          "photosPermission": false,
+          "microphonePermission": false
+        }
+      ],
       "expo-status-bar",
       "expo-web-browser",
       "expo-secure-store",

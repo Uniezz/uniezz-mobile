@@ -27,6 +27,7 @@ export * from "./formatCompactCount";
 export * from "./rewards";
 export * from "./invites";
 export * from "./quickLook";
+export * from "./camera";
 export * from "./navigation";
 export * from "./links";
 export * from "./review";

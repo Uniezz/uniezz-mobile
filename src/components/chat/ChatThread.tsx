@@ -93,7 +93,9 @@ export function ChatThread({
       maintainVisibleContentPosition={{ disabled: !onStartReached }}
       renderScrollComponent={ThreadScrollView}
       data={messages}
-      keyExtractor={(message) => message.id}
+      // the client's key, which the stored message keeps, so a sent message replaces its pending copy in
+      // the same cell instead of mounting a new one, measured from an estimate, which jumped the thread
+      keyExtractor={(message) => message.clientId ?? message.id}
       onEndReached={onEndReached}
       onStartReached={onStartReached}
       // reaches KeyboardChatScrollView, which tracks its own end, the keyboard's lift included
@@ -127,6 +129,7 @@ export function ChatThread({
           isMine={item.sender.id === myId}
           isGroup={isGroup}
           names={names}
+          isLastOwn={index === lastOwnIndex}
           isReadByPeer={index === lastOwnIndex && item.seq <= peerReadSeq}
           onDelete={onDeleteMessage}
           onReport={onReportMessage}

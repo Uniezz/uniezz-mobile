@@ -8,9 +8,9 @@ import { Control, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { TextInput, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import type { MessageFormValues } from "@/@types";
+import type { MessageFormValues, PickedImage } from "@/@types";
 import { UIPressable, Icon, UIGlass, UIIconButton } from "@/ui";
-import { MAX_CHAT_PHOTOS } from "@/utils";
+import { MAX_CHAT_PHOTOS, takePhoto } from "@/utils";
 import { DraftPhotos } from "./DraftPhotos";
 
 const ThemedTextInput = withUnistyles(TextInput, (theme) => ({
@@ -50,6 +50,15 @@ export const MessageComposer = ({
         const photos = field.value;
         const hasPhotos = photos.length > 0;
         const isAttachDisabled = photos.length >= MAX_CHAT_PHOTOS;
+        const addPhotos = (picked: PickedImage[]) =>
+          field.onChange(
+            [
+              ...photos,
+              ...picked.filter(
+                ({ uri }) => !photos.some((photo) => photo.uri === uri),
+              ),
+            ].slice(0, MAX_CHAT_PHOTOS),
+          );
         const handleAttachPress = async () => {
           const result = await launchImageLibraryAsync({
             mediaTypes: ["images"],
@@ -58,14 +67,17 @@ export const MessageComposer = ({
             quality: 0.8,
           });
           if (result.canceled) return;
-          const picked = result.assets
-            .map(({ uri, mimeType, fileSize }) => ({
+          addPhotos(
+            result.assets.map(({ uri, mimeType, fileSize }) => ({
               uri,
               mimeType,
               fileSize,
-            }))
-            .filter(({ uri }) => !photos.some((photo) => photo.uri === uri));
-          field.onChange([...photos, ...picked].slice(0, MAX_CHAT_PHOTOS));
+            })),
+          );
+        };
+        const handleCameraPress = async () => {
+          const photo = await takePhoto();
+          if (photo) addPhotos([photo]);
         };
         const handleRemovePhoto = (uri: string) =>
           field.onChange(photos.filter((photo) => photo.uri !== uri));
@@ -76,11 +88,17 @@ export const MessageComposer = ({
             title: t("chat.photo"),
             attributes: { disabled: isAttachDisabled },
           },
+          {
+            id: "camera",
+            title: t("app.takePhoto"),
+            attributes: { disabled: isAttachDisabled },
+          },
           { id: "poll", title: t("chat.poll") },
           ...(onEventPress ? [{ id: "event", title: t("chat.event") }] : []),
         ];
         const handleAttachAction = ({ nativeEvent }: NativeActionEvent) => {
           if (nativeEvent.event === "photo") return handleAttachPress();
+          if (nativeEvent.event === "camera") return handleCameraPress();
           if (nativeEvent.event === "poll") return onPollPress();
           if (nativeEvent.event === "event") return onEventPress?.();
         };

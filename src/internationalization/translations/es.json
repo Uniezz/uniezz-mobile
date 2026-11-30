@@ -223,7 +223,8 @@
     "liveUntil": "En directo hasta las {{time}}",
     "liveEnded": "Ubicación en tiempo real finalizada",
     "openInMaps": "Abrir en Mapas",
-    "pollNoVoters": "Aún no hay votos"
+    "pollNoVoters": "Aún no hay votos",
+    "photoShared": "Foto compartida"
   },
   "connections": {
     "subtitle": "Estudiantes de las universidades de Lublin",
@@ -541,7 +542,10 @@
     "update": "Actualizar",
     "searchProgrammes": "Buscar titulaciones",
     "noProgrammes": "No se encontraron titulaciones.",
-    "programmeFromCatalogue": "Elige esta titulación de la lista de tu universidad para guardar los cambios."
+    "programmeFromCatalogue": "Elige esta titulación de la lista de tu universidad para guardar los cambios.",
+    "takePhoto": "Hacer foto",
+    "photoLibrary": "Galería",
+    "cameraDenied": "Permite el acceso a la cámara en Ajustes para hacer una foto."
   },
   "postComposer": {
     "duplicatePhoto": "Esta foto ya está añadida.",
@@ -739,7 +743,8 @@
     "courseExists": "Esta facultad ya tiene un curso con este nombre.",
     "similarCourses": "Esta facultad ya tiene cursos con nombres parecidos.",
     "similarCoursesTitle": "Ya existen cursos parecidos",
-    "createAnyway": "Crear de todos modos"
+    "createAnyway": "Crear de todos modos",
+    "notesPhoto": "Foto de apuntes"
   },
   "language": {
     "select": "Idioma de la app",

@@ -14,6 +14,7 @@ import type { ApiChatMessage } from "@/@types";
 import { UIAvatar, UIPressable, UIText } from "@/ui";
 import {
   MESSAGE_HIGHLIGHT_IN,
+  MESSAGE_READ_TRANSITION,
   MESSAGE_HIGHLIGHT_OUT,
   chatDay,
   chatMessageText,
@@ -43,6 +44,8 @@ type MessageProps = {
   isMine: boolean;
   /** a group chat names who wrote each run of messages from someone else */
   isGroup: boolean;
+  /** the student's newest own message, which keeps a line for "Read" under it */
+  isLastOwn?: boolean;
   /** the other student has read this one, shown under it as "Read" */
   isReadByPeer?: boolean;
   /** names for the ids system messages carry, e.g. the group's members */
@@ -68,6 +71,7 @@ export const Message = ({
   next,
   isMine,
   isGroup,
+  isLastOwn = false,
   isReadByPeer = false,
   names,
   onDelete,
@@ -289,10 +293,22 @@ export const Message = ({
           ) : null}
         </>
       )}
-      {isReadByPeer ? (
-        <UIText size="xs" color="secondary" style={styles.read}>
-          {t("chat.read")}
-        </UIText>
+      {/* the line is there before it is read, so "Read" fades in without moving the thread */}
+      {isLastOwn ? (
+        <EaseView
+          initialAnimate={{ opacity: isReadByPeer ? 1 : 0 }}
+          animate={{ opacity: isReadByPeer ? 1 : 0 }}
+          transition={MESSAGE_READ_TRANSITION}
+          accessibilityElementsHidden={!isReadByPeer}
+          importantForAccessibility={
+            isReadByPeer ? "auto" : "no-hide-descendants"
+          }
+          style={styles.read}
+        >
+          <UIText size="xs" color="secondary">
+            {t("chat.read")}
+          </UIText>
+        </EaseView>
       ) : null}
     </View>
   );

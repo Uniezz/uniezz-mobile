@@ -3,7 +3,12 @@ import { launchImageLibraryAsync } from "expo-image-picker";
 import { usePostHog } from "posthog-react-native";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner-native";
-import { apiErrorKey, captureAction, patchFeedAuthor } from "@/utils";
+import {
+  apiErrorKey,
+  captureAction,
+  patchFeedAuthor,
+  takePhoto,
+} from "@/utils";
 import { useUploadImages } from "./useMedia";
 import {
   addMyProfilePhoto,
@@ -19,7 +24,12 @@ import {
   replaceMyProgramme,
   updateMyProfile,
 } from "@/api";
-import type { Profile, ProfilePhotosList, ProgrammeInput } from "@/@types";
+import type {
+  PickedImage,
+  Profile,
+  ProfilePhotosList,
+  ProgrammeInput,
+} from "@/@types";
 
 export function useMyProfile() {
   return useQuery({
@@ -200,9 +210,19 @@ export function usePickProfilePhotos(freeSlots: number) {
       return;
     }
     captureAction(posthog, "profile_photos_pick", "succeeded");
-    const picked = result.assets
-      .slice(0, freeSlots)
-      .map(({ uri, mimeType, fileSize }) => ({ uri, mimeType, fileSize }));
+    await addPicked(
+      result.assets
+        .slice(0, freeSlots)
+        .map(({ uri, mimeType, fileSize }) => ({ uri, mimeType, fileSize })),
+    );
+  };
+
+  const takeProfilePhoto = async () => {
+    const photo = await takePhoto();
+    if (photo) await addPicked([photo]);
+  };
+
+  const addPicked = async (picked: PickedImage[]) => {
     if (picked.length === 0) return;
     // one toast: it shows the work, then turns into the outcome
     const toastId = toast.loading(t("app.processingPhotos"));
@@ -216,7 +236,7 @@ export function usePickProfilePhotos(freeSlots: number) {
     }
   };
 
-  return { pickPhotos, isPending: isUploading || isSaving };
+  return { pickPhotos, takeProfilePhoto, isPending: isUploading || isSaving };
 }
 
 export function useDeleteMyBanner() {

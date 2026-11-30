@@ -223,7 +223,8 @@
     "liveUntil": "Live bis {{time}}",
     "liveEnded": "Live-Standort beendet",
     "openInMaps": "In Karten öffnen",
-    "pollNoVoters": "Noch keine Stimmen"
+    "pollNoVoters": "Noch keine Stimmen",
+    "photoShared": "Foto geteilt"
   },
   "connections": {
     "subtitle": "Studierende Lubliner Hochschulen",
@@ -541,7 +542,10 @@
     "update": "Aktualisieren",
     "searchProgrammes": "Studiengänge suchen",
     "noProgrammes": "Keine Studiengänge gefunden.",
-    "programmeFromCatalogue": "Wähle diesen Studiengang aus der Liste deiner Hochschule, um Änderungen zu speichern."
+    "programmeFromCatalogue": "Wähle diesen Studiengang aus der Liste deiner Hochschule, um Änderungen zu speichern.",
+    "takePhoto": "Foto aufnehmen",
+    "photoLibrary": "Mediathek",
+    "cameraDenied": "Erlaube den Kamerazugriff in den Einstellungen, um ein Foto aufzunehmen."
   },
   "postComposer": {
     "duplicatePhoto": "Foto schon hinzugefügt.",
@@ -739,7 +743,8 @@
     "courseExists": "Diese Fakultät hat bereits einen Kurs mit diesem Namen.",
     "similarCourses": "Diese Fakultät hat bereits Kurse mit ähnlichen Namen.",
     "similarCoursesTitle": "Ähnliche Kurse gibt es schon",
-    "createAnyway": "Trotzdem erstellen"
+    "createAnyway": "Trotzdem erstellen",
+    "notesPhoto": "Notizfoto"
   },
   "language": {
     "select": "Sprache wählen",

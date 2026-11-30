@@ -510,7 +510,19 @@ type SendChatVariables = { text: string; photos: PickedImage[]; key: string };
 // one takes its place (matched by clientId), and a failed one leaves the thread
 export function useSendChatMessage(id: string) {
   const queryClient = useQueryClient();
-  const { mutate, isError, variables } = useMutation({
+  const showPendingMessage = ({ text, photos, key }: SendChatVariables) =>
+    mergeChatMessages(queryClient, id, [
+      pendingChatMessage({
+        conversationId: id,
+        key,
+        text,
+        photos,
+        sender: pendingChatSender(
+          queryClient.getQueryData<Profile>(["profile", "me"]),
+        ),
+      }),
+    ]);
+  const { mutate, isError, isPending, variables } = useMutation({
     meta: { analyticsAction: "chat_message_send" },
     // photos upload one at a time: each is decoded into a bitmap of tens of MB while it is compressed
     mutationFn: async ({ text, photos, key }: SendChatVariables) => {
@@ -527,24 +539,25 @@ export function useSendChatMessage(id: string) {
         key,
       );
     },
+    // a message with photos shows while they upload; a text shows once the API takes it, so a refused
+    // one (such as a banned word) never flashes into the thread and out again
     onMutate: async ({ text, photos, key }) => {
+      if (photos.length === 0) return;
       await queryClient.cancelQueries({ queryKey: chatKeys.messages(id) });
-      const me = queryClient.getQueryData<Profile>(["profile", "me"]);
-      mergeChatMessages(queryClient, id, [
-        pendingChatMessage({
-          conversationId: id,
-          key,
-          text,
-          photos,
-          sender: pendingChatSender(me),
-        }),
-      ]);
+      showPendingMessage({ text, photos, key });
     },
     onError: (_, { key }) =>
       removeChatMessage(queryClient, id, `pending:${key}`),
     // the sent message comes with the catch-up, not from this response: merging it first would move
-    // the changedAfter cursor past a message someone else sent a moment earlier, which is then skipped
-    onSuccess: () => refetchChatConversation(queryClient, id),
+    // the changedAfter cursor past a message someone else sent a moment earlier, which is then skipped.
+    // A pending copy carries no cursor, so a text shows at once while the catch-up runs
+    // not awaited, so the field clears as the message shows rather than after the catch-up. The message
+    // is sent by then: a failed catch-up is not a failed send, and the stream or the next catch-up
+    // brings it
+    onSuccess: (_, variables) => {
+      if (variables.photos.length === 0) showPendingMessage(variables);
+      refetchChatConversation(queryClient, id).catch(() => undefined);
+    },
   });
   // a text-only resend of a failed message reuses its key, so it is not sent twice; with photos the
   // uploads are new, and the API refuses an old key with another body
@@ -559,7 +572,11 @@ export function useSendChatMessage(id: string) {
   return {
     sendMessage: (
       { text, photos }: { text: string; photos: PickedImage[] },
-      options?: { onError?: (error: Error) => void },
+      options?: {
+        onSuccess?: () => void;
+        onError?: (error: Error) => void;
+      },
     ) => mutate({ text, photos, key: keyFor(text, photos) }, options),
+    isSending: isPending,
   };
 }

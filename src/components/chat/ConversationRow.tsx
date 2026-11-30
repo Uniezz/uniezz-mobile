@@ -2,8 +2,13 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiConversation } from "@/@types";
-import { UIAvatar, UIPressable, UIText } from "@/ui";
-import { chatMessageText, chatTime, conversationTitle } from "@/utils";
+import { Icon, UIAvatar, UIPressable, UIText } from "@/ui";
+import {
+  chatMessageText,
+  chatTime,
+  conversationTitle,
+  isChatPhotoMessage,
+} from "@/utils";
 
 type ConversationRowProps = {
   conversation: ApiConversation;
@@ -46,14 +51,28 @@ export const ConversationRow = ({
             </UIText>
           </View>
           <View style={styles.line}>
-            <UIText
-              size="body"
-              color={unreadCount > 0 ? "white" : "secondary"}
-              numberOfLines={1}
-              style={styles.preview}
-            >
-              {lastMessage ? chatMessageText(lastMessage, t) : ""}
-            </UIText>
+            <View style={styles.preview}>
+              {lastMessage && isChatPhotoMessage(lastMessage) ? (
+                <Icon
+                  name="camera"
+                  size={16}
+                  uniProps={(theme) => ({
+                    color:
+                      unreadCount > 0
+                        ? theme.colors.white
+                        : theme.colors.white60,
+                  })}
+                />
+              ) : null}
+              <UIText
+                size="body"
+                color={unreadCount > 0 ? "white" : "secondary"}
+                numberOfLines={1}
+                style={styles.previewText}
+              >
+                {lastMessage ? chatMessageText(lastMessage, t) : ""}
+              </UIText>
+            </View>
             {unreadCount > 0 ? (
               <View style={styles.badge}>
                 <UIText size="xs" weight="semibold">
@@ -90,6 +109,12 @@ const styles = StyleSheet.create((theme) => ({
   },
   // badge sits right after the preview, not pinned to the edge
   preview: {
+    flexShrink: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(4),
+  },
+  previewText: {
     flexShrink: 1,
   },
   badge: {
