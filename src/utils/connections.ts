@@ -3,13 +3,9 @@ import type {
   ConnectionMode,
   ConnectionPreferences,
   ConnectionPreferencesFormValues,
-  DiscoverCard,
   DiscoverFilters,
   StudyLevel,
 } from "@/@types";
-import type { TFunction } from "i18next";
-import { STUDY_LEVELS } from "./profile";
-import { UNIVERSITY_SHORT_NAMES } from "./universities";
 
 export const CONNECTION_MODES = [
   ["friends", "app.friends", "face-slightly-smiling"],
@@ -109,15 +105,3 @@ export const toPreferencesValues = (
 ): ConnectionPreferencesFormValues => ({
   intent: preferences?.intent ?? "",
 });
-
-// the line under a discover card's name, such as "20 · II stopień · UMCS"
-export const discoverCardFacts = (card: DiscoverCard, t: TFunction) => {
-  const level = STUDY_LEVELS.find(([value]) => value === card.level)?.[1];
-  return [
-    card.age === null ? null : String(card.age),
-    level ? t(level) : null,
-    UNIVERSITY_SHORT_NAMES[card.universityId] ?? card.universityId,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-};

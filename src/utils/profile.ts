@@ -1,5 +1,7 @@
 import type { Href } from "expo-router";
+import type { TFunction } from "i18next";
 import type {
+  DiscoverCard,
   PersonalDetailsFormValues,
   Profile,
   Programme,
@@ -7,6 +9,7 @@ import type {
   ProgrammeInput,
 } from "@/@types";
 import { vs } from "@/theme/scale";
+import { UNIVERSITY_SHORT_NAMES } from "./universities";
 
 // labels for UISegmented; index + 1 is the year
 export const STUDY_YEARS = ["1", "2", "3", "4", "5", "6"];
@@ -106,3 +109,15 @@ export const screenIdParam = (
   _name: string,
   params: Record<string, string | string[] | undefined>,
 ) => (typeof params.id === "string" ? params.id : undefined);
+
+// the line under a discover card's name, such as "20 · II stopień · UMCS"
+export const discoverCardFacts = (card: DiscoverCard, t: TFunction) => {
+  const level = STUDY_LEVELS.find(([value]) => value === card.level)?.[1];
+  return [
+    card.age === null ? null : String(card.age),
+    level ? t(level) : null,
+    UNIVERSITY_SHORT_NAMES[card.universityId] ?? card.universityId,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+};
