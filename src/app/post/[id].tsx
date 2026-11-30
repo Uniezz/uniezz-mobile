@@ -16,7 +16,10 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { KeyboardStickyView } from "react-native-keyboard-controller";
+import {
+  KeyboardController,
+  KeyboardStickyView,
+} from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
@@ -131,8 +134,9 @@ export default function PostScreen() {
   const handleEditPress = () =>
     router.push({ pathname: "/post/edit/[id]", params: { id } });
   // the comment field's keyboard would cover the sheet
-  const handleReportPress = () => {
-    Keyboard.dismiss();
+  const handleReportPress = async () => {
+    // freeze the screen only once the keyboard is gone, or the list and the composer miss it closing
+    await KeyboardController.dismiss();
     setIsSheetOpen(true);
     postReportRef.current?.present();
   };
@@ -140,8 +144,9 @@ export default function PostScreen() {
     Keyboard.dismiss();
     shareRef.current?.present();
   };
-  const handleCommentReport = (comment: FeedComment) => {
-    Keyboard.dismiss();
+  const handleCommentReport = async (comment: FeedComment) => {
+    // freeze the screen only once the keyboard is gone, or the list and the composer miss it closing
+    await KeyboardController.dismiss();
     setIsSheetOpen(true);
     setReportTarget(comment);
     commentReportRef.current?.present();

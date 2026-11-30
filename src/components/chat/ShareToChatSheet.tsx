@@ -59,6 +59,8 @@ export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
   });
   // the Send button reacts to the pick, so it is watched
   const conversationId = useWatch({ control, name: "conversationId" });
+  // a pick that left the list (the student was removed from that group meanwhile) no longer counts
+  const isPicked = conversations.some(({ id }) => id === conversationId);
 
   // a failed send keeps the pick, so Send can be tried again
   const onSubmit = handleSubmit(async (values) => {
@@ -88,7 +90,7 @@ export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
       title={t("chat.sendToChat")}
       actionLabel={t("app.send")}
       actionIcon="send"
-      isActionDisabled={!conversationId || isSending}
+      isActionDisabled={!isPicked || isSending}
       onActionPress={handleSendPress}
       onDismiss={handleDismiss}
       hasOwnScroll

@@ -17,6 +17,7 @@ import {
   View,
 } from "react-native";
 import {
+  KeyboardController,
   KeyboardChatScrollView,
   KeyboardStickyView,
   useKeyboardState,
@@ -132,8 +133,9 @@ export default function CourseScreen() {
   const showError = (error: unknown) => toast.error(t(apiErrorKey(error)));
   const handleBackPress = () => router.back();
   // the comment field's keyboard would cover the sheet
-  const handleReportPress = () => {
-    Keyboard.dismiss();
+  const handleReportPress = async () => {
+    // freeze the screen only once the keyboard is gone, or the list and the composer miss it closing
+    await KeyboardController.dismiss();
     setIsSheetOpen(true);
     reportRef.current?.present();
   };
@@ -146,14 +148,16 @@ export default function CourseScreen() {
   // someone else's comment: the second report sheet takes its id
   const commentReportRef = useRef<BottomSheetModal>(null);
   const [reportedCommentId, setReportedCommentId] = useState("");
-  const handleCommentReportPress = (comment: CourseComment) => {
-    Keyboard.dismiss();
+  const handleCommentReportPress = async (comment: CourseComment) => {
+    // freeze the screen only once the keyboard is gone, or the list and the composer miss it closing
+    await KeyboardController.dismiss();
     setIsSheetOpen(true);
     setReportedCommentId(comment.id);
     commentReportRef.current?.present();
   };
-  const handleEditPress = () => {
-    Keyboard.dismiss();
+  const handleEditPress = async () => {
+    // freeze the screen only once the keyboard is gone, or the list and the composer miss it closing
+    await KeyboardController.dismiss();
     setIsSheetOpen(true);
     editRef.current?.present();
   };

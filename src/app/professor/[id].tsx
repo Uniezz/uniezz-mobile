@@ -4,7 +4,6 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Keyboard,
   Alert,
   LayoutChangeEvent,
   NativeScrollEvent,
@@ -13,6 +12,7 @@ import {
   View,
 } from "react-native";
 import {
+  KeyboardController,
   KeyboardChatScrollView,
   KeyboardStickyView,
   useKeyboardState,
@@ -109,9 +109,10 @@ export default function ProfessorScreen() {
       ],
     );
   };
-  const handleReportPress = (item: ProfessorReview) => {
+  const handleReportPress = async (item: ProfessorReview) => {
     // the review field's keyboard would cover the sheet
-    Keyboard.dismiss();
+    // freeze the screen only once the keyboard is gone, or the list and the composer miss it closing
+    await KeyboardController.dismiss();
     setIsSheetOpen(true);
     setReportedReviewId(item.id);
     reportRef.current?.present();

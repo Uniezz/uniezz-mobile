@@ -183,7 +183,14 @@ export const Message = ({
   );
 
   const bubble = (
-    <View style={styles.bubble(isMine, hasPhotos, isPending)}>
+    <View
+      style={styles.bubble(
+        isMine,
+        hasPhotos,
+        isPending,
+        hasContent || Boolean(message.linkPreview && !message.deletedAt),
+      )}
+    >
       {/* a lighter layer under the content; from hidden on mount too, so a match whose cell appears
           with the scroll still lights up */}
       <EaseView
@@ -341,9 +348,14 @@ const styles = StyleSheet.create((theme) => ({
     alignSelf: mine ? "flex-end" : "flex-start",
   }),
   // a bubble with photos only frames them thinly; its text, if any, keeps its own padding
-  bubble: (mine: boolean, hasPhotos: boolean, isPending: boolean) => ({
+  bubble: (
+    mine: boolean,
+    hasPhotos: boolean,
+    isPending: boolean,
+    hasCard: boolean,
+  ) => ({
     alignSelf: mine ? "flex-end" : "flex-start",
-    maxWidth: hasPhotos ? undefined : theme.s(260),
+    maxWidth: hasPhotos ? undefined : theme.s(hasCard ? 260 : 220),
     padding: hasPhotos ? theme.s(3) : 0,
     borderRadius: theme.vs(16),
     borderWidth: mine ? 0 : 1,
