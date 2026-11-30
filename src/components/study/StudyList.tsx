@@ -79,7 +79,8 @@ const styles = StyleSheet.create((theme, rt) => ({
   list: { flex: 1 },
   // UIPage already pads the status bar; the rest of the screen header's height (chips included) is added here
   listContent: (headerHeight: number) => ({
-    paddingTop: Math.max(headerHeight - rt.insets.top, 0),
+    // the same gap under the subtabs as on FAQ
+    paddingTop: Math.max(headerHeight - rt.insets.top, 0) + theme.vs(12),
     paddingHorizontal: theme.s(16),
     paddingBottom: theme.vs(110),
   }),
