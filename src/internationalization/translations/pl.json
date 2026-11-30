@@ -273,7 +273,8 @@
     "birthDateInvalid": "Podaj poprawną datę. Musisz mieć min. 16 lat.",
     "birthDateOnce": "Podaj prawdziwą datę urodzenia — ustawisz ją tylko raz.",
     "birthDateImmutable": "Data urodzenia jest już ustawiona i nie da się jej zmienić.",
-    "pickBirthDate": "Wybierz datę"
+    "pickBirthDate": "Wybierz datę",
+    "showMore": "Więcej o tej osobie"
   },
   "exams": {
     "nextExam": "Najbliższy egzamin",

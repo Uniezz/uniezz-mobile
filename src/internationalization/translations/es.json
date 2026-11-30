@@ -259,7 +259,8 @@
     "removeDescription": "Ya no veréis el perfil completo del otro.",
     "removeHint": "Mantén pulsado para eliminar la conexión",
     "removeTitle": "¿Eliminar esta conexión?",
-    "pickBirthDate": "Elige una fecha"
+    "pickBirthDate": "Elige una fecha",
+    "showMore": "Más sobre esta persona"
   },
   "exams": {
     "action": "Subir",

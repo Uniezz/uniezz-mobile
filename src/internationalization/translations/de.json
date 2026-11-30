@@ -259,7 +259,8 @@
     "removeDescription": "Ihr seht dann beide nicht mehr das volle Profil des anderen.",
     "removeHint": "Lang drücken zum Entfernen",
     "removeTitle": "Match entfernen?",
-    "pickBirthDate": "Datum wählen"
+    "pickBirthDate": "Datum wählen",
+    "showMore": "Mehr über diese Person"
   },
   "exams": {
     "action": "Hochladen",

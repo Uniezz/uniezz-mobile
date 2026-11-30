@@ -263,7 +263,8 @@
     "birthDateInvalid": "Enter a valid birth date. You must be 16 or older.",
     "birthDateOnce": "Enter your real birth date. You can set it only once.",
     "birthDateImmutable": "Your birth date is set and can't be changed.",
-    "pickBirthDate": "Choose a date"
+    "pickBirthDate": "Choose a date",
+    "showMore": "More about this student"
   },
   "exams": {
     "nextExam": "Your next exam",

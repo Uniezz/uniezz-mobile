@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { DiscoverCard as DiscoverCardData } from "@/@types";
 import { InterestChips } from "@/components/profile";
@@ -12,26 +12,25 @@ import {
   UIPressable,
   UIText,
 } from "@/ui";
-import { STUDY_LEVELS, UNIVERSITY_SHORT_NAMES } from "@/utils";
+import { discoverCardFacts } from "@/utils";
 
 type DiscoverCardProps = {
   card: DiscoverCardData;
   onReportPress: () => void;
+  /** opens everything the card has no room for */
+  onDetailsPress: () => void;
 };
 
-// who the student is, as on Tinder: the photos on top, avatar first, a tap on the left or right
-// half flips back or forward; first name and facts over the photo
-export function DiscoverCard({ card, onReportPress }: DiscoverCardProps) {
+// who the student is, as on Tinder: the photos fill the card, avatar first, a tap on the left or right
+// half flips back or forward; first name, facts and interests over the photo, the rest in a sheet
+export function DiscoverCard({
+  card,
+  onReportPress,
+  onDetailsPress,
+}: DiscoverCardProps) {
   const { t } = useTranslation();
   const [photoIndex, setPhotoIndex] = useState(0);
-  const level = STUDY_LEVELS.find(([value]) => value === card.level)?.[1];
-  const facts = [
-    card.age === null ? null : String(card.age),
-    level ? t(level) : null,
-    UNIVERSITY_SHORT_NAMES[card.universityId] ?? card.universityId,
-  ].filter(Boolean);
   const photos = card.photos ?? [];
-
   const handlePreviousPress = () => setPhotoIndex((i) => Math.max(i - 1, 0));
   const handleNextPress = () =>
     setPhotoIndex((i) => Math.min(i + 1, photos.length - 1));
@@ -44,9 +43,16 @@ export function DiscoverCard({ card, onReportPress }: DiscoverCardProps) {
           {card.student.firstName ?? t("apiState.student")}
         </UIText>
         <UIText size="body" weight="medium" color="soft">
-          {facts.join(" · ")}
+          {discoverCardFacts(card, t)}
         </UIText>
       </View>
+      <UIIconButton
+        accessibilityRole="button"
+        accessibilityLabel={t("connections.showMore")}
+        onPress={onDetailsPress}
+      >
+        <Icon name="info" size={18} />
+      </UIIconButton>
       <UIIconButton
         accessibilityRole="button"
         accessibilityLabel={t("report.candidate")}
@@ -54,6 +60,44 @@ export function DiscoverCard({ card, onReportPress }: DiscoverCardProps) {
       >
         <Icon name="flag" size={18} />
       </UIIconButton>
+    </View>
+  );
+
+  // the interests stay one sideways row each, so the photo keeps most of the card
+  const renderChips = (
+    label: string,
+    interests: string[],
+    isShared: boolean,
+  ) => (
+    <View style={styles.section}>
+      <UIText
+        size="xs"
+        weight="semibold"
+        color={isShared ? "link" : "secondary"}
+      >
+        {label}
+      </UIText>
+      <UIFadeScrollView
+        horizontal
+        fadeColor="ink"
+        showsHorizontalScrollIndicator={false}
+        style={styles.chipsScroll}
+        contentContainerStyle={styles.chips}
+      >
+        <InterestChips interests={interests} appearance="glass" />
+      </UIFadeScrollView>
+    </View>
+  );
+
+  const summary = (
+    <View style={styles.summary} pointerEvents="box-none">
+      {header}
+      {card.sharedInterests?.length
+        ? renderChips(t("connections.inCommon"), card.sharedInterests, true)
+        : null}
+      {card.interests?.length
+        ? renderChips(t("connections.interests"), card.interests, false)
+        : null}
     </View>
   );
 
@@ -96,65 +140,12 @@ export function DiscoverCard({ card, onReportPress }: DiscoverCardProps) {
             </View>
           ) : null}
           <View style={styles.overlay} pointerEvents="box-none">
-            {header}
+            {summary}
           </View>
         </View>
       ) : (
-        <View style={styles.plainTop}>{header}</View>
+        <View style={styles.plain}>{summary}</View>
       )}
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        style={photos.length ? styles.detailsUnderPhoto : styles.details}
-        contentContainerStyle={styles.content}
-      >
-        {card.intent ? (
-          <View style={styles.section}>
-            <UIText size="xs" weight="semibold" color="link">
-              {t("connections.lookingFor")}
-            </UIText>
-            <UIText size="lg" weight="bold">
-              {card.intent}
-            </UIText>
-          </View>
-        ) : null}
-        {card.bio ? (
-          <UIText size="rg" color="soft" style={styles.bio}>
-            {card.bio}
-          </UIText>
-        ) : null}
-        {card.sharedInterests?.length ? (
-          <View style={styles.section}>
-            <UIText size="xs" weight="semibold" color="link">
-              {t("connections.inCommon")}
-            </UIText>
-            <UIFadeScrollView
-              horizontal
-              fadeColor="surface"
-              showsHorizontalScrollIndicator={false}
-              style={styles.chipsScroll}
-              contentContainerStyle={styles.chips}
-            >
-              <InterestChips interests={card.sharedInterests} />
-            </UIFadeScrollView>
-          </View>
-        ) : null}
-        {card.interests?.length ? (
-          <View style={styles.section}>
-            <UIText size="xs" weight="semibold" color="secondary">
-              {t("connections.interests")}
-            </UIText>
-            <UIFadeScrollView
-              horizontal
-              fadeColor="surface"
-              showsHorizontalScrollIndicator={false}
-              style={styles.chipsScroll}
-              contentContainerStyle={styles.chips}
-            >
-              <InterestChips interests={card.interests} />
-            </UIFadeScrollView>
-          </View>
-        ) : null}
-      </ScrollView>
     </View>
   );
 }
@@ -204,14 +195,11 @@ const styles = StyleSheet.create((theme) => ({
     paddingTop: theme.vs(40),
     experimental_backgroundImage: `linear-gradient(to bottom, ${theme.colors.ink0}, ${theme.colors.ink70})`,
   },
-  plainTop: { padding: theme.s(14), paddingBottom: 0 },
-  details: { flex: 1 },
-  // the photo keeps most of the card; the details scroll in what's left
-  detailsUnderPhoto: { flexGrow: 0, maxHeight: "40%" },
-  content: { gap: theme.vs(16), padding: theme.s(14) },
+  // without photos the summary sits at the bottom, where it is over a photo
+  plain: { flex: 1, justifyContent: "flex-end", padding: theme.s(14) },
+  summary: { gap: theme.vs(12) },
   section: { gap: theme.vs(6) },
-  // one row that scrolls sideways, edge to edge in the card so chips slide under the fades
+  // one row that scrolls sideways, edge to edge in the card
   chipsScroll: { marginHorizontal: -theme.s(14) },
   chips: { paddingHorizontal: theme.s(14) },
-  bio: { lineHeight: theme.vs(24) },
 }));
