@@ -38,47 +38,46 @@ export const PostEventField = ({
       onValueChange: handleChange,
     });
 
-  // Android has no inline picker, so a whole row opens its dialog, as the birth date field does: the
-  // value in white with a calendar or clock icon. iOS shows its compact picker beside the label
-  const renderRow = (mode: PickerMode, label: string, isDivided: boolean) => {
+  // Android has no inline picker, so a field like the birth date's opens its dialog: the value, or the
+  // label while empty, with a calendar or clock icon, and a red border on an error
+  const renderAndroidField = (mode: PickerMode, label: string) => {
     const handleAndroidPress = () => openAndroidPicker(mode);
-    return Platform.OS === "android" ? (
+    return (
       <UIPressable
         accessibilityRole="button"
         accessibilityLabel={label}
         onPress={handleAndroidPress}
-        style={[styles.row, isDivided && styles.divided]}
+        style={styles.androidField(Boolean(errorText))}
       >
-        <UIText weight="medium">{label}</UIText>
-        <View style={styles.value}>
-          <UIText color={value ? "white" : "secondary"}>
-            {value
-              ? new Intl.DateTimeFormat(locale, {
-                  dateStyle: mode === "date" ? "medium" : undefined,
-                  timeStyle: mode === "time" ? "short" : undefined,
-                }).format(value)
-              : "—"}
-          </UIText>
-          <Icon
-            name={mode === "date" ? "calendar" : "timer"}
-            size={18}
-            uniProps={(theme) => ({ color: theme.colors.white60 })}
-          />
-        </View>
-      </UIPressable>
-    ) : (
-      <View style={[styles.row, isDivided && styles.divided]}>
-        <UIText weight="medium">{label}</UIText>
-        <DateTimePicker
-          value={date}
-          mode={mode}
-          minimumDate={mode === "date" ? new Date() : undefined}
-          themeVariant="dark"
-          onValueChange={handleChange}
+        <UIText color={value ? "white" : "secondary"}>
+          {value
+            ? new Intl.DateTimeFormat(locale, {
+                dateStyle: mode === "date" ? "long" : undefined,
+                timeStyle: mode === "time" ? "short" : undefined,
+              }).format(value)
+            : label}
+        </UIText>
+        <Icon
+          name={mode === "date" ? "calendar" : "timer"}
+          size={18}
+          uniProps={(theme) => ({ color: theme.colors.white60 })}
         />
-      </View>
+      </UIPressable>
     );
   };
+  // iOS shows its compact picker beside the label
+  const renderRow = (mode: PickerMode, label: string, isDivided: boolean) => (
+    <View style={[styles.row, isDivided && styles.divided]}>
+      <UIText weight="medium">{label}</UIText>
+      <DateTimePicker
+        value={date}
+        mode={mode}
+        minimumDate={mode === "date" ? new Date() : undefined}
+        themeVariant="dark"
+        onValueChange={handleChange}
+      />
+    </View>
+  );
 
   return (
     <View style={styles.field}>
@@ -90,10 +89,17 @@ export const PostEventField = ({
       >
         {t("postComposer.eventDetails")}
       </UIText>
-      <UIGlass radius={appearance === "input" ? 12 : 16} style={styles.card}>
-        {renderRow("date", t("postComposer.date"), false)}
-        {renderRow("time", t("postComposer.time"), true)}
-      </UIGlass>
+      {Platform.OS === "android" ? (
+        <>
+          {renderAndroidField("date", t("postComposer.date"))}
+          {renderAndroidField("time", t("postComposer.time"))}
+        </>
+      ) : (
+        <UIGlass radius={appearance === "input" ? 12 : 16} style={styles.card}>
+          {renderRow("date", t("postComposer.date"), false)}
+          {renderRow("time", t("postComposer.time"), true)}
+        </UIGlass>
+      )}
       {errorText ? (
         <UIText size="sm" weight="semibold" color="error">
           {errorText}
@@ -137,11 +143,18 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  value: {
+  // as the birth date field on Android: looks like UIInput
+  androidField: (isError: boolean) => ({
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.s(8),
-  },
+    justifyContent: "space-between",
+    height: theme.vs(48),
+    paddingHorizontal: theme.s(14),
+    borderWidth: 1,
+    borderRadius: theme.vs(12),
+    borderColor: isError ? theme.colors.red : theme.colors.white12,
+    backgroundColor: theme.colors.white3,
+  }),
   divided: {
     borderTopWidth: 1,
     borderTopColor: theme.colors.white5,
