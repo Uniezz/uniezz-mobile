@@ -15,10 +15,15 @@ export const UniversityCard = ({ universityId }: { universityId: string }) => {
     <View style={styles.card}>
       <UIUniversityLogo id={universityId} size="xs" />
       <View style={styles.text}>
-        <UIText size="xs" weight="medium" color="secondary">
+        <UIText
+          size="xs"
+          weight="medium"
+          color="secondary"
+          style={styles.onPhoto}
+        >
           {t("app.university")}
         </UIText>
-        <UIText size="body" weight="semibold">
+        <UIText size="body" weight="semibold" style={styles.onPhoto}>
           {name}
         </UIText>
       </View>
@@ -41,5 +46,12 @@ const styles = StyleSheet.create((theme) => ({
   text: {
     flex: 1,
     gap: theme.vs(3),
+  },
+  onPhoto: {
+    textShadowColor: theme.colors.ink50,
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 8,
+    padding: theme.s(8),
+    margin: -theme.s(8),
   },
 }));

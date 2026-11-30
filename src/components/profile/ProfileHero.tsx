@@ -100,11 +100,16 @@ export const ProfileHero = ({
             />
           )}
           <View style={styles.text}>
-            <UIText size="xxl" weight="semibold" style={styles.name}>
+            <UIText size="xxl" weight="semibold" style={styles.onPhoto}>
               {name}
             </UIText>
             {subtitle ? (
-              <UIText size="body" weight="medium" color="soft">
+              <UIText
+                size="body"
+                weight="medium"
+                color="soft"
+                style={styles.onPhoto}
+              >
                 {subtitle}
               </UIText>
             ) : null}
@@ -124,7 +129,12 @@ export const ProfileHero = ({
               size={14}
               uniProps={(theme) => ({ color: theme.colors.white60 })}
             />
-            <UIText size="sm" color="link" numberOfLines={1}>
+            <UIText
+              size="sm"
+              color="link"
+              numberOfLines={1}
+              style={styles.onPhoto}
+            >
               {new URL(songUrl).host}
             </UIText>
           </UIPressable>
@@ -172,8 +182,13 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.vs(8),
   },
-  name: {
+  onPhoto: {
     textAlign: "center",
+    textShadowColor: theme.colors.ink50,
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 8,
+    padding: theme.s(8),
+    margin: -theme.s(8),
   },
   song: {
     flexDirection: "row",
