@@ -15,7 +15,11 @@ import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { PersonalDetailsFormValues } from "@/@types";
 import { AuthPage } from "@/components/auth";
-import { ProgrammeCard, ProgrammesSheet } from "@/components/profile";
+import {
+  GenderIcon,
+  ProgrammeCard,
+  ProgrammesSheet,
+} from "@/components/profile";
 import {
   useCompleteOnboarding,
   useMyProfile,
@@ -240,6 +244,7 @@ export default function OnboardingScreen() {
                       <UIChip
                         key={value}
                         label={t(GENDER_LABELS[value])}
+                        leading={<GenderIcon gender={value} />}
                         selected={field.value === value}
                         onPress={
                           isGenderLocked

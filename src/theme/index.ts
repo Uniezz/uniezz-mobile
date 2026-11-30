@@ -32,6 +32,8 @@ const colors = {
   surface0: "rgba(22, 24, 34, 0)",
   black50: "rgba(0, 0, 0, 0.5)",
   blue: "rgb(91, 124, 255)",
+  // the web's pink, for the female sign beside a gender
+  pink: "rgb(255, 111, 174)",
   blue40: "rgba(91, 124, 255, 0.4)",
   blue20: "rgba(91, 124, 255, 0.2)",
   blue0: "rgba(91, 124, 255, 0)",

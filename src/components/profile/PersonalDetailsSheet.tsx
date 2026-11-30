@@ -11,6 +11,7 @@ import type { PersonalDetailsFormValues, Profile } from "@/@types";
 import { useUpdateMyProfile } from "@/hooks";
 import { personalDetailsSchema } from "@/schemas";
 import { UIChip, UIFormSheet, UIInput, UIText } from "@/ui";
+import { GenderIcon } from "./GenderIcon";
 import {
   GENDER_LABELS,
   GENDERS,
@@ -187,6 +188,7 @@ export function PersonalDetailsSheet({
                 <UIChip
                   key={value}
                   label={t(GENDER_LABELS[value])}
+                  leading={<GenderIcon gender={value} />}
                   selected={field.value === value}
                   onPress={
                     isGenderLocked ? undefined : () => field.onChange(value)

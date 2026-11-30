@@ -27,6 +27,7 @@ import {
   ProgrammeCard,
   ProfileHeroSkeleton,
   ProfileFollows,
+  GenderIcon,
 } from "@/components/profile";
 import { FeedPostCard, PostCardSkeleton } from "@/components/feed";
 import { ReportSheet } from "@/components/report";
@@ -190,9 +191,12 @@ export default function PublicProfileScreen() {
                     <FollowButton profile={profile} />
                   </View>
                   {profile.gender ? (
-                    <UIText size="sm" color="secondary">
-                      {t(GENDER_LABELS[profile.gender])}
-                    </UIText>
+                    <View style={styles.gender}>
+                      <GenderIcon gender={profile.gender} />
+                      <UIText size="sm" color="secondary">
+                        {t(GENDER_LABELS[profile.gender])}
+                      </UIText>
+                    </View>
                   ) : null}
                   {profile.bio ? (
                     <UIText size="rg" color="soft" style={styles.bio}>
@@ -276,6 +280,12 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   cell: {
     paddingBottom: theme.vs(16),
+  },
+  // the sign before the gender, as on the web
+  gender: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(6),
   },
   bio: {
     lineHeight: theme.vs(24),

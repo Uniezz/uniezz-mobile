@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ConnectionFilterValues, ConnectionMode } from "@/@types";
+import { GenderIcon } from "@/components/profile";
 import { useUniversities } from "@/hooks";
 import {
   UIChip,
@@ -47,6 +48,7 @@ export const ConnectionFilters = ({
               <UIChip
                 key={label}
                 label={t(label)}
+                leading={gender ? <GenderIcon gender={gender} /> : undefined}
                 selected={field.value === gender}
                 onPress={() => field.onChange(gender)}
               />
