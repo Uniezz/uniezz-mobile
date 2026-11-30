@@ -186,9 +186,9 @@ export default function ConversationScreen() {
         // clears only what was sent, never a draft changed while it went out
         onSuccess: () => {
           const current = getValues();
-          // handleSubmit passes a copy, so the photos compare by uri
+          // handleSubmit passes the schema's output: the text trimmed, the photos a copy (compared by uri)
           const isSame =
-            current.text === text &&
+            current.text.trim() === text &&
             current.photos.map(({ uri }) => uri).join() ===
               photos.map(({ uri }) => uri).join();
           if (isSame) reset();
