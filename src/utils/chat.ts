@@ -327,6 +327,8 @@ export const updateChatMessage = (
     ),
   );
 
+// a double tap on a message reacts with this one, as in Telegram
+export const CHAT_QUICK_REACTION: ChatReactionEmoji = "❤️";
 // the reaction picker's emojis, in the API's order
 export const CHAT_REACTION_EMOJIS: ChatReactionEmoji[] = [
   "👍",
@@ -342,6 +344,14 @@ export const CHAT_REACTION_EMOJIS: ChatReactionEmoji[] = [
   "🤔",
   "💯",
 ];
+
+// Message: your own reaction grows the bubble a touch and back, each way this long
+export const MESSAGE_BUMP_SCALE = 1.04;
+export const MESSAGE_BUMP_TRANSITION: Transition = {
+  type: "timing",
+  duration: 120,
+  easing: "easeOut",
+};
 
 // the same emojis in rows of 4 for the message menu on iOS: a compact row there holds at most 4 and
 // wraps the rest into one line each

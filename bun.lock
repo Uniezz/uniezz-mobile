@@ -96,6 +96,7 @@
   },
   "patchedDependencies": {
     "react-native-ease-skeleton@0.7.0": "patches/react-native-ease-skeleton@0.7.0.patch",
+    "@react-native-menu/menu@2.3.3": "patches/@react-native-menu%2Fmenu@2.3.3.patch",
   },
   "overrides": {
     "zod-validation-error": "3.5.3",

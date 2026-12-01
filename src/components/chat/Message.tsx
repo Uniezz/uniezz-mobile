@@ -5,9 +5,10 @@ import {
 } from "@react-native-menu/menu";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, View } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import ReanimatedSwipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable";
@@ -22,7 +23,10 @@ import {
   MESSAGE_HIGHLIGHT_OUT,
   MESSAGE_REPLY_SWIPE,
   CHAT_REACTION_EMOJIS,
+  CHAT_QUICK_REACTION,
   CHAT_REACTION_ROWS,
+  MESSAGE_BUMP_SCALE,
+  MESSAGE_BUMP_TRANSITION,
   apiErrorKey,
   canEditChatMessage,
   canForwardChatMessage,
@@ -238,8 +242,47 @@ export const Message = ({
         },
   ];
   // choosing the emoji the viewer already reacted with takes it back
-  const handleReact = (emoji: ChatReactionEmoji) =>
-    react(emoji === myEmoji ? null : emoji);
+  // your own reaction gives the bubble a short bump, which settles back on its own
+  const [isBumped, setIsBumped] = useState(false);
+  const bumpReact = (emoji: ChatReactionEmoji | null) => {
+    setIsBumped(true);
+    react(emoji);
+  };
+  const handleBumpEnd = () => setIsBumped(false);
+  // a double tap takes back your reaction, whichever it is, or reacts with the quick one
+  const handleDoubleTap = () => bumpReact(myEmoji ? null : CHAT_QUICK_REACTION);
+  // a tap on a chip belongs to the chip: there the bubble's double tap waits for this one to fail,
+  // which it does not, and the chip's own press still runs. `enabled` follows the chips, so the first
+  // one rebuilds both gestures and the double tap learns of this one
+  const chipTap = Gesture.Tap()
+    .enabled(reactions.length > 0)
+    .cancelsTouchesInView(false);
+  // the list keeps the keyboard up only for a tap something claims; the double tap is a native gesture,
+  // so the bubble claims the touch itself, or the first tap closed the keyboard and moved the thread
+  // away from the second. Links, chips and quotes inside still get theirs first
+  const handleClaimTouch = () => hasMenu;
+  const doubleTap = Gesture.Tap()
+    .numberOfTaps(2)
+    .requireExternalGestureToFail(chipTap)
+    .runOnJS(true)
+    .onEnd(handleDoubleTap);
+  // on iOS a reaction picked in the menu waits for it to close (onCloseMenu fires once the dismiss
+  // animation ends, patches/@react-native-menu): set under that animation, the bubble jumped as the
+  // menu's snapshot of it gave way to the resized one. Android's menu has no snapshot
+  // undefined: nothing picked; null: your reaction taken back
+  const [pendingReaction, setPendingReaction] = useState<
+    ChatReactionEmoji | null | undefined
+  >(undefined);
+  const handleReact = (emoji: ChatReactionEmoji) => {
+    const next = emoji === myEmoji ? null : emoji;
+    if (Platform.OS === "ios") setPendingReaction(next);
+    else bumpReact(next);
+  };
+  const handleMenuClose = () => {
+    if (pendingReaction === undefined) return;
+    bumpReact(pendingReaction);
+    setPendingReaction(undefined);
+  };
   const handleMenuAction = ({ nativeEvent }: NativeActionEvent) => {
     const emoji = CHAT_REACTION_EMOJIS.find(
       (item) => nativeEvent.event === `react:${item}`,
@@ -280,7 +323,8 @@ export const Message = ({
     </View>
   );
 
-  // inside the bubble, so a new reaction rarely changes its height and the thread stays put
+  // inside the bubble, as in Telegram: the chips wrap across the whole bubble and the time ends their
+  // last line
   const reactionChips =
     reactions.length > 0 && !isPending
       ? reactions.map((reaction) => (
@@ -288,19 +332,24 @@ export const Message = ({
             key={reaction.emoji}
             reaction={reaction}
             isOnMine={isMine}
-            onPress={react}
+            onPress={bumpReact}
             onLongPress={handleReactionLongPress}
           />
         ))
       : null;
-  // as in Telegram, the chips wrap across the whole bubble and the time ends their last line
-  const footer = (
+  const footerLine = (
     <View style={styles.footer(Boolean(reactionChips))}>
       {reactionChips}
       <UIText size="xs" style={styles.time(isMine, Boolean(reactionChips))}>
         {time}
       </UIText>
     </View>
+  );
+  // the chips' gesture only where there are chips, so a plain message carries one detector fewer
+  const footer = reactionChips ? (
+    <GestureDetector gesture={chipTap}>{footerLine}</GestureDetector>
+  ) : (
+    footerLine
   );
 
   const textContent = (
@@ -324,7 +373,11 @@ export const Message = ({
   );
 
   const bubble = (
-    <View
+    <EaseView
+      animate={{ scale: isBumped ? MESSAGE_BUMP_SCALE : 1 }}
+      transition={MESSAGE_BUMP_TRANSITION}
+      onTransitionEnd={handleBumpEnd}
+      onStartShouldSetResponder={handleClaimTouch}
       style={styles.bubble(
         isMine,
         hasPhotos,
@@ -409,14 +462,16 @@ export const Message = ({
             </View>
           )}
           {hasText || !reactionChips ? null : (
-            <View style={styles.photoReactions}>{reactionChips}</View>
+            <GestureDetector gesture={chipTap}>
+              <View style={styles.photoReactions}>{reactionChips}</View>
+            </GestureDetector>
           )}
         </View>
       ) : null}
       {hasText ? (
         <View style={styles.text(hasPhotos)}>{textContent}</View>
       ) : null}
-    </View>
+    </EaseView>
   );
 
   return (
@@ -435,14 +490,11 @@ export const Message = ({
           {hasMenu ? (
             <ReanimatedSwipeable
               ref={swipeRef}
-              // pulled away from the bubble's side: your own to the left, someone else's to the right
-              renderRightActions={isMine ? renderReplyAction : undefined}
-              renderLeftActions={isMine ? undefined : renderReplyAction}
+              // right to left for every message, as in Telegram
+              renderRightActions={renderReplyAction}
               rightThreshold={MESSAGE_REPLY_SWIPE}
-              leftThreshold={MESSAGE_REPLY_SWIPE}
               friction={2}
               overshootRight={false}
-              overshootLeft={false}
               onSwipeableWillOpen={handleSwipeOpen}
             >
               <MenuView
@@ -451,9 +503,10 @@ export const Message = ({
                 preferredMenuElementOrder="fixed"
                 actions={menuActions}
                 onPressAction={handleMenuAction}
+                onCloseMenu={handleMenuClose}
                 style={styles.menu(isMine)}
               >
-                {bubble}
+                <GestureDetector gesture={doubleTap}>{bubble}</GestureDetector>
               </MenuView>
             </ReanimatedSwipeable>
           ) : (
@@ -547,16 +600,15 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.s(6),
     marginTop: theme.vs(4),
   },
-  // under the bubble, on its side
   // the bottom line of a bubble, as in Telegram: the reactions on the left, the time on the right
   footer: (hasReactions: boolean) => ({
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "flex-end",
     gap: theme.s(4),
-    // a chip is taller than the time line; this keeps one row of them no taller, so a first reaction
-    // leaves the bubble's height, and the thread, where they were
-    marginVertical: hasReactions ? -theme.vs(4) : 0,
+    // a chip is 20pt, the time line 16: margins of 2 keep a row of chips at 16, so a first reaction
+    // leaves the bubble's height, and the thread above it, exactly where they were
+    marginVertical: hasReactions ? -theme.vs(2) : 0,
   }),
   // under an album without text, whose time sits over the photos
   photoReactions: {
@@ -611,9 +663,11 @@ const styles = StyleSheet.create((theme) => ({
   // pushed to the end of the line; lifted back over the footer's negative margin beside chips
   time: (mine: boolean, hasReactions = false) => ({
     alignSelf: "flex-end",
+    // a set line, so the footer is the same 16pt with chips and without
+    lineHeight: theme.vs(16),
     marginLeft: "auto",
     paddingLeft: theme.s(4),
-    marginBottom: hasReactions ? theme.vs(4) : 0,
+    marginBottom: hasReactions ? theme.vs(2) : 0,
     color: mine ? theme.colors.white60 : theme.colors.white40,
   }),
   timeOverPhoto: {

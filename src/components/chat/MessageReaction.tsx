@@ -35,11 +35,14 @@ export const MessageReaction = ({
       onLongPress={handleLongPress}
       style={styles.chip(mine, isOnMine)}
     >
-      <UIText size="xs">{emoji}</UIText>
+      <UIText size="xxs" style={styles.line}>
+        {emoji}
+      </UIText>
       <UIText
         size="xs"
         weight="semibold"
         color={mine && isOnMine ? "blue" : "white"}
+        style={styles.line}
       >
         {formatCompactCount(count)}
       </UIText>
@@ -65,4 +68,9 @@ const styles = StyleSheet.create((theme) => ({
         ? theme.colors.white20
         : theme.colors.white10,
   }),
+  // the emoji and the count on the same 16pt line: an emoji's own line is taller, which set the two
+  // off center
+  line: {
+    lineHeight: theme.vs(16),
+  },
 }));
