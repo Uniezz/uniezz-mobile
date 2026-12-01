@@ -268,7 +268,11 @@ export default function ConversationScreen() {
   const handleEditMessage = (message: ApiChatMessage) => {
     setReplyTo(null);
     setEditing(message);
-    reset({ text: message.body ?? "", photos: [] });
+    // keepDefaultValues: the empty form stays the default, so reset() after a cancel or a save clears it
+    reset(
+      { text: message.body ?? "", photos: [] },
+      { keepDefaultValues: true },
+    );
     setFocus("text");
   };
   // a message with photos that did not go out: send it again, or drop it
