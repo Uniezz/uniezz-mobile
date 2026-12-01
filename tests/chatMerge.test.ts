@@ -26,6 +26,8 @@ const message = (seq: number, body = `m${seq}`): ApiChatMessage => ({
   clientId: null,
   createdAt: new Date(seq * 1000).toISOString(),
   deletedAt: null,
+  editedAt: null,
+  reactions: [],
   payload: {},
   sender: {
     id: "s",

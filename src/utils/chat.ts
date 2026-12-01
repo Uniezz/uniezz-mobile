@@ -404,6 +404,8 @@ export const pendingChatMessage = ({
   })),
   createdAt: new Date().toISOString(),
   deletedAt: null,
+  editedAt: null,
+  reactions: [],
   payload: {},
   sender,
   replyTo,
