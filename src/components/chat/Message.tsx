@@ -35,7 +35,6 @@ import {
   chatMessageTime,
   chatStudentName,
   isPendingChatMessage,
-  isSameDay,
   myChatReaction,
   shownChatCard,
   shownChatReactions,
@@ -59,10 +58,11 @@ import { MessageReplyQuote } from "./MessageReplyQuote";
 
 type MessageProps = {
   message: ApiChatMessage;
-  /** the message above, so a new day gets its date line */
-  previous?: ApiChatMessage;
-  /** the message below, so a group names the sender once, under their last message in a row */
-  next?: ApiChatMessage;
+  /** the first message of its day: it gets the date line. Flags, not the neighbours themselves, so a
+   * change to a neighbour does not redraw this message */
+  isNewDay: boolean;
+  /** the last of its sender's run: in a group, someone else's names the sender under it */
+  isRunEnd: boolean;
   /** sent by the signed-in student, on the right */
   isMine: boolean;
   /** a group chat names who wrote each run of messages from someone else */
@@ -111,8 +111,8 @@ type MessageProps = {
 // message whose props changed redraws
 export const Message = memo(function Message({
   message,
-  previous,
-  next,
+  isNewDay,
+  isRunEnd,
   isMine,
   isGroup,
   isLastOwn = false,
@@ -135,8 +135,6 @@ export const Message = memo(function Message({
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en";
   const createdAt = Date.parse(message.createdAt);
-  const isNewDay =
-    !previous || !isSameDay(Date.parse(previous.createdAt), createdAt);
   const hasPhotos = (message.attachments?.length ?? 0) > 0;
   const text = chatMessageText(message, t, names);
   const sentAt = chatMessageTime(message.createdAt, locale);
@@ -172,13 +170,7 @@ export const Message = memo(function Message({
   const hasText = !hasContent && Boolean(message.deletedAt || message.body);
   // in a group, the last of someone else's run (before another sender, a system line or a new day)
   // carries the sender's avatar and name under it
-  const isSenderShown =
-    isGroup &&
-    !isMine &&
-    (!next ||
-      next.kind === "system" ||
-      next.sender.id !== message.sender.id ||
-      !isSameDay(Date.parse(next.createdAt), createdAt));
+  const isSenderShown = isGroup && !isMine && isRunEnd;
 
   // a deleted account has no id, and no profile to open
   const handleSenderPress = () =>
@@ -265,8 +257,7 @@ export const Message = memo(function Message({
   // a double tap takes back your reaction, whichever it is, or reacts with the quick one
   const handleDoubleTap = () => bumpReact(myEmoji ? null : CHAT_QUICK_REACTION);
   // a tap on a chip belongs to the chip: there the bubble's double tap waits for this one to fail,
-  // which it does not, and the chip's own press still runs. `enabled` follows the chips, so the first
-  // one rebuilds both gestures and the double tap learns of this one
+  // which it does not, and the chip's own press still runs; off while there are no chips
   const chipTap = Gesture.Tap()
     .enabled(reactions.length > 0)
     .cancelsTouchesInView(false);
@@ -274,12 +265,15 @@ export const Message = memo(function Message({
   // so the bubble claims the touch itself, or the first tap closed the keyboard and moved the thread
   // away from the second. Links, chips and quotes inside still get theirs first
   const handleClaimTouch = () => hasMenu;
-  // off on polls, events, locations and cards: their buttons cover the bubble, and a double tap on an
-  // option voted twice and reacted as well
+  // a poll's options are its own, as the chips are: a double tap there votes, it does not react
+  const pollOptionsTap = Gesture.Tap()
+    .enabled(Boolean(poll))
+    .cancelsTouchesInView(false);
+  // off on events, locations and cards, whose buttons and links cover the bubble
   const doubleTap = Gesture.Tap()
-    .enabled(!hasContent)
+    .enabled(!(event || location || card))
     .numberOfTaps(2)
-    .requireExternalGestureToFail(chipTap)
+    .requireExternalGestureToFail(chipTap, pollOptionsTap)
     .runOnJS(true)
     .onEnd(handleDoubleTap);
   // on iOS a reaction picked in the menu waits for it to close (onCloseMenu fires once the dismiss
@@ -351,19 +345,17 @@ export const Message = memo(function Message({
           />
         ))
       : null;
-  const footerLine = (
-    <View style={styles.footer(Boolean(reactionChips))}>
-      {reactionChips}
-      <UIText size="xs" style={styles.time(isMine, Boolean(reactionChips))}>
-        {time}
-      </UIText>
-    </View>
-  );
-  // the chips' gesture only where there are chips, so a plain message carries one detector fewer
-  const footer = reactionChips ? (
-    <GestureDetector gesture={chipTap}>{footerLine}</GestureDetector>
-  ) : (
-    footerLine
+  // always wrapped, the chips' gesture off without chips: wrapping only with chips remounted the line
+  // and its gesture on each reaction, which taxed JS on quick repeated double taps
+  const footer = (
+    <GestureDetector gesture={chipTap}>
+      <View style={styles.footer(Boolean(reactionChips))}>
+        {reactionChips}
+        <UIText size="xs" style={styles.time(isMine, Boolean(reactionChips))}>
+          {time}
+        </UIText>
+      </View>
+    </GestureDetector>
   );
 
   const textContent = (
@@ -438,7 +430,12 @@ export const Message = memo(function Message({
       ) : null}
       {poll ? (
         <View style={styles.cardContent}>
-          <PollCard message={message} poll={poll} isMine={isMine} />
+          <PollCard
+            message={message}
+            poll={poll}
+            isMine={isMine}
+            optionsGesture={pollOptionsTap}
+          />
           {footer}
         </View>
       ) : null}

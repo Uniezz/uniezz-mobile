@@ -42,6 +42,21 @@ export const chatTime = (
 export const isSameDay = (a: number, b: number) =>
   new Date(a).toDateString() === new Date(b).toDateString();
 
+// a message opens a new day in the thread: no older one, or the older one is from another day
+export const startsChatDay = (
+  message: ApiChatMessage,
+  older?: ApiChatMessage,
+) =>
+  !older ||
+  !isSameDay(Date.parse(older.createdAt), Date.parse(message.createdAt));
+
+// a message ends its sender's run: the newer one is a system line, from someone else or another day
+export const endsChatRun = (message: ApiChatMessage, newer?: ApiChatMessage) =>
+  !newer ||
+  newer.kind === "system" ||
+  newer.sender.id !== message.sender.id ||
+  !isSameDay(Date.parse(newer.createdAt), Date.parse(message.createdAt));
+
 // thread day separator: `todayLabel` for today, otherwise the date
 export const chatDay = (
   createdAt: number,

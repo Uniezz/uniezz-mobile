@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatMessage, ChatReactionEmoji } from "@/@types";
 import { UISpinner } from "@/ui";
+import { endsChatRun, startsChatDay } from "@/utils";
 import { Message } from "./Message";
 
 // lifts the latest messages with the keyboard, like the post comments; inverted, as the list is.
@@ -152,9 +153,9 @@ export function ChatThread({
         <Message
           message={item}
           // the message shown above this one is the older one, next in the array
-          previous={messages[index + 1]}
+          isNewDay={startsChatDay(item, messages[index + 1])}
           // and the one below it is the newer one, before it
-          next={messages[index - 1]}
+          isRunEnd={endsChatRun(item, messages[index - 1])}
           isMine={item.sender.id === myId}
           isGroup={isGroup}
           names={names}

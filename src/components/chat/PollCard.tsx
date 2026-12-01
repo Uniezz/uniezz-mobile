@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { GestureDetector, type TapGesture } from "react-native-gesture-handler";
 import { EaseView } from "react-native-ease";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatMessage } from "@/@types";
@@ -17,13 +18,20 @@ type PollCardProps = {
   poll: NonNullable<ApiChatMessage["poll"]>;
   /** on the student's own blue bubble the bars are white */
   isMine: boolean;
+  /** claims taps on the options, so the bubble's double tap reacts only elsewhere on the card */
+  optionsGesture: TapGesture;
 };
 
 // a poll in a chat: its question, how it works, and the options. A tap votes at once (one option, or
 // a set when several may be picked; tapping the chosen one again takes it back). As in Telegram, the
 // shares show once the viewer voted or the poll closed, so they do not sway the vote; they keep their
 // place before, so voting never changes the card's size
-export const PollCard = ({ message, poll, isMine }: PollCardProps) => {
+export const PollCard = ({
+  message,
+  poll,
+  isMine,
+  optionsGesture,
+}: PollCardProps) => {
   const { t } = useTranslation();
   const { mutate: vote } = useVoteChatPoll(message.conversationId, message.id);
   const myVote = poll.myVote ?? [];
@@ -44,68 +52,72 @@ export const PollCard = ({ message, poll, isMine }: PollCardProps) => {
       <UIText size="xs" color="soft">
         {kind}
       </UIText>
-      {(poll.options ?? []).map((option) => {
-        const isChosen = myVote.includes(option.id);
-        const share = poll.totalVoters
-          ? Math.round((option.votes / poll.totalVoters) * 100)
-          : 0;
-        const handlePress = () =>
-          vote(
-            poll.multipleChoice
-              ? isChosen
-                ? myVote.filter((id) => id !== option.id)
-                : [...myVote, option.id]
-              : isChosen
-                ? []
-                : [option.id],
-          );
-        return (
-          <UIPressable
-            key={option.id}
-            accessibilityRole={poll.multipleChoice ? "checkbox" : "radio"}
-            accessibilityState={{ checked: isChosen, disabled: isDisabled }}
-            accessibilityLabel={`${option.text}, ${t("chat.pollVotes", { count: option.votes })}`}
-            disabled={isDisabled}
-            onPress={handlePress}
-            style={styles.option}
-          >
-            <View style={styles.optionLine}>
-              <View style={styles.mark(isChosen, poll.multipleChoice)}>
-                {isChosen ? <Icon name="check" size={12} /> : null}
-              </View>
-              <UIText size="sm" style={styles.optionText}>
-                {option.text}
-              </UIText>
-              {/* hidden but laid out before the vote; a new share remounts and slides up into place */}
-              <EaseView
-                key={`${isShown}-${share}`}
-                initialAnimate={{ opacity: 0, translateY: isShown ? 6 : 0 }}
-                animate={{ opacity: isShown ? 1 : 0, translateY: 0 }}
-                transition={POLL_SHARE_TRANSITION}
-                accessibilityElementsHidden={!isShown}
-                importantForAccessibility={
-                  isShown ? "auto" : "no-hide-descendants"
-                }
+      <GestureDetector gesture={optionsGesture}>
+        <View style={styles.options}>
+          {(poll.options ?? []).map((option) => {
+            const isChosen = myVote.includes(option.id);
+            const share = poll.totalVoters
+              ? Math.round((option.votes / poll.totalVoters) * 100)
+              : 0;
+            const handlePress = () =>
+              vote(
+                poll.multipleChoice
+                  ? isChosen
+                    ? myVote.filter((id) => id !== option.id)
+                    : [...myVote, option.id]
+                  : isChosen
+                    ? []
+                    : [option.id],
+              );
+            return (
+              <UIPressable
+                key={option.id}
+                accessibilityRole={poll.multipleChoice ? "checkbox" : "radio"}
+                accessibilityState={{ checked: isChosen, disabled: isDisabled }}
+                accessibilityLabel={`${option.text}, ${t("chat.pollVotes", { count: option.votes })}`}
+                disabled={isDisabled}
+                onPress={handlePress}
+                style={styles.option}
               >
-                <UIText size="sm" weight="semibold">
-                  {`${share}%`}
-                </UIText>
-              </EaseView>
-            </View>
-            <View style={styles.track}>
-              {/* a full-width bar scaled from its left edge, so its growth runs on the native thread; empty
+                <View style={styles.optionLine}>
+                  <View style={styles.mark(isChosen, poll.multipleChoice)}>
+                    {isChosen ? <Icon name="check" size={12} /> : null}
+                  </View>
+                  <UIText size="sm" style={styles.optionText}>
+                    {option.text}
+                  </UIText>
+                  {/* hidden but laid out before the vote; a new share remounts and slides up into place */}
+                  <EaseView
+                    key={`${isShown}-${share}`}
+                    initialAnimate={{ opacity: 0, translateY: isShown ? 6 : 0 }}
+                    animate={{ opacity: isShown ? 1 : 0, translateY: 0 }}
+                    transition={POLL_SHARE_TRANSITION}
+                    accessibilityElementsHidden={!isShown}
+                    importantForAccessibility={
+                      isShown ? "auto" : "no-hide-descendants"
+                    }
+                  >
+                    <UIText size="sm" weight="semibold">
+                      {`${share}%`}
+                    </UIText>
+                  </EaseView>
+                </View>
+                <View style={styles.track}>
+                  {/* a full-width bar scaled from its left edge, so its growth runs on the native thread; empty
                   before the vote */}
-              <EaseView
-                initialAnimate={{ scaleX: 0 }}
-                animate={{ scaleX: isShown ? share / 100 : 0 }}
-                transformOrigin={{ x: 0 }}
-                transition={POLL_BAR_TRANSITION}
-                style={styles.bar(isMine)}
-              />
-            </View>
-          </UIPressable>
-        );
-      })}
+                  <EaseView
+                    initialAnimate={{ scaleX: 0 }}
+                    animate={{ scaleX: isShown ? share / 100 : 0 }}
+                    transformOrigin={{ x: 0 }}
+                    transition={POLL_BAR_TRANSITION}
+                    style={styles.bar(isMine)}
+                  />
+                </View>
+              </UIPressable>
+            );
+          })}
+        </View>
+      </GestureDetector>
       <UIText
         size="xs"
         color="soft"
@@ -130,6 +142,10 @@ const styles = StyleSheet.create((theme) => ({
   // room between the options, so each one with its bar reads as its own row
   poll: {
     width: theme.s(232),
+    gap: theme.vs(14),
+  },
+  // the options in one block for their gesture, spaced as the card's rows
+  options: {
     gap: theme.vs(14),
   },
   option: {
