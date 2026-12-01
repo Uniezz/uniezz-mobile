@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import type { FlashListRef } from "@shopify/flash-list";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Alert, Keyboard, LayoutChangeEvent, View } from "react-native";
@@ -146,10 +146,18 @@ export default function ConversationScreen() {
   // a group's system messages name its members by id
   const isGroup = conversation?.kind === "group";
   const { data: memberPage } = useChatMembers(id, isGroup);
-  const memberNames = new Map(
-    (memberPage?.items ?? []).flatMap(({ student }) =>
-      student.id ? [[student.id, chatStudentName(student, t)] as const] : [],
-    ),
+  // useMemo, not the compiler's: passed on to chatMessageText below, the Map would be rebuilt with
+  // those calls on every render and change the names of every Message
+  const memberNames = useMemo(
+    () =>
+      new Map(
+        (memberPage?.items ?? []).flatMap(({ student }) =>
+          student.id
+            ? [[student.id, chatStudentName(student, t)] as const]
+            : [],
+        ),
+      ),
+    [memberPage, t],
   );
   const queryClient = useQueryClient();
   const reportRef = useRef<BottomSheetModal>(null);
@@ -348,19 +356,14 @@ export default function ConversationScreen() {
   const handleSearchBlur = () => setIsSearching(false);
   // scrolled up the thread, a round button over the composer jumps back to the newest message
   const threadRef = useRef<FlashListRef<ApiChatMessage>>(null);
-  // a tap on a quote: the answered message comes into view when it is loaded
-  const handleReplyQuotePress = (messageId: string) => {
-    const index = messages.findIndex(
-      ({ id: shownId }) => shownId === messageId,
-    );
-    if (index >= 0) {
-      threadRef.current?.scrollToIndex({
-        index,
-        animated: true,
-        viewPosition: 0.5,
-      });
-    }
-  };
+  // a tap on a quote: the answered message comes into view. By the item, not an index into messages,
+  // so the handler stays the same as messages change and Message's memo holds
+  const handleReplyQuotePress = (replied: ApiChatMessage) =>
+    threadRef.current?.scrollToItem({
+      item: replied,
+      animated: true,
+      viewPosition: 0.5,
+    });
   const [isLatestVisible, setIsLatestVisible] = useState(true);
   // each search or arrow press brings its match to the middle once its pages load; newer pages joining
   // under it later shift its index but do not pull the thread back

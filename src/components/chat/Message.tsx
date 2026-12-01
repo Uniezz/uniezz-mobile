@@ -5,7 +5,7 @@ import {
 } from "@react-native-menu/menu";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -90,7 +90,7 @@ type MessageProps = {
   /** a swipe to the left or the menu's Reply */
   onReply: (message: ApiChatMessage) => void;
   /** a tap on the quote of the answered message */
-  onReplyQuotePress: (messageId: string) => void;
+  onReplyQuotePress: (replied: ApiChatMessage) => void;
   /** a long press on a reaction under it: who reacted, starting on that emoji */
   onReactionsPress: (message: ApiChatMessage, emoji: ChatReactionEmoji) => void;
   /** the menu's Edit, on the student's own text message */
@@ -104,7 +104,9 @@ type MessageProps = {
 // one message in a thread: a bubble with its album, text and time, or a centred system line.
 // A long press opens the native menu, as the profile's ⋯ menu does; from 2.3 the library lifts the
 // whole bubble as the menu's preview, where iOS 26 drew a glass lens over tall ones
-export const Message = ({
+// memo: a FlashList renders every visible row again on each cache change, e.g. each reaction; only the
+// message whose props changed redraws
+export const Message = memo(function Message({
   message,
   previous,
   next,
@@ -126,7 +128,7 @@ export const Message = ({
   onEdit,
   onReactionsPress,
   onFailedSendPress,
-}: MessageProps) => {
+}: MessageProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en";
   const createdAt = Date.parse(message.createdAt);
@@ -249,6 +251,10 @@ export const Message = ({
     react(emoji);
   };
   const handleBumpEnd = () => setIsBumped(false);
+  // brought into view only when it is loaded
+  const handleReplyQuotePress = () => {
+    if (repliedMessage) onReplyQuotePress(repliedMessage);
+  };
   // a double tap takes back your reaction, whichever it is, or reacts with the quick one
   const handleDoubleTap = () => bumpReact(myEmoji ? null : CHAT_QUICK_REACTION);
   // a tap on a chip belongs to the chip: there the bubble's double tap waits for this one to fail,
@@ -418,7 +424,7 @@ export const Message = ({
             replied={repliedMessage}
             isMine={isMine}
             names={names}
-            onPress={onReplyQuotePress}
+            onPress={handleReplyQuotePress}
           />
         </View>
       ) : null}
@@ -559,7 +565,7 @@ export const Message = ({
       ) : null}
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create((theme) => ({
   failed: {

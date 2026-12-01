@@ -47,7 +47,7 @@ type ChatThreadProps = {
   /** a swipe or the menu's Reply: the composer quotes the message */
   onReplyMessage: (message: ApiChatMessage) => void;
   /** a tap on a quote: the thread scrolls to the answered message */
-  onReplyQuotePress: (messageId: string) => void;
+  onReplyQuotePress: (replied: ApiChatMessage) => void;
   /** the menu's Forward: the student picks a chat to send it to */
   onForwardMessage: (message: ApiChatMessage) => void;
   /** the menu's Edit: the composer takes the message's text */
