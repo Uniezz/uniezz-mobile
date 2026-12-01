@@ -380,7 +380,7 @@ export const CourseFormSheet = ({
               {t("study.difficulty")}
             </UIText>
             <RatingInput
-              icon="flame"
+              icon="flame-filled"
               value={field.value}
               onChange={field.onChange}
             />
