@@ -173,6 +173,11 @@
     "replyUnavailable": "Message unavailable",
     "forward": "Forward",
     "react": "React",
+    "reactions": "Reactions",
+    "edit": "Edit",
+    "editing": "Editing",
+    "editCancel": "Cancel editing",
+    "editedAt": "edited {{time}}",
     "forwarded": "Forwarded",
     "forwardedFrom": "Forwarded from {{name}}",
     "sendFailed": "Not sent. Tap to retry",
@@ -575,6 +580,11 @@
     "notificationsPromptTitle": "Turn on notifications?",
     "notificationsPromptMessage": "Get alerts for new messages, replies and connections. You can turn them off in settings.",
     "notificationsEnable": "Turn on",
+    "pushAll": "All notifications",
+    "pushMessages": "Messages",
+    "pushMatches": "Matches",
+    "pushSocial": "Activity",
+    "pushRewards": "Invites",
     "notNow": "Not now",
     "updateTitle": "Update available",
     "updateMessage": "A new version of uniezz is in the store. Update to get the latest features and fixes.",
@@ -853,5 +863,19 @@
     "following": "Following",
     "empty": "Nobody here yet.",
     "unfollow": "Unfollow"
+  },
+  "notifications": {
+    "empty": "No new notifications",
+    "andOthers_one": "{{name}} and {{others}} other",
+    "andOthers_other": "{{name}} and {{others}} others",
+    "match": "You matched with {{who}}",
+    "comment": "{{who}} commented on your post",
+    "reply": "{{who}} replied to your comment",
+    "follow": "{{who}} started following you",
+    "post_like": "{{who}} liked your post",
+    "comment_like": "{{who}} liked your comment",
+    "course_comment": "{{who}} commented on your course",
+    "referral": "{{who}} joined with your invite",
+    "unavailable": "Content unavailable"
   }
 }

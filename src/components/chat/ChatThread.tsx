@@ -4,7 +4,7 @@ import { ScrollViewProps, View } from "react-native";
 import { KeyboardChatScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
-import type { ApiChatMessage } from "@/@types";
+import type { ApiChatMessage, ChatReactionEmoji } from "@/@types";
 import { UISpinner } from "@/ui";
 import { Message } from "./Message";
 
@@ -50,6 +50,10 @@ type ChatThreadProps = {
   onReplyQuotePress: (messageId: string) => void;
   /** the menu's Forward: the student picks a chat to send it to */
   onForwardMessage: (message: ApiChatMessage) => void;
+  /** the menu's Edit: the composer takes the message's text */
+  onEditMessage: (message: ApiChatMessage) => void;
+  /** a long press on a reaction: the sheet of who reacted */
+  onReactionsPress: (message: ApiChatMessage, emoji: ChatReactionEmoji) => void;
   /** a tap on "Not sent" under a message with photos that failed to go out */
   onFailedSendPress: (message: ApiChatMessage) => void;
   onReportMessage: (message: ApiChatMessage) => void;
@@ -87,6 +91,8 @@ export function ChatThread({
   onReplyMessage,
   onReplyQuotePress,
   onForwardMessage,
+  onEditMessage,
+  onReactionsPress,
   onFailedSendPress,
 }: ChatThreadProps) {
   // only the newest of the student's own messages carries the "Read" mark
@@ -165,6 +171,8 @@ export function ChatThread({
           onReply={onReplyMessage}
           onReplyQuotePress={onReplyQuotePress}
           onForward={onForwardMessage}
+          onEdit={onEditMessage}
+          onReactionsPress={onReactionsPress}
           onFailedSendPress={onFailedSendPress}
         />
       )}

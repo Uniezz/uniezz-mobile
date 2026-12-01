@@ -35,6 +35,8 @@ export type ApiLinkPreview = components["schemas"]["LinkPreview"];
 export type ApiSharedCard = components["schemas"]["SharedCard"];
 // an emoji under a message with how many reacted with it, and whether the viewer did
 export type ApiChatReactionCount = components["schemas"]["ReactionCount"];
+// who reacted to a message, and with what
+export type ApiChatReaction = components["schemas"]["Reaction"];
 // the emojis a student can react with
 export type ChatReactionEmoji =
   components["schemas"]["ReactToChatMessageInputBody"]["emoji"];

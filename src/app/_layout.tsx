@@ -69,6 +69,7 @@ function RootNavigator(): React.JSX.Element {
         <Stack.Screen name="post" />
         <Stack.Screen name="student/[id]" dangerouslySingular={screenIdParam} />
         <Stack.Screen name="students" dangerouslySingular />
+        <Stack.Screen name="notifications" dangerouslySingular />
         <Stack.Screen name="follows" dangerouslySingular={screenIdParam} />
         <Stack.Protected guard={coinsEnabled}>
           <Stack.Screen name="rewards" dangerouslySingular />

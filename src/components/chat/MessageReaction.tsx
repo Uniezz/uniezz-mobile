@@ -8,16 +8,21 @@ type MessageReactionProps = {
   reaction: ApiChatReactionCount;
   /** a tap takes the viewer's own emoji back, or reacts with this one */
   onPress: (emoji: ChatReactionEmoji | null) => void;
+  /** a long press lists who reacted, starting on this emoji */
+  onLongPress: (emoji: ChatReactionEmoji) => void;
 };
 
 // one emoji under a message with its count; the viewer's own is filled
 export const MessageReaction = ({
   reaction,
   onPress,
+  onLongPress,
 }: MessageReactionProps) => {
   const { i18n } = useTranslation();
   const { emoji, count, mine } = reaction;
   const handlePress = () => onPress(mine ? null : (emoji as ChatReactionEmoji));
+
+  const handleLongPress = () => onLongPress(emoji as ChatReactionEmoji);
 
   return (
     <UIPressable
@@ -26,6 +31,7 @@ export const MessageReaction = ({
       accessibilityLabel={`${emoji} ${count}`}
       accessibilityState={{ selected: mine }}
       onPress={handlePress}
+      onLongPress={handleLongPress}
       style={styles.chip(mine)}
     >
       <UIText size="sm">{emoji}</UIText>

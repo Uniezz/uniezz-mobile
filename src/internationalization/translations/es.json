@@ -169,6 +169,11 @@
     "replyUnavailable": "Mensaje no disponible",
     "forward": "Reenviar",
     "react": "Reaccionar",
+    "reactions": "Reacciones",
+    "edit": "Editar",
+    "editing": "Editando",
+    "editCancel": "Cancelar edición",
+    "editedAt": "editado {{time}}",
     "forwarded": "Reenviado",
     "forwardedFrom": "Reenviado de {{name}}",
     "sendFailed": "No enviado. Toca para reintentar",
@@ -566,6 +571,11 @@
     "notificationsPromptTitle": "¿Activar notificaciones?",
     "notificationsPromptMessage": "Te avisaremos de mensajes, respuestas a tus publicaciones y nuevas conexiones. Puedes desactivarlo en ajustes.",
     "notificationsEnable": "Activar",
+    "pushAll": "Todas las notificaciones",
+    "pushMessages": "Mensajes",
+    "pushMatches": "Matches",
+    "pushSocial": "Actividad",
+    "pushRewards": "Invitaciones",
     "notNow": "Ahora no",
     "updateTitle": "Actualización disponible",
     "updateMessage": "Hay una nueva versión de uniezz en la tienda. Actualiza para tener las últimas funciones y correcciones.",
@@ -853,5 +863,19 @@
     "following": "Seguidos",
     "empty": "Aún no hay nadie.",
     "unfollow": "Dejar de seguir"
+  },
+  "notifications": {
+    "empty": "No hay notificaciones nuevas",
+    "andOthers_one": "{{name}} y {{others}} persona más",
+    "andOthers_other": "{{name}} y {{others}} personas más",
+    "match": "Hiciste match con {{who}}",
+    "comment": "{{who}} comentó tu publicación",
+    "reply": "{{who}} respondió a tu comentario",
+    "follow": "{{who}} empezó a seguirte",
+    "post_like": "A {{who}} le gustó tu publicación",
+    "comment_like": "A {{who}} le gustó tu comentario",
+    "course_comment": "{{who}} comentó tu curso",
+    "referral": "{{who}} se unió con tu invitación",
+    "unavailable": "Contenido no disponible"
   }
 }

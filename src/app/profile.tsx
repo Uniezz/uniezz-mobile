@@ -9,6 +9,7 @@ import {
   HEADER_COMPACT_OFFSET,
   apiErrorKey,
   MAX_PROFILE_PHOTOS,
+  PUSH_CATEGORIES,
 } from "@/utils";
 import type { FlashListRef } from "@shopify/flash-list";
 import { router } from "expo-router";
@@ -34,7 +35,7 @@ import {
 } from "@/store/languageStore";
 import { useHapticsStore } from "@/store/hapticsStore";
 import * as Haptics from "expo-haptics";
-import type { ProfileListItem } from "@/@types";
+import type { ProfileListItem, PushCategory } from "@/@types";
 import {
   PersonalDetailsSheet,
   PrivacySheet,
@@ -313,7 +314,21 @@ export default function ProfileScreen() {
     // saved in the background so push notifications come in this language too
     updateProfile({ language: code });
   };
+  // a category switch only matters while every push is on
+  const handleTogglePushCategory = async (category: PushCategory) => {
+    try {
+      await updatePushSettings({
+        body: { [category]: !pushSettings?.[category] },
+      });
+    } catch (error) {
+      toast.error(t(apiErrorKey(error)));
+    }
+  };
   const handleMenuAction = ({ nativeEvent }: NativeActionEvent) => {
+    const category = PUSH_CATEGORIES.find(
+      ([item]) => nativeEvent.event === `push:${item}`,
+    );
+    if (category) return handleTogglePushCategory(category[0]);
     const language = LANGUAGES.find((code) => nativeEvent.event === code);
     if (language) return handleLanguagePress(language);
     if (nativeEvent.event === "haptics") {
@@ -338,10 +353,28 @@ export default function ProfileScreen() {
     { id: "details", title: t("app.personalDetails") },
     { id: "programmes", title: t("app.studyProgrammes") },
     { id: "privacy", title: t("app.profileVisibility") },
+    // the main switch, then one per category, greyed out while it is off
     {
-      id: "notifications",
+      id: "notificationsMenu",
       title: t("topbar.notifications"),
-      state: arePushesOn ? "on" : "off",
+      subactions: [
+        {
+          id: "notifications",
+          title: t("app.pushAll"),
+          state: arePushesOn ? "on" : "off",
+        },
+        {
+          id: "pushCategories",
+          title: "",
+          displayInline: true,
+          subactions: PUSH_CATEGORIES.map(([category, label]) => ({
+            id: `push:${category}`,
+            title: t(label),
+            state: pushSettings?.[category] ? "on" : "off",
+            attributes: { disabled: !arePushesOn },
+          })),
+        },
+      ],
     },
     {
       id: "haptics",

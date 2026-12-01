@@ -441,6 +441,21 @@ export const useChatUnread = (isEnabled: boolean) =>
     gcTime: 10 * 60_000,
   });
 
+// who reacted to a message, latest first; with an emoji, only those who chose it
+export const useChatReactions = (id: string, emoji?: ChatReactionEmoji) =>
+  $api.useInfiniteQuery(
+    "get",
+    "/chat/messages/{id}/reactions",
+    { params: { path: { id }, query: { emoji, limit: 30 } } },
+    {
+      enabled: Boolean(id),
+      staleTime: 30_000,
+      gcTime: 5 * 60_000,
+      initialPageParam: null,
+      getNextPageParam: (page) => page.nextCursor,
+    },
+  );
+
 // owner first; one page holds a whole group, as both cap at 50
 export const useChatMembers = (id: string, isEnabled = true) =>
   $api.useQuery(
@@ -701,6 +716,25 @@ export function useDeleteChatMessage(conversationId: string) {
     isPending,
     // the message being deleted, dimmed in the thread
     deletingId: isPending ? variables?.params.path.id : undefined,
+  };
+}
+
+// the new text of the student's own message; the field keeps it until the API takes it, as a send does,
+// and the thread catches up on the change instead of merging the response
+export function useEditChatMessage(conversationId: string) {
+  const queryClient = useQueryClient();
+  const { mutateAsync, isPending } = $api.useMutation(
+    "patch",
+    "/chat/messages/{id}",
+    {
+      meta: { analyticsAction: "chat_message_edit" },
+      onSuccess: () => catchUpChatThread(queryClient, conversationId),
+    },
+  );
+  return {
+    editMessage: (messageId: string, body: string) =>
+      mutateAsync({ params: { path: { id: messageId } }, body: { body } }),
+    isPending,
   };
 }
 

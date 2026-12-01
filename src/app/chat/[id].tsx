@@ -17,6 +17,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type {
   ApiChatMessage,
+  ChatReactionEmoji,
   ChatSearchFormValues,
   MessageFormValues,
 } from "@/@types";
@@ -28,6 +29,7 @@ import {
   EventFormSheet,
   MessageComposer,
   PollFormSheet,
+  ReactionsSheet,
   ShareToChatSheet,
 } from "@/components/chat";
 import { ReportSheet } from "@/components/report";
@@ -39,6 +41,7 @@ import {
   useChatThreadSearch,
   useCreateChatRequest,
   useDeleteChatMessage,
+  useEditChatMessage,
   useMarkChatRead,
   useMyProfile,
   usePublicProfile,
@@ -55,6 +58,7 @@ import {
   chatStudentName,
   conversationTitle,
   refreshChatPhotos,
+  shownChatReactions,
 } from "@/utils";
 import {
   Icon,
@@ -132,6 +136,7 @@ export default function ConversationScreen() {
     isPending: isDeletingMessage,
     deletingId,
   } = useDeleteChatMessage(id);
+  const { editMessage, isPending: isEditingMessage } = useEditChatMessage(id);
   const { markRead } = useMarkChatRead(id);
   const notifyTyping = useSendChatTyping(id);
   const typingIds = useChatTyping(id).filter(
@@ -153,8 +158,14 @@ export default function ConversationScreen() {
   const forwardRef = useRef<BottomSheetModal>(null);
   const [reportedMessageId, setReportedMessageId] = useState("");
   const [forwardedMessageId, setForwardedMessageId] = useState("");
+  const reactionsRef = useRef<BottomSheetModal>(null);
+  // the message whose reactions the sheet lists, and the emoji chip picked there
+  const [reactionsMessageId, setReactionsMessageId] = useState("");
+  const [reactionsEmoji, setReactionsEmoji] = useState<ChatReactionEmoji>();
   // the message the next one answers, quoted above the composer
   const [replyTo, setReplyTo] = useState<ApiChatMessage | null>(null);
+  // the student's own message whose text the composer is changing
+  const [editing, setEditing] = useState<ApiChatMessage | null>(null);
   const {
     control,
     handleSubmit,
@@ -196,6 +207,17 @@ export default function ConversationScreen() {
       }
       return;
     }
+    // an edit keeps the field until the API takes the new text, so a refused one stays there to fix
+    if (editing) {
+      try {
+        await editMessage(editing.id, text);
+        setEditing(null);
+        reset();
+      } catch (error) {
+        toast.error(t(apiErrorKey(error)));
+      }
+      return;
+    }
     // the sent message shows in the whole thread, not among the matches
     handleSearchClear();
     // with photos the message shows at once with a spinner on each photo, so the draft clears right away
@@ -223,11 +245,24 @@ export default function ConversationScreen() {
     );
   };
   const handleSendPress = handleSubmit(send);
+  // an edit and a reply share the bar above the field: starting one drops the other, and an edit's
+  // text leaves the field with it
+  const handleEditCancel = () => {
+    setEditing(null);
+    reset();
+  };
   const handleReplyMessage = (message: ApiChatMessage) => {
+    if (editing) handleEditCancel();
     setReplyTo(message);
     setFocus("text");
   };
   const handleReplyCancel = () => setReplyTo(null);
+  const handleEditMessage = (message: ApiChatMessage) => {
+    setReplyTo(null);
+    setEditing(message);
+    reset({ text: message.body ?? "", photos: [] });
+    setFocus("text");
+  };
   // a message with photos that did not go out: send it again, or drop it
   const handleFailedSendPress = (message: ApiChatMessage) =>
     Alert.alert(t("chat.sendFailedTitle"), undefined, [
@@ -244,6 +279,15 @@ export default function ConversationScreen() {
     Keyboard.dismiss();
     setForwardedMessageId(message.id);
     forwardRef.current?.present();
+  };
+  const handleReactionsPress = (
+    message: ApiChatMessage,
+    emoji: ChatReactionEmoji,
+  ) => {
+    Keyboard.dismiss();
+    setReactionsMessageId(message.id);
+    setReactionsEmoji(emoji);
+    reactionsRef.current?.present();
   };
   // the composer's keyboard would cover the sheet's form
   const handlePollPress = () => {
@@ -490,6 +534,8 @@ export default function ConversationScreen() {
             onReplyMessage={handleReplyMessage}
             onReplyQuotePress={handleReplyQuotePress}
             onForwardMessage={handleForwardMessage}
+            onEditMessage={handleEditMessage}
+            onReactionsPress={handleReactionsPress}
             onFailedSendPress={handleFailedSendPress}
             deletingId={deletingId}
             onReportMessage={handleReportMessage}
@@ -534,9 +580,17 @@ export default function ConversationScreen() {
               <MessageComposer
                 control={control}
                 // a request's first message is text only
-                isAttachHidden={isDraft}
-                isSendDisabled={!isValid || isCreatingRequest || isSendingText}
-                isSending={isCreatingRequest || isSendingText}
+                // and an edit changes the text alone
+                isAttachHidden={isDraft || Boolean(editing)}
+                isSendDisabled={
+                  !isValid ||
+                  isCreatingRequest ||
+                  isSendingText ||
+                  isEditingMessage
+                }
+                isSending={
+                  isCreatingRequest || isSendingText || isEditingMessage
+                }
                 onSendPress={handleSendPress}
                 // a draft has no conversation to type into yet
                 onTyping={isDraft ? undefined : notifyTyping}
@@ -549,6 +603,10 @@ export default function ConversationScreen() {
                     : undefined
                 }
                 onReplyCancel={handleReplyCancel}
+                editing={
+                  editing ? chatMessageText(editing, t, memberNames) : undefined
+                }
+                onEditCancel={handleEditCancel}
                 onPollPress={handlePollPress}
                 // the API takes events in groups only
                 onEventPress={isGroup ? handleEventPress : undefined}
@@ -600,6 +658,16 @@ export default function ConversationScreen() {
       <ShareToChatSheet
         ref={forwardRef}
         content={{ forwardOfId: forwardedMessageId }}
+      />
+      <ReactionsSheet
+        ref={reactionsRef}
+        messageId={reactionsMessageId}
+        // the counts follow the thread, so a reaction arriving meanwhile shows on its chip
+        reactions={shownChatReactions(
+          messages.find(({ id: shownId }) => shownId === reactionsMessageId),
+        )}
+        emoji={reactionsEmoji}
+        onEmojiChange={setReactionsEmoji}
       />
       <ReportSheet
         ref={reportRef}

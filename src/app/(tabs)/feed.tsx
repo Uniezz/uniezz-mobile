@@ -21,7 +21,7 @@ import {
   PostCardSkeleton,
 } from "@/components/feed";
 import type { FeedFilterValues } from "@/@types";
-import { useFeedPosts } from "@/hooks";
+import { useFeedPosts, useMyNotifications } from "@/hooks";
 import { ProfileButton } from "@/components/profile";
 import { feedFiltersSchema } from "@/schemas";
 import {
@@ -79,6 +79,7 @@ export default function FeedScreen() {
   const handleFiltersOpen = () => reset(filters);
   const handleFiltersClose = handleSubmit(setFilters);
   const handleNewPostPress = () => router.push("/feed/new");
+  const handleNotificationsPress = () => router.push("/notifications");
   const isNewPostShown = isHeaderCompact || Boolean(query);
   const feedFilters = {
     q: toSearchQuery(query),
@@ -102,6 +103,8 @@ export default function FeedScreen() {
     hasPreviousPage,
   } = useFeedPosts(feedFilters, { maxPages: FEED_MAX_CACHED_PAGES });
   const posts = data?.pages.flatMap((page) => page.items ?? []) ?? [];
+  const { data: notifications } = useMyNotifications();
+  const hasNotifications = Boolean(notifications?.pages[0]?.items?.length);
 
   const handleStartReached = () => {
     if (!isPlaceholderData && hasPreviousPage && !isFetching) {
@@ -150,6 +153,13 @@ export default function FeedScreen() {
           onPress={handleSearchPress}
         >
           <Icon name="search" size={18} />
+        </UIIconButton>
+        <UIIconButton
+          accessibilityRole="button"
+          accessibilityLabel={t("topbar.notifications")}
+          onPress={handleNotificationsPress}
+        >
+          <Icon name={hasNotifications ? "heart-filled" : "heart"} size={18} />
         </UIIconButton>
         <UIFilters
           ref={filtersRef}

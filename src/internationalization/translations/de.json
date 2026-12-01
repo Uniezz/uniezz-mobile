@@ -169,6 +169,11 @@
     "replyUnavailable": "Nachricht nicht verfügbar",
     "forward": "Weiterleiten",
     "react": "Reagieren",
+    "reactions": "Reaktionen",
+    "edit": "Bearbeiten",
+    "editing": "Bearbeiten",
+    "editCancel": "Bearbeiten abbrechen",
+    "editedAt": "bearbeitet {{time}}",
     "forwarded": "Weitergeleitet",
     "forwardedFrom": "Weitergeleitet von {{name}}",
     "sendFailed": "Nicht gesendet. Tippen zum Wiederholen",
@@ -566,6 +571,11 @@
     "notificationsPromptTitle": "Mitteilungen an?",
     "notificationsPromptMessage": "Erfahre von neuen Nachrichten, Antworten und Kontakten. Abschalten geht jederzeit in den Einstellungen.",
     "notificationsEnable": "Einschalten",
+    "pushAll": "Alle Mitteilungen",
+    "pushMessages": "Nachrichten",
+    "pushMatches": "Matches",
+    "pushSocial": "Aktivität",
+    "pushRewards": "Einladungen",
     "notNow": "Nicht jetzt",
     "updateTitle": "Update verfügbar",
     "updateMessage": "Eine neue Version von uniezz ist im Store. Aktualisiere, um die neuesten Funktionen und Fehlerbehebungen zu erhalten.",
@@ -853,5 +863,19 @@
     "following": "Gefolgt",
     "empty": "Noch niemand hier.",
     "unfollow": "Entfolgen"
+  },
+  "notifications": {
+    "empty": "Keine neuen Mitteilungen",
+    "andOthers_one": "{{name}} und {{others}} weitere Person",
+    "andOthers_other": "{{name}} und {{others}} weitere",
+    "match": "Neues Match mit {{who}}",
+    "comment": "{{who}} hat deinen Beitrag kommentiert",
+    "reply": "{{who}} hat auf deinen Kommentar geantwortet",
+    "follow": "{{who}} folgt dir jetzt",
+    "post_like": "{{who}} gefällt dein Beitrag",
+    "comment_like": "{{who}} gefällt dein Kommentar",
+    "course_comment": "{{who}} hat deinen Kurs kommentiert",
+    "referral": "{{who}} ist über deine Einladung beigetreten",
+    "unavailable": "Inhalt nicht verfügbar"
   }
 }

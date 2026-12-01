@@ -23,6 +23,7 @@ import {
   MESSAGE_REPLY_SWIPE,
   CHAT_REACTION_EMOJIS,
   apiErrorKey,
+  canEditChatMessage,
   canForwardChatMessage,
   chatDay,
   chatMessageText,
@@ -85,6 +86,10 @@ type MessageProps = {
   onReply: (message: ApiChatMessage) => void;
   /** a tap on the quote of the answered message */
   onReplyQuotePress: (messageId: string) => void;
+  /** a long press on a reaction under it: who reacted, starting on that emoji */
+  onReactionsPress: (message: ApiChatMessage, emoji: ChatReactionEmoji) => void;
+  /** the menu's Edit, on the student's own text message */
+  onEdit: (message: ApiChatMessage) => void;
   /** the menu's Forward */
   onForward: (message: ApiChatMessage) => void;
   /** a tap on "Not sent" under a message with photos that failed */
@@ -113,6 +118,8 @@ export const Message = ({
   onReply,
   onReplyQuotePress,
   onForward,
+  onEdit,
+  onReactionsPress,
   onFailedSendPress,
 }: MessageProps) => {
   const { t, i18n } = useTranslation();
@@ -122,7 +129,11 @@ export const Message = ({
     !previous || !isSameDay(Date.parse(previous.createdAt), createdAt);
   const hasPhotos = (message.attachments?.length ?? 0) > 0;
   const text = chatMessageText(message, t, names);
-  const time = chatMessageTime(message.createdAt, locale);
+  const sentAt = chatMessageTime(message.createdAt, locale);
+  const time =
+    message.editedAt && !message.deletedAt
+      ? t("chat.editedAt", { time: sentAt })
+      : sentAt;
   const poll = message.deletedAt ? undefined : message.poll;
   const { closePoll, isPending: isClosingPoll } = useCloseChatPoll(
     message.conversationId,
@@ -192,6 +203,9 @@ export const Message = ({
       ? [{ id: "forward", title: t("chat.forward") }]
       : []),
     ...(hasText && message.body ? [{ id: "copy", title: t("chat.copy") }] : []),
+    ...(isMine && canEditChatMessage(message)
+      ? [{ id: "edit", title: t("chat.edit") }]
+      : []),
     // the creator closes their poll; votes stop from then on
     ...(poll && isMine && !poll.closed
       ? [{ id: "closePoll", title: t("chat.closePoll") }]
@@ -223,6 +237,7 @@ export const Message = ({
     if (nativeEvent.event === "reply") return onReply(message);
     if (nativeEvent.event === "forward") return onForward(message);
     if (nativeEvent.event === "copy") return handleCopy();
+    if (nativeEvent.event === "edit") return onEdit(message);
     if (nativeEvent.event === "closePoll")
       return closePoll(message.id).catch(showError);
     if (nativeEvent.event === "cancelEvent")
@@ -231,6 +246,8 @@ export const Message = ({
     if (nativeEvent.event === "report") return onReport(message);
   };
   const handlePhotoError = () => onPhotoError(message);
+  const handleReactionLongPress = (emoji: ChatReactionEmoji) =>
+    onReactionsPress(message, emoji);
   const handleHighlightEnd = () => {
     if (isHighlighted) onHighlightEnd?.();
   };
@@ -418,6 +435,7 @@ export const Message = ({
                   key={reaction.emoji}
                   reaction={reaction}
                   onPress={react}
+                  onLongPress={handleReactionLongPress}
                 />
               ))}
             </View>

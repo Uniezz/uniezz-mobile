@@ -37,6 +37,9 @@ type MessageComposerProps = {
   /** the message being answered: quoted above the field, with a button to drop the reply */
   replyTo?: { name: string; text: string };
   onReplyCancel?: () => void;
+  /** the text of the message being edited: shown above the field, with a button to stop editing */
+  editing?: string;
+  onEditCancel?: () => void;
   /** a message request's first message is text only */
   isAttachHidden?: boolean;
   /** the + menu's Poll */
@@ -54,11 +57,32 @@ export const MessageComposer = ({
   onTyping,
   replyTo,
   onReplyCancel,
+  editing,
+  onEditCancel,
   isAttachHidden,
   onPollPress,
   onEventPress,
 }: MessageComposerProps) => {
   const { t } = useTranslation();
+  // the bar above the field: the message being edited, or the one being answered
+  const banner =
+    editing !== undefined
+      ? {
+          icon: "pencil" as const,
+          title: t("chat.editing"),
+          text: editing,
+          cancelLabel: t("chat.editCancel"),
+          onCancel: onEditCancel,
+        }
+      : replyTo
+        ? {
+            icon: "reply" as const,
+            title: t("chat.replyTo", { name: replyTo.name }),
+            text: replyTo.text,
+            cancelLabel: t("chat.replyCancel"),
+            onCancel: onReplyCancel,
+          }
+        : undefined;
 
   return (
     <Controller
@@ -123,10 +147,10 @@ export const MessageComposer = ({
 
         return (
           <View>
-            {replyTo ? (
+            {banner ? (
               <View style={styles.reply}>
                 <Icon
-                  name="reply"
+                  name={banner.icon}
                   size={18}
                   uniProps={(theme) => ({ color: theme.colors.sky })}
                 />
@@ -137,17 +161,17 @@ export const MessageComposer = ({
                     color="link"
                     numberOfLines={1}
                   >
-                    {t("chat.replyTo", { name: replyTo.name })}
+                    {banner.title}
                   </UIText>
                   <UIText size="xs" color="soft" numberOfLines={1}>
-                    {replyTo.text}
+                    {banner.text}
                   </UIText>
                 </View>
                 <UIPressable
                   accessibilityRole="button"
-                  accessibilityLabel={t("chat.replyCancel")}
+                  accessibilityLabel={banner.cancelLabel}
                   hitSlop={8}
-                  onPress={onReplyCancel}
+                  onPress={banner.onCancel}
                 >
                   <Icon
                     name="x"
