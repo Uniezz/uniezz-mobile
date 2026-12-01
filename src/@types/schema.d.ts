@@ -260,7 +260,11 @@ export interface paths {
     get: operations["getChatConversation"];
     put?: never;
     post?: never;
-    delete?: never;
+    /**
+     * Delete a direct or group conversation for the caller, or a direct conversation for both students
+     * @description For the caller only, the messages so far disappear and the conversation leaves the list until a new message arrives; group membership stays. forEveryone deletes a direct conversation for both students, and opening it again starts a new one; groups answer 400. A conversation that is already gone succeeds.
+     */
+    delete: operations["deleteChatConversation"];
     options?: never;
     head?: never;
     /**
@@ -348,7 +352,7 @@ export interface paths {
     get: operations["listChatMessages"];
     put?: never;
     /**
-     * Send a text message with up to 5 images, a poll, an event, a location or a card
+     * Send, answer or forward a text message with up to 5 images, a poll, an event, a location or a card
      * @description Same key and body: 201 with the stored message. Same key, other body: 422. Same key after the message was deleted: 410. At most 30 messages per minute.
      */
     post: operations["sendChatMessage"];
@@ -392,6 +396,26 @@ export interface paths {
      */
     put: operations["markChatRead"];
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/chat/conversations/{id}/typing": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Tell the other members that the caller is typing in a conversation
+     * @description Send it about every 5 seconds while typing; other members receive a typing event and should hide the indicator 6 seconds after the last one. Nothing is stored; repeats within 3 seconds and message requests not yet accepted are ignored.
+     */
+    post: operations["sendChatTyping"];
     delete?: never;
     options?: never;
     head?: never;
@@ -637,7 +661,7 @@ export interface paths {
     };
     /**
      * Open the live event stream of the logged-in student
-     * @description Server-Sent Events for every conversation of the student, without subscribing: ready, message.created, message.updated, conversation.updated, conversation.removed, read.updated, reconnect and auth_expired, plus a ping comment every 20 seconds. The stream is not a delivery guarantee: after every (re)connect, catch up through listChatConversations and listChatMessages with changedAfter. A student has at most 5 streams; opening another closes the oldest.
+     * @description Server-Sent Events for every conversation of the student, without subscribing: ready, message.created, message.updated, conversation.updated, conversation.removed, read.updated, typing, presence.updated, reconnect and auth_expired, plus a ping comment every 20 seconds. The stream is not a delivery guarantee: after every (re)connect, catch up through listChatConversations and listChatMessages with changedAfter. A student has at most 5 streams; opening another closes the oldest.
      */
     get: operations["openChatStream"];
     put?: never;
@@ -2139,7 +2163,11 @@ export interface paths {
      */
     put: operations["rateCourse"];
     post?: never;
-    delete?: never;
+    /**
+     * Delete the student's own rating of a course
+     * @description Removes the rating from the course's average. A rating or course that is already gone is left as it is and the call still succeeds.
+     */
+    delete: operations["deleteMyCourseRating"];
     options?: never;
     head?: never;
     patch?: never;
@@ -2243,7 +2271,11 @@ export interface paths {
      */
     put: operations["rateProfessor"];
     post?: never;
-    delete?: never;
+    /**
+     * Delete the student's own rating of a professor
+     * @description Removes the rating from the professor's average, also for a professor who left the POL-on list. A rating or professor that is already gone is left as it is and the call still succeeds.
+     */
+    delete: operations["deleteMyProfessorRating"];
     options?: never;
     head?: never;
     patch?: never;
@@ -2578,6 +2610,11 @@ export interface components {
        * @description Sync cursor: pass the highest value you hold as changedAfter to list what changed since
        */
       changeSeq: number;
+      /**
+       * Format: int64
+       * @description The viewer deleted the messages up to this position for themselves; drop them from the cache. 0 when never
+       */
+      clearedSeq: number;
       /** Format: date-time */
       createdAt: string;
       /** Format: uuid */
@@ -2614,6 +2651,8 @@ export interface components {
       origin: "match" | "request" | null;
       /** @description The other student of a direct conversation; omitted for groups */
       peer?: components["schemas"]["Student"];
+      /** @description Whether the other student of a direct conversation is online; omitted for groups. presence.updated events on the stream keep it current */
+      presence?: components["schemas"]["Presence"];
       /**
        * @description pending until the recipient accepts or replies; a declined request still shows pending to its sender. Null for groups
        * @enum {string|null}
@@ -3117,6 +3156,12 @@ export interface components {
     FeaturedPostsOutputBody: {
       items: components["schemas"]["FeaturedPost"][] | null;
     };
+    Forward: {
+      /** @description False in stream events; fetch the message to learn the original author */
+      available: boolean;
+      /** @description Who wrote the original message; omitted when not available, when the author deleted their account, or when the author and the viewer have blocked each other */
+      sender?: components["schemas"]["Student"];
+    };
     GeoPoint: {
       /**
        * Format: double
@@ -3468,6 +3513,8 @@ export interface components {
       deletedAt: string | null;
       /** @description Set when kind is event and the message is not deleted */
       event?: components["schemas"]["Event"];
+      /** @description Set when the message was forwarded from another conversation */
+      forward?: components["schemas"]["Forward"];
       /** Format: uuid */
       id: string;
       /** @description More kinds may be added; show an unknown kind as its body text */
@@ -3482,6 +3529,8 @@ export interface components {
       };
       /** @description Set when kind is poll and the message is not deleted */
       poll?: components["schemas"]["Poll"];
+      /** @description Set when the message answers another message of the conversation */
+      replyTo?: components["schemas"]["ReplyPreview"];
       sender: components["schemas"]["Student"];
       /**
        * Format: int64
@@ -3694,6 +3743,15 @@ export interface components {
       intent: string | null;
       /** @description Who the student can discover and be discovered as */
       openTo: ("friends" | "studyBuddy" | "dating")[] | null;
+    };
+    Presence: {
+      /**
+       * Format: date-time
+       * @description When the student was last online; null while online, when never seen, or when the student hides it (show "last seen recently")
+       */
+      lastSeenAt: string | null;
+      /** @description true while the student has the app open */
+      online: boolean;
     };
     Professor: {
       /**
@@ -4070,6 +4128,21 @@ export interface components {
       /** @description All profile photo IDs in the desired order */
       mediaIds: string[] | null;
     };
+    ReplyPreview: {
+      /** @description False when the answered message was deleted or is hidden from the viewer, and in stream events; then render it from the client's cache or getChatMessage */
+      available: boolean;
+      /** @description The first 100 characters; null for images only and when the answered message is not available */
+      body: string | null;
+      /**
+       * Format: uuid
+       * @description The answered message
+       */
+      id: string;
+      /** @description Null when the answered message is not available */
+      kind: string | null;
+      /** @description Omitted when the answered message is not available */
+      sender?: components["schemas"]["Student"];
+    };
     Report: {
       /** Format: date-time */
       createdAt: string;
@@ -4146,14 +4219,26 @@ export interface components {
       card?: components["schemas"]["CardRequest"];
       /** @description Send an event that members answer with going, maybe or no; groups only, and body and attachmentIds must then be empty */
       event?: components["schemas"]["EventRequest"];
+      /**
+       * Format: uuid
+       * @description Forward this message from any conversation of the sender: text with its images, a card or a location (a live one as its last place). Body, attachments and cards must then be empty; polls, events and system messages cannot be forwarded
+       */
+      forwardOfId?: string;
       /** @description Send a place, or a live location for one hour; body and attachmentIds must then be empty */
       location?: components["schemas"]["LocationRequest"];
       /** @description Do not preview the first link of the body */
       noPreview?: boolean;
       /** @description Send a poll instead of text; body and attachmentIds must then be empty */
       poll?: components["schemas"]["PollRequest"];
+      /**
+       * Format: uuid
+       * @description Answer this message of the same conversation (400 otherwise); a deleted message or one the sender cannot see is 404
+       */
+      replyToId?: string;
     };
     Settings: {
+      /** @description Whether chat partners see when the student is online and was last seen */
+      lastSeenVisible: boolean;
       /**
        * @description Who may send the student a message request: everyone, students of the same university, or only Connections
        * @enum {string}
@@ -4487,6 +4572,8 @@ export interface components {
       universityId: string;
     };
     UpdateMyChatSettingsInputBody: {
+      /** @description false hides the online status and last seen time from every chat partner */
+      lastSeenVisible?: boolean;
       /**
        * @description Changes only new message requests; existing conversations stay
        * @enum {string}
@@ -5482,6 +5569,65 @@ export interface operations {
       };
     };
   };
+  deleteChatConversation: {
+    parameters: {
+      query?: {
+        /** @description Delete a direct conversation with all its messages and images for both students instead of only for the caller */
+        forEveryone?: boolean;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
   updateChatConversation: {
     parameters: {
       query?: never;
@@ -6138,6 +6284,62 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ErrorBody"];
         };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  sendChatTyping: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Unauthorized */
       401: {
@@ -13537,6 +13739,53 @@ export interface operations {
       };
     };
   };
+  deleteMyCourseRating: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
   searchFiles: {
     parameters: {
       query?: {
@@ -13876,6 +14125,53 @@ export interface operations {
       };
       /** @description Not Found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  deleteMyProfessorRating: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
         headers: {
           [name: string]: unknown;
         };

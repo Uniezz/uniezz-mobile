@@ -18,22 +18,20 @@ export function ChatRequestBar({ conversation }: ChatRequestBarProps) {
   const { t } = useTranslation();
   const { id } = conversation;
   const name = chatStudentName(conversation.peer, t);
-  const { mutateAsync: accept, isPending: isAccepting } =
-    useAcceptChatRequest(id);
-  const { mutateAsync: decline, isPending: isDeclining } =
-    useDeclineChatRequest(id);
+  const { accept, isPending: isAccepting } = useAcceptChatRequest(id);
+  const { decline, isPending: isDeclining } = useDeclineChatRequest(id);
   const isBusy = isAccepting || isDeclining;
 
   const handleAcceptPress = async () => {
     try {
-      await accept({ params: { path: { id } } });
+      await accept();
     } catch (error) {
       toast.error(t(apiErrorKey(error)));
     }
   };
   const handleDeclinePress = async () => {
     try {
-      await decline({ params: { path: { id } } });
+      await decline();
       toast.success(t("chat.requestDeclined"));
       router.back();
     } catch (error) {

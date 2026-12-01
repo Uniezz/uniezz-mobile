@@ -93,12 +93,13 @@ export const Message = ({
   const text = chatMessageText(message, t, names);
   const time = chatMessageTime(message.createdAt, locale);
   const poll = message.deletedAt ? undefined : message.poll;
-  const { mutate: closePoll, isPending: isClosingPoll } = useCloseChatPoll(
+  const { closePoll, isPending: isClosingPoll } = useCloseChatPoll(
     message.conversationId,
   );
   const event = message.deletedAt ? undefined : message.event;
-  const { mutate: cancelEvent, isPending: isCancellingEvent } =
-    useCancelChatEvent(message.conversationId);
+  const { cancelEvent, isPending: isCancellingEvent } = useCancelChatEvent(
+    message.conversationId,
+  );
   // shown before the API stored it, or while a delete, close or cancel is on the way: dimmed, and no menu
   const isPending =
     isPendingChatMessage(message) ||
@@ -159,15 +160,9 @@ export const Message = ({
   const handleMenuAction = ({ nativeEvent }: NativeActionEvent) => {
     if (nativeEvent.event === "copy") return handleCopy();
     if (nativeEvent.event === "closePoll")
-      return closePoll(
-        { params: { path: { id: message.id } } },
-        { onError: showError },
-      );
+      return closePoll(message.id).catch(showError);
     if (nativeEvent.event === "cancelEvent")
-      return cancelEvent(
-        { params: { path: { id: message.id } } },
-        { onError: showError },
-      );
+      return cancelEvent(message.id).catch(showError);
     if (nativeEvent.event === "delete") return onDelete(message);
     if (nativeEvent.event === "report") return onReport(message);
   };

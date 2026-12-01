@@ -19,7 +19,7 @@ export const ChatSettingsSheet = ({ ref }: ChatSettingsSheetProps) => {
   const { t } = useTranslation();
   const { dismiss } = useBottomSheetModal();
   const { data: settings } = useMyChatSettings();
-  const { mutateAsync: updateSettings, isPending } = useUpdateMyChatSettings();
+  const { updateSettings, isPending } = useUpdateMyChatSettings();
   const {
     control,
     handleSubmit,
@@ -29,7 +29,7 @@ export const ChatSettingsSheet = ({ ref }: ChatSettingsSheetProps) => {
 
   const handleSavePress = handleSubmit(async (values) => {
     try {
-      await updateSettings({ body: values });
+      await updateSettings(values);
       toast.success(t("app.saved"));
       dismiss();
     } catch (error) {

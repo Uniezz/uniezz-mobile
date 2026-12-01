@@ -42,16 +42,13 @@ export default function GroupScreen() {
   const { data: memberPage, isPending, isError, refetch } = useChatMembers(id);
   const members = memberPage?.items ?? [];
   const isOwner = conversation?.myRole === "owner";
-  const { mutateAsync: rename, isPending: isRenaming } = useRenameChatGroup();
+  const { rename, isPending: isRenaming } = useRenameChatGroup(id);
   const {
-    mutateAsync: removeMember,
+    removeMember,
     isPending: isRemovingMember,
-    variables: removing,
+    removingUserId,
   } = useRemoveChatMember(id);
-  const removingUserId = isRemovingMember
-    ? removing?.params.path.userId
-    : undefined;
-  const { mutateAsync: leave, isPending: isLeaving } = useLeaveChatGroup(id);
+  const { leave, isPending: isLeaving } = useLeaveChatGroup(id);
   const {
     control,
     handleSubmit,
@@ -74,10 +71,7 @@ export default function GroupScreen() {
 
   const handleRenamePress = handleSubmit(async ({ groupName }) => {
     try {
-      const renamed = await rename({
-        params: { path: { id } },
-        body: { name: groupName },
-      });
+      const renamed = await rename(groupName);
       reset({ groupName: renamed.name ?? groupName });
       toast.success(t("app.saved"));
     } catch (error) {
@@ -93,7 +87,7 @@ export default function GroupScreen() {
     if (isRemovingMember) return;
     const confirmRemove = async () => {
       try {
-        await removeMember({ params: { path: { id, userId } } });
+        await removeMember(userId);
       } catch (error) {
         toast.error(t(apiErrorKey(error)));
       }
@@ -108,7 +102,7 @@ export default function GroupScreen() {
   const handleLeavePress = () => {
     const confirmLeave = async () => {
       try {
-        await leave({ params: { path: { id } } });
+        await leave();
         router.dismissTo("/(tabs)/chat");
       } catch (error) {
         toast.error(t(apiErrorKey(error)));

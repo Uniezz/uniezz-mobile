@@ -43,8 +43,9 @@ export default function NewGroupScreen() {
   const { t } = useTranslation();
   const posthog = usePostHog();
   const { createGroup, isPending: isCreating } = useCreateChatGroup();
-  const { mutateAsync: addMembers, isPending: isAddingMembers } =
-    useAddChatMembers(groupId ?? "");
+  const { addMembers, isPending: isAddingMembers } = useAddChatMembers(
+    groupId ?? "",
+  );
   const { data: memberPage } = useChatMembers(groupId ?? "", isAdding);
   const memberIds = new Set(
     (memberPage?.items ?? []).map(({ student }) => student.id),
@@ -105,10 +106,7 @@ export default function NewGroupScreen() {
     async ({ groupName, members: picked }) => {
       try {
         if (groupId) {
-          await addMembers({
-            params: { path: { id: groupId } },
-            body: { userIds: picked },
-          });
+          await addMembers(picked);
           router.back();
           return;
         }

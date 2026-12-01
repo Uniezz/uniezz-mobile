@@ -163,7 +163,11 @@ export function ConversationList({
             ) : null
           }
           renderItem={({ item }) => (
-            <ConversationRow conversation={item} onOpen={onOpen} />
+            <ConversationRow
+              conversation={item}
+              onOpen={onOpen}
+              canDelete={!isRequests}
+            />
           )}
         />
       </View>

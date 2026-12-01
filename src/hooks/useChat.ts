@@ -4,11 +4,14 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useCallback } from "react";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner-native";
 import type {
+  ApiConversation,
   ChatContentInput,
+  ChatSettings,
   ChatEventAnswer,
   CreateChatGroupInput,
   PickedImage,
@@ -39,6 +42,7 @@ import {
   pendingChatSender,
   refetchChatConversation,
   removeChatMessage,
+  removeFromLists,
   updateChatMessage,
   votedPoll,
 } from "@/utils";
@@ -70,14 +74,22 @@ export const useMyChatSettings = () =>
 
 export function useUpdateMyChatSettings() {
   const queryClient = useQueryClient();
-  return $api.useMutation("patch", "/chat/settings/me", {
-    meta: { analyticsAction: "chat_settings_update" },
-    onSuccess: (settings) =>
-      queryClient.setQueryData(
-        $api.queryOptions("get", "/chat/settings/me").queryKey,
-        settings,
-      ),
-  });
+  const { mutateAsync, isPending } = $api.useMutation(
+    "patch",
+    "/chat/settings/me",
+    {
+      meta: { analyticsAction: "chat_settings_update" },
+      onSuccess: (settings) =>
+        queryClient.setQueryData(
+          $api.queryOptions("get", "/chat/settings/me").queryKey,
+          settings,
+        ),
+    },
+  );
+  return {
+    updateSettings: (settings: ChatSettings) => mutateAsync({ body: settings }),
+    isPending,
+  };
 }
 
 // message requests sent to you, newest first; they stay out of the chat list until you accept or reply
@@ -130,19 +142,35 @@ export function useCreateChatRequest() {
 // the request becomes a normal chat and moves into the list
 export function useAcceptChatRequest(id: string) {
   const queryClient = useQueryClient();
-  return $api.useMutation("put", "/chat/requests/{id}/acceptance", {
-    meta: { analyticsAction: "chat_request_accept" },
-    onSuccess: () => refetchChatConversation(queryClient, id),
-  });
+  const { mutateAsync, isPending } = $api.useMutation(
+    "put",
+    "/chat/requests/{id}/acceptance",
+    {
+      meta: { analyticsAction: "chat_request_accept" },
+      onSuccess: () => refetchChatConversation(queryClient, id),
+    },
+  );
+  return {
+    accept: () => mutateAsync({ params: { path: { id } } }),
+    isPending,
+  };
 }
 
 // silent: the sender still sees it pending; it leaves your requests with its cache
 export function useDeclineChatRequest(id: string) {
   const queryClient = useQueryClient();
-  return $api.useMutation("delete", "/chat/requests/{id}", {
-    meta: { analyticsAction: "chat_request_decline" },
-    onSuccess: () => forgetChatConversation(queryClient, id),
-  });
+  const { mutateAsync, isPending } = $api.useMutation(
+    "delete",
+    "/chat/requests/{id}",
+    {
+      meta: { analyticsAction: "chat_request_decline" },
+      onSuccess: () => forgetChatConversation(queryClient, id),
+    },
+  );
+  return {
+    decline: () => mutateAsync({ params: { path: { id } } }),
+    isPending,
+  };
 }
 
 // the header shows at once from the loaded chat list while the conversation itself loads
@@ -262,10 +290,19 @@ export function useVoteChatPoll(conversationId: string, messageId: string) {
 // the poll's creator closes it; votes are refused from then on
 export function useCloseChatPoll(conversationId: string) {
   const queryClient = useQueryClient();
-  return $api.useMutation("post", "/chat/messages/{id}/poll/close", {
-    meta: { analyticsAction: "chat_poll_close" },
-    onSuccess: () => catchUpChatThread(queryClient, conversationId),
-  });
+  const { mutateAsync, isPending } = $api.useMutation(
+    "post",
+    "/chat/messages/{id}/poll/close",
+    {
+      meta: { analyticsAction: "chat_poll_close" },
+      onSuccess: () => catchUpChatThread(queryClient, conversationId),
+    },
+  );
+  return {
+    closePoll: (messageId: string) =>
+      mutateAsync({ params: { path: { id: messageId } } }),
+    isPending,
+  };
 }
 
 // an answer to an event works like a poll vote: shown at once, queued in one scope, and only the last
@@ -300,10 +337,19 @@ export function useAnswerChatEvent(conversationId: string, messageId: string) {
 // the event's creator cancels it; answers are refused from then on
 export function useCancelChatEvent(conversationId: string) {
   const queryClient = useQueryClient();
-  return $api.useMutation("post", "/chat/messages/{id}/event/cancel", {
-    meta: { analyticsAction: "chat_event_cancel" },
-    onSuccess: () => catchUpChatThread(queryClient, conversationId),
-  });
+  const { mutateAsync, isPending } = $api.useMutation(
+    "post",
+    "/chat/messages/{id}/event/cancel",
+    {
+      meta: { analyticsAction: "chat_event_cancel" },
+      onSuccess: () => catchUpChatThread(queryClient, conversationId),
+    },
+  );
+  return {
+    cancelEvent: (messageId: string) =>
+      mutateAsync({ params: { path: { id: messageId } } }),
+    isPending,
+  };
 }
 
 // the messages matching a search, newest first as the thread reads them; runs only with a query
@@ -456,34 +502,58 @@ export function useCreateChatGroup() {
 // the read position only moves forward
 export function useMarkChatRead(id: string) {
   const queryClient = useQueryClient();
-  return $api.useMutation("put", "/chat/conversations/{id}/read", {
+  const { mutate } = $api.useMutation("put", "/chat/conversations/{id}/read", {
     meta: { analyticsAction: "chat_read" },
     onSuccess: () => refetchChatConversation(queryClient, id),
   });
+  // fire and forget: a failed mark waits for the next message
+  const markRead = useCallback(
+    (seq: number) => mutate({ params: { path: { id } }, body: { seq } }),
+    [mutate, id],
+  );
+  return { markRead };
 }
 
 // only the owner may rename; the system message arrives through the stream
-export function useRenameChatGroup() {
+export function useRenameChatGroup(id: string) {
   const queryClient = useQueryClient();
-  return $api.useMutation("patch", "/chat/conversations/{id}", {
-    meta: { analyticsAction: "chat_group_rename" },
-    onSuccess: ({ id }) => refetchChatConversation(queryClient, id),
-  });
+  const { mutateAsync, isPending } = $api.useMutation(
+    "patch",
+    "/chat/conversations/{id}",
+    {
+      meta: { analyticsAction: "chat_group_rename" },
+      onSuccess: () => refetchChatConversation(queryClient, id),
+    },
+  );
+  return {
+    rename: (name: string) =>
+      mutateAsync({ params: { path: { id } }, body: { name } }),
+    isPending,
+  };
 }
 
 // any member may add their own connections; the system messages arrive through the stream
 export function useAddChatMembers(id: string) {
   const queryClient = useQueryClient();
-  return $api.useMutation("post", "/chat/conversations/{id}/members", {
-    meta: { analyticsAction: "chat_members_add" },
-    onSuccess: () => refetchChatConversation(queryClient, id),
-  });
+  const { mutateAsync, isPending } = $api.useMutation(
+    "post",
+    "/chat/conversations/{id}/members",
+    {
+      meta: { analyticsAction: "chat_members_add" },
+      onSuccess: () => refetchChatConversation(queryClient, id),
+    },
+  );
+  return {
+    addMembers: (userIds: string[]) =>
+      mutateAsync({ params: { path: { id } }, body: { userIds } }),
+    isPending,
+  };
 }
 
 // only the owner may remove a member; the system message arrives through the stream
 export function useRemoveChatMember(id: string) {
   const queryClient = useQueryClient();
-  return $api.useMutation(
+  const { mutateAsync, isPending, variables } = $api.useMutation(
     "delete",
     "/chat/conversations/{id}/members/{userId}",
     {
@@ -491,24 +561,84 @@ export function useRemoveChatMember(id: string) {
       onSuccess: () => refetchChatConversation(queryClient, id),
     },
   );
+  return {
+    removeMember: (userId: string) =>
+      mutateAsync({ params: { path: { id, userId } } }),
+    isPending,
+    // the member being removed, for a spinner on their row
+    removingUserId: isPending ? variables?.params.path.userId : undefined,
+  };
 }
 
 // the group leaves the list with its cached detail, messages and members
 export function useLeaveChatGroup(id: string) {
   const queryClient = useQueryClient();
-  return $api.useMutation("delete", "/chat/conversations/{id}/members/me", {
-    meta: { analyticsAction: "chat_leave" },
-    onSuccess: () => forgetChatConversation(queryClient, id),
-  });
+  const { mutateAsync, isPending } = $api.useMutation(
+    "delete",
+    "/chat/conversations/{id}/members/me",
+    {
+      meta: { analyticsAction: "chat_leave" },
+      onSuccess: () => forgetChatConversation(queryClient, id),
+    },
+  );
+  return {
+    leave: () => mutateAsync({ params: { path: { id } } }),
+    isPending,
+  };
+}
+
+// deletes a conversation for the caller, or a direct one for both students (forEveryone). The row
+// leaves the list at once; a failed delete refetches the list, which brings it back
+export function useDeleteChatConversation() {
+  const queryClient = useQueryClient();
+  const { mutateAsync } = $api.useMutation(
+    "delete",
+    "/chat/conversations/{id}",
+    {
+      meta: { analyticsAction: "chat_delete" },
+      onMutate: async ({ params }) => {
+        await queryClient.cancelQueries({ queryKey: chatKeys.conversations });
+        removeFromLists<ApiConversation>(
+          queryClient,
+          chatKeys.conversations,
+          (conversation) => conversation.id === params.path.id,
+        );
+      },
+      onError: () =>
+        queryClient.invalidateQueries({ queryKey: chatKeys.conversations }),
+      onSuccess: (_, { params }) =>
+        forgetChatConversation(queryClient, params.path.id),
+    },
+  );
+  return {
+    deleteChat: ({ id, forEveryone }: { id: string; forEveryone: boolean }) =>
+      mutateAsync({
+        params: {
+          path: { id },
+          query: forEveryone ? { forEveryone } : undefined,
+        },
+      }),
+  };
 }
 
 // a deleted message stays as an empty tombstone, so positions keep
 export function useDeleteChatMessage(conversationId: string) {
   const queryClient = useQueryClient();
-  return $api.useMutation("delete", "/chat/messages/{id}", {
-    meta: { analyticsAction: "chat_message_delete" },
-    onSuccess: () => refetchChatConversation(queryClient, conversationId),
-  });
+  const { mutateAsync, isPending, variables } = $api.useMutation(
+    "delete",
+    "/chat/messages/{id}",
+    {
+      meta: { analyticsAction: "chat_message_delete" },
+      onSuccess: () => refetchChatConversation(queryClient, conversationId),
+    },
+  );
+  return {
+    deleteMessage: (messageId: string) =>
+      mutateAsync({ params: { path: { id: messageId } } }),
+    isPending,
+    // the message being deleted, dimmed in the thread
+    deletingId: isPending ? variables?.params.path.id : undefined,
+  };
 }
 
 type SendChatVariables = { text: string; photos: PickedImage[]; key: string };

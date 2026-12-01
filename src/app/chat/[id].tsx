@@ -122,11 +122,11 @@ export default function ConversationScreen() {
   } = useChatThreadMessages(id, matchId, !isDraft);
   const { sendMessage, isSending } = useSendChatMessage(id);
   const {
-    mutateAsync: deleteMessage,
+    deleteMessage,
     isPending: isDeletingMessage,
-    variables: deleting,
+    deletingId,
   } = useDeleteChatMessage(id);
-  const { mutate: markRead } = useMarkChatRead(id);
+  const { markRead } = useMarkChatRead(id);
   const { data: peerReadSeq } = useChatPeerRead(id);
   // a group's system messages name its members by id
   const isGroup = conversation?.kind === "group";
@@ -163,9 +163,8 @@ export default function ConversationScreen() {
   const lastSeq = conversation?.lastSeq ?? 0;
   const isBehind = conversation ? conversation.lastReadSeq < lastSeq : false;
   useEffect(() => {
-    if (isBehind)
-      markRead({ params: { path: { id } }, body: { seq: lastSeq } });
-  }, [id, lastSeq, isBehind, markRead]);
+    if (isBehind) markRead(lastSeq);
+  }, [lastSeq, isBehind, markRead]);
 
   // the photos picked in the composer go out with the text in one message (the text may be empty then).
   // The message shows at once, but the field keeps its text until the API takes it: a refused text (such
@@ -234,7 +233,7 @@ export default function ConversationScreen() {
     if (isDeletingMessage) return;
     const confirmDelete = async () => {
       try {
-        await deleteMessage({ params: { path: { id: message.id } } });
+        await deleteMessage(message.id);
       } catch (error) {
         toast.error(t(apiErrorKey(error)));
       }
@@ -427,9 +426,7 @@ export default function ConversationScreen() {
             isGroup={isGroup}
             names={memberNames}
             onDeleteMessage={handleDeleteMessage}
-            deletingId={
-              isDeletingMessage ? deleting?.params.path.id : undefined
-            }
+            deletingId={deletingId}
             onReportMessage={handleReportMessage}
             onPhotoError={handlePhotoError}
             isKeyboardFrozen={isSearching}
