@@ -776,12 +776,12 @@ export const chatReplyPreview = (message: ApiChatMessage): ApiReplyPreview => ({
 // Message: how far a bubble is swiped to the left before it answers, in points
 export const MESSAGE_REPLY_SWIPE = 60;
 
-// the API forwards text with its images, a card or a location; not polls, events or system lines
 // the API edits the text of plain text messages only: not forwarded ones, polls, events, locations or
 // cards
 export const canEditChatMessage = (message: ApiChatMessage) =>
   !message.deletedAt && message.kind === "text" && !message.forward;
 
+// the API forwards text with its images, a card or a location; not polls, events or system lines
 export const canForwardChatMessage = (message: ApiChatMessage) =>
   !message.deletedAt &&
   message.kind !== "system" &&
