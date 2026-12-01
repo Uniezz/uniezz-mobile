@@ -435,10 +435,14 @@ export const Message = ({
           {hasMenu ? (
             <ReanimatedSwipeable
               ref={swipeRef}
-              renderRightActions={renderReplyAction}
+              // pulled away from the bubble's side: your own to the left, someone else's to the right
+              renderRightActions={isMine ? renderReplyAction : undefined}
+              renderLeftActions={isMine ? undefined : renderReplyAction}
               rightThreshold={MESSAGE_REPLY_SWIPE}
+              leftThreshold={MESSAGE_REPLY_SWIPE}
               friction={2}
               overshootRight={false}
+              overshootLeft={false}
               onSwipeableWillOpen={handleSwipeOpen}
             >
               <MenuView
