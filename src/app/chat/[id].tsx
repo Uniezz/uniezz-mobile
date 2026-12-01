@@ -116,6 +116,13 @@ export default function ConversationScreen() {
     showOlderMatch,
     showNewerMatch,
   } = useChatThreadSearch(id);
+  // a tap on a reply's quote goes to the answered message the way a search match does, its pages loaded
+  // around it when it is older than the thread holds; a search takes over. `count` makes each tap a jump
+  const [quoteJump, setQuoteJump] = useState<{ id?: string; count: number }>({
+    count: 0,
+  });
+  const targetId = matchId ?? quoteJump.id;
+  const jumpKey = matchId ? `search-${jump}` : `quote-${quoteJump.count}`;
   const {
     messages,
     isPending: areMessagesPending,
@@ -128,7 +135,7 @@ export default function ConversationScreen() {
     loadOlder,
     loadNewer,
     matchIndexInThread,
-  } = useChatThreadMessages(id, matchId, !isDraft);
+  } = useChatThreadMessages(id, targetId, !isDraft);
   const { sendMessage, isSendingText, retrySend, discardSend } =
     useSendChatMessage(id);
   const {
@@ -354,44 +361,43 @@ export default function ConversationScreen() {
   const handleSearchClear = () => {
     clearSearch();
     resetSearch();
+    setQuoteJump(({ count }) => ({ count }));
   };
   // the search field only exists while the keyboard is up; blurring it closes it, the query stays
   const handleSearchPress = () => setIsSearching(true);
   const handleSearchBlur = () => setIsSearching(false);
   // scrolled up the thread, a round button over the composer jumps back to the newest message
   const threadRef = useRef<FlashListRef<ApiChatMessage>>(null);
-  // a tap on a quote: the answered message comes into view. By the item, not an index into messages,
-  // so the handler stays the same as messages change and Message's memo holds
-  const handleReplyQuotePress = (replied: ApiChatMessage) =>
-    threadRef.current?.scrollToItem({
-      item: replied,
-      animated: true,
-      viewPosition: 0.5,
-    });
+  // by id, not by an index into messages, so the handler stays the same and Message's memo holds
+  const handleReplyQuotePress = (messageId: string) => {
+    if (searchQuery) handleSearchClear();
+    setQuoteJump(({ count }) => ({ id: messageId, count: count + 1 }));
+  };
   const [isLatestVisible, setIsLatestVisible] = useState(true);
   // each search or arrow press brings its match to the middle once its pages load; newer pages joining
   // under it later shift its index but do not pull the thread back
-  const scrolledJumpRef = useRef(0);
+  const scrolledJumpRef = useRef("");
   useEffect(() => {
-    if (matchIndexInThread < 0 || scrolledJumpRef.current === jump) return;
-    scrolledJumpRef.current = jump;
+    if (matchIndexInThread < 0 || scrolledJumpRef.current === jumpKey) return;
+    scrolledJumpRef.current = jumpKey;
     threadRef.current?.scrollToIndex({
       index: matchIndexInThread,
       viewPosition: 0.5,
       animated: true,
     });
-  }, [matchIndexInThread, jump]);
+  }, [matchIndexInThread, jumpKey]);
   // the match scrolled to lights up once per search or arrow press, then fades back
-  const [highlightEndedJump, setHighlightEndedJump] = useState(0);
+  const [highlightEndedJump, setHighlightEndedJump] = useState("");
   const highlightedId =
-    matchIndexInThread >= 0 && highlightEndedJump !== jump
-      ? matchId
+    matchIndexInThread >= 0 && highlightEndedJump !== jumpKey
+      ? targetId
       : undefined;
-  const handleHighlightEnd = () => setHighlightEndedJump(jump);
+  const handleHighlightEnd = () => setHighlightEndedJump(jumpKey);
   // with the keyboard open the newest message sits below offset 0, by KeyboardChatScrollView's lift
   const handleLatestPress = () => {
-    // the pages around an old match do not reach the newest message: back to the whole thread
-    if (isAroundMatch) return handleSearchClear();
+    // the pages around an old match do not reach the newest message: back to the whole thread, and
+    // down to its end too, or the thread stayed where it was as its pages swapped
+    if (isAroundMatch) handleSearchClear();
     const lift = KeyboardController.isVisible()
       ? Math.max(0, KeyboardController.state().height - bottomInset)
       : 0;

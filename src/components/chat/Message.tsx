@@ -90,7 +90,7 @@ type MessageProps = {
   /** a swipe to the left or the menu's Reply */
   onReply: (message: ApiChatMessage) => void;
   /** a tap on the quote of the answered message */
-  onReplyQuotePress: (replied: ApiChatMessage) => void;
+  onReplyQuotePress: (messageId: string) => void;
   /** the menu's Reactions: who reacted, on All */
   onReactionsPress: (
     message: ApiChatMessage,
@@ -250,10 +250,6 @@ export const Message = memo(function Message({
     react(emoji);
   };
   const handleBumpEnd = () => setIsBumped(false);
-  // brought into view only when it is loaded
-  const handleReplyQuotePress = () => {
-    if (repliedMessage) onReplyQuotePress(repliedMessage);
-  };
   // a double tap takes back your reaction, whichever it is, or reacts with the quick one
   const handleDoubleTap = () => bumpReact(myEmoji ? null : CHAT_QUICK_REACTION);
   // a tap on a chip belongs to the chip: there the bubble's double tap waits for this one to fail,
@@ -424,7 +420,7 @@ export const Message = memo(function Message({
             replied={repliedMessage}
             isMine={isMine}
             names={names}
-            onPress={handleReplyQuotePress}
+            onPress={onReplyQuotePress}
           />
         </View>
       ) : null}
