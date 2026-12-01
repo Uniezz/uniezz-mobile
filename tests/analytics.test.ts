@@ -27,12 +27,19 @@ test("tracks attempts and results without mutation inputs, results, or errors", 
     },
   });
   await assert.rejects(failure.execute({ content: "private post" }));
-  assert.deepEqual(events, [
-    ["otp_verify_attempted", undefined],
-    ["otp_verify_succeeded", undefined],
-    ["post_create_attempted", undefined],
-    ["post_create_failed", undefined],
-  ]);
+  // an outcome carries only how long it ran; the duration varies, so its keys are compared
+  assert.deepEqual(
+    events.map(([event, properties]) => [
+      event,
+      properties && Object.keys(properties),
+    ]),
+    [
+      ["otp_verify_attempted", undefined],
+      ["otp_verify_succeeded", ["durationMs"]],
+      ["post_create_attempted", undefined],
+      ["post_create_failed", ["durationMs"]],
+    ],
+  );
   client.clear();
 });
 
