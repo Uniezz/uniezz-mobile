@@ -9,8 +9,6 @@ type MessageReactionProps = {
   isOnMine: boolean;
   /** a tap takes the viewer's own emoji back, or reacts with this one */
   onPress: (emoji: ChatReactionEmoji | null) => void;
-  /** a long press lists who reacted, starting on this emoji */
-  onLongPress: (emoji: ChatReactionEmoji) => void;
 };
 
 // one emoji in a message's bottom line with its count, as in Telegram; the viewer's own is filled
@@ -18,12 +16,9 @@ export const MessageReaction = ({
   reaction,
   isOnMine,
   onPress,
-  onLongPress,
 }: MessageReactionProps) => {
   const { emoji, count, mine } = reaction;
   const handlePress = () => onPress(mine ? null : (emoji as ChatReactionEmoji));
-
-  const handleLongPress = () => onLongPress(emoji as ChatReactionEmoji);
 
   return (
     <UIPressable
@@ -32,7 +27,6 @@ export const MessageReaction = ({
       accessibilityLabel={`${emoji} ${count}`}
       accessibilityState={{ selected: mine }}
       onPress={handlePress}
-      onLongPress={handleLongPress}
       style={styles.chip(mine, isOnMine)}
     >
       <UIText size="xxs" style={styles.line}>

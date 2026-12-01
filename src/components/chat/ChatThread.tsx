@@ -52,8 +52,11 @@ type ChatThreadProps = {
   onForwardMessage: (message: ApiChatMessage) => void;
   /** the menu's Edit: the composer takes the message's text */
   onEditMessage: (message: ApiChatMessage) => void;
-  /** a long press on a reaction: the sheet of who reacted */
-  onReactionsPress: (message: ApiChatMessage, emoji: ChatReactionEmoji) => void;
+  /** the message menu's Reactions: the sheet of who reacted */
+  onReactionsPress: (
+    message: ApiChatMessage,
+    emoji?: ChatReactionEmoji,
+  ) => void;
   /** a tap on "Not sent" under a message with photos that failed to go out */
   onFailedSendPress: (message: ApiChatMessage) => void;
   onReportMessage: (message: ApiChatMessage) => void;

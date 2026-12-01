@@ -3,14 +3,18 @@ import {
   type BottomSheetModal,
 } from "@gorhom/bottom-sheet";
 import { FlashList } from "@shopify/flash-list";
-import type { Ref } from "react";
+import { type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, type ScrollViewProps, View } from "react-native";
+import {
+  ScrollView,
+  type ScrollViewProps,
+  useWindowDimensions,
+} from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatReactionCount, ChatReactionEmoji } from "@/@types";
 import { useChatReactions } from "@/hooks";
 import { UIBottomSheet, UIChip, UIEmpty, UIQueryError, UISpinner } from "@/ui";
-import { formatCompactCount } from "@/utils";
+import { formatCompactCount, SHEET_MAX_HEIGHT_RATIO } from "@/utils";
 import { ReactionRow } from "./ReactionRow";
 
 // FlashList scrolls through the sheet's own scroll view, so the list and the sheet's drag work
@@ -34,8 +38,8 @@ type ReactionsSheetProps = {
   onEmojiChange: (emoji?: ChatReactionEmoji) => void;
 };
 
-// who reacted to a message, latest first: All, then one chip per emoji with its count. Opened from a
-// long press on a reaction under the message, on that emoji
+// who reacted to a message, latest first: All, then one chip per emoji with its count. Opened from the
+// message menu's Reactions, on All
 export const ReactionsSheet = ({
   ref,
   messageId,
@@ -56,80 +60,83 @@ export const ReactionsSheet = ({
   } = useChatReactions(messageId, emoji);
   const students = data?.pages.flatMap((page) => page.items ?? []) ?? [];
 
+  // the sheet sizes to its content, and a FlashList needs a bounded height: the list takes its content's
+  // height, up to the sheet's cap, and scrolls (virtualized) past that. The chips are its header: the
+  // sheet's scroll view reports its own content as the sheet's height, so anything outside it was cut
+  const { height } = useWindowDimensions();
+  const [rowsHeight, setRowsHeight] = useState(0);
+  const listHeight = Math.min(rowsHeight, height * SHEET_MAX_HEIGHT_RATIO);
+  const handleContentSizeChange = (_width: number, contentHeight: number) =>
+    setRowsHeight(contentHeight);
   const handleAllPress = () => onEmojiChange(undefined);
   const handleEndReached = () => {
     if (hasNextPage && !isFetchingNextPage) return fetchNextPage();
   };
 
   return (
-    <UIBottomSheet ref={ref} title={t("chat.reactions")} snapPoints={["60%"]}>
-      <View style={styles.sheet}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.chipsRow}
-          contentContainerStyle={styles.chips}
-        >
-          <UIChip
-            label={`${t("app.all")} ${formatCompactCount(total)}`}
-            selected={!emoji}
-            onPress={handleAllPress}
-          />
-          {reactions.map((reaction) => {
-            const handlePress = () =>
-              onEmojiChange(reaction.emoji as ChatReactionEmoji);
-            return (
-              <UIChip
-                key={reaction.emoji}
-                label={`${reaction.emoji} ${formatCompactCount(reaction.count)}`}
-                selected={emoji === reaction.emoji}
-                onPress={handlePress}
-              />
-            );
-          })}
-        </ScrollView>
-        <FlashList
-          style={styles.list}
-          data={students}
-          keyExtractor={(reaction) =>
-            `${reaction.student.id ?? ""}${reaction.reactedAt}`
-          }
-          renderScrollComponent={SheetScrollView}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.content}
-          onEndReached={handleEndReached}
-          ListEmptyComponent={
-            isPending ? (
-              <UISpinner />
-            ) : isError ? (
-              <UIQueryError message={t("apiState.error")} onRetry={refetch} />
-            ) : (
-              <UIEmpty message={t("app.empty")} />
-            )
-          }
-          ListFooterComponent={isFetchingNextPage ? <UISpinner /> : null}
-          renderItem={({ item, index }) => (
-            <ReactionRow
-              reaction={item}
-              isFirst={index === 0}
-              isLast={index === students.length - 1}
+    <UIBottomSheet ref={ref} title={t("chat.reactions")}>
+      <FlashList
+        style={styles.list(listHeight)}
+        onContentSizeChange={handleContentSizeChange}
+        data={students}
+        keyExtractor={(reaction) =>
+          `${reaction.student.id ?? ""}${reaction.reactedAt}`
+        }
+        renderScrollComponent={SheetScrollView}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+        onEndReached={handleEndReached}
+        ListHeaderComponent={
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.chipsRow}
+            contentContainerStyle={styles.chips}
+          >
+            <UIChip
+              label={`${t("app.all")} ${formatCompactCount(total)}`}
+              selected={!emoji}
+              onPress={handleAllPress}
             />
-          )}
-        />
-      </View>
+            {reactions.map((reaction) => {
+              const handlePress = () =>
+                onEmojiChange(reaction.emoji as ChatReactionEmoji);
+              return (
+                <UIChip
+                  key={reaction.emoji}
+                  label={`${reaction.emoji} ${formatCompactCount(reaction.count)}`}
+                  selected={emoji === reaction.emoji}
+                  onPress={handlePress}
+                />
+              );
+            })}
+          </ScrollView>
+        }
+        ListEmptyComponent={
+          isPending ? (
+            <UISpinner />
+          ) : isError ? (
+            <UIQueryError message={t("apiState.error")} onRetry={refetch} />
+          ) : (
+            <UIEmpty message={t("app.empty")} />
+          )
+        }
+        ListFooterComponent={isFetchingNextPage ? <UISpinner /> : null}
+        renderItem={({ item }) => <ReactionRow reaction={item} />}
+      />
     </UIBottomSheet>
   );
 };
 
 const styles = StyleSheet.create((theme, rt) => ({
-  sheet: { flex: 1 },
-  chipsRow: { flexGrow: 0 },
+  // edge to edge across the list's side padding
+  chipsRow: { flexGrow: 0, marginHorizontal: -theme.s(16) },
   chips: {
     gap: theme.s(6),
     paddingHorizontal: theme.s(16),
     paddingVertical: theme.vs(12),
   },
-  list: { flex: 1 },
+  list: (listHeight: number) => ({ height: listHeight }),
   content: {
     paddingHorizontal: theme.s(16),
     paddingBottom: theme.vs(16) + rt.insets.bottom,

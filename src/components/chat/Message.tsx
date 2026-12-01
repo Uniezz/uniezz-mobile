@@ -91,8 +91,11 @@ type MessageProps = {
   onReply: (message: ApiChatMessage) => void;
   /** a tap on the quote of the answered message */
   onReplyQuotePress: (replied: ApiChatMessage) => void;
-  /** a long press on a reaction under it: who reacted, starting on that emoji */
-  onReactionsPress: (message: ApiChatMessage, emoji: ChatReactionEmoji) => void;
+  /** the menu's Reactions: who reacted, on All */
+  onReactionsPress: (
+    message: ApiChatMessage,
+    emoji?: ChatReactionEmoji,
+  ) => void;
   /** the menu's Edit, on the student's own text message */
   onEdit: (message: ApiChatMessage) => void;
   /** the menu's Forward */
@@ -231,6 +234,10 @@ export const Message = memo(function Message({
     ...(event && isMine && !event.canceledAt && !event.ended
       ? [{ id: "cancelEvent", title: t("chat.cancelEvent") }]
       : []),
+    // who reacted: from the menu, as the chips sit inside it and a long press on one opened both
+    ...(reactions.length > 0
+      ? [{ id: "whoReacted", title: t("chat.reactions") }]
+      : []),
     isMine
       ? {
           id: "delete",
@@ -267,7 +274,10 @@ export const Message = memo(function Message({
   // so the bubble claims the touch itself, or the first tap closed the keyboard and moved the thread
   // away from the second. Links, chips and quotes inside still get theirs first
   const handleClaimTouch = () => hasMenu;
+  // off on polls, events, locations and cards: their buttons cover the bubble, and a double tap on an
+  // option voted twice and reacted as well
   const doubleTap = Gesture.Tap()
+    .enabled(!hasContent)
     .numberOfTaps(2)
     .requireExternalGestureToFail(chipTap)
     .runOnJS(true)
@@ -298,6 +308,7 @@ export const Message = memo(function Message({
     if (nativeEvent.event === "forward") return onForward(message);
     if (nativeEvent.event === "copy") return handleCopy();
     if (nativeEvent.event === "edit") return onEdit(message);
+    if (nativeEvent.event === "whoReacted") return onReactionsPress(message);
     if (nativeEvent.event === "closePoll")
       return closePoll(message.id).catch(showError);
     if (nativeEvent.event === "cancelEvent")
@@ -306,8 +317,6 @@ export const Message = memo(function Message({
     if (nativeEvent.event === "report") return onReport(message);
   };
   const handlePhotoError = () => onPhotoError(message);
-  const handleReactionLongPress = (emoji: ChatReactionEmoji) =>
-    onReactionsPress(message, emoji);
   const handleHighlightEnd = () => {
     if (isHighlighted) onHighlightEnd?.();
   };
@@ -339,7 +348,6 @@ export const Message = memo(function Message({
             reaction={reaction}
             isOnMine={isMine}
             onPress={bumpReact}
-            onLongPress={handleReactionLongPress}
           />
         ))
       : null;

@@ -290,7 +290,7 @@ export default function ConversationScreen() {
   };
   const handleReactionsPress = (
     message: ApiChatMessage,
-    emoji: ChatReactionEmoji,
+    emoji?: ChatReactionEmoji,
   ) => {
     Keyboard.dismiss();
     setReactionsMessageId(message.id);

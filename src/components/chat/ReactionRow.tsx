@@ -10,18 +10,11 @@ import { chatStudentName, profileHref } from "@/utils";
 
 type ReactionRowProps = {
   reaction: ApiChatReaction;
-  /** the first and last rows close the panel the rows draw together */
-  isFirst: boolean;
-  isLast: boolean;
 };
 
-// one student who reacted: avatar, name, university and their emoji, as a slice of one inset panel
-// like a group's members, in the reactions sheet; a tap opens their profile
-export const ReactionRow = ({
-  reaction,
-  isFirst,
-  isLast,
-}: ReactionRowProps) => {
+// one student who reacted, laid out like a chat in the chat list: avatar, name, university and their
+// emoji, in the reactions sheet; a tap opens their profile
+export const ReactionRow = ({ reaction }: ReactionRowProps) => {
   const { t } = useTranslation();
   const { data: me } = useMyProfile();
   const { dismiss } = useBottomSheetModal();
@@ -35,68 +28,48 @@ export const ReactionRow = ({
   };
 
   return (
-    <View style={styles.panel(isFirst, isLast)}>
-      <UIPressable
-        accessibilityRole="button"
-        accessibilityLabel={`${name} ${emoji}`}
-        disabled={!student.id}
-        onPress={handlePress}
-        style={styles.row(isLast)}
-      >
-        <UIAvatar imageSrc={student.avatarUrl} />
-        <View style={styles.text}>
-          <UIText weight="semibold" size="rg" numberOfLines={1}>
-            {name}
-          </UIText>
-          {student.universityId ? (
-            <View style={styles.university}>
-              <UIUniversityLogo id={student.universityId} size="xxs" />
-              <UIText
-                size="sm"
-                color="secondary"
-                numberOfLines={1}
-                style={styles.universityCode}
-              >
-                {student.universityId.toUpperCase()}
-              </UIText>
-            </View>
-          ) : null}
-        </View>
-        <UIText size="lg">{emoji}</UIText>
-      </UIPressable>
-    </View>
+    <UIPressable
+      accessibilityRole="button"
+      accessibilityLabel={`${name} ${emoji}`}
+      disabled={!student.id}
+      onPress={handlePress}
+      style={styles.row}
+    >
+      <UIAvatar size="lg" imageSrc={student.avatarUrl} />
+      <View style={styles.text}>
+        <UIText size="rg" weight="semibold" numberOfLines={1}>
+          {name}
+        </UIText>
+        {student.universityId ? (
+          <View style={styles.university}>
+            <UIUniversityLogo id={student.universityId} size="xxs" />
+            <UIText
+              size="sm"
+              color="secondary"
+              numberOfLines={1}
+              style={styles.universityCode}
+            >
+              {student.universityId.toUpperCase()}
+            </UIText>
+          </View>
+        ) : null}
+      </View>
+      <UIText size="lg">{emoji}</UIText>
+    </UIPressable>
   );
 };
 
 const styles = StyleSheet.create((theme) => ({
-  // the same panel slice as GroupMember
-  panel: (isFirst: boolean, isLast: boolean) => ({
-    paddingHorizontal: theme.s(6),
-    paddingTop: isFirst ? theme.vs(6) : 0,
-    paddingBottom: isLast ? theme.vs(6) : theme.vs(2),
-    backgroundColor: theme.colors.white3,
-    borderColor: theme.colors.white12,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderTopWidth: isFirst ? 1 : 0,
-    borderBottomWidth: isLast ? 1 : 0,
-    borderTopLeftRadius: isFirst ? theme.vs(24) : 0,
-    borderTopRightRadius: isFirst ? theme.vs(24) : 0,
-    borderBottomLeftRadius: isLast ? theme.vs(24) : 0,
-    borderBottomRightRadius: isLast ? theme.vs(24) : 0,
-  }),
-  row: (isLast: boolean) => ({
+  // the same row as ConversationRow
+  row: {
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(12),
-    paddingVertical: theme.vs(11),
-    paddingHorizontal: theme.s(10),
-    borderBottomWidth: 1,
-    borderBottomColor: isLast ? "transparent" : theme.colors.white5,
-  }),
+    paddingVertical: theme.vs(10),
+  },
   text: {
     flex: 1,
-    gap: theme.vs(2),
+    gap: theme.vs(3),
   },
   university: {
     flexDirection: "row",
