@@ -73,7 +73,12 @@
           "imageWidth": 390
         }
       ],
-      "expo-localization",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["en", "pl", "uk", "ru", "be", "de", "es"]
+        }
+      ],
       "expo-notifications",
       [
         "expo-font",
