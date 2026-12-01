@@ -71,8 +71,9 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.s(2),
     backgroundColor: isMine ? theme.colors.white : theme.colors.sky,
   }),
+  // shrinks, not flex: 1, so the name and line widen a short message's bubble before they truncate
   text: {
-    flex: 1,
+    flexShrink: 1,
     gap: theme.vs(1),
   },
 }));

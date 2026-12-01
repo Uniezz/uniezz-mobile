@@ -71,6 +71,7 @@ export const CommentComposer = ({
                 onChangeText={field.onChange}
                 onBlur={field.onBlur}
                 placeholder={t("app.addComment")}
+                autoCorrect={false}
                 maxLength={1000}
                 multiline
                 style={styles.input}

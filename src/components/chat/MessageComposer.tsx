@@ -6,7 +6,7 @@ import {
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { Control, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { TextInput, View } from "react-native";
+import { Platform, TextInput, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { MessageFormValues, PickedImage } from "@/@types";
 import {
@@ -16,6 +16,7 @@ import {
   UIIconButton,
   UISpinner,
   UIText,
+  UIBlur,
 } from "@/ui";
 import { MAX_CHAT_PHOTOS, takePhoto } from "@/utils";
 import { DraftPhotos } from "./DraftPhotos";
@@ -148,7 +149,7 @@ export const MessageComposer = ({
         return (
           <View>
             {banner ? (
-              <View style={styles.reply}>
+              <UIBlur intensity={50} tint="dark" style={styles.reply}>
                 <Icon
                   name={banner.icon}
                   size={18}
@@ -179,7 +180,7 @@ export const MessageComposer = ({
                     uniProps={(theme) => ({ color: theme.colors.white60 })}
                   />
                 </UIPressable>
-              </View>
+              </UIBlur>
             ) : null}
             {hasPhotos ? (
               <View style={styles.photos}>
@@ -229,6 +230,7 @@ export const MessageComposer = ({
                         onChangeText={handleTextChange}
                         onBlur={textField.onBlur}
                         placeholder={t("app.message")}
+                        autoCorrect={false}
                         maxLength={2000}
                         multiline
                         style={styles.input(textField.value === "")}
@@ -272,7 +274,11 @@ const styles = StyleSheet.create((theme) => ({
     paddingVertical: theme.vs(6),
     paddingHorizontal: theme.s(12),
     borderRadius: theme.vs(12),
-    backgroundColor: theme.colors.surface60,
+    // the blur keeps to the rounded corners
+    overflow: "hidden",
+    // over the thread, blurred on iOS; Android has no real blur: an opaque fill, so nothing shows through
+    backgroundColor:
+      Platform.OS === "android" ? theme.colors.surface : theme.colors.surface60,
   },
   replyText: {
     flex: 1,
