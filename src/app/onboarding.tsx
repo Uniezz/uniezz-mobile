@@ -5,7 +5,7 @@ import { usePostHog } from "posthog-react-native";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Keyboard, View, Platform } from "react-native";
+import { Keyboard, View, Platform } from "react-native";
 import {
   KeyboardAwareScrollView,
   KeyboardStickyView,
@@ -39,6 +39,7 @@ import {
   UIIconButton,
   UIInput,
   UIPage,
+  UISpinner,
   UIText,
   UIBlur,
 } from "@/ui";
@@ -81,7 +82,7 @@ export default function OnboardingScreen() {
   if (isPending) {
     return (
       <UIPage style={styles.loading}>
-        <ActivityIndicator color="white" />
+        <UISpinner />
       </UIPage>
     );
   }
@@ -172,7 +173,7 @@ export default function OnboardingScreen() {
               />
               <UIGlass radius={22} style={styles.photoBadge}>
                 {isUploadingPhoto ? (
-                  <ActivityIndicator color="white" />
+                  <UISpinner />
                 ) : (
                   <Icon name="camera" size={18} />
                 )}

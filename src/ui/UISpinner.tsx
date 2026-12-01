@@ -1,7 +1,14 @@
-import { ActivityIndicator, View } from "react-native";
-import { StyleSheet, withUnistyles } from "react-native-unistyles";
-
-const ThemedSpinner = withUnistyles(ActivityIndicator);
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+import { EaseView } from "react-native-ease";
+import { StyleSheet } from "react-native-unistyles";
+import {
+  SPINNER_SIZE,
+  SPINNER_START,
+  SPINNER_TRANSITION,
+  SPINNER_TURN,
+} from "@/utils";
+import { Icon } from "./icons";
 
 type UISpinnerProps = {
   /** dark on a white fill, such as a send button; light everywhere else */
@@ -10,16 +17,29 @@ type UISpinnerProps = {
   cover?: boolean;
 };
 
+// the loader icon turning on the native animator, so it looks the same on iOS and Android
 export const UISpinner = ({
   tone = "light",
   cover = false,
 }: UISpinnerProps) => {
+  const { t } = useTranslation();
   const spinner = (
-    <ThemedSpinner
-      uniProps={(theme) => ({
-        color: tone === "dark" ? theme.colors.ink : theme.colors.white,
-      })}
-    />
+    <EaseView
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={t("apiState.loading")}
+      initialAnimate={SPINNER_START}
+      animate={SPINNER_TURN}
+      transition={SPINNER_TRANSITION}
+    >
+      <Icon
+        name="loader-circle"
+        size={SPINNER_SIZE}
+        uniProps={(theme) => ({
+          color: tone === "dark" ? theme.colors.ink : theme.colors.white,
+        })}
+      />
+    </EaseView>
   );
   return cover ? (
     <View style={styles.cover} pointerEvents="none">

@@ -7,13 +7,13 @@ import { FlashList } from "@shopify/flash-list";
 import type { Ref } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, type ScrollViewProps, View } from "react-native";
+import { type ScrollViewProps, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { ChatCardInput, ShareToChatFormValues } from "@/@types";
 import { RowPickerItem } from "@/components/RowPicker";
 import { useChatConversations, useSendChatContent } from "@/hooks";
-import { UIAvatar, UIEmpty, UIFormSheet, UIQueryError } from "@/ui";
+import { UIAvatar, UIEmpty, UIFormSheet, UIQueryError, UISpinner } from "@/ui";
 import { apiErrorKey, conversationTitle, SHEET_FOOTER_FADE } from "@/utils";
 
 // FlashList scrolls through the sheet's own scroll view, so the list and the sheet's drag work together;
@@ -118,7 +118,7 @@ export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
               onEndReached={handleEndReached}
               ListEmptyComponent={
                 isPending ? (
-                  <ActivityIndicator color="white" />
+                  <UISpinner />
                 ) : (
                   <UIQueryError
                     message={t("apiState.error")}
@@ -126,9 +126,7 @@ export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
                   />
                 )
               }
-              ListFooterComponent={
-                isFetchingNextPage ? <ActivityIndicator color="white" /> : null
-              }
+              ListFooterComponent={isFetchingNextPage ? <UISpinner /> : null}
               renderItem={({ item, index }) => {
                 // a tap on the picked chat keeps it picked, as a radio does
                 const handlePress = () => onChange(item.id);

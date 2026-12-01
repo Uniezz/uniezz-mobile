@@ -1,7 +1,8 @@
 import { useFinishLogin } from "@/hooks";
 import { useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import { UISpinner } from "@/ui";
 
 export default function FinishLoginScreen(): React.JSX.Element {
   const { code, error } = useLocalSearchParams<{
@@ -12,7 +13,7 @@ export default function FinishLoginScreen(): React.JSX.Element {
 
   return (
     <View style={styles.container}>
-      <ActivityIndicator color="white" />
+      <UISpinner />
     </View>
   );
 }

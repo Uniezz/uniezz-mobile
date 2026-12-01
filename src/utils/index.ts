@@ -32,3 +32,4 @@ export * from "./navigation";
 export * from "./links";
 export * from "./review";
 export * from "./chatText";
+export * from "./spinner";
