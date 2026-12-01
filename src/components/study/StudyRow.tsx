@@ -124,6 +124,7 @@ export function StudyRow({
                 </UIText>
                 <RatingInput
                   value={myRating}
+                  isClearable
                   onChange={onRate}
                   disabled={isRating}
                   size="compact"

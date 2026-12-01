@@ -5,18 +5,24 @@ import {
 } from "@react-native-menu/menu";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import ReanimatedSwipeable, {
+  type SwipeableMethods,
+} from "react-native-gesture-handler/ReanimatedSwipeable";
 import { EaseView } from "react-native-ease";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { ApiChatMessage } from "@/@types";
-import { UIAvatar, UIPressable, UIText } from "@/ui";
+import { Icon, UIAvatar, UIPressable, UIText } from "@/ui";
 import {
   MESSAGE_HIGHLIGHT_IN,
   MESSAGE_READ_TRANSITION,
   MESSAGE_HIGHLIGHT_OUT,
+  MESSAGE_REPLY_SWIPE,
   apiErrorKey,
+  canForwardChatMessage,
   chatDay,
   chatMessageText,
   chatMessageTime,
@@ -27,6 +33,7 @@ import {
   splitChatText,
 } from "@/utils";
 import { useCancelChatEvent, useCloseChatPoll } from "@/hooks";
+import { useIsChatSendFailed } from "@/store";
 import { LocationCard } from "./LocationCard";
 import { EventCard } from "./EventCard";
 import { LinkPreviewCard } from "./LinkPreviewCard";
@@ -34,6 +41,7 @@ import { MessageLink } from "./MessageLink";
 import { PollCard } from "./PollCard";
 import { SharedCardBubble } from "./SharedCardBubble";
 import { MessagePhotos } from "./MessagePhotos";
+import { MessageReplyQuote } from "./MessageReplyQuote";
 
 type MessageProps = {
   message: ApiChatMessage;
@@ -63,6 +71,16 @@ type MessageProps = {
   onHighlightEnd?: () => void;
   /** its Delete is on the way: dimmed like a pending one, with no menu */
   isDeleting?: boolean;
+  /** the message this one answers, when it is loaded */
+  repliedMessage?: ApiChatMessage;
+  /** a swipe to the left or the menu's Reply */
+  onReply: (message: ApiChatMessage) => void;
+  /** a tap on the quote of the answered message */
+  onReplyQuotePress: (messageId: string) => void;
+  /** the menu's Forward */
+  onForward: (message: ApiChatMessage) => void;
+  /** a tap on "Not sent" under a message with photos that failed */
+  onFailedSendPress: (message: ApiChatMessage) => void;
 };
 
 // one message in a thread: a bubble with its album, text and time, or a centred system line.
@@ -83,6 +101,11 @@ export const Message = ({
   isHighlighted = false,
   onHighlightEnd,
   isDeleting = false,
+  repliedMessage,
+  onReply,
+  onReplyQuotePress,
+  onForward,
+  onFailedSendPress,
 }: MessageProps) => {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en";
@@ -100,6 +123,8 @@ export const Message = ({
   const { cancelEvent, isPending: isCancellingEvent } = useCancelChatEvent(
     message.conversationId,
   );
+  const isFailed = useIsChatSendFailed(message.id);
+  const handleFailedPress = () => onFailedSendPress(message);
   // shown before the API stored it, or while a delete, close or cancel is on the way: dimmed, and no menu
   const isPending =
     isPendingChatMessage(message) ||
@@ -134,8 +159,13 @@ export const Message = ({
     Clipboard.setStringAsync(message.body ?? "").then(() =>
       toast.success(t("chat.copied")),
     );
-  // Copy for text; Delete on your own message, Report on someone else's
+  // Reply and Forward first, as in Telegram; Copy for text; Delete on your own message, Report on
+  // someone else's
   const menuActions: MenuAction[] = [
+    { id: "reply", title: t("chat.reply") },
+    ...(canForwardChatMessage(message)
+      ? [{ id: "forward", title: t("chat.forward") }]
+      : []),
     ...(hasText && message.body ? [{ id: "copy", title: t("chat.copy") }] : []),
     // the creator closes their poll; votes stop from then on
     ...(poll && isMine && !poll.closed
@@ -158,6 +188,8 @@ export const Message = ({
         },
   ];
   const handleMenuAction = ({ nativeEvent }: NativeActionEvent) => {
+    if (nativeEvent.event === "reply") return onReply(message);
+    if (nativeEvent.event === "forward") return onForward(message);
     if (nativeEvent.event === "copy") return handleCopy();
     if (nativeEvent.event === "closePoll")
       return closePoll(message.id).catch(showError);
@@ -172,6 +204,21 @@ export const Message = ({
   };
   // pending and deleted messages have nothing to act on
   const hasMenu = !isPending && !message.deletedAt;
+  // a swipe to the left past the threshold answers the message and springs back, as in Telegram
+  const swipeRef = useRef<SwipeableMethods>(null);
+  const handleSwipeOpen = () => {
+    swipeRef.current?.close();
+    onReply(message);
+  };
+  const renderReplyAction = () => (
+    <View style={styles.replyAction}>
+      <Icon
+        name="reply"
+        size={18}
+        uniProps={(theme) => ({ color: theme.colors.white60 })}
+      />
+    </View>
+  );
 
   const textContent = (
     <>
@@ -216,6 +263,31 @@ export const Message = ({
         onTransitionEnd={handleHighlightEnd}
         style={styles.highlight}
       />
+      {message.forward && !message.deletedAt ? (
+        <UIText
+          size="xs"
+          color="soft"
+          numberOfLines={1}
+          style={styles.forwarded(hasPhotos)}
+        >
+          {message.forward.sender
+            ? t("chat.forwardedFrom", {
+                name: chatStudentName(message.forward.sender, t),
+              })
+            : t("chat.forwarded")}
+        </UIText>
+      ) : null}
+      {message.replyTo && !message.deletedAt ? (
+        <View style={styles.quote(hasPhotos)}>
+          <MessageReplyQuote
+            preview={message.replyTo}
+            replied={repliedMessage}
+            isMine={isMine}
+            names={names}
+            onPress={onReplyQuotePress}
+          />
+        </View>
+      ) : null}
       {poll ? (
         <View style={styles.cardContent}>
           <PollCard message={message} poll={poll} isMine={isMine} />
@@ -253,7 +325,7 @@ export const Message = ({
           <MessagePhotos
             attachments={message.attachments ?? []}
             onError={handlePhotoError}
-            isUploading={isPending}
+            isUploading={isPending && !isFailed}
           />
           {/* a photo without text carries its time over the album, as in Telegram */}
           {hasText ? null : (
@@ -285,16 +357,25 @@ export const Message = ({
       ) : (
         <>
           {hasMenu ? (
-            <MenuView
-              shouldOpenOnLongPress
-              // Copy stays first even when the menu opens upward near the composer
-              preferredMenuElementOrder="fixed"
-              actions={menuActions}
-              onPressAction={handleMenuAction}
-              style={styles.menu(isMine)}
+            <ReanimatedSwipeable
+              ref={swipeRef}
+              renderRightActions={renderReplyAction}
+              rightThreshold={MESSAGE_REPLY_SWIPE}
+              friction={2}
+              overshootRight={false}
+              onSwipeableWillOpen={handleSwipeOpen}
             >
-              {bubble}
-            </MenuView>
+              <MenuView
+                shouldOpenOnLongPress
+                // Reply stays first even when the menu opens upward near the composer
+                preferredMenuElementOrder="fixed"
+                actions={menuActions}
+                onPressAction={handleMenuAction}
+                style={styles.menu(isMine)}
+              >
+                {bubble}
+              </MenuView>
+            </ReanimatedSwipeable>
           ) : (
             bubble
           )}
@@ -314,6 +395,18 @@ export const Message = ({
           ) : null}
         </>
       )}
+      {isFailed ? (
+        <UIPressable
+          accessibilityRole="button"
+          onPress={handleFailedPress}
+          hitSlop={8}
+          style={styles.failed}
+        >
+          <UIText size="xs" weight="semibold" color="error">
+            {t("chat.sendFailed")}
+          </UIText>
+        </UIPressable>
+      ) : null}
       {/* the line is there before it is read, so "Read" fades in without moving the thread */}
       {isLastOwn ? (
         <EaseView
@@ -336,6 +429,23 @@ export const Message = ({
 };
 
 const styles = StyleSheet.create((theme) => ({
+  failed: {
+    alignSelf: "flex-end",
+    paddingTop: theme.vs(4),
+  },
+  replyAction: {
+    justifyContent: "center",
+    paddingHorizontal: theme.s(16),
+  },
+  // a bubble with photos frames them thinly, so its labels keep the text's insets
+  forwarded: (hasPhotos: boolean) => ({
+    paddingHorizontal: hasPhotos ? theme.s(9) : theme.s(12),
+    paddingTop: hasPhotos ? theme.vs(4) : theme.vs(8),
+  }),
+  quote: (hasPhotos: boolean) => ({
+    paddingHorizontal: hasPhotos ? theme.s(3) : theme.s(8),
+    paddingTop: hasPhotos ? 0 : theme.vs(8),
+  }),
   item: {
     paddingBottom: theme.vs(6),
   },

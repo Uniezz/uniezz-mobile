@@ -60,7 +60,8 @@
 - Keep a control the same size in every state: use a constant border width and change only its color. Use an icon-only button with an `accessibilityLabel` when a label overflows in longer languages, such as Polish.
 - Do not list universities or their number in copy, such as "the five Lublin universities": there are more, and the list grows. Say "Lublin universities"; the university list comes from the API (`useUniversities`).
 - Show a count and its label on one line, such as "**2** Following", not stacked.
-- Keep chat sync cursors (`changeSeq`) moving only through the catch-up (`catchUpChatThread`). Do not merge a send or other mutation response into the message cache first: that moves the cursor past messages others sent a moment earlier, and they are never fetched.
+- Keep chat sync cursors (`changeSeq`) moving only through the catch-up (`catchUpChatThread`) and stream message events. Do not merge a send or other mutation response into the message cache first: that moves the cursor past messages others sent a moment earlier, and they are never fetched. Stream events are safe: within one connection the server never drops a message event (it closes the stream instead), and every reconnect catches up.
+- Apply chat stream events to the cache in place (`src/utils/chatEvents.ts`). Do not refetch the list, the badge or the requests on every event; refetch only after `ready` or for a conversation the list does not hold yet, and pass `{ cancelRefetch: false }` so a request already on its way is not cancelled.
 
 ## Releases
 

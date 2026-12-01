@@ -44,6 +44,14 @@ type ChatThreadProps = {
   onDeleteMessage: (message: ApiChatMessage) => void;
   /** the message whose Delete is on the way */
   deletingId?: string;
+  /** a swipe or the menu's Reply: the composer quotes the message */
+  onReplyMessage: (message: ApiChatMessage) => void;
+  /** a tap on a quote: the thread scrolls to the answered message */
+  onReplyQuotePress: (messageId: string) => void;
+  /** the menu's Forward: the student picks a chat to send it to */
+  onForwardMessage: (message: ApiChatMessage) => void;
+  /** a tap on "Not sent" under a message with photos that failed to go out */
+  onFailedSendPress: (message: ApiChatMessage) => void;
   onReportMessage: (message: ApiChatMessage) => void;
   /** a photo in a message failed to load */
   onPhotoError: (message: ApiChatMessage) => void;
@@ -76,6 +84,10 @@ export function ChatThread({
   highlightedId,
   deletingId,
   onHighlightEnd,
+  onReplyMessage,
+  onReplyQuotePress,
+  onForwardMessage,
+  onFailedSendPress,
 }: ChatThreadProps) {
   // only the newest of the student's own messages carries the "Read" mark
   const lastOwnIndex = messages.findIndex(
@@ -145,6 +157,15 @@ export function ChatThread({
           isHighlighted={item.id === highlightedId}
           onHighlightEnd={onHighlightEnd}
           isDeleting={item.id === deletingId}
+          repliedMessage={
+            item.replyTo
+              ? messages.find(({ id }) => id === item.replyTo?.id)
+              : undefined
+          }
+          onReply={onReplyMessage}
+          onReplyQuotePress={onReplyQuotePress}
+          onForward={onForwardMessage}
+          onFailedSendPress={onFailedSendPress}
         />
       )}
     />

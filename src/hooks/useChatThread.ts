@@ -4,6 +4,7 @@ import { ApiRequestError } from "@/api";
 import { isInChatAround, toSearchQuery } from "@/utils";
 import {
   useChatMessageSearch,
+  useChatConversation,
   useChatMessages,
   useChatMessagesAround,
 } from "./useChat";
@@ -90,9 +91,15 @@ export const useChatThreadMessages = (
     around.error instanceof ApiRequestError && around.error.status === 404;
   const isAroundMatch = Boolean(aroundId) && !isMatchDeleted;
   const thread = isAroundMatch ? around : live;
-  const messages = isAroundMatch
-    ? (around.data?.pages.flatMap((page) => page.items ?? []) ?? [])
-    : liveMessages;
+  // messages the student deleted for themselves on another device, while this one was away, can still
+  // sit in the cache: the catch-up asks only for changes, so they are dropped here
+  const { data: conversation } = useChatConversation(id, isEnabled);
+  const clearedSeq = conversation?.clearedSeq ?? 0;
+  const messages = (
+    isAroundMatch
+      ? (around.data?.pages.flatMap((page) => page.items ?? []) ?? [])
+      : liveMessages
+  ).filter(({ seq }) => seq > clearedSeq);
 
   // the inverted thread's end is its top, where older pages load
   const loadOlder = () => {

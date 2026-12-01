@@ -341,7 +341,7 @@ export default function PostScreen() {
       {isChatEnabled ? (
         <ShareToChatSheet
           ref={shareRef}
-          card={{ itemType: "post", itemId: id }}
+          content={{ card: { itemType: "post", itemId: id } }}
         />
       ) : null}
       <ReportSheet

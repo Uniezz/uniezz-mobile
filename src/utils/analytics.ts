@@ -26,11 +26,13 @@ export function createAnalyticsMutationCache(
         "attempted",
       );
     },
+    // how long it ran, to see slow actions such as a photo send (UNI-318)
     onSuccess: (_, __, ___, mutation) => {
       captureAction(
         posthog,
         mutation.meta?.analyticsAction ?? "mutation",
         "succeeded",
+        { durationMs: Date.now() - mutation.state.submittedAt },
       );
     },
     onError: (_, __, ___, mutation) => {
@@ -38,6 +40,7 @@ export function createAnalyticsMutationCache(
         posthog,
         mutation.meta?.analyticsAction ?? "mutation",
         "failed",
+        { durationMs: Date.now() - mutation.state.submittedAt },
       );
     },
   });

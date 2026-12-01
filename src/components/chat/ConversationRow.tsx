@@ -13,7 +13,12 @@ import ReanimatedSwipeable, {
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { ApiConversation } from "@/@types";
-import { useDeleteChatConversation, useLeaveChatGroup } from "@/hooks";
+import {
+  useDeleteChatConversation,
+  useLeaveChatGroup,
+  useMyProfile,
+} from "@/hooks";
+import { useChatTyping } from "@/store";
 import { Icon, UIAvatar, UIPressable, UISpinner, UIText } from "@/ui";
 import {
   apiErrorKey,
@@ -45,6 +50,11 @@ export const ConversationRow = ({
   const { deleteChat } = useDeleteChatConversation();
   const { leave, isPending: isLeaving } = useLeaveChatGroup(conversation.id);
   const { lastMessage, unreadCount } = conversation;
+  const { data: profile } = useMyProfile();
+  // someone typing replaces the last message, as in Telegram
+  const isTyping = useChatTyping(conversation.id).some(
+    (userId) => userId !== profile?.id,
+  );
   const title = conversationTitle(conversation, t);
   const isGroup = conversation.kind === "group";
   const handlePress = () => onOpen(conversation.id);
@@ -137,7 +147,15 @@ export const ConversationRow = ({
       style={styles.pressable}
     >
       <View style={styles.row}>
-        <UIAvatar size="lg" imageSrc={conversation.peer?.avatarUrl} />
+        <View>
+          <UIAvatar size="lg" imageSrc={conversation.peer?.avatarUrl} />
+          {conversation.presence?.online ? (
+            <View
+              accessibilityLabel={t("chat.online")}
+              style={styles.onlineDot}
+            />
+          ) : null}
+        </View>
         <View style={styles.text}>
           <View style={styles.line}>
             <UIText
@@ -157,7 +175,7 @@ export const ConversationRow = ({
           </View>
           <View style={styles.line}>
             <View style={styles.preview}>
-              {lastMessage && isChatPhotoMessage(lastMessage) ? (
+              {!isTyping && lastMessage && isChatPhotoMessage(lastMessage) ? (
                 <Icon
                   name="camera"
                   size={16}
@@ -171,11 +189,17 @@ export const ConversationRow = ({
               ) : null}
               <UIText
                 size="body"
-                color={unreadCount > 0 ? "white" : "secondary"}
+                color={
+                  isTyping ? "link" : unreadCount > 0 ? "white" : "secondary"
+                }
                 numberOfLines={1}
                 style={styles.previewText}
               >
-                {lastMessage ? chatMessageText(lastMessage, t) : ""}
+                {isTyping
+                  ? t("chat.typing")
+                  : lastMessage
+                    ? chatMessageText(lastMessage, t)
+                    : ""}
               </UIText>
             </View>
             {unreadCount > 0 ? (
@@ -246,6 +270,18 @@ const styles = StyleSheet.create((theme) => ({
   },
   previewText: {
     flexShrink: 1,
+  },
+  // the other student has the app open; ringed in the page colour so it reads over the avatar
+  onlineDot: {
+    position: "absolute",
+    right: 0,
+    bottom: 0,
+    width: theme.vs(14),
+    height: theme.vs(14),
+    borderRadius: theme.vs(7),
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
+    backgroundColor: theme.colors.green,
   },
   badge: {
     paddingVertical: theme.vs(1),

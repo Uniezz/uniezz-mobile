@@ -18,6 +18,8 @@ type RatingInputProps = {
   value: number;
   /** whole values from 1 to 5, as the API accepts; without it the row only shows the value */
   onChange?: (rating: number) => void;
+  /** a tap on the picked value takes it back: onChange gets 0 */
+  isClearable?: boolean;
   disabled?: boolean;
   /** without it, the regular size */
   size?: "compact";
@@ -28,6 +30,7 @@ type RatingInputProps = {
 export function RatingInput({
   value,
   onChange,
+  isClearable = false,
   disabled,
   size,
   icon = "star-filled",
@@ -47,7 +50,8 @@ export function RatingInput({
       {RATING_SLOTS.map((rating) => {
         // the part of this icon the value covers, 0 to 1
         const fill = Math.min(Math.max(value - rating + 1, 0), 1);
-        const handlePress = () => onChange?.(rating);
+        const handlePress = () =>
+          onChange?.(isClearable && rating === value ? 0 : rating);
 
         return (
           <UIPressable

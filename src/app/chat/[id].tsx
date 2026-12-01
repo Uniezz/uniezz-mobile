@@ -28,6 +28,7 @@ import {
   EventFormSheet,
   MessageComposer,
   PollFormSheet,
+  ShareToChatSheet,
 } from "@/components/chat";
 import { ReportSheet } from "@/components/report";
 import {
@@ -42,11 +43,15 @@ import {
   useMyProfile,
   usePublicProfile,
   useSendChatMessage,
+  useSendChatTyping,
 } from "@/hooks";
+import { useChatTyping } from "@/store";
 import { chatSearchSchema, messageSchema } from "@/schemas";
 import {
   apiErrorKey,
   authorName,
+  chatMessageText,
+  chatStatusLine,
   chatStudentName,
   conversationTitle,
   refreshChatPhotos,
@@ -72,7 +77,7 @@ export default function ConversationScreen() {
     userId?: string;
   }>();
   const isDraft = Boolean(userId);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: profile } = useMyProfile();
   const {
     data: conversation,
@@ -120,13 +125,18 @@ export default function ConversationScreen() {
     loadNewer,
     matchIndexInThread,
   } = useChatThreadMessages(id, matchId, !isDraft);
-  const { sendMessage, isSending } = useSendChatMessage(id);
+  const { sendMessage, isSendingText, retrySend, discardSend } =
+    useSendChatMessage(id);
   const {
     deleteMessage,
     isPending: isDeletingMessage,
     deletingId,
   } = useDeleteChatMessage(id);
   const { markRead } = useMarkChatRead(id);
+  const notifyTyping = useSendChatTyping(id);
+  const typingIds = useChatTyping(id).filter(
+    (typingId) => typingId !== profile?.id,
+  );
   const { data: peerReadSeq } = useChatPeerRead(id);
   // a group's system messages name its members by id
   const isGroup = conversation?.kind === "group";
@@ -140,12 +150,17 @@ export default function ConversationScreen() {
   const reportRef = useRef<BottomSheetModal>(null);
   const pollRef = useRef<BottomSheetModal>(null);
   const eventRef = useRef<BottomSheetModal>(null);
+  const forwardRef = useRef<BottomSheetModal>(null);
   const [reportedMessageId, setReportedMessageId] = useState("");
+  const [forwardedMessageId, setForwardedMessageId] = useState("");
+  // the message the next one answers, quoted above the composer
+  const [replyTo, setReplyTo] = useState<ApiChatMessage | null>(null);
   const {
     control,
     handleSubmit,
     reset,
     getValues,
+    setFocus,
     formState: { isValid },
   } = useForm<MessageFormValues>({
     resolver: zodResolver(messageSchema),
@@ -184,11 +199,13 @@ export default function ConversationScreen() {
     // the sent message shows in the whole thread, not among the matches
     handleSearchClear();
     // with photos the message shows at once with a spinner on each photo, so the draft clears right away
-    // instead of showing them twice; a failed send puts them back if nothing new was typed
+    // instead of showing them twice; a failed one stays in the thread with Retry
     const hasPhotos = photos.length > 0;
     if (hasPhotos) reset();
+    // the quote leaves the composer as the message goes out, as in Telegram
+    setReplyTo(null);
     sendMessage(
-      { text, photos },
+      { text, photos, replyTo: replyTo ?? undefined },
       {
         // clears only what was sent, never a draft changed while it went out
         onSuccess: () => {
@@ -201,17 +218,33 @@ export default function ConversationScreen() {
               photos.map(({ uri }) => uri).join();
           if (isSame) reset();
         },
-        onError: (error) => {
-          toast.error(t(apiErrorKey(error)));
-          const current = getValues();
-          if (hasPhotos && current.text === "" && current.photos.length === 0) {
-            reset({ text, photos }, { keepDefaultValues: true });
-          }
-        },
+        onError: (error) => toast.error(t(apiErrorKey(error))),
       },
     );
   };
   const handleSendPress = handleSubmit(send);
+  const handleReplyMessage = (message: ApiChatMessage) => {
+    setReplyTo(message);
+    setFocus("text");
+  };
+  const handleReplyCancel = () => setReplyTo(null);
+  // a message with photos that did not go out: send it again, or drop it
+  const handleFailedSendPress = (message: ApiChatMessage) =>
+    Alert.alert(t("chat.sendFailedTitle"), undefined, [
+      { text: t("postComposer.cancel"), style: "cancel" },
+      {
+        text: t("chat.delete"),
+        style: "destructive",
+        onPress: () => discardSend(message.id),
+      },
+      { text: t("chat.retry"), onPress: () => retrySend(message.id) },
+    ]);
+  // the composer's keyboard would cover the sheet's list
+  const handleForwardMessage = (message: ApiChatMessage) => {
+    Keyboard.dismiss();
+    setForwardedMessageId(message.id);
+    forwardRef.current?.present();
+  };
   // the composer's keyboard would cover the sheet's form
   const handlePollPress = () => {
     Keyboard.dismiss();
@@ -271,6 +304,19 @@ export default function ConversationScreen() {
   const handleSearchBlur = () => setIsSearching(false);
   // scrolled up the thread, a round button over the composer jumps back to the newest message
   const threadRef = useRef<FlashListRef<ApiChatMessage>>(null);
+  // a tap on a quote: the answered message comes into view when it is loaded
+  const handleReplyQuotePress = (messageId: string) => {
+    const index = messages.findIndex(
+      ({ id: shownId }) => shownId === messageId,
+    );
+    if (index >= 0) {
+      threadRef.current?.scrollToIndex({
+        index,
+        animated: true,
+        viewPosition: 0.5,
+      });
+    }
+  };
   const [isLatestVisible, setIsLatestVisible] = useState(true);
   // each search or arrow press brings its match to the middle once its pages load; newer pages joining
   // under it later shift its index but do not pull the thread back
@@ -309,6 +355,15 @@ export default function ConversationScreen() {
   const title = conversation
     ? conversationTitle(conversation, t)
     : authorName(student) || t("apiState.student");
+  const statusLine = conversation
+    ? chatStatusLine(
+        conversation,
+        typingIds,
+        memberNames,
+        t,
+        i18n.resolvedLanguage ?? "en",
+      )
+    : undefined;
 
   // a group opens its members and settings; a direct chat opens the other student's profile
   const handleHeaderPress = () => {
@@ -359,11 +414,17 @@ export default function ConversationScreen() {
                 <UIText size="rg" weight="semibold" numberOfLines={1}>
                   {title}
                 </UIText>
-                {conversation?.kind === "group" ? (
-                  <UIText size="xs" color="secondary">
-                    {t("chat.members", {
-                      count: conversation.memberCount ?? 0,
-                    })}
+                {statusLine ? (
+                  <UIText
+                    size="xs"
+                    color={
+                      typingIds.length || conversation?.presence?.online
+                        ? "link"
+                        : "secondary"
+                    }
+                    numberOfLines={1}
+                  >
+                    {statusLine}
                   </UIText>
                 ) : null}
               </View>
@@ -426,6 +487,10 @@ export default function ConversationScreen() {
             isGroup={isGroup}
             names={memberNames}
             onDeleteMessage={handleDeleteMessage}
+            onReplyMessage={handleReplyMessage}
+            onReplyQuotePress={handleReplyQuotePress}
+            onForwardMessage={handleForwardMessage}
+            onFailedSendPress={handleFailedSendPress}
             deletingId={deletingId}
             onReportMessage={handleReportMessage}
             onPhotoError={handlePhotoError}
@@ -470,9 +535,20 @@ export default function ConversationScreen() {
                 control={control}
                 // a request's first message is text only
                 isAttachHidden={isDraft}
-                isSendDisabled={!isValid || isCreatingRequest || isSending}
-                isSending={isCreatingRequest || isSending}
+                isSendDisabled={!isValid || isCreatingRequest || isSendingText}
+                isSending={isCreatingRequest || isSendingText}
                 onSendPress={handleSendPress}
+                // a draft has no conversation to type into yet
+                onTyping={isDraft ? undefined : notifyTyping}
+                replyTo={
+                  replyTo
+                    ? {
+                        name: chatStudentName(replyTo.sender, t),
+                        text: chatMessageText(replyTo, t, memberNames),
+                      }
+                    : undefined
+                }
+                onReplyCancel={handleReplyCancel}
                 onPollPress={handlePollPress}
                 // the API takes events in groups only
                 onEventPress={isGroup ? handleEventPress : undefined}
@@ -521,6 +597,10 @@ export default function ConversationScreen() {
       />
       <PollFormSheet ref={pollRef} conversationId={id} />
       <EventFormSheet ref={eventRef} conversationId={id} />
+      <ShareToChatSheet
+        ref={forwardRef}
+        content={{ forwardOfId: forwardedMessageId }}
+      />
       <ReportSheet
         ref={reportRef}
         targetId={reportedMessageId}

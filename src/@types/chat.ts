@@ -27,15 +27,18 @@ export type PollFormValues = {
 
 // the /chat API
 export type ApiConversation = components["schemas"]["Conversation"];
+export type ApiPresence = components["schemas"]["Presence"];
+export type ApiChatUnread = components["schemas"]["GetChatUnreadOutputBody"];
+export type ApiReplyPreview = components["schemas"]["ReplyPreview"];
 export type ApiChatMessage = components["schemas"]["Message"];
 export type ApiLinkPreview = components["schemas"]["LinkPreview"];
 export type ApiSharedCard = components["schemas"]["SharedCard"];
 // a post, course or notes shared into a chat
 export type ChatCardInput = components["schemas"]["CardRequest"];
-// a message that is not text: one of a card, a poll, an event or a location
+// a message that is not text: one of a card, a poll, an event, a location or a forwarded message
 export type ChatContentInput = Pick<
   SendChatMessageInput,
-  "card" | "poll" | "event" | "location"
+  "card" | "poll" | "event" | "location" | "forwardOfId"
 >;
 export type ApiChatMember = components["schemas"]["Member"];
 export type ApiChatStudent = components["schemas"]["Student"];
@@ -61,6 +64,12 @@ export type ChatStreamEvent =
       data: { conversationId: string; changeSeq: number };
     }
   | { event: "conversation.removed"; data: { conversationId: string } }
+  // someone else is typing; it is never stored, and it lapses CHAT_TYPING_TTL after the last one
+  | { event: "typing"; data: { conversationId: string; userId: string } }
+  | {
+      event: "presence.updated";
+      data: { userId: string; online: boolean; lastSeenAt?: string };
+    }
   | {
       event: "read.updated";
       data: {

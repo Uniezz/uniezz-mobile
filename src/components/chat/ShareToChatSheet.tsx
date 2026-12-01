@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { type ScrollViewProps, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
-import type { ChatCardInput, ShareToChatFormValues } from "@/@types";
+import type { ChatContentInput, ShareToChatFormValues } from "@/@types";
 import { RowPickerItem } from "@/components/RowPicker";
 import { useChatConversations, useSendChatContent } from "@/hooks";
 import { UIAvatar, UIEmpty, UIFormSheet, UIQueryError, UISpinner } from "@/ui";
@@ -31,16 +31,17 @@ const SheetScrollView = ({
 
 type ShareToChatSheetProps = {
   ref: Ref<BottomSheetModal>;
-  /** the post, course or notes sent as a card */
-  card: ChatCardInput;
+  /** a post, course or notes as a card, or a message to forward (forwardOfId) */
+  content: ChatContentInput;
 };
 
 // "Send to chat" from a post, course or notes: the student picks one of their conversations, newest
 // first, as a university on sign-in, and Send posts the item there as a card. Pending requests are left
 // out, as only an accepted chat takes cards
-export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
+export const ShareToChatSheet = ({ ref, content }: ShareToChatSheetProps) => {
   const { t } = useTranslation();
   const { dismiss } = useBottomSheetModal();
+  const isForward = Boolean(content.forwardOfId);
   const {
     data,
     isPending,
@@ -67,9 +68,9 @@ export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
     try {
       await sendContentAsync({
         conversationId: values.conversationId,
-        content: { card },
+        content,
       });
-      toast.success(t("chat.cardSent"));
+      toast.success(t(isForward ? "chat.forwarded" : "chat.cardSent"));
       dismiss();
     } catch (error) {
       // one toast: another failed try replaces it instead of stacking a second
@@ -87,7 +88,7 @@ export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
   return (
     <UIFormSheet
       ref={ref}
-      title={t("chat.sendToChat")}
+      title={t(isForward ? "chat.forward" : "chat.sendToChat")}
       actionLabel={t("app.send")}
       actionIcon="send"
       isActionDisabled={!isPicked || isSending}

@@ -13,6 +13,7 @@ import {
   getCourse,
   getCourses,
   getSimilarCourses,
+  deleteMyCourseRating,
   rateCourse,
   updateCourse,
 } from "@/api";
@@ -99,7 +100,8 @@ export function useRateCourse() {
   const queryClient = useQueryClient();
   return useMutation({
     meta: { analyticsAction: "course_rate" },
-    mutationFn: rateCourse,
+    mutationFn: ({ id, rating }: { id: string; rating: number }) =>
+      rating > 0 ? rateCourse({ id, rating }) : deleteMyCourseRating(id),
     onSuccess: (course) => replaceCourse(queryClient, course),
   });
 }

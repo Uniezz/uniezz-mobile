@@ -81,6 +81,7 @@ export function ProfessorRow({ professor, onPress }: ProfessorRowProps) {
             </UIText>
             <RatingInput
               value={myRating}
+              isClearable
               onChange={handleRatingChange}
               disabled={isPending}
               size="compact"

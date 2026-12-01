@@ -327,6 +327,7 @@ export default function CourseScreen() {
                   </UIText>
                   <RatingInput
                     value={myRating}
+                    isClearable
                     onChange={handleRatingChange}
                     disabled={isRating}
                     size="compact"
@@ -409,7 +410,7 @@ export default function CourseScreen() {
         onDismiss={handleSheetDismiss}
       />
       {isChatEnabled ? (
-        <ShareToChatSheet ref={shareRef} card={sharedCard} />
+        <ShareToChatSheet ref={shareRef} content={{ card: sharedCard }} />
       ) : null}
       <ReportSheet
         ref={commentReportRef}

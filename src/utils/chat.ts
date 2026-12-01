@@ -9,6 +9,7 @@ import type {
   ChatEventAnswer,
   ApiChatStudent,
   ApiConversation,
+  ApiReplyPreview,
   PickedImage,
   WhoCanMessage,
 } from "@/@types";
@@ -266,6 +267,8 @@ export const chatMessageText = (
 // a key with a partial init (or none) matches every query under it
 export const chatKeys = {
   conversations: ["get", "/chat/conversations"],
+  // every conversation's detail, e.g. to patch the one with a given peer
+  conversationDetails: ["get", "/chat/conversations/{id}"],
   conversation: (id: string) => [
     "get",
     "/chat/conversations/{id}",
@@ -373,6 +376,7 @@ export const pendingChatMessage = ({
   text,
   photos,
   sender,
+  replyTo,
   content,
 }: {
   conversationId: string;
@@ -380,6 +384,8 @@ export const pendingChatMessage = ({
   text: string;
   photos: PickedImage[];
   sender: ApiChatMessage["sender"];
+  /** the answered message's quote, shown at once */
+  replyTo?: ApiReplyPreview;
   /** a poll or an event, drawn as its card until the stored one replaces it */
   content?: Pick<ApiChatMessage, "kind" | "poll" | "event">;
 }): ApiChatMessage => ({
@@ -400,6 +406,7 @@ export const pendingChatMessage = ({
   deletedAt: null,
   payload: {},
   sender,
+  replyTo,
   ...content,
 });
 
@@ -494,6 +501,13 @@ export const mergeChatMessages = (
       const pendingKeys = new Set(
         loaded.filter(isPendingChatMessage).map(({ clientId }) => clientId),
       );
+      // the stream can bring the stored message before the send's own response: its pending copy then
+      // has nothing left to stand in for
+      const storedKeys = new Set(
+        loaded
+          .filter((message) => !isPendingChatMessage(message))
+          .map(({ clientId }) => clientId),
+      );
       // pending messages sit above everything, so the newest stored one sets the bar
       const newestSeq =
         loaded.find((message) => !isPendingChatMessage(message))?.seq ?? 0;
@@ -501,6 +515,9 @@ export const mergeChatMessages = (
         (message) =>
           !loadedIds.has(message.id) &&
           !pendingKeys.has(message.clientId) &&
+          !(
+            isPendingChatMessage(message) && storedKeys.has(message.clientId)
+          ) &&
           (isPendingChatMessage(message) || message.seq > newestSeq),
       );
       const replace = (message: ApiChatMessage) => {
@@ -630,7 +647,10 @@ export const refetchChatConversation = (queryClient: QueryClient, id: string) =>
       chatKeys.conversations,
       chatKeys.unread,
       chatKeys.requests,
-    ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    ].map((queryKey) =>
+      // a request already on its way is left to finish instead of being cancelled and started again
+      queryClient.invalidateQueries({ queryKey }, { cancelRefetch: false }),
+    ),
   ]);
 
 // a left or removed conversation: its cache goes, the list and the badge refetch
@@ -651,3 +671,22 @@ export const forgetChatConversation = (
     ),
   );
 };
+
+// the quote of a message being answered, as the API sends it (the first 100 characters)
+export const chatReplyPreview = (message: ApiChatMessage): ApiReplyPreview => ({
+  id: message.id,
+  available: true,
+  body: message.body?.slice(0, 100) ?? null,
+  kind: message.kind,
+  sender: message.sender,
+});
+
+// Message: how far a bubble is swiped to the left before it answers, in points
+export const MESSAGE_REPLY_SWIPE = 60;
+
+// the API forwards text with its images, a card or a location; not polls, events or system lines
+export const canForwardChatMessage = (message: ApiChatMessage) =>
+  !message.deletedAt &&
+  message.kind !== "system" &&
+  !message.poll &&
+  !message.event;

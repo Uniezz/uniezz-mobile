@@ -9,7 +9,14 @@ import { useTranslation } from "react-i18next";
 import { TextInput, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { MessageFormValues, PickedImage } from "@/@types";
-import { UIPressable, Icon, UIGlass, UIIconButton, UISpinner } from "@/ui";
+import {
+  UIPressable,
+  Icon,
+  UIGlass,
+  UIIconButton,
+  UISpinner,
+  UIText,
+} from "@/ui";
 import { MAX_CHAT_PHOTOS, takePhoto } from "@/utils";
 import { DraftPhotos } from "./DraftPhotos";
 
@@ -25,6 +32,11 @@ type MessageComposerProps = {
   /** a spinner on the send button while the message goes out */
   isSending?: boolean;
   onSendPress: () => void;
+  /** the student typed: the others see "typing…" */
+  onTyping?: () => void;
+  /** the message being answered: quoted above the field, with a button to drop the reply */
+  replyTo?: { name: string; text: string };
+  onReplyCancel?: () => void;
   /** a message request's first message is text only */
   isAttachHidden?: boolean;
   /** the + menu's Poll */
@@ -39,6 +51,9 @@ export const MessageComposer = ({
   isSendDisabled,
   isSending,
   onSendPress,
+  onTyping,
+  replyTo,
+  onReplyCancel,
   isAttachHidden,
   onPollPress,
   onEventPress,
@@ -108,6 +123,40 @@ export const MessageComposer = ({
 
         return (
           <View>
+            {replyTo ? (
+              <View style={styles.reply}>
+                <Icon
+                  name="reply"
+                  size={18}
+                  uniProps={(theme) => ({ color: theme.colors.sky })}
+                />
+                <View style={styles.replyText}>
+                  <UIText
+                    size="xs"
+                    weight="semibold"
+                    color="link"
+                    numberOfLines={1}
+                  >
+                    {t("chat.replyTo", { name: replyTo.name })}
+                  </UIText>
+                  <UIText size="xs" color="soft" numberOfLines={1}>
+                    {replyTo.text}
+                  </UIText>
+                </View>
+                <UIPressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t("chat.replyCancel")}
+                  hitSlop={8}
+                  onPress={onReplyCancel}
+                >
+                  <Icon
+                    name="x"
+                    size={16}
+                    uniProps={(theme) => ({ color: theme.colors.white60 })}
+                  />
+                </UIPressable>
+              </View>
+            ) : null}
             {hasPhotos ? (
               <View style={styles.photos}>
                 <DraftPhotos photos={photos} onRemove={handleRemovePhoto} />
@@ -143,18 +192,25 @@ export const MessageComposer = ({
                 <Controller
                   control={control}
                   name="text"
-                  render={({ field: textField }) => (
-                    <ThemedTextInput
-                      allowFontScaling={false}
-                      value={textField.value}
-                      onChangeText={textField.onChange}
-                      onBlur={textField.onBlur}
-                      placeholder={t("app.message")}
-                      maxLength={2000}
-                      multiline
-                      style={styles.input(textField.value === "")}
-                    />
-                  )}
+                  render={({ field: textField }) => {
+                    const handleTextChange = (text: string) => {
+                      textField.onChange(text);
+                      if (text) onTyping?.();
+                    };
+                    return (
+                      <ThemedTextInput
+                        ref={textField.ref}
+                        allowFontScaling={false}
+                        value={textField.value}
+                        onChangeText={handleTextChange}
+                        onBlur={textField.onBlur}
+                        placeholder={t("app.message")}
+                        maxLength={2000}
+                        multiline
+                        style={styles.input(textField.value === "")}
+                      />
+                    );
+                  }}
                 />
               </UIGlass>
               <UIPressable
@@ -184,6 +240,20 @@ export const MessageComposer = ({
 
 const styles = StyleSheet.create((theme) => ({
   // picked photos run edge to edge above the field, past the page's 16pt side padding
+  reply: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(10),
+    marginBottom: theme.vs(8),
+    paddingVertical: theme.vs(6),
+    paddingHorizontal: theme.s(12),
+    borderRadius: theme.vs(12),
+    backgroundColor: theme.colors.surface60,
+  },
+  replyText: {
+    flex: 1,
+    gap: theme.vs(1),
+  },
   photos: {
     marginHorizontal: -theme.s(16),
     marginBottom: theme.vs(8),

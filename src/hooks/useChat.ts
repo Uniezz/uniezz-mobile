@@ -4,11 +4,15 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useThrottledCallback } from "@tanstack/react-pacer";
+import { usePostHog } from "posthog-react-native";
 import { useCallback } from "react";
 import { router } from "expo-router";
+import { useChatFailedSendStore } from "@/store";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner-native";
 import type {
+  ApiChatMessage,
   ApiConversation,
   ChatContentInput,
   ChatSettings,
@@ -27,11 +31,15 @@ import {
   uploadImage,
 } from "@/api";
 import {
+  CHAT_TYPING_INTERVAL,
   DRAFT_CHAT_ID,
   answeredEvent,
   apiErrorKey,
+  applyMyChatRead,
+  captureAction,
   catchUpChatThread,
   chatChoiceKeys,
+  chatReplyPreview,
   chatKeys,
   findCachedConversation,
   forgetChatConversation,
@@ -41,6 +49,7 @@ import {
   pendingChatMessage,
   pendingChatSender,
   refetchChatConversation,
+  refetchChatLists,
   removeChatMessage,
   removeFromLists,
   updateChatMessage,
@@ -244,7 +253,7 @@ export function useSendChatContent() {
     onError: (_error, { conversationId, key }) =>
       removeChatMessage(queryClient, conversationId, `pending:${key}`),
     onSuccess: (_message, { conversationId }) =>
-      refetchChatConversation(queryClient, conversationId),
+      catchUpChatThread(queryClient, conversationId),
   });
   // each send gets its own idempotency key, shared by the pending message and the request
   type SendVariables = { conversationId: string; content: ChatContentInput };
@@ -418,6 +427,20 @@ export const useChatPeerRead = (id: string) =>
     gcTime: Infinity,
   });
 
+// tells the others the student is typing, at most every CHAT_TYPING_INTERVAL; nothing is stored, so a
+// failed one is left alone. No trailing call: one landing after the message went out would show
+// "typing…" under it. No analytics meta, as it fires while typing
+export function useSendChatTyping(id: string) {
+  const { mutate } = $api.useMutation(
+    "post",
+    "/chat/conversations/{id}/typing",
+  );
+  return useThrottledCallback(() => mutate({ params: { path: { id } } }), {
+    wait: CHAT_TYPING_INTERVAL,
+    trailing: false,
+  });
+}
+
 // a conversation opens over the Chat tab, not over the screen it was opened from, so Back leads to the
 // list and a chat already open is not stacked again
 export const openConversation = (id: string) => {
@@ -504,7 +527,13 @@ export function useMarkChatRead(id: string) {
   const queryClient = useQueryClient();
   const { mutate } = $api.useMutation("put", "/chat/conversations/{id}/read", {
     meta: { analyticsAction: "chat_read" },
-    onSuccess: () => refetchChatConversation(queryClient, id),
+    // the counts drop at once; the stream's read.updated confirms them, so nothing refetches
+    onMutate: ({ body }) => {
+      if (!applyMyChatRead(queryClient, id, body.seq)) {
+        return refetchChatLists(queryClient);
+      }
+    },
+    onError: () => refetchChatLists(queryClient),
   });
   // fire and forget: a failed mark waits for the next message
   const markRead = useCallback(
@@ -641,19 +670,32 @@ export function useDeleteChatMessage(conversationId: string) {
   };
 }
 
-type SendChatVariables = { text: string; photos: PickedImage[]; key: string };
+type SendChatVariables = {
+  text: string;
+  photos: PickedImage[];
+  /** the message this one answers */
+  replyTo?: ApiChatMessage;
+  key: string;
+};
 
 // optimistic: the message shows at once, dimmed, with the picked photos from the device; the stored
 // one takes its place (matched by clientId), and a failed one leaves the thread
 export function useSendChatMessage(id: string) {
   const queryClient = useQueryClient();
-  const showPendingMessage = ({ text, photos, key }: SendChatVariables) =>
+  const posthog = usePostHog();
+  const showPendingMessage = ({
+    text,
+    photos,
+    replyTo,
+    key,
+  }: SendChatVariables) =>
     mergeChatMessages(queryClient, id, [
       pendingChatMessage({
         conversationId: id,
         key,
         text,
         photos,
+        replyTo: replyTo && chatReplyPreview(replyTo),
         sender: pendingChatSender(
           queryClient.getQueryData<Profile>(["profile", "me"]),
         ),
@@ -662,58 +704,105 @@ export function useSendChatMessage(id: string) {
   const { mutate, isError, isPending, variables } = useMutation({
     meta: { analyticsAction: "chat_message_send" },
     // photos upload one at a time: each is decoded into a bitmap of tens of MB while it is compressed
-    mutationFn: async ({ text, photos, key }: SendChatVariables) => {
+    mutationFn: async ({ text, photos, replyTo, key }: SendChatVariables) => {
+      const timings = { prepareMs: 0, urlMs: 0, putMs: 0, bytes: 0 };
       const attachmentIds: string[] = [];
       for (const photo of photos) {
-        attachmentIds.push(await uploadImage(photo, "chat"));
+        attachmentIds.push(await uploadImage(photo, "chat", timings));
       }
-      return sendChatMessage(
+      const sentAt = Date.now();
+      const message = await sendChatMessage(
         id,
         {
           body: text || undefined,
           attachmentIds: attachmentIds.length ? attachmentIds : undefined,
+          replyToId: replyTo?.id,
         },
         key,
       );
+      // which step makes a photo send slow (UNI-318): preparing, the upload link, the upload or the send
+      if (photos.length) {
+        captureAction(posthog, "chat_photo_send_timing", "succeeded", {
+          ...timings,
+          sendMs: Date.now() - sentAt,
+          photos: photos.length,
+        });
+      }
+      return message;
     },
     // a message with photos shows while they upload; a text shows once the API takes it, so a refused
     // one (such as a banned word) never flashes into the thread and out again
-    onMutate: async ({ text, photos, key }) => {
-      if (photos.length === 0) return;
+    onMutate: async (variables) => {
+      if (variables.photos.length === 0) return;
       await queryClient.cancelQueries({ queryKey: chatKeys.messages(id) });
-      showPendingMessage({ text, photos, key });
+      showPendingMessage(variables);
     },
-    onError: (_, { key }) =>
-      removeChatMessage(queryClient, id, `pending:${key}`),
+    // a message with photos stays in the thread marked as not sent, with Retry; a text was never shown,
+    // and stays in the field to fix
+    onError: (_, { text, photos, replyTo, key }) => {
+      if (photos.length) {
+        useChatFailedSendStore
+          .getState()
+          .markFailed(`pending:${key}`, { text, photos, replyTo });
+      }
+    },
     // the sent message comes with the catch-up, not from this response: merging it first would move
     // the changedAfter cursor past a message someone else sent a moment earlier, which is then skipped.
     // A pending copy carries no cursor, so a text shows at once while the catch-up runs
     // not awaited, so the field clears as the message shows rather than after the catch-up. The message
     // is sent by then: a failed catch-up is not a failed send, and the stream or the next catch-up
     // brings it
+    // the stream brings the stored message to the list too; only the thread catches up, in case the
+    // stream is between connections
     onSuccess: (_, variables) => {
       if (variables.photos.length === 0) showPendingMessage(variables);
-      refetchChatConversation(queryClient, id).catch(() => undefined);
+      catchUpChatThread(queryClient, id).catch(() => undefined);
     },
   });
   // a text-only resend of a failed message reuses its key, so it is not sent twice; with photos the
   // uploads are new, and the API refuses an old key with another body
-  const keyFor = (text: string, photos: PickedImage[]) =>
+  const keyFor = (
+    text: string,
+    photos: PickedImage[],
+    replyTo?: ApiChatMessage,
+  ) =>
     isError &&
     variables &&
     photos.length === 0 &&
     variables.photos.length === 0 &&
-    variables.text === text
+    variables.text === text &&
+    variables.replyTo?.id === replyTo?.id
       ? variables.key
       : idempotencyKey();
   return {
     sendMessage: (
-      { text, photos }: { text: string; photos: PickedImage[] },
+      {
+        text,
+        photos,
+        replyTo,
+      }: { text: string; photos: PickedImage[]; replyTo?: ApiChatMessage },
       options?: {
         onSuccess?: () => void;
         onError?: (error: Error) => void;
       },
-    ) => mutate({ text, photos, key: keyFor(text, photos) }, options),
-    isSending: isPending,
+    ) =>
+      mutate(
+        { text, photos, replyTo, key: keyFor(text, photos, replyTo) },
+        options,
+      ),
+    // only a text waits in the field while it goes out; a message with photos is already in the thread,
+    // so another one can follow at once
+    isSendingText: isPending && variables?.photos.length === 0,
+    retrySend: (messageId: string) => {
+      const failed = useChatFailedSendStore.getState().failed[messageId];
+      if (!failed) return;
+      useChatFailedSendStore.getState().clearFailed(messageId);
+      removeChatMessage(queryClient, id, messageId);
+      mutate({ ...failed, key: idempotencyKey() });
+    },
+    discardSend: (messageId: string) => {
+      useChatFailedSendStore.getState().clearFailed(messageId);
+      removeChatMessage(queryClient, id, messageId);
+    },
   };
 }
