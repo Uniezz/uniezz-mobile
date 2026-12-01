@@ -343,6 +343,12 @@ export const CHAT_REACTION_EMOJIS: ChatReactionEmoji[] = [
   "💯",
 ];
 
+// the same emojis in rows of 4 for the message menu on iOS: a compact row there holds at most 4 and
+// wraps the rest into one line each
+export const CHAT_REACTION_ROWS = [0, 4, 8].map((start) =>
+  CHAT_REACTION_EMOJIS.slice(start, start + 4),
+);
+
 // the reactions the app can draw; the API may add emojis an older app skips
 export const shownChatReactions = (message?: ApiChatMessage) =>
   (message?.reactions ?? []).filter(({ emoji }) =>

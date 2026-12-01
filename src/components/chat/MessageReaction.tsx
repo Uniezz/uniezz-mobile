@@ -6,15 +6,18 @@ import { formatCompactCount } from "@/utils";
 
 type MessageReactionProps = {
   reaction: ApiChatReactionCount;
+  /** on the viewer's own blue bubble, where the chips are tints of white */
+  isOnMine: boolean;
   /** a tap takes the viewer's own emoji back, or reacts with this one */
   onPress: (emoji: ChatReactionEmoji | null) => void;
   /** a long press lists who reacted, starting on this emoji */
   onLongPress: (emoji: ChatReactionEmoji) => void;
 };
 
-// one emoji under a message with its count; the viewer's own is filled
+// one emoji in a message's bottom line with its count, as in Telegram; the viewer's own is filled
 export const MessageReaction = ({
   reaction,
+  isOnMine,
   onPress,
   onLongPress,
 }: MessageReactionProps) => {
@@ -32,10 +35,14 @@ export const MessageReaction = ({
       accessibilityState={{ selected: mine }}
       onPress={handlePress}
       onLongPress={handleLongPress}
-      style={styles.chip(mine)}
+      style={styles.chip(mine, isOnMine)}
     >
-      <UIText size="sm">{emoji}</UIText>
-      <UIText size="xs" weight="semibold" color={mine ? "white" : "soft"}>
+      <UIText size="xs">{emoji}</UIText>
+      <UIText
+        size="xs"
+        weight="semibold"
+        color={mine && isOnMine ? "blue" : "white"}
+      >
         {formatCompactCount(count, i18n.resolvedLanguage)}
       </UIText>
     </UIPressable>
@@ -43,16 +50,21 @@ export const MessageReaction = ({
 };
 
 const styles = StyleSheet.create((theme) => ({
-  // the same border in both states, so a tap only changes colors
-  chip: (mine: boolean) => ({
+  // no border in any state, so a tap only changes the fill: white on your own blue bubble, blue on
+  // someone else's
+  chip: (mine: boolean, isOnMine: boolean) => ({
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.s(4),
-    paddingVertical: theme.vs(3),
-    paddingHorizontal: theme.s(8),
+    gap: theme.s(3),
+    paddingVertical: theme.vs(2),
+    paddingHorizontal: theme.s(6),
     borderRadius: theme.vs(999),
-    borderWidth: 1,
-    borderColor: mine ? theme.colors.blue : theme.colors.white10,
-    backgroundColor: mine ? theme.colors.blue : theme.colors.surface60,
+    backgroundColor: mine
+      ? isOnMine
+        ? theme.colors.white
+        : theme.colors.blue
+      : isOnMine
+        ? theme.colors.white20
+        : theme.colors.white10,
   }),
 }));

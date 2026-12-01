@@ -22,6 +22,7 @@ import {
   MESSAGE_HIGHLIGHT_OUT,
   MESSAGE_REPLY_SWIPE,
   CHAT_REACTION_EMOJIS,
+  CHAT_REACTION_ROWS,
   apiErrorKey,
   canEditChatMessage,
   canForwardChatMessage,
@@ -181,23 +182,33 @@ export const Message = ({
     Clipboard.setStringAsync(message.body ?? "").then(() =>
       toast.success(t("chat.copied")),
     );
-  // the emojis on top: a compact row on iOS, a submenu on Android, which has no row; the viewer's
-  // own is checked
-  const reactionActions: MenuAction = {
-    id: "reactions",
-    title: Platform.OS === "ios" ? "" : t("chat.react"),
-    displayInline: Platform.OS === "ios",
-    preferredElementSize: "small",
-    subactions: CHAT_REACTION_EMOJIS.map((emoji) => ({
-      id: `react:${emoji}`,
-      title: emoji,
-      state: emoji === myEmoji ? "on" : "off",
-    })),
-  };
+  // the emojis on top: three compact rows of 4 on iOS, a submenu on Android, which has no row; the
+  // viewer's own is checked
+  const reactionAction = (emoji: string): MenuAction => ({
+    id: `react:${emoji}`,
+    title: emoji,
+    state: emoji === myEmoji ? "on" : "off",
+  });
+  const reactionActions: MenuAction[] =
+    Platform.OS === "ios"
+      ? CHAT_REACTION_ROWS.map((row, index) => ({
+          id: `reactions:${index}`,
+          title: "",
+          displayInline: true,
+          preferredElementSize: "small",
+          subactions: row.map(reactionAction),
+        }))
+      : [
+          {
+            id: "reactions",
+            title: t("chat.react"),
+            subactions: CHAT_REACTION_EMOJIS.map(reactionAction),
+          },
+        ];
   // then Reply and Forward, as in Telegram; Copy for text; Delete on your own message, Report on
   // someone else's
   const menuActions: MenuAction[] = [
-    reactionActions,
+    ...reactionActions,
     { id: "reply", title: t("chat.reply") },
     ...(canForwardChatMessage(message)
       ? [{ id: "forward", title: t("chat.forward") }]
@@ -269,6 +280,30 @@ export const Message = ({
     </View>
   );
 
+  // inside the bubble, so a new reaction rarely changes its height and the thread stays put
+  const reactionChips =
+    reactions.length > 0 && !isPending ? (
+      <View style={styles.reactions}>
+        {reactions.map((reaction) => (
+          <MessageReaction
+            key={reaction.emoji}
+            reaction={reaction}
+            isOnMine={isMine}
+            onPress={react}
+            onLongPress={handleReactionLongPress}
+          />
+        ))}
+      </View>
+    ) : null;
+  const footer = (
+    <View style={styles.footer}>
+      {reactionChips}
+      <UIText size="xs" style={styles.time(isMine)}>
+        {time}
+      </UIText>
+    </View>
+  );
+
   const textContent = (
     <>
       <UIText color={message.deletedAt ? "secondary" : "white"}>
@@ -285,9 +320,7 @@ export const Message = ({
       {message.linkPreview && !message.deletedAt ? (
         <LinkPreviewCard preview={message.linkPreview} isMine={isMine} />
       ) : null}
-      <UIText size="xs" style={styles.time(isMine)}>
-        {time}
-      </UIText>
+      {footer}
     </>
   );
 
@@ -340,33 +373,25 @@ export const Message = ({
       {poll ? (
         <View style={styles.cardContent}>
           <PollCard message={message} poll={poll} isMine={isMine} />
-          <UIText size="xs" style={styles.time(isMine)}>
-            {time}
-          </UIText>
+          {footer}
         </View>
       ) : null}
       {location ? (
         <View style={styles.cardContent}>
           <LocationCard location={location} />
-          <UIText size="xs" style={styles.time(isMine)}>
-            {time}
-          </UIText>
+          {footer}
         </View>
       ) : null}
       {event ? (
         <View style={styles.cardContent}>
           <EventCard message={message} event={event} />
-          <UIText size="xs" style={styles.time(isMine)}>
-            {time}
-          </UIText>
+          {footer}
         </View>
       ) : null}
       {card ? (
         <View style={styles.cardContent}>
           <SharedCardBubble card={card} />
-          <UIText size="xs" style={styles.time(isMine)}>
-            {time}
-          </UIText>
+          {footer}
         </View>
       ) : null}
       {hasPhotos ? (
@@ -383,6 +408,9 @@ export const Message = ({
                 {time}
               </UIText>
             </View>
+          )}
+          {hasText || !reactionChips ? null : (
+            <View style={styles.photoReactions}>{reactionChips}</View>
           )}
         </View>
       ) : null}
@@ -428,18 +456,6 @@ export const Message = ({
           ) : (
             bubble
           )}
-          {reactions.length > 0 && !isPending ? (
-            <View style={styles.reactions(isMine)}>
-              {reactions.map((reaction) => (
-                <MessageReaction
-                  key={reaction.emoji}
-                  reaction={reaction}
-                  onPress={react}
-                  onLongPress={handleReactionLongPress}
-                />
-              ))}
-            </View>
-          ) : null}
           {isSenderShown ? (
             <UIPressable
               accessibilityRole="button"
@@ -529,13 +545,29 @@ const styles = StyleSheet.create((theme) => ({
     marginTop: theme.vs(4),
   },
   // under the bubble, on its side
-  reactions: (mine: boolean) => ({
+  // the bottom line of a bubble, as in Telegram: the reactions on the left, the time on the right
+  footer: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "flex-end",
+    gap: theme.s(8),
+  },
+  reactions: {
     flexDirection: "row",
     flexWrap: "wrap",
-    justifyContent: mine ? "flex-end" : "flex-start",
+    flexShrink: 1,
     gap: theme.s(4),
-    marginTop: theme.vs(4),
-  }),
+    marginRight: "auto",
+    // a chip is taller than the time line; this keeps its row no taller, so a first reaction leaves the
+    // bubble's height, and the thread, where they were
+    marginVertical: -theme.vs(4),
+  },
+  // under an album without text, whose time sits over the photos
+  photoReactions: {
+    paddingHorizontal: theme.s(8),
+    paddingTop: theme.vs(6),
+    paddingBottom: theme.vs(5),
+  },
   // the menu wraps the bubble, so it takes the bubble's side
   menu: (mine: boolean) => ({
     alignSelf: mine ? "flex-end" : "flex-start",
