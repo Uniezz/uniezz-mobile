@@ -75,6 +75,7 @@ const apiMiddleware: Middleware = {
               "/connections/blocks/{id}",
               "/profile/onboarding",
               "/profiles/{id}/follow",
+              "/push/tokens/me",
             ].includes(schemaPath)) ||
           (request.method === "DELETE" &&
             [
@@ -88,6 +89,12 @@ const apiMiddleware: Middleware = {
               "/chat/conversations/{id}/members/{userId}",
               "/chat/messages/{id}",
               "/chat/messages/{id}/reaction",
+              "/chat/messages/{id}/rsvp",
+              "/profile/banner",
+              "/push/tokens/me",
+              "/study/courses/{id}",
+              "/study/courses/{id}/rating",
+              "/study/professors/{id}/rating",
               "/push/notifications/me",
               "/push/notifications/{id}",
               "/connections/{id}",
