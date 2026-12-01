@@ -363,17 +363,13 @@ export default function ProfileScreen() {
           title: t("app.pushAll"),
           state: arePushesOn ? "on" : "off",
         },
-        {
-          id: "pushCategories",
-          title: "",
-          displayInline: true,
-          subactions: PUSH_CATEGORIES.map(([category, label]) => ({
-            id: `push:${category}`,
-            title: t(label),
-            state: pushSettings?.[category] ? "on" : "off",
-            attributes: { disabled: !arePushesOn },
-          })),
-        },
+        // flat, not an inline group: the menu's native props carry two levels, and a third was dropped
+        ...PUSH_CATEGORIES.map(([category, label]) => ({
+          id: `push:${category}`,
+          title: t(label),
+          state: pushSettings?.[category] ? ("on" as const) : ("off" as const),
+          attributes: { disabled: !arePushesOn },
+        })),
       ],
     },
     {
