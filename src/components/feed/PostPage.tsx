@@ -13,6 +13,7 @@ import { KeyboardChatScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import type { FeedComment } from "@/@types";
+import { ApiRequestError } from "@/api";
 import { useFeedPost, useFeedComments, useMyProfile } from "@/hooks";
 import { UIEmpty, UIQueryError, UIText, UISkeletonRow } from "@/ui";
 import { HEADER_TRANSITION } from "@/utils";
@@ -57,7 +58,9 @@ export const PostPage = ({
   isAuthorDisabled,
 }: PostPageProps) => {
   const { t } = useTranslation();
-  const { data: post, isPending, isError, refetch } = useFeedPost(id);
+  const { data: post, isPending, isError, error, refetch } = useFeedPost(id);
+  // deleted, e.g. since a notification about it was sent
+  const isGone = error instanceof ApiRequestError && error.status === 404;
   const { data: profile } = useMyProfile();
   const {
     data: commentPages,
@@ -91,6 +94,8 @@ export const PostPage = ({
 
   const listHeader = isPending ? (
     <PostCardSkeleton />
+  ) : isGone ? (
+    <UIEmpty message={t("apiState.unavailable")} />
   ) : isError || !post ? (
     <UIQueryError message={t("apiState.error")} onRetry={refetch} />
   ) : (

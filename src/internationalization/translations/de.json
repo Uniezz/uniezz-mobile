@@ -688,7 +688,8 @@
     "commentDeleted": "Kommentar gelöscht",
     "commentSent": "Kommentar hinzugefügt",
     "loadedSearch": "Durchsucht nur geladene Beiträge. Lade mehr für ältere.",
-    "contentNotAllowed": "Der Text enthält unzulässige Wörter. Bitte ändern."
+    "contentNotAllowed": "Der Text enthält unzulässige Wörter. Bitte ändern.",
+    "unavailable": "Inhalt nicht verfügbar"
   },
   "students": {
     "allStudents": "Alle Studierenden",
@@ -875,7 +876,6 @@
     "post_like": "{{who}} gefällt dein Beitrag",
     "comment_like": "{{who}} gefällt dein Kommentar",
     "course_comment": "{{who}} hat deinen Kurs kommentiert",
-    "referral": "{{who}} ist über deine Einladung beigetreten",
-    "unavailable": "Inhalt nicht verfügbar"
+    "referral": "{{who}} ist über deine Einladung beigetreten"
   }
 }

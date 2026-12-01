@@ -711,7 +711,8 @@
     "postDeleted": "Post usunięty",
     "commentDeleted": "Komentarz usunięty",
     "commentSent": "Dodano komentarz",
-    "contentNotAllowed": "Tekst zawiera niedozwolone słowa. Popraw go."
+    "contentNotAllowed": "Tekst zawiera niedozwolone słowa. Popraw go.",
+    "unavailable": "Treść niedostępna"
   },
   "students": {
     "allStudents": "Wszyscy studenci",
@@ -891,7 +892,6 @@
     "post_like": "{{who}}: polubienie Twojego posta",
     "comment_like": "{{who}}: polubienie Twojego komentarza",
     "course_comment": "{{who}}: komentarz do Twojego kursu",
-    "referral": "{{who}}: rejestracja z Twojego zaproszenia",
-    "unavailable": "Treść niedostępna"
+    "referral": "{{who}}: rejestracja z Twojego zaproszenia"
   }
 }

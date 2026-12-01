@@ -26,6 +26,7 @@ import { SymbolView } from "expo-symbols";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { ChatCardInput, CommentFormValues, CourseComment } from "@/@types";
+import { ApiRequestError } from "@/api";
 import { ShareToChatSheet } from "@/components/chat";
 import { CommentComposer } from "@/components/feed";
 import { ReportSheet } from "@/components/report";
@@ -80,7 +81,9 @@ export default function CourseScreen() {
   const { t } = useTranslation();
   const { bottom: bottomInset } = useSafeAreaInsets();
   const posthog = usePostHog();
-  const { data: course, isPending, isError, refetch } = useCourse(id);
+  const { data: course, isPending, isError, error, refetch } = useCourse(id);
+  // removed, e.g. since a notification about it was sent
+  const isGone = error instanceof ApiRequestError && error.status === 404;
   const { data: filePages } = useCourseFiles(id);
   const { openFile, openingId } = useOpenStudyFile();
   const {
@@ -263,6 +266,8 @@ export default function CourseScreen() {
         ListHeaderComponent={
           isPending ? (
             <StudyRowSkeleton />
+          ) : isGone ? (
+            <UIEmpty message={t("apiState.unavailable")} />
           ) : isError ? (
             <UIQueryError message={t("apiState.error")} onRetry={refetch} />
           ) : (

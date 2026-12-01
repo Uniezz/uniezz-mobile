@@ -697,7 +697,8 @@
     "postDeleted": "Post deleted",
     "commentDeleted": "Comment deleted",
     "commentSent": "Comment added",
-    "contentNotAllowed": "This text has words that aren't allowed. Edit it and try again."
+    "contentNotAllowed": "This text has words that aren't allowed. Edit it and try again.",
+    "unavailable": "Content unavailable"
   },
   "students": {
     "allStudents": "All students",
@@ -875,7 +876,6 @@
     "post_like": "{{who}} liked your post",
     "comment_like": "{{who}} liked your comment",
     "course_comment": "{{who}} commented on your course",
-    "referral": "{{who}} joined with your invite",
-    "unavailable": "Content unavailable"
+    "referral": "{{who}} joined with your invite"
   }
 }

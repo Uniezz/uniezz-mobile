@@ -688,7 +688,8 @@
     "commentDeleted": "Comentario eliminado",
     "commentSent": "Comentario añadido",
     "loadedSearch": "Solo busca en lo cargado. Carga más para buscar publicaciones antiguas.",
-    "contentNotAllowed": "El texto tiene palabras no permitidas. Cámbialo e inténtalo de nuevo."
+    "contentNotAllowed": "El texto tiene palabras no permitidas. Cámbialo e inténtalo de nuevo.",
+    "unavailable": "Contenido no disponible"
   },
   "students": {
     "allStudents": "Todos",
@@ -875,7 +876,6 @@
     "post_like": "A {{who}} le gustó tu publicación",
     "comment_like": "A {{who}} le gustó tu comentario",
     "course_comment": "{{who}} comentó tu curso",
-    "referral": "{{who}} se unió con tu invitación",
-    "unavailable": "Contenido no disponible"
+    "referral": "{{who}} se unió con tu invitación"
   }
 }
