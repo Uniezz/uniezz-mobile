@@ -5,15 +5,18 @@ import {
 import { FlashList } from "@shopify/flash-list";
 import { type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ScrollView,
-  type ScrollViewProps,
-  useWindowDimensions,
-} from "react-native";
+import { type ScrollViewProps, useWindowDimensions } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatReactionCount, ChatReactionEmoji } from "@/@types";
 import { useChatReactions } from "@/hooks";
-import { UIBottomSheet, UIChip, UIEmpty, UIQueryError, UISpinner } from "@/ui";
+import {
+  UIBottomSheet,
+  UIChip,
+  UIEmpty,
+  UIFadeScrollView,
+  UIQueryError,
+  UISpinner,
+} from "@/ui";
 import { formatCompactCount, SHEET_MAX_HEIGHT_RATIO } from "@/utils";
 import { ReactionRow } from "./ReactionRow";
 
@@ -87,8 +90,9 @@ export const ReactionsSheet = ({
         contentContainerStyle={styles.content}
         onEndReached={handleEndReached}
         ListHeaderComponent={
-          <ScrollView
+          <UIFadeScrollView
             horizontal
+            fadeColor="surface"
             showsHorizontalScrollIndicator={false}
             style={styles.chipsRow}
             contentContainerStyle={styles.chips}
@@ -110,7 +114,7 @@ export const ReactionsSheet = ({
                 />
               );
             })}
-          </ScrollView>
+          </UIFadeScrollView>
         }
         ListEmptyComponent={
           isPending ? (
@@ -129,7 +133,7 @@ export const ReactionsSheet = ({
 };
 
 const styles = StyleSheet.create((theme, rt) => ({
-  // edge to edge across the list's side padding
+  // edge to edge across the list's side padding; the chips scroll under the fades, as in UIFilterRow
   chipsRow: { flexGrow: 0, marginHorizontal: -theme.s(16) },
   chips: {
     gap: theme.s(6),
