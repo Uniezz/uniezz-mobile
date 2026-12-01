@@ -1,7 +1,7 @@
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import type { ApiConversation, ApiPresence } from "@/@types";
-import { chatKeys, chatTime } from "./chat";
+import { chatKeys } from "./chat";
 
 // typing: the composer tells the others at most this often while the student types, as the API asks
 export const CHAT_TYPING_INTERVAL = 4_000;
@@ -64,8 +64,37 @@ export const chatStatusLine = (
   if (presence.online) return t("chat.online");
   // null while hidden or never seen: Telegram's "last seen recently"
   return presence.lastSeenAt
-    ? t("chat.lastSeen", {
-        time: chatTime(Date.parse(presence.lastSeenAt), locale),
-      })
+    ? lastSeenText(Date.parse(presence.lastSeenAt), t, locale)
     : t("chat.lastSeenRecently");
+};
+
+// as Telegram words it: "last seen at 14:32" today, "yesterday at 14:32", else "12 November" (with
+// the year when it is not this one)
+export const lastSeenText = (
+  seenAt: number,
+  t: TFunction,
+  locale: string,
+  now = Date.now(),
+) => {
+  const date = new Date(seenAt);
+  const today = new Date(now);
+  const yesterday = new Date(now);
+  yesterday.setDate(today.getDate() - 1);
+  const time = new Intl.DateTimeFormat(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+  if (date.toDateString() === today.toDateString()) {
+    return t("chat.lastSeenAt", { time });
+  }
+  if (date.toDateString() === yesterday.toDateString()) {
+    return t("chat.lastSeenYesterday", { time });
+  }
+  return t("chat.lastSeenOn", {
+    date: new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "long",
+      year: date.getFullYear() === today.getFullYear() ? undefined : "numeric",
+    }).format(date),
+  });
 };
