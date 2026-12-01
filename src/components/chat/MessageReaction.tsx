@@ -1,4 +1,3 @@
-import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatReactionCount, ChatReactionEmoji } from "@/@types";
 import { UIPressable, UIText } from "@/ui";
@@ -21,7 +20,6 @@ export const MessageReaction = ({
   onPress,
   onLongPress,
 }: MessageReactionProps) => {
-  const { i18n } = useTranslation();
   const { emoji, count, mine } = reaction;
   const handlePress = () => onPress(mine ? null : (emoji as ChatReactionEmoji));
 
@@ -43,7 +41,7 @@ export const MessageReaction = ({
         weight="semibold"
         color={mine && isOnMine ? "blue" : "white"}
       >
-        {formatCompactCount(count, i18n.resolvedLanguage)}
+        {formatCompactCount(count)}
       </UIText>
     </UIPressable>
   );

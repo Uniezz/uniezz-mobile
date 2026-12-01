@@ -28,7 +28,7 @@ export const NotificationRow = ({
     ? t("notifications.andOthers", {
         name,
         count: others,
-        others: formatCompactCount(others, i18n.resolvedLanguage),
+        others: formatCompactCount(others),
       })
     : name;
   const text = t(`notifications.${event}`, { who });

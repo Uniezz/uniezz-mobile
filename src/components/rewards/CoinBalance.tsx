@@ -16,7 +16,7 @@ export const CoinBalance = ({
   coins,
   isPressable = true,
 }: CoinBalanceProps) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const handlePress = () => router.push("/rewards");
 
   return (
@@ -28,9 +28,7 @@ export const CoinBalance = ({
     >
       <UIGlass radius={12} style={styles.button}>
         <UICoin size="sm" />
-        <UIText weight="semibold">
-          {formatCompactCount(coins, i18n.resolvedLanguage ?? i18n.language)}
-        </UIText>
+        <UIText weight="semibold">{formatCompactCount(coins)}</UIText>
       </UIGlass>
     </UIPressable>
   );

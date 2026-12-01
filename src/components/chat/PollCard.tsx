@@ -24,13 +24,12 @@ type PollCardProps = {
 // shares show once the viewer voted or the poll closed, so they do not sway the vote; they keep their
 // place before, so voting never changes the card's size
 export const PollCard = ({ message, poll, isMine }: PollCardProps) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { mutate: vote } = useVoteChatPoll(message.conversationId, message.id);
   const myVote = poll.myVote ?? [];
   // a poll still on its way has no id the API knows, so it takes votes once stored
   const isDisabled = poll.closed || isPendingChatMessage(message);
   const isShown = myVote.length > 0 || poll.closed;
-  const locale = i18n.resolvedLanguage ?? "en";
   const kind = [
     t(poll.anonymous ? "chat.pollAnonymousKind" : "chat.pollPublicKind"),
     poll.multipleChoice ? t("chat.pollMultipleKind") : null,
@@ -119,7 +118,7 @@ export const PollCard = ({ message, poll, isMine }: PollCardProps) => {
         {poll.totalVoters
           ? t("chat.pollVoters", {
               count: poll.totalVoters,
-              formatted: formatCompactCount(poll.totalVoters, locale),
+              formatted: formatCompactCount(poll.totalVoters),
             })
           : t("chat.pollNoVoters")}
       </UIText>

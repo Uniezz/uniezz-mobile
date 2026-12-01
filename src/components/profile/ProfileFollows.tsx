@@ -21,8 +21,7 @@ export const ProfileFollows = ({
   followersCount,
   followingCount,
 }: ProfileFollowsProps) => {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? i18n.language;
+  const { t } = useTranslation();
   const counts = { followers: followersCount, following: followingCount };
   const handlePress = (list: FollowList) =>
     router.push({
@@ -41,7 +40,7 @@ export const ProfileFollows = ({
           style={styles.count}
         >
           <UIText size="sm" weight="semibold">
-            {formatCompactCount(counts[list], locale)}
+            {formatCompactCount(counts[list])}
           </UIText>
           <UIText size="sm" color="secondary">
             {t(`follows.${list}`)}

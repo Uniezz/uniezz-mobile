@@ -19,7 +19,7 @@ type LikeButtonProps = {
 };
 
 export const LikeButton = ({ id, kind, liked, count }: LikeButtonProps) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { mutate: setLike } = useFeedLike(id);
 
   const scale = useSharedValue(1);
@@ -59,7 +59,7 @@ export const LikeButton = ({ id, kind, liked, count }: LikeButtonProps) => {
         />
       </Animated.View>
       <UIText size="sm" weight="semibold" color={liked ? "error" : "secondary"}>
-        {formatCompactCount(count, i18n.resolvedLanguage ?? i18n.language)}
+        {formatCompactCount(count)}
       </UIText>
     </UIPressable>
   );

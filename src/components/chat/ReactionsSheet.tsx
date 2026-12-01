@@ -43,8 +43,7 @@ export const ReactionsSheet = ({
   emoji,
   onEmojiChange,
 }: ReactionsSheetProps) => {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage;
+  const { t } = useTranslation();
   const total = reactions.reduce((sum, { count }) => sum + count, 0);
   const {
     data,
@@ -72,7 +71,7 @@ export const ReactionsSheet = ({
           contentContainerStyle={styles.chips}
         >
           <UIChip
-            label={`${t("app.all")} ${formatCompactCount(total, locale)}`}
+            label={`${t("app.all")} ${formatCompactCount(total)}`}
             selected={!emoji}
             onPress={handleAllPress}
           />
@@ -82,7 +81,7 @@ export const ReactionsSheet = ({
             return (
               <UIChip
                 key={reaction.emoji}
-                label={`${reaction.emoji} ${formatCompactCount(reaction.count, locale)}`}
+                label={`${reaction.emoji} ${formatCompactCount(reaction.count)}`}
                 selected={emoji === reaction.emoji}
                 onPress={handlePress}
               />

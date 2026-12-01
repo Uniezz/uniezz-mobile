@@ -282,9 +282,8 @@ export const Message = ({
 
   // inside the bubble, so a new reaction rarely changes its height and the thread stays put
   const reactionChips =
-    reactions.length > 0 && !isPending ? (
-      <View style={styles.reactions}>
-        {reactions.map((reaction) => (
+    reactions.length > 0 && !isPending
+      ? reactions.map((reaction) => (
           <MessageReaction
             key={reaction.emoji}
             reaction={reaction}
@@ -292,13 +291,13 @@ export const Message = ({
             onPress={react}
             onLongPress={handleReactionLongPress}
           />
-        ))}
-      </View>
-    ) : null;
+        ))
+      : null;
+  // as in Telegram, the chips wrap across the whole bubble and the time ends their last line
   const footer = (
-    <View style={styles.footer}>
+    <View style={styles.footer(Boolean(reactionChips))}>
       {reactionChips}
-      <UIText size="xs" style={styles.time(isMine)}>
+      <UIText size="xs" style={styles.time(isMine, Boolean(reactionChips))}>
         {time}
       </UIText>
     </View>
@@ -546,24 +545,20 @@ const styles = StyleSheet.create((theme) => ({
   },
   // under the bubble, on its side
   // the bottom line of a bubble, as in Telegram: the reactions on the left, the time on the right
-  footer: {
-    flexDirection: "row",
-    alignItems: "flex-end",
-    justifyContent: "flex-end",
-    gap: theme.s(8),
-  },
-  reactions: {
+  footer: (hasReactions: boolean) => ({
     flexDirection: "row",
     flexWrap: "wrap",
-    flexShrink: 1,
+    alignItems: "flex-end",
     gap: theme.s(4),
-    marginRight: "auto",
-    // a chip is taller than the time line; this keeps its row no taller, so a first reaction leaves the
-    // bubble's height, and the thread, where they were
-    marginVertical: -theme.vs(4),
-  },
+    // a chip is taller than the time line; this keeps one row of them no taller, so a first reaction
+    // leaves the bubble's height, and the thread, where they were
+    marginVertical: hasReactions ? -theme.vs(4) : 0,
+  }),
   // under an album without text, whose time sits over the photos
   photoReactions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: theme.s(4),
     paddingHorizontal: theme.s(8),
     paddingTop: theme.vs(6),
     paddingBottom: theme.vs(5),
@@ -609,8 +604,12 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.s(underPhotos ? 11 : 14),
     gap: theme.vs(2),
   }),
-  time: (mine: boolean) => ({
+  // pushed to the end of the line; lifted back over the footer's negative margin beside chips
+  time: (mine: boolean, hasReactions = false) => ({
     alignSelf: "flex-end",
+    marginLeft: "auto",
+    paddingLeft: theme.s(4),
+    marginBottom: hasReactions ? theme.vs(4) : 0,
     color: mine ? theme.colors.white60 : theme.colors.white40,
   }),
   timeOverPhoto: {
