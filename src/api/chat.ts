@@ -87,7 +87,7 @@ export async function getChatMessagesAround(
   const { data } = await api.GET("/chat/conversations/{id}/messages", {
     params: {
       path: { id },
-      query: cursor ? { cursor, limit: 30 } : { aroundId, limit: 30 },
+      query: cursor ? { cursor, limit: 50 } : { aroundId, limit: 50 },
     },
   });
   return data!;

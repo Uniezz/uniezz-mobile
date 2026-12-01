@@ -207,7 +207,8 @@ export const useChatMessages = (id: string, isEnabled = true) =>
   $api.useInfiniteQuery(
     "get",
     "/chat/conversations/{id}/messages",
-    { params: { path: { id }, query: { limit: 30 } } },
+    // the API's maximum, so a scroll loads as much as it can at once
+    { params: { path: { id }, query: { limit: 50 } } },
     {
       enabled: isEnabled,
       staleTime: 5_000,
