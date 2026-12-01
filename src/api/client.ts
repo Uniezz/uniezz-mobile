@@ -66,7 +66,10 @@ const apiMiddleware: Middleware = {
     if (response.ok) {
       if (response.status === 204) {
         const allowsNoContent =
-          (request.method === "POST" && schemaPath === "/auth/otp/request") ||
+          (request.method === "POST" &&
+            ["/auth/otp/request", "/chat/conversations/{id}/typing"].includes(
+              schemaPath,
+            )) ||
           (request.method === "PUT" &&
             [
               "/connections/blocks/{id}",
@@ -84,6 +87,9 @@ const apiMiddleware: Middleware = {
               "/chat/conversations/{id}/members/me",
               "/chat/conversations/{id}/members/{userId}",
               "/chat/messages/{id}",
+              "/chat/messages/{id}/reaction",
+              "/push/notifications/me",
+              "/push/notifications/{id}",
               "/connections/{id}",
               "/connections/blocks/{id}",
               "/study/comments/{id}",
