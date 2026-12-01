@@ -172,6 +172,7 @@
     "replyCancel": "Cancel reply",
     "replyUnavailable": "Message unavailable",
     "forward": "Forward",
+    "react": "React",
     "forwarded": "Forwarded",
     "forwardedFrom": "Forwarded from {{name}}",
     "sendFailed": "Not sent. Tap to retry",

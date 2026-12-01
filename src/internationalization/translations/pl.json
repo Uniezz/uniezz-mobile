@@ -180,6 +180,7 @@
     "replyCancel": "Anuluj odpowiedź",
     "replyUnavailable": "Wiadomość niedostępna",
     "forward": "Przekaż dalej",
+    "react": "Reakcja",
     "forwarded": "Przekazano",
     "forwardedFrom": "Przekazano od {{name}}",
     "sendFailed": "Nie wysłano. Dotknij, aby ponowić",

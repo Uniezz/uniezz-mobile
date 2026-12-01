@@ -33,6 +33,11 @@ export type ApiReplyPreview = components["schemas"]["ReplyPreview"];
 export type ApiChatMessage = components["schemas"]["Message"];
 export type ApiLinkPreview = components["schemas"]["LinkPreview"];
 export type ApiSharedCard = components["schemas"]["SharedCard"];
+// an emoji under a message with how many reacted with it, and whether the viewer did
+export type ApiChatReactionCount = components["schemas"]["ReactionCount"];
+// the emojis a student can react with
+export type ChatReactionEmoji =
+  components["schemas"]["ReactToChatMessageInputBody"]["emoji"];
 // a post, course or notes shared into a chat
 export type ChatCardInput = components["schemas"]["CardRequest"];
 // a message that is not text: one of a card, a poll, an event, a location or a forwarded message

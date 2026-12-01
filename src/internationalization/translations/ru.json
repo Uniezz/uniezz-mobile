@@ -180,6 +180,7 @@
     "replyCancel": "Отменить ответ",
     "replyUnavailable": "Сообщение недоступно",
     "forward": "Переслать",
+    "react": "Реакция",
     "forwarded": "Переслано",
     "forwardedFrom": "Переслано от {{name}}",
     "sendFailed": "Не отправлено. Нажмите, чтобы повторить",

@@ -1,6 +1,7 @@
 import type {
   ApiChatMessage,
   ChatEventAnswer,
+  ChatReactionEmoji,
   SendChatMessageInput,
 } from "@/@types";
 import { api } from "./client";
@@ -61,6 +62,19 @@ export async function answerChatEvent(
     return;
   }
   await api.DELETE("/chat/messages/{id}/rsvp", { params });
+}
+
+// the viewer's reaction to a message, replacing an earlier one; null takes it back
+export async function reactToChatMessage(
+  messageId: string,
+  emoji: ChatReactionEmoji | null,
+) {
+  const params = { path: { id: messageId } };
+  if (emoji) {
+    await api.PUT("/chat/messages/{id}/reaction", { params, body: { emoji } });
+    return;
+  }
+  await api.DELETE("/chat/messages/{id}/reaction", { params });
 }
 
 // jump mode: the page around a message (it and older ones, then newer ones), newest first; older

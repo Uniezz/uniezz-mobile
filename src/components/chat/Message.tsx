@@ -7,20 +7,21 @@ import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import ReanimatedSwipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable";
 import { EaseView } from "react-native-ease";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
-import type { ApiChatMessage } from "@/@types";
+import type { ApiChatMessage, ChatReactionEmoji } from "@/@types";
 import { Icon, UIAvatar, UIPressable, UIText } from "@/ui";
 import {
   MESSAGE_HIGHLIGHT_IN,
   MESSAGE_READ_TRANSITION,
   MESSAGE_HIGHLIGHT_OUT,
   MESSAGE_REPLY_SWIPE,
+  CHAT_REACTION_EMOJIS,
   apiErrorKey,
   canForwardChatMessage,
   chatDay,
@@ -29,10 +30,16 @@ import {
   chatStudentName,
   isPendingChatMessage,
   isSameDay,
+  myChatReaction,
   shownChatCard,
+  shownChatReactions,
   splitChatText,
 } from "@/utils";
-import { useCancelChatEvent, useCloseChatPoll } from "@/hooks";
+import {
+  useCancelChatEvent,
+  useCloseChatPoll,
+  useReactToChatMessage,
+} from "@/hooks";
 import { useIsChatSendFailed } from "@/store";
 import { LocationCard } from "./LocationCard";
 import { EventCard } from "./EventCard";
@@ -41,6 +48,7 @@ import { MessageLink } from "./MessageLink";
 import { PollCard } from "./PollCard";
 import { SharedCardBubble } from "./SharedCardBubble";
 import { MessagePhotos } from "./MessagePhotos";
+import { MessageReaction } from "./MessageReaction";
 import { MessageReplyQuote } from "./MessageReplyQuote";
 
 type MessageProps = {
@@ -123,6 +131,9 @@ export const Message = ({
   const { cancelEvent, isPending: isCancellingEvent } = useCancelChatEvent(
     message.conversationId,
   );
+  const { react } = useReactToChatMessage(message.conversationId, message.id);
+  const myEmoji = myChatReaction(message);
+  const reactions = message.deletedAt ? [] : shownChatReactions(message);
   const isFailed = useIsChatSendFailed(message.id);
   const handleFailedPress = () => onFailedSendPress(message);
   // shown before the API stored it, or while a delete, close or cancel is on the way: dimmed, and no menu
@@ -159,9 +170,23 @@ export const Message = ({
     Clipboard.setStringAsync(message.body ?? "").then(() =>
       toast.success(t("chat.copied")),
     );
-  // Reply and Forward first, as in Telegram; Copy for text; Delete on your own message, Report on
+  // the emojis on top: a compact row on iOS, a submenu on Android, which has no row; the viewer's
+  // own is checked
+  const reactionActions: MenuAction = {
+    id: "reactions",
+    title: Platform.OS === "ios" ? "" : t("chat.react"),
+    displayInline: Platform.OS === "ios",
+    preferredElementSize: "small",
+    subactions: CHAT_REACTION_EMOJIS.map((emoji) => ({
+      id: `react:${emoji}`,
+      title: emoji,
+      state: emoji === myEmoji ? "on" : "off",
+    })),
+  };
+  // then Reply and Forward, as in Telegram; Copy for text; Delete on your own message, Report on
   // someone else's
   const menuActions: MenuAction[] = [
+    reactionActions,
     { id: "reply", title: t("chat.reply") },
     ...(canForwardChatMessage(message)
       ? [{ id: "forward", title: t("chat.forward") }]
@@ -187,7 +212,14 @@ export const Message = ({
           attributes: { destructive: true },
         },
   ];
+  // choosing the emoji the viewer already reacted with takes it back
+  const handleReact = (emoji: ChatReactionEmoji) =>
+    react(emoji === myEmoji ? null : emoji);
   const handleMenuAction = ({ nativeEvent }: NativeActionEvent) => {
+    const emoji = CHAT_REACTION_EMOJIS.find(
+      (item) => nativeEvent.event === `react:${item}`,
+    );
+    if (emoji) return handleReact(emoji);
     if (nativeEvent.event === "reply") return onReply(message);
     if (nativeEvent.event === "forward") return onForward(message);
     if (nativeEvent.event === "copy") return handleCopy();
@@ -379,6 +411,17 @@ export const Message = ({
           ) : (
             bubble
           )}
+          {reactions.length > 0 && !isPending ? (
+            <View style={styles.reactions(isMine)}>
+              {reactions.map((reaction) => (
+                <MessageReaction
+                  key={reaction.emoji}
+                  reaction={reaction}
+                  onPress={react}
+                />
+              ))}
+            </View>
+          ) : null}
           {isSenderShown ? (
             <UIPressable
               accessibilityRole="button"
@@ -467,6 +510,14 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.s(6),
     marginTop: theme.vs(4),
   },
+  // under the bubble, on its side
+  reactions: (mine: boolean) => ({
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: mine ? "flex-end" : "flex-start",
+    gap: theme.s(4),
+    marginTop: theme.vs(4),
+  }),
   // the menu wraps the bubble, so it takes the bubble's side
   menu: (mine: boolean) => ({
     alignSelf: mine ? "flex-end" : "flex-start",

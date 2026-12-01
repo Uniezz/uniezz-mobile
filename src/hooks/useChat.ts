@@ -17,6 +17,7 @@ import type {
   ChatContentInput,
   ChatSettings,
   ChatEventAnswer,
+  ChatReactionEmoji,
   CreateChatGroupInput,
   PickedImage,
   Profile,
@@ -26,6 +27,7 @@ import {
   ApiRequestError,
   answerChatEvent,
   getChatMessagesAround,
+  reactToChatMessage,
   sendChatMessage,
   voteChatPoll,
   uploadImage,
@@ -48,6 +50,7 @@ import {
   pendingChatContent,
   pendingChatMessage,
   pendingChatSender,
+  reactedMessage,
   refetchChatConversation,
   refetchChatLists,
   removeChatMessage,
@@ -341,6 +344,37 @@ export function useAnswerChatEvent(conversationId: string, messageId: string) {
       queryClient.isMutating({ mutationKey }) === 1 &&
       catchUpChatThread(queryClient, conversationId, messageId),
   });
+}
+
+// a reaction works like a poll vote: shown at once, queued in one scope, and only the last one catches
+// up; null takes it back
+export function useReactToChatMessage(
+  conversationId: string,
+  messageId: string,
+) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const [, , mutationKey] = chatChoiceKeys(messageId);
+  const { mutate } = useMutation({
+    meta: { analyticsAction: "chat_reaction" },
+    mutationKey,
+    scope: { id: `chat-reaction-${messageId}` },
+    mutationFn: (emoji: ChatReactionEmoji | null) =>
+      reactToChatMessage(messageId, emoji),
+    onMutate: async (emoji) => {
+      await queryClient.cancelQueries({
+        queryKey: chatKeys.messages(conversationId),
+      });
+      updateChatMessage(queryClient, conversationId, messageId, (message) =>
+        reactedMessage(message, emoji),
+      );
+    },
+    onError: (error) => toast.error(t(apiErrorKey(error))),
+    onSettled: () =>
+      queryClient.isMutating({ mutationKey }) === 1 &&
+      catchUpChatThread(queryClient, conversationId, messageId),
+  });
+  return { react: mutate };
 }
 
 // the event's creator cancels it; answers are refused from then on

@@ -82,7 +82,7 @@ export const applyChatMessageEvent = (
   isNew: boolean,
   myId: string | undefined,
 ) => {
-  mergeChatMessages(queryClient, conversationId, [message]);
+  mergeChatMessages(queryClient, conversationId, [message], undefined, true);
   const listed = listedConversation(queryClient, conversationId);
   if (!listed) return false;
   if (!isNew) {

@@ -168,6 +168,7 @@
     "replyCancel": "Cancelar respuesta",
     "replyUnavailable": "Mensaje no disponible",
     "forward": "Reenviar",
+    "react": "Reaccionar",
     "forwarded": "Reenviado",
     "forwardedFrom": "Reenviado de {{name}}",
     "sendFailed": "No enviado. Toca para reintentar",

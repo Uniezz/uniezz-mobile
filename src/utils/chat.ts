@@ -10,6 +10,7 @@ import type {
   ApiChatStudent,
   ApiConversation,
   ApiReplyPreview,
+  ChatReactionEmoji,
   PickedImage,
   WhoCanMessage,
 } from "@/@types";
@@ -326,6 +327,62 @@ export const updateChatMessage = (
     ),
   );
 
+// the reaction picker's emojis, in the API's order
+export const CHAT_REACTION_EMOJIS: ChatReactionEmoji[] = [
+  "👍",
+  "👎",
+  "❤️",
+  "🔥",
+  "😂",
+  "😮",
+  "😢",
+  "🙏",
+  "👏",
+  "🎉",
+  "🤔",
+  "💯",
+];
+
+// the reactions the app can draw; the API may add emojis an older app skips
+export const shownChatReactions = (message: ApiChatMessage) =>
+  (message.reactions ?? []).filter(({ emoji }) =>
+    CHAT_REACTION_EMOJIS.includes(emoji as ChatReactionEmoji),
+  );
+
+// the viewer's emoji on a message; undefined before they react
+export const myChatReaction = (message: ApiChatMessage) =>
+  message.reactions?.find(({ mine }) => mine)?.emoji;
+
+// the reactions as they read once the viewer's emoji becomes `emoji`, before the API answers; null
+// takes it back. Most used first, as the API sorts them
+export const reactedMessage = (
+  message: ApiChatMessage,
+  emoji: ChatReactionEmoji | null,
+): ApiChatMessage => {
+  const reactions = (message.reactions ?? [])
+    .map((reaction) =>
+      reaction.mine
+        ? { ...reaction, count: reaction.count - 1, mine: false }
+        : reaction,
+    )
+    .map((reaction) =>
+      reaction.emoji === emoji
+        ? { ...reaction, count: reaction.count + 1, mine: true }
+        : reaction,
+    );
+  const isNew =
+    emoji && !reactions.some((reaction) => reaction.emoji === emoji);
+  return {
+    ...message,
+    reactions: [
+      ...reactions,
+      ...(isNew ? [{ emoji, count: 1, mine: true }] : []),
+    ]
+      .filter(({ count }) => count > 0)
+      .sort((a, b) => b.count - a.count),
+  };
+};
+
 type ApiPoll = NonNullable<ApiChatMessage["poll"]>;
 
 // the poll as it reads once the viewer's choice becomes optionIds, before the API answers; an empty
@@ -472,12 +529,40 @@ export const pendingChatContent = (
 export const chatChoiceKeys = (messageId: string) => [
   ["chat", "poll-vote", messageId],
   ["chat", "event-answer", messageId],
+  ["chat", "reaction", messageId],
 ];
 
 const hasQueuedChoice = (queryClient: QueryClient, messageId: string) =>
   chatChoiceKeys(messageId).some(
     (mutationKey) => queryClient.isMutating({ mutationKey }) > 0,
   );
+
+// a stream event leaves out what only the viewer sees: their reaction, vote and answer, and the
+// voters and attendees; the cached message keeps them until a fetch brings the real ones
+const withViewerState = (
+  event: ApiChatMessage,
+  cached: ApiChatMessage,
+): ApiChatMessage => {
+  const myEmoji = myChatReaction(cached);
+  return {
+    ...event,
+    reactions:
+      event.reactions?.map((reaction) => ({
+        ...reaction,
+        mine: reaction.emoji === myEmoji,
+      })) ?? null,
+    poll: event.poll && {
+      ...event.poll,
+      myVote: cached.poll?.myVote ?? event.poll.myVote,
+      voters: cached.poll?.voters ?? event.poll.voters,
+    },
+    event: event.event && {
+      ...event.event,
+      myAnswer: cached.event?.myAnswer ?? event.event.myAnswer,
+      attendees: cached.event?.attendees ?? event.event.attendees,
+    },
+  };
+};
 
 // writes fetched messages into a loaded thread (newest first): a known one is replaced (a pending one
 // by its clientId), a newer one joins the first page, and an older one the loaded pages lack stays out
@@ -487,6 +572,8 @@ export const mergeChatMessages = (
   fetched: ApiChatMessage[],
   /** a message whose last queued vote or answer just settled: the server's state applies to it */
   settledId?: string,
+  /** from a stream event, which leaves out the viewer's own state: see withViewerState */
+  isStreamEvent = false,
 ) =>
   queryClient.setQueriesData<MessagePages>(
     { queryKey: chatKeys.messages(id) },
@@ -523,21 +610,24 @@ export const mergeChatMessages = (
           (isPendingChatMessage(message) || message.seq > newestSeq),
       );
       const replace = (message: ApiChatMessage) => {
-        const fresh =
+        const stored =
           byId.get(message.id) ??
           (isPendingChatMessage(message) && message.clientId
             ? byClientId.get(message.clientId)
             : undefined);
-        if (!fresh) return message;
-        // a vote or an answer still queued keeps the poll or event as the student left it, as the
-        // follow button does: the server's in-between state would flip it back until the last one lands.
-        // Its changeSeq stays too, so the catch-up after the last one fetches it again
+        if (!stored) return message;
+        const fresh = isStreamEvent ? withViewerState(stored, message) : stored;
+        // a vote, an answer or a reaction still queued keeps the poll, event or reactions as the
+        // student left it, as the follow button does: the server's in-between state would flip it back
+        // until the last one lands. Its changeSeq stays too, so the catch-up after the last one fetches
+        // it again
         return message.id !== settledId &&
           hasQueuedChoice(queryClient, message.id)
           ? {
               ...fresh,
               poll: message.poll,
               event: message.event,
+              reactions: message.reactions,
               changeSeq: message.changeSeq,
             }
           : fresh;
