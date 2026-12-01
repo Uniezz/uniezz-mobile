@@ -43,7 +43,14 @@ export default function GroupScreen() {
   const members = memberPage?.items ?? [];
   const isOwner = conversation?.myRole === "owner";
   const { mutateAsync: rename, isPending: isRenaming } = useRenameChatGroup();
-  const { mutateAsync: removeMember } = useRemoveChatMember(id);
+  const {
+    mutateAsync: removeMember,
+    isPending: isRemovingMember,
+    variables: removing,
+  } = useRemoveChatMember(id);
+  const removingUserId = isRemovingMember
+    ? removing?.params.path.userId
+    : undefined;
   const { mutateAsync: leave, isPending: isLeaving } = useLeaveChatGroup(id);
   const {
     control,
@@ -82,6 +89,8 @@ export default function GroupScreen() {
     router.push({ pathname: "/chat/new", params: { groupId: id } });
 
   const handleRemovePress = (userId: string, name: string) => {
+    // one at a time: the member being removed spins
+    if (isRemovingMember) return;
     const confirmRemove = async () => {
       try {
         await removeMember({ params: { path: { id, userId } } });
@@ -135,7 +144,7 @@ export default function GroupScreen() {
     <UIIconButton
       accessibilityRole="button"
       accessibilityLabel={t("chat.leaveGroup")}
-      disabled={isLeaving}
+      loading={isLeaving}
       onPress={handleLeavePress}
     >
       <Icon
@@ -198,6 +207,7 @@ export default function GroupScreen() {
             isLast={index === members.length - 1}
             canRemove={isOwner && member.student.id !== profile?.id}
             onRemove={handleRemovePress}
+            isRemoving={member.student.id === removingUserId}
           />
         )}
       />

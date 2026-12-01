@@ -41,6 +41,8 @@ type ChatThreadProps = {
   peerReadSeq?: number;
   /** the message menu's Delete and Report */
   onDeleteMessage: (message: ApiChatMessage) => void;
+  /** the message whose Delete is on the way */
+  deletingId?: string;
   onReportMessage: (message: ApiChatMessage) => void;
   /** a photo in a message failed to load */
   onPhotoError: (message: ApiChatMessage) => void;
@@ -71,6 +73,7 @@ export function ChatThread({
   onPhotoError,
   isKeyboardFrozen = false,
   highlightedId,
+  deletingId,
   onHighlightEnd,
 }: ChatThreadProps) {
   // only the newest of the student's own messages carries the "Read" mark
@@ -136,6 +139,7 @@ export function ChatThread({
           onPhotoError={onPhotoError}
           isHighlighted={item.id === highlightedId}
           onHighlightEnd={onHighlightEnd}
+          isDeleting={item.id === deletingId}
         />
       )}
     />

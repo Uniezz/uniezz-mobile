@@ -60,6 +60,7 @@ export const FaqProposalSheet = ({ ref }: FaqProposalSheetProps) => {
       title={t("faq.propose")}
       actionLabel={t("faq.proposalSubmit")}
       isActionDisabled={isPending || !isValid}
+      isActionLoading={isPending}
       onActionPress={handleSubmitPress}
       onDismiss={handleDismiss}
       isDirty={isDirty && !isPending}

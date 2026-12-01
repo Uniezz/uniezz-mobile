@@ -10,6 +10,8 @@ type GroupMemberProps = {
   /** shows a remove button, for the owner on everyone but themselves */
   canRemove: boolean;
   onRemove: (userId: string, name: string) => void;
+  /** this member is being removed: the button spins */
+  isRemoving?: boolean;
   /** the first and last rows close the panel the rows draw together */
   isFirst: boolean;
   isLast: boolean;
@@ -21,6 +23,7 @@ export const GroupMember = ({
   member,
   canRemove,
   onRemove,
+  isRemoving,
   isFirst,
   isLast,
 }: GroupMemberProps) => {
@@ -63,6 +66,7 @@ export const GroupMember = ({
             size="sm"
             accessibilityRole="button"
             accessibilityLabel={t("chat.removeMemberTitle", { name })}
+            loading={isRemoving}
             onPress={handleRemovePress}
           >
             <Icon name="x" size={14} />

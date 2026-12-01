@@ -54,6 +54,8 @@
     "emailCode": "Código por correo",
     "loadingUniversities": "Cargando universidades…",
     "logOut": "Cerrar sesión",
+    "loggingOut": "Cerrando sesión…",
+    "deletingAccount": "Eliminando cuenta…",
     "logoutError": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
     "missingLoginCode": "Falta el código de inicio de sesión.",
     "noUniversities": "No hay universidades disponibles.",

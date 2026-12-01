@@ -21,6 +21,7 @@ export default function WelcomeScreen() {
   const { referralCode } = useLocalSearchParams<{ referralCode?: string }>();
   const [selected, setSelected] = useState<number>(0);
   const signInWithUsos = useUsosSignIn();
+  const [isOpeningUsos, setIsOpeningUsos] = useState(false);
   const {
     data: universities = [],
     isPending,
@@ -43,10 +44,12 @@ export default function WelcomeScreen() {
     }
 
     if (selectedUniversity.authMethod === "USOS") {
+      // the button spins until the USOS page closes, so a second tap does not open it again
+      setIsOpeningUsos(true);
       return signInWithUsos({
         university: selectedUniversity.id,
         referralCode,
-      });
+      }).finally(() => setIsOpeningUsos(false));
     }
     router.push({
       pathname: "/otp",
@@ -83,6 +86,7 @@ export default function WelcomeScreen() {
         <UIButton
           onPress={handleContinuePress}
           disabled={!selectedUniversity}
+          loading={isOpeningUsos}
           style={styles.continueButton}
           size="rg"
           radius="sm"

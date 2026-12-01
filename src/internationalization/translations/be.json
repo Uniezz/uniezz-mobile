@@ -54,6 +54,8 @@
     "emailCode": "Код на пошту",
     "loadingUniversities": "Загрузка ўніверсітэтаў…",
     "logOut": "Выйсці",
+    "loggingOut": "Выхад…",
+    "deletingAccount": "Выдаленне акаўнта…",
     "logoutError": "Не ўдалося выйсці. Паспрабуйце зноў.",
     "missingLoginCode": "У спасылцы пасля ўваходу няма кода.",
     "noUniversities": "Няма даступных універсітэтаў.",

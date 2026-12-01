@@ -16,6 +16,7 @@ import {
   MESSAGE_HIGHLIGHT_IN,
   MESSAGE_READ_TRANSITION,
   MESSAGE_HIGHLIGHT_OUT,
+  apiErrorKey,
   chatDay,
   chatMessageText,
   chatMessageTime,
@@ -60,6 +61,8 @@ type MessageProps = {
   isHighlighted?: boolean;
   /** the highlight is up; the caller drops `isHighlighted`, and it fades back */
   onHighlightEnd?: () => void;
+  /** its Delete is on the way: dimmed like a pending one, with no menu */
+  isDeleting?: boolean;
 };
 
 // one message in a thread: a bubble with its album, text and time, or a centred system line.
@@ -79,6 +82,7 @@ export const Message = ({
   onPhotoError,
   isHighlighted = false,
   onHighlightEnd,
+  isDeleting = false,
 }: MessageProps) => {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en";
@@ -88,12 +92,20 @@ export const Message = ({
   const hasPhotos = (message.attachments?.length ?? 0) > 0;
   const text = chatMessageText(message, t, names);
   const time = chatMessageTime(message.createdAt, locale);
-  // shown before the API stored it: dimmed, and no menu yet
-  const isPending = isPendingChatMessage(message);
   const poll = message.deletedAt ? undefined : message.poll;
-  const { mutate: closePoll } = useCloseChatPoll(message.conversationId);
+  const { mutate: closePoll, isPending: isClosingPoll } = useCloseChatPoll(
+    message.conversationId,
+  );
   const event = message.deletedAt ? undefined : message.event;
-  const { mutate: cancelEvent } = useCancelChatEvent(message.conversationId);
+  const { mutate: cancelEvent, isPending: isCancellingEvent } =
+    useCancelChatEvent(message.conversationId);
+  // shown before the API stored it, or while a delete, close or cancel is on the way: dimmed, and no menu
+  const isPending =
+    isPendingChatMessage(message) ||
+    isDeleting ||
+    isClosingPoll ||
+    isCancellingEvent;
+  const showError = (error: unknown) => toast.error(t(apiErrorKey(error)));
   const location = message.deletedAt ? undefined : message.location;
   const card = shownChatCard(message);
   // a poll, event, location or card carries its text in the body too, for clients that cannot draw
@@ -147,9 +159,15 @@ export const Message = ({
   const handleMenuAction = ({ nativeEvent }: NativeActionEvent) => {
     if (nativeEvent.event === "copy") return handleCopy();
     if (nativeEvent.event === "closePoll")
-      return closePoll({ params: { path: { id: message.id } } });
+      return closePoll(
+        { params: { path: { id: message.id } } },
+        { onError: showError },
+      );
     if (nativeEvent.event === "cancelEvent")
-      return cancelEvent({ params: { path: { id: message.id } } });
+      return cancelEvent(
+        { params: { path: { id: message.id } } },
+        { onError: showError },
+      );
     if (nativeEvent.event === "delete") return onDelete(message);
     if (nativeEvent.event === "report") return onReport(message);
   };
@@ -240,6 +258,7 @@ export const Message = ({
           <MessagePhotos
             attachments={message.attachments ?? []}
             onError={handlePhotoError}
+            isUploading={isPending}
           />
           {/* a photo without text carries its time over the album, as in Telegram */}
           {hasText ? null : (

@@ -17,15 +17,22 @@ import {
   Icon,
   UIFadeScrollView,
   UIPhotoSourceMenu,
+  UISpinner,
   UIText,
 } from "@/ui";
 
 type PostPhotosFieldProps = {
   value: PickedImage[];
   onChange: (photos: PickedImage[]) => void;
+  /** the post is publishing: each photo shows a spinner while it uploads */
+  isUploading?: boolean;
 };
 
-export const PostPhotosField = ({ value, onChange }: PostPhotosFieldProps) => {
+export const PostPhotosField = ({
+  value,
+  onChange,
+  isUploading,
+}: PostPhotosFieldProps) => {
   const { t } = useTranslation();
   const posthog = usePostHog();
 
@@ -126,6 +133,7 @@ export const PostPhotosField = ({ value, onChange }: PostPhotosFieldProps) => {
               style={StyleSheet.absoluteFill}
               accessibilityLabel={t("postComposer.photoPreview")}
             />
+            {isUploading ? <UISpinner cover /> : null}
             <UIPressable
               accessibilityRole="button"
               accessibilityLabel={t("postComposer.removePhoto")}

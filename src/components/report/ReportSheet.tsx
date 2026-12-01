@@ -79,6 +79,7 @@ export const ReportSheet = ({
       title={t(`report.${targetType}`)}
       actionLabel={t("report.submit")}
       isActionDisabled={isPending}
+      isActionLoading={isPending}
       onActionPress={handleSubmitPress}
       onDismiss={handleDismiss}
       isDirty={isDirty && !isPending}

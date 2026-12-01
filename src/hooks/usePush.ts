@@ -22,15 +22,25 @@ export const useMyPushSettings = () =>
     gcTime: 30 * 60_000,
   });
 
+// a toggle, like a follow: the menu shows the new state at once; taps queue one request each (scope),
+// and only the last one refetches, so a refetch never flips it back while more wait
 export function useUpdateMyPushSettings() {
   const queryClient = useQueryClient();
+  const { queryKey } = $api.queryOptions("get", "/push/settings/me");
   return $api.useMutation("patch", "/push/settings/me", {
     meta: { analyticsAction: "push_settings_update" },
-    onSuccess: (settings) =>
+    scope: { id: "push-settings" },
+    onMutate: async ({ body }) => {
+      await queryClient.cancelQueries({ queryKey });
       queryClient.setQueryData(
-        $api.queryOptions("get", "/push/settings/me").queryKey,
-        settings,
-      ),
+        queryKey,
+        (settings) => settings && { ...settings, ...body },
+      );
+    },
+    onSettled: () =>
+      queryClient.isMutating({
+        mutationKey: ["patch", "/push/settings/me"],
+      }) === 1 && queryClient.invalidateQueries({ queryKey }),
   });
 }
 

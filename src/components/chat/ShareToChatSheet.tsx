@@ -91,6 +91,7 @@ export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
       actionLabel={t("app.send")}
       actionIcon="send"
       isActionDisabled={!isPicked || isSending}
+      isActionLoading={isSending}
       onActionPress={handleSendPress}
       onDismiss={handleDismiss}
       hasOwnScroll

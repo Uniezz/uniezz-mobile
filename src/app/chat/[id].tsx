@@ -121,7 +121,11 @@ export default function ConversationScreen() {
     matchIndexInThread,
   } = useChatThreadMessages(id, matchId, !isDraft);
   const { sendMessage, isSending } = useSendChatMessage(id);
-  const { mutateAsync: deleteMessage } = useDeleteChatMessage(id);
+  const {
+    mutateAsync: deleteMessage,
+    isPending: isDeletingMessage,
+    variables: deleting,
+  } = useDeleteChatMessage(id);
   const { mutate: markRead } = useMarkChatRead(id);
   const { data: peerReadSeq } = useChatPeerRead(id);
   // a group's system messages name its members by id
@@ -180,11 +184,16 @@ export default function ConversationScreen() {
     }
     // the sent message shows in the whole thread, not among the matches
     handleSearchClear();
+    // with photos the message shows at once with a spinner on each photo, so the draft clears right away
+    // instead of showing them twice; a failed send puts them back if nothing new was typed
+    const hasPhotos = photos.length > 0;
+    if (hasPhotos) reset();
     sendMessage(
       { text, photos },
       {
         // clears only what was sent, never a draft changed while it went out
         onSuccess: () => {
+          if (hasPhotos) return;
           const current = getValues();
           // handleSubmit passes the schema's output: the text trimmed, the photos a copy (compared by uri)
           const isSame =
@@ -193,7 +202,13 @@ export default function ConversationScreen() {
               photos.map(({ uri }) => uri).join();
           if (isSame) reset();
         },
-        onError: (error) => toast.error(t(apiErrorKey(error))),
+        onError: (error) => {
+          toast.error(t(apiErrorKey(error)));
+          const current = getValues();
+          if (hasPhotos && current.text === "" && current.photos.length === 0) {
+            reset({ text, photos }, { keepDefaultValues: true });
+          }
+        },
       },
     );
   };
@@ -215,6 +230,8 @@ export default function ConversationScreen() {
     reportRef.current?.present();
   };
   const handleDeleteMessage = (message: ApiChatMessage) => {
+    // one at a time: the message being deleted is dimmed and has no menu
+    if (isDeletingMessage) return;
     const confirmDelete = async () => {
       try {
         await deleteMessage({ params: { path: { id: message.id } } });
@@ -410,6 +427,9 @@ export default function ConversationScreen() {
             isGroup={isGroup}
             names={memberNames}
             onDeleteMessage={handleDeleteMessage}
+            deletingId={
+              isDeletingMessage ? deleting?.params.path.id : undefined
+            }
             onReportMessage={handleReportMessage}
             onPhotoError={handlePhotoError}
             isKeyboardFrozen={isSearching}
@@ -454,6 +474,7 @@ export default function ConversationScreen() {
                 // a request's first message is text only
                 isAttachHidden={isDraft}
                 isSendDisabled={!isValid || isCreatingRequest || isSending}
+                isSending={isCreatingRequest || isSending}
                 onSendPress={handleSendPress}
                 onPollPress={handlePollPress}
                 // the API takes events in groups only

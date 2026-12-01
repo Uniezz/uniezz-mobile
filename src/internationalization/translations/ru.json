@@ -20,6 +20,8 @@
     "backToUniversities": "К списку вузов",
     "logoutError": "Не удалось выйти. Попробуйте ещё раз.",
     "logOut": "Выйти",
+    "loggingOut": "Выход…",
+    "deletingAccount": "Удаление аккаунта…",
     "deleteAccount": "Удалить аккаунт",
     "deleteAccountTitle": "Удалить аккаунт?",
     "deleteAccountDescription": "Вы потеряете монеты и знакомства. Профиль, посты и учебные программы тоже удалятся. Это нельзя отменить.",

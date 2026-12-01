@@ -385,12 +385,14 @@ export const openConversation = (id: string) => {
 export function useOpenDirectChat() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { mutateAsync, isPending } = $api.useMutation(
+  const { mutateAsync, isPending, variables } = $api.useMutation(
     "post",
     "/chat/conversations/direct",
     { meta: { analyticsAction: "chat_direct_open" } },
   );
   const openChat = async (userId: string) => {
+    // a second tap while the chat is being found would push it twice
+    if (isPending) return;
     const cached = findCachedConversation(
       queryClient,
       (row) => row.kind === "direct" && row.peer?.id === userId,
@@ -412,7 +414,12 @@ export function useOpenDirectChat() {
       toast.error(t(apiErrorKey(error)));
     }
   };
-  return { openChat, isPending };
+  return {
+    openChat,
+    isPending,
+    // the student whose chat is being found, for a spinner on what was tapped
+    openingUserId: isPending ? variables?.body.userId : undefined,
+  };
 }
 
 export function useCreateChatGroup() {

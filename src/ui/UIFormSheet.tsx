@@ -27,10 +27,14 @@ type UIFormSheetProps = {
   /** drawn left of the action's label, e.g. a paper plane on Send */
   actionIcon?: ComponentProps<typeof Icon>["name"];
   isActionDisabled: boolean;
+  /** a spinner on the action while it saves */
+  isActionLoading?: boolean;
   onActionPress: () => void;
   /** optional red button left of the action, e.g. delete */
   destructiveLabel?: string;
   onDestructivePress?: () => void;
+  /** a spinner on the red button while it deletes; it then takes no taps */
+  isDestructiveLoading?: boolean;
   /** back chevron left of the title, e.g. to leave a nested step */
   onBackPress?: () => void;
   backLabel?: string;
@@ -51,9 +55,11 @@ export const UIFormSheet = ({
   actionLabel,
   actionIcon,
   isActionDisabled,
+  isActionLoading,
   onActionPress,
   destructiveLabel,
   onDestructivePress,
+  isDestructiveLoading,
   onBackPress,
   backLabel,
   onDismiss,
@@ -88,6 +94,7 @@ export const UIFormSheet = ({
           <UIButton
             size="rg"
             type="danger"
+            loading={isDestructiveLoading}
             onPress={onDestructivePress}
             style={styles.destructive}
           >
@@ -99,6 +106,7 @@ export const UIFormSheet = ({
         <UIButton
           size="rg"
           disabled={isActionDisabled}
+          loading={isActionLoading}
           onPress={onActionPress}
           style={styles.action}
         >

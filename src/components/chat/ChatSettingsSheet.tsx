@@ -45,6 +45,7 @@ export const ChatSettingsSheet = ({ ref }: ChatSettingsSheetProps) => {
       title={t("chat.whoCanMessage")}
       actionLabel={t("apiState.save")}
       isActionDisabled={!isDirty || isPending}
+      isActionLoading={isPending}
       onActionPress={handleSavePress}
       onDismiss={handleDismiss}
       isDirty={isDirty && !isPending}

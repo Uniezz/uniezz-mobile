@@ -20,6 +20,8 @@
     "backToUniversities": "Wróć do uczelni",
     "logoutError": "Nie udało się wylogować. Spróbuj ponownie.",
     "logOut": "Wyloguj",
+    "loggingOut": "Wylogowywanie…",
+    "deletingAccount": "Usuwanie konta…",
     "deleteAccount": "Usuń konto",
     "deleteAccountTitle": "Usunąć konto?",
     "deleteAccountDescription": "Stracisz monety i dopasowania. Usuniemy też profil, posty i kierunki studiów. Tego nie da się cofnąć.",

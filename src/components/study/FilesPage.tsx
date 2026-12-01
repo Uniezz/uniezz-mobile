@@ -1,4 +1,3 @@
-import ExpoQuickLook from "@magrinj/expo-quick-look";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -6,9 +5,8 @@ import {
   type NativeSyntheticEvent,
 } from "react-native";
 import type { CourseFile } from "@/@types";
-import { getStudyFile } from "@/api";
 import { toast } from "sonner-native";
-import { useDeleteStudyFile, useStudyFiles } from "@/hooks";
+import { useDeleteStudyFile, useOpenStudyFile, useStudyFiles } from "@/hooks";
 import { Icon, UIIconButton } from "@/ui";
 import { FILE_TYPES } from "@/utils";
 import { StudyList } from "./StudyList";
@@ -42,7 +40,12 @@ export function FilesPage({
     universityId,
     mine: true,
   });
-  const { mutateAsync: deleteFile } = useDeleteStudyFile();
+  const {
+    mutateAsync: deleteFile,
+    isPending: isDeleting,
+    variables: deletingId,
+  } = useDeleteStudyFile();
+  const { openFile, openingId } = useOpenStudyFile();
   const files = data?.pages.flatMap((page) => page.items ?? []) ?? [];
 
   const handleEndReached = () => {
@@ -51,16 +54,11 @@ export function FilesPage({
   const handleRefresh = () => refetch();
   const renderFile = (file: CourseFile) => {
     const label = FILE_TYPES[file.type];
-    const handlePress = async () => {
-      try {
-        const { url } = await getStudyFile(file.id);
-        await ExpoQuickLook.previewFile({ uri: url, editingMode: "disabled" });
-      } catch {
-        toast.error(t("apiState.error"));
-      }
-    };
+    const handlePress = () => openFile(file.id);
     // every file here is the student's own, so each row can delete it, as on the web
     const handleDeletePress = () => {
+      // one at a time: the file being deleted spins
+      if (isDeleting) return;
       const confirmDelete = async () => {
         try {
           await deleteFile(file.id);
@@ -87,10 +85,12 @@ export function FilesPage({
         title={file.title}
         subtitle={t(label)}
         onPress={handlePress}
+        isLoading={openingId === file.id}
         action={
           <UIIconButton
             accessibilityRole="button"
             accessibilityLabel={t("study.deleteFile")}
+            loading={isDeleting && deletingId === file.id}
             onPress={handleDeletePress}
           >
             <Icon

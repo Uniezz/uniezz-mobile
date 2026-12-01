@@ -54,6 +54,8 @@
     "emailCode": "E-Mail-Code",
     "loadingUniversities": "Hochschulen werden geladen…",
     "logOut": "Abmelden",
+    "loggingOut": "Abmelden…",
+    "deletingAccount": "Konto wird gelöscht…",
     "logoutError": "Abmelden fehlgeschlagen. Versuch es noch mal.",
     "missingLoginCode": "Bei der Anmeldung fehlte der Code.",
     "noUniversities": "Keine Hochschulen verfügbar.",

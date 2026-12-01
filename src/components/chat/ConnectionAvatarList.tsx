@@ -16,8 +16,12 @@ export function ConnectionAvatarList() {
   const { t } = useTranslation();
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useConnections();
-  const { mutateAsync: removeConnection } = useDeleteConnection();
-  const { openChat } = useOpenDirectChat();
+  const {
+    mutateAsync: removeConnection,
+    isPending: isRemoving,
+    variables: removingId,
+  } = useDeleteConnection();
+  const { openChat, openingUserId } = useOpenDirectChat();
   const connections = data?.pages.flatMap((page) => page.items ?? []) ?? [];
 
   if (connections.length === 0) return null;
@@ -28,6 +32,7 @@ export function ConnectionAvatarList() {
   const handleOpen = (connection: Connection) =>
     openChat(connection.profile.id);
   const handleRemove = (connection: Connection) =>
+    !isRemoving &&
     Alert.alert(
       t("connections.removeTitle"),
       t("connections.removeDescription"),
@@ -57,6 +62,10 @@ export function ConnectionAvatarList() {
             connection={connection}
             onOpen={handleOpen}
             onRemove={handleRemove}
+            isBusy={
+              connection.profile.id === openingUserId ||
+              (isRemoving && connection.id === removingId)
+            }
           />
         )}
       />

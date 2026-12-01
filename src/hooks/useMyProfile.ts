@@ -183,8 +183,11 @@ export function usePickProfilePhotos(freeSlots: number) {
   const { t } = useTranslation();
   const posthog = usePostHog();
   const queryClient = useQueryClient();
-  const { mutateAsync: uploadImages, isPending: isUploading } =
-    useUploadImages("avatar");
+  const {
+    mutateAsync: uploadImages,
+    isPending: isUploading,
+    variables: uploading,
+  } = useUploadImages("avatar");
   const { mutateAsync: addPhotos, isPending: isSaving } = useMutation({
     meta: { analyticsAction: "profile_photo_add" },
     mutationFn: async (mediaIds: string[]) => {
@@ -236,7 +239,14 @@ export function usePickProfilePhotos(freeSlots: number) {
     }
   };
 
-  return { pickPhotos, takeProfilePhoto, isPending: isUploading || isSaving };
+  const isPending = isUploading || isSaving;
+  return {
+    pickPhotos,
+    takeProfilePhoto,
+    isPending,
+    // the picked photos show at once, each with a spinner, until the gallery refetches with them
+    pendingUris: isPending ? (uploading ?? []).map(({ uri }) => uri) : [],
+  };
 }
 
 export function useDeleteMyBanner() {
@@ -261,8 +271,11 @@ const PROFILE_IMAGE_ASPECTS = {
 export function usePickProfileImage(kind: keyof typeof PROFILE_IMAGE_ASPECTS) {
   const { t } = useTranslation();
   const posthog = usePostHog();
-  const { mutateAsync: uploadImages, isPending: isUploading } =
-    useUploadImages(kind);
+  const {
+    mutateAsync: uploadImages,
+    isPending: isUploading,
+    variables: uploading,
+  } = useUploadImages(kind);
   const { mutateAsync: updateProfile, isPending: isSaving } =
     useUpdateMyProfile();
 
@@ -301,5 +314,11 @@ export function usePickProfileImage(kind: keyof typeof PROFILE_IMAGE_ASPECTS) {
     }
   };
 
-  return { pickImage, isPending: isUploading || isSaving };
+  const isPending = isUploading || isSaving;
+  // the picked image shows at once, with a spinner, until the profile has the uploaded one
+  return {
+    pickImage,
+    isPending,
+    pendingUri: isPending ? uploading?.[0]?.uri : undefined,
+  };
 }

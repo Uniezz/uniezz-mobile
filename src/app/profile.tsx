@@ -75,10 +75,13 @@ export default function ProfileScreen() {
     useDeleteMyBanner();
   const { mutateAsync: deleteProfile, isPending: isDeletingProfile } =
     useDeleteMyProfile();
-  const { pickImage: handleChangePhotoPress, isPending: isUploadingPhoto } =
+  const { pickImage: handleChangePhotoPress, pendingUri: pendingAvatarUri } =
     usePickProfileImage("avatar");
-  const { pickImage: handleChangeBannerPress, isPending: isUploadingBanner } =
-    usePickProfileImage("banner");
+  const {
+    pickImage: handleChangeBannerPress,
+    isPending: isUploadingBanner,
+    pendingUri: pendingBannerUri,
+  } = usePickProfileImage("banner");
   const { data: photoList } = useMyProfilePhotos();
   const photos = photoList?.photos ?? [];
   const galleryPhotos = photos.map(({ url, id, isAvatar }) => ({
@@ -90,8 +93,13 @@ export default function ProfileScreen() {
     pickPhotos: handleAddPhotosPress,
     takeProfilePhoto: handleTakePhotoPress,
     isPending: isAddingPhotos,
+    pendingUris: pendingPhotoUris,
   } = usePickProfilePhotos(MAX_PROFILE_PHOTOS - photos.length);
-  const { mutateAsync: deletePhoto } = useDeleteMyProfilePhoto();
+  const {
+    mutateAsync: deletePhoto,
+    isPending: isDeletingPhoto,
+    variables: deletingPhotoId,
+  } = useDeleteMyProfilePhoto();
   const { isEnabled: areNotificationsEnabled, canAsk: canAskNotifications } =
     useNotificationPermission();
   const { mutateAsync: requestNotifications } =
@@ -112,6 +120,8 @@ export default function ProfileScreen() {
   const [headerHeight, setHeaderHeight] = useState(0);
   const [tabBarHeight, setTabBarHeight] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
+  // signing out spans the push token request and the session clear, which is no mutation
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const tabOffsets = useRef([0, 0, 0]);
   const overviewHeight = useRef(0);
   const headerOffset = Math.max(headerHeight - topInset, 0);
@@ -191,6 +201,8 @@ export default function ProfileScreen() {
   };
 
   const handleRemoveGalleryPhotoPress = async (id: string) => {
+    // one at a time: the photo being removed spins and has no remove button
+    if (isDeletingPhoto) return;
     try {
       await deletePhoto(id);
       toast.success(t("app.saved"));
@@ -245,19 +257,28 @@ export default function ProfileScreen() {
   };
 
   const handleLogoutPress = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    // one toast while the request runs; signing out leaves the screen, so it is dismissed there
+    const toastId = toast.loading(t("auth.loggingOut"));
     // the device stops getting this account's pushes; signing out goes on without it
     await deletePushToken({}).catch(() => undefined);
     try {
       await clearSession();
+      toast.dismiss(toastId);
     } catch {
-      toast.error(t("auth.logoutError"));
+      toast.error(t("auth.logoutError"), { id: toastId });
+    } finally {
+      setIsLoggingOut(false);
     }
   };
 
   const confirmDeleteProfile = async () => {
+    const toastId = toast.loading(t("auth.deletingAccount"));
     try {
       await deleteProfile();
       await clearSession();
+      toast.dismiss(toastId);
     } catch (error) {
       toast.error(
         t(
@@ -265,6 +286,7 @@ export default function ProfileScreen() {
             ? "auth.reauthenticateToDelete"
             : apiErrorKey(error, "apiState.error"),
         ),
+        { id: toastId },
       );
     }
   };
@@ -357,7 +379,7 @@ export default function ProfileScreen() {
     {
       id: "logout",
       title: t("auth.logOut"),
-      attributes: { destructive: true },
+      attributes: { destructive: true, disabled: isLoggingOut },
     },
     {
       id: "deleteProfile",
@@ -391,12 +413,17 @@ export default function ProfileScreen() {
         isError={isError}
         onRetry={refetch}
         onChangePhoto={handleChangePhotoPress}
-        isUploadingPhoto={isUploadingPhoto}
+        pendingAvatarUri={pendingAvatarUri}
+        pendingBannerUri={pendingBannerUri}
+        isRemovingAvatar={isRemovingPhoto}
+        isRemovingBanner={isRemovingBanner}
         photos={galleryPhotos}
         onAddPhotos={handleAddPhotosPress}
         onTakePhoto={handleTakePhotoPress}
         isAddingPhotos={isAddingPhotos}
+        pendingPhotoUris={pendingPhotoUris}
         onRemovePhoto={handleRemoveGalleryPhotoPress}
+        removingPhotoId={isDeletingPhoto ? deletingPhotoId : undefined}
       />
     </View>
   );

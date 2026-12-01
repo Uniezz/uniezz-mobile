@@ -2,9 +2,12 @@ import { ReactNode } from "react";
 import { PressableProps, View } from "react-native";
 import { StyleSheet, UnistylesVariants } from "react-native-unistyles";
 import { UIPressable } from "./UIPressable";
+import { UISpinner } from "./UISpinner";
 
 type UIButtonProps = UnistylesVariants<typeof styles> & {
   children: ReactNode;
+  /** a spinner over the label while the action runs; the button is disabled and keeps its size */
+  loading?: boolean;
 } & PressableProps;
 
 export const UIButton = ({
@@ -14,24 +17,34 @@ export const UIButton = ({
   disabled,
   style,
   radius,
+  loading = false,
   ...props
 }: UIButtonProps) => {
   styles.useVariants({ size, type, radius });
   // disabled, a solid button dims under an ink layer instead of turning see-through over scrolling content
   const isSolid = type !== "secondary" && type !== "ghost";
-  const isDimmed = !!disabled && isSolid;
+  // loading keeps the full colour, so the spinner reads as progress rather than a dead button
+  const isDimmed = !!disabled && !loading && isSolid;
+  // the label stays laid out under the spinner, so the button keeps its size
+  const isLightFill = type === undefined;
 
   return (
     <UIPressable
       {...props}
-      disabled={disabled}
+      disabled={disabled || loading}
+      accessibilityState={{ ...props.accessibilityState, busy: loading }}
       style={(state) => [
-        styles.button(state.pressed, !!disabled && !isSolid),
+        styles.button(state.pressed, !!disabled && !loading && !isSolid),
         typeof style === "function" ? style(state) : style,
       ]}
     >
-      {children}
+      {loading ? <View style={styles.hidden}>{children}</View> : children}
       {isDimmed ? <View style={styles.dim} /> : null}
+      {loading ? (
+        <View style={styles.spinner}>
+          <UISpinner tone={isLightFill ? "dark" : "light"} />
+        </View>
+      ) : null}
     </UIPressable>
   );
 };
@@ -81,6 +94,17 @@ const styles = StyleSheet.create((theme) => ({
     },
     opacity: isFaded ? 0.5 : pressed ? 0.9 : 1,
   }),
+  hidden: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(8),
+    opacity: 0,
+  },
+  spinner: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   // the look of 50% opacity over the ink page, kept opaque
   dim: {
     ...StyleSheet.absoluteFillObject,

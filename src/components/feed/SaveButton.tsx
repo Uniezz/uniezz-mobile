@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 
 import { StyleSheet } from "react-native-unistyles";
-import { toast } from "sonner-native";
 import { useFeedSave } from "@/hooks";
 import { UIPressable, Icon } from "@/ui";
 
@@ -12,22 +11,15 @@ type SaveButtonProps = {
 
 export const SaveButton = ({ id, saved }: SaveButtonProps) => {
   const { t } = useTranslation();
-  const { mutateAsync: setSave, isPending } = useFeedSave();
+  const { mutate: setSave } = useFeedSave(id);
 
-  const handlePress = async () => {
-    try {
-      await setSave({ id, saved: !saved });
-    } catch {
-      toast.error(t("apiState.error"));
-    }
-  };
+  const handlePress = () => setSave(!saved);
 
   return (
     <UIPressable
       accessibilityRole="button"
       accessibilityLabel={t(saved ? "apiState.unsave" : "apiState.save")}
       accessibilityState={{ selected: saved }}
-      disabled={isPending}
       hitSlop={8}
       onPress={handlePress}
       style={styles.button}

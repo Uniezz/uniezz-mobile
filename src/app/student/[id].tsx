@@ -44,6 +44,7 @@ import {
   UIPage,
   UIPressable,
   UIQueryError,
+  UISpinner,
   UIText,
 } from "@/ui";
 import { authorName, HEADER_COMPACT_OFFSET, GENDER_LABELS } from "@/utils";
@@ -59,7 +60,7 @@ export default function PublicProfileScreen() {
   const { data: profile, isPending, isError, refetch } = usePublicProfile(id);
   const reportRef = useRef<BottomSheetModal>(null);
   const { mutateAsync: block } = useBlockStudent();
-  const { openChat } = useOpenDirectChat();
+  const { openChat, isPending: isOpeningChat } = useOpenDirectChat();
   const postFilters = { authorId: id };
   const {
     data: postPages,
@@ -128,10 +129,12 @@ export default function PublicProfileScreen() {
         <UIPressable
           accessibilityRole="button"
           accessibilityLabel={t("app.message")}
+          accessibilityState={{ busy: isOpeningChat }}
+          disabled={isOpeningChat}
           onPress={handleMessagePress}
         >
           <UIGlass radius={12} style={styles.more}>
-            <Icon name="send" size={18} />
+            {isOpeningChat ? <UISpinner /> : <Icon name="send" size={18} />}
           </UIGlass>
         </UIPressable>
       ) : null}

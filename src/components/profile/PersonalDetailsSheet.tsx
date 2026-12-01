@@ -74,6 +74,7 @@ export function PersonalDetailsSheet({
       title={t("app.personalDetails")}
       actionLabel={t("apiState.save")}
       isActionDisabled={!isDirty || !isValid || isPending}
+      isActionLoading={isPending}
       onActionPress={handleSavePress}
       onDismiss={handleDismiss}
       isDirty={isDirty && !isPending}

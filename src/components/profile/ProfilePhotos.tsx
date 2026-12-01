@@ -8,6 +8,7 @@ import {
   UIImage,
   UIPhotoSourceMenu,
   UIPressable,
+  UISpinner,
   UIText,
 } from "@/ui";
 import { MAX_PROFILE_PHOTOS, previewImages } from "@/utils";
@@ -19,8 +20,12 @@ type ProfilePhotosProps = {
   /** the add tile's Take photo, beside the library */
   onCameraPress?: () => void;
   isAdding?: boolean;
+  /** picked photos still uploading: shown after the others, each with a spinner */
+  pendingUris?: string[];
   /** shows a remove button on every photo with an id */
   onRemovePress?: (id: string) => void;
+  /** the photo being removed: it spins and its remove button hides */
+  removingId?: string;
 };
 
 // the profile's photos in a row, the avatar first; a tap opens them full screen
@@ -29,7 +34,9 @@ export const ProfilePhotos = ({
   onAddPress,
   onCameraPress,
   isAdding,
+  pendingUris = [],
   onRemovePress,
+  removingId,
 }: ProfilePhotosProps) => {
   const { t } = useTranslation();
   const urls = photos.map((photo) => photo.url);
@@ -68,7 +75,9 @@ export const ProfilePhotos = ({
               contentFit="cover"
               style={StyleSheet.absoluteFill}
             />
-            {onRemovePress && id ? (
+            {id !== undefined && id === removingId ? (
+              <UISpinner cover />
+            ) : onRemovePress && id ? (
               <UIPressable
                 accessibilityRole="button"
                 accessibilityLabel={t("postComposer.removePhoto")}
@@ -81,7 +90,20 @@ export const ProfilePhotos = ({
             ) : null}
           </UIPressable>
         ))}
-        {onAddPress && onCameraPress && photos.length < MAX_PROFILE_PHOTOS ? (
+        {pendingUris.map((uri) => (
+          <View key={uri} style={styles.thumb}>
+            <UIImage
+              source={{ uri }}
+              fallback={undefined}
+              contentFit="cover"
+              style={StyleSheet.absoluteFill}
+            />
+            <UISpinner cover />
+          </View>
+        ))}
+        {onAddPress &&
+        onCameraPress &&
+        photos.length + pendingUris.length < MAX_PROFILE_PHOTOS ? (
           <UIPhotoSourceMenu
             onLibraryPress={onAddPress}
             onCameraPress={onCameraPress}

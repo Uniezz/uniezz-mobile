@@ -41,6 +41,7 @@ import {
   UIPage,
   UIQueryError,
   UISkeleton,
+  UISpinner,
   UISubTabs,
   UIText,
 } from "@/ui";
@@ -96,7 +97,13 @@ export default function MeetScreen() {
     resolver: zodResolver(connectionPreferencesSchema),
     values: toPreferencesValues(preferences),
   });
-  const { mutateAsync: act, isPending: isActing } = useActOnCandidate(filters);
+  const {
+    mutateAsync: act,
+    isPending: isActing,
+    variables: acting,
+  } = useActOnCandidate(filters);
+  // the tapped button spins, the other one dims, until the next card comes
+  const actingAction = isActing ? acting?.action : undefined;
   const card = deck?.items?.[0];
   const openTo = preferences?.openTo ?? [];
   // the server only deals cards for a mode the student is open to
@@ -237,29 +244,41 @@ export default function MeetScreen() {
               <UIPressable
                 accessibilityRole="button"
                 accessibilityLabel={t("app.pass")}
+                accessibilityState={{ busy: actingAction === "pass" }}
                 disabled={isActing || isPlaceholderData}
                 onPress={handlePassPress}
+                style={styles.action(actingAction === "like")}
               >
                 <UIGlass radius={32} style={styles.actionCircle}>
-                  <Icon
-                    name="x"
-                    size={24}
-                    uniProps={(theme) => ({ color: theme.colors.red })}
-                  />
+                  {actingAction === "pass" ? (
+                    <UISpinner />
+                  ) : (
+                    <Icon
+                      name="x"
+                      size={24}
+                      uniProps={(theme) => ({ color: theme.colors.red })}
+                    />
+                  )}
                 </UIGlass>
               </UIPressable>
               <UIPressable
                 accessibilityRole="button"
                 accessibilityLabel={t("app.connect")}
+                accessibilityState={{ busy: actingAction === "like" }}
                 disabled={isActing || isPlaceholderData}
                 onPress={handleConnectPress}
+                style={styles.action(actingAction === "pass")}
               >
                 <View style={[styles.actionCircle, styles.connect]}>
-                  <Icon
-                    name="heart"
-                    size={24}
-                    uniProps={(theme) => ({ color: theme.colors.ink })}
-                  />
+                  {actingAction === "like" ? (
+                    <UISpinner tone="dark" />
+                  ) : (
+                    <Icon
+                      name="heart"
+                      size={24}
+                      uniProps={(theme) => ({ color: theme.colors.ink })}
+                    />
+                  )}
                 </View>
               </UIPressable>
             </View>
@@ -323,6 +342,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   connect: {
     backgroundColor: theme.colors.white,
   },
+  action: (isDimmed: boolean) => ({ opacity: isDimmed ? 0.5 : 1 }),
 }));
 
 // green like the success text it replaces, so a match reads apart from the plain white toasts

@@ -20,6 +20,8 @@
     "backToUniversities": "До університетів",
     "logoutError": "Не вдалося вийти. Спробуй ще раз.",
     "logOut": "Вийти",
+    "loggingOut": "Вихід…",
+    "deletingAccount": "Видалення акаунта…",
     "deleteAccount": "Видалити акаунт",
     "deleteAccountTitle": "Видалити акаунт?",
     "deleteAccountDescription": "Ти втратиш монети й знайомства. Профіль, дописи й навчальні програми теж буде видалено. Це не можна скасувати.",

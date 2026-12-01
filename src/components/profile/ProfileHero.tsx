@@ -4,7 +4,15 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
-import { UIPressable, Icon, UIAvatar, UIGlass, UIImage, UIText } from "@/ui";
+import {
+  UIPressable,
+  Icon,
+  UIAvatar,
+  UIGlass,
+  UIImage,
+  UISpinner,
+  UIText,
+} from "@/ui";
 import { previewImages } from "@/utils";
 import { UniversityCard } from "./UniversityCard";
 
@@ -20,7 +28,10 @@ type ProfileHeroProps = {
   /** makes the avatar a button with a camera badge, e.g. to pick a new photo */
   onAvatarPress?: () => void;
   avatarLabel?: string;
-  isAvatarDisabled?: boolean;
+  /** a new avatar is uploading or the old one is being removed: the badge spins and the avatar takes no taps */
+  isAvatarUploading?: boolean;
+  /** a new banner is uploading or the old one is being removed: a spinner shows over the card */
+  isBannerUploading?: boolean;
   /** bio, interests and actions, below the identity card */
   children?: ReactNode;
 };
@@ -34,7 +45,8 @@ export const ProfileHero = ({
   songUrl,
   onAvatarPress,
   avatarLabel,
-  isAvatarDisabled,
+  isAvatarUploading,
+  isBannerUploading,
   children,
 }: ProfileHeroProps) => {
   const { t } = useTranslation();
@@ -60,12 +72,18 @@ export const ProfileHero = ({
             style={styles.banner}
           />
         ) : null}
+        {isBannerUploading ? (
+          <View style={styles.bannerSpinner}>
+            <UISpinner />
+          </View>
+        ) : null}
         <View style={styles.identity}>
           {onAvatarPress ? (
             <UIPressable
               accessibilityRole="button"
               accessibilityLabel={avatarLabel}
-              disabled={isAvatarDisabled}
+              disabled={isAvatarUploading}
+              accessibilityState={{ busy: isAvatarUploading }}
               onPress={onAvatarPress}
             >
               <UIAvatar
@@ -75,7 +93,11 @@ export const ProfileHero = ({
                 style={styles.avatar}
               />
               <UIGlass radius={16} style={styles.badge}>
-                <Icon name="camera" size={15} />
+                {isAvatarUploading ? (
+                  <UISpinner />
+                ) : (
+                  <Icon name="camera" size={15} />
+                )}
               </UIGlass>
             </UIPressable>
           ) : avatar ? (
@@ -156,6 +178,12 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.white3,
   },
   banner: StyleSheet.absoluteFillObject,
+  bannerSpinner: {
+    position: "absolute",
+    top: theme.vs(14),
+    right: theme.s(14),
+    zIndex: 1,
+  },
   identity: {
     alignItems: "center",
     gap: theme.vs(20),

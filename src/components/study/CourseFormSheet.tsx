@@ -32,6 +32,7 @@ import {
   UIFilterRow,
   UIFormSheet,
   UIInput,
+  UISpinner,
   UIText,
   UIUniversityLogo,
 } from "@/ui";
@@ -86,7 +87,7 @@ export const CourseFormSheet = ({
     control,
     handleSubmit,
     reset,
-    formState: { isDirty },
+    formState: { isDirty, isSubmitting },
   } = useForm<CourseFormValues>({
     resolver: zodResolver(courseSchema),
     values: toCourseValues(profile, course, faculties),
@@ -215,10 +216,13 @@ export const CourseFormSheet = ({
       ref={ref}
       title={t(course ? "study.editCourse" : "study.addCourse")}
       actionLabel={t(course ? "apiState.save" : "study.create")}
-      isActionDisabled={isSaving}
+      // isSubmitting also covers the similar-courses check, which is a query, not a mutation
+      isActionDisabled={isSaving || isSubmitting}
+      isActionLoading={isSubmitting || (isSaving && !isDeleting)}
       onActionPress={handleSubmitPress}
       destructiveLabel={course ? t("app.remove") : undefined}
       onDestructivePress={handleDeletePress}
+      isDestructiveLoading={isDeleting}
       onDismiss={handleDismiss}
       isDirty={isDirty && !isSaving}
     >
@@ -273,14 +277,18 @@ export const CourseFormSheet = ({
                       <UIText numberOfLines={1} style={styles.fileName}>
                         {file.name}
                       </UIText>
-                      <UIPressable
-                        accessibilityRole="button"
-                        accessibilityLabel={t("study.removeMaterial")}
-                        hitSlop={12}
-                        onPress={handleRemovePress}
-                      >
-                        <Icon name="x" size={18} />
-                      </UIPressable>
+                      {isUploading ? (
+                        <UISpinner />
+                      ) : (
+                        <UIPressable
+                          accessibilityRole="button"
+                          accessibilityLabel={t("study.removeMaterial")}
+                          hitSlop={12}
+                          onPress={handleRemovePress}
+                        >
+                          <Icon name="x" size={18} />
+                        </UIPressable>
+                      )}
                     </View>
                   );
                 })}

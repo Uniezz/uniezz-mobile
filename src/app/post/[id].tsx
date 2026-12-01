@@ -241,7 +241,7 @@ export default function PostScreen() {
             <UIIconButton
               accessibilityRole="button"
               accessibilityLabel={t("app.remove")}
-              disabled={isDeleting}
+              loading={isDeleting}
               onPress={handleDeletePress}
             >
               <Icon name="trash" size={18} />
@@ -315,6 +315,7 @@ export default function PostScreen() {
             <CommentComposer
               control={control}
               isSendDisabled={isSending || isUpdating || !isValid}
+              isSending={isSending || isUpdating}
               onSendPress={handleSendPress}
               label={
                 editing

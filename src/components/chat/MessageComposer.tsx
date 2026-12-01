@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { TextInput, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { MessageFormValues, PickedImage } from "@/@types";
-import { UIPressable, Icon, UIGlass, UIIconButton } from "@/ui";
+import { UIPressable, Icon, UIGlass, UIIconButton, UISpinner } from "@/ui";
 import { MAX_CHAT_PHOTOS, takePhoto } from "@/utils";
 import { DraftPhotos } from "./DraftPhotos";
 
@@ -22,6 +22,8 @@ type MessageComposerProps = {
   /** the conversation screen owns the form: the text and the photos picked for it */
   control: Control<MessageFormValues>;
   isSendDisabled: boolean;
+  /** a spinner on the send button while the message goes out */
+  isSending?: boolean;
   onSendPress: () => void;
   /** a message request's first message is text only */
   isAttachHidden?: boolean;
@@ -35,6 +37,7 @@ type MessageComposerProps = {
 export const MessageComposer = ({
   control,
   isSendDisabled,
+  isSending,
   onSendPress,
   isAttachHidden,
   onPollPress,
@@ -161,11 +164,15 @@ export const MessageComposer = ({
                 onPress={onSendPress}
                 style={styles.send(isSendDisabled)}
               >
-                <Icon
-                  name="arrow-up"
-                  size={18}
-                  uniProps={(theme) => ({ color: theme.colors.ink })}
-                />
+                {isSending ? (
+                  <UISpinner tone="dark" />
+                ) : (
+                  <Icon
+                    name="arrow-up"
+                    size={18}
+                    uniProps={(theme) => ({ color: theme.colors.ink })}
+                  />
+                )}
               </UIPressable>
             </View>
           </View>

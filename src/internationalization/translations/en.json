@@ -20,6 +20,8 @@
     "backToUniversities": "Back to universities",
     "logoutError": "Couldn’t log out. Try again.",
     "logOut": "Log out",
+    "loggingOut": "Logging out…",
+    "deletingAccount": "Deleting account…",
     "deleteAccount": "Delete account",
     "deleteAccountTitle": "Delete account?",
     "deleteAccountDescription": "Your profile, posts, study programmes, coins and matches will be deleted. This can’t be undone.",

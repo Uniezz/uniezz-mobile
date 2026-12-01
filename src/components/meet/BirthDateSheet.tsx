@@ -70,6 +70,7 @@ export const BirthDateSheet = ({ ref, onDismiss }: BirthDateSheetProps) => {
       title={t("connections.birthDate")}
       actionLabel={t("apiState.save")}
       isActionDisabled={isPending}
+      isActionLoading={isPending}
       onDismiss={onDismiss}
       onActionPress={handleSubmitPress}
     >

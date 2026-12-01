@@ -63,7 +63,8 @@ export default function ProfessorScreen() {
     hasNextPage,
     isFetchingNextPage,
   } = useProfessorReviews(id);
-  const { mutateAsync: deleteReview } = useDeleteMyProfessorReview(id);
+  const { mutateAsync: deleteReview, isPending: isDeletingReview } =
+    useDeleteMyProfessorReview(id);
   const reportRef = useRef<BottomSheetModal>(null);
   const [reportedReviewId, setReportedReviewId] = useState("");
   // while a sheet is open its own field owns the keyboard, so the list and the field behind stay put
@@ -182,6 +183,7 @@ export default function ProfessorScreen() {
             professorId={id}
             myReviewContent={myReview?.content}
             onDeletePress={handleDeletePress}
+            isDeleting={isDeletingReview}
           />
         </KeyboardStickyView>
       ) : null}

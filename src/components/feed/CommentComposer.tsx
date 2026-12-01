@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { TextInput, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { CommentFormValues } from "@/@types";
-import { UIPressable, Icon, UIText } from "@/ui";
+import { UIPressable, Icon, UISpinner, UIText } from "@/ui";
 
 const ThemedTextInput = withUnistyles(TextInput, (theme) => ({
   placeholderTextColor: theme.colors.white60,
@@ -13,6 +13,8 @@ type CommentComposerProps = {
   /** the post screen owns the form, so it can clear the draft when the post changes */
   control: Control<CommentFormValues>;
   isSendDisabled: boolean;
+  /** a spinner on the send button while the message goes out */
+  isSending?: boolean;
   onSendPress: () => void;
   /** above the field while replying to or editing a comment; leave out for a new comment */
   label?: string;
@@ -23,6 +25,7 @@ type CommentComposerProps = {
 export const CommentComposer = ({
   control,
   isSendDisabled,
+  isSending,
   onSendPress,
   label,
   onCancel,
@@ -82,11 +85,15 @@ export const CommentComposer = ({
           onPress={onSendPress}
           style={styles.send(isSendDisabled)}
         >
-          <Icon
-            name="arrow-up"
-            size={18}
-            uniProps={(theme) => ({ color: theme.colors.ink })}
-          />
+          {isSending ? (
+            <UISpinner tone="dark" />
+          ) : (
+            <Icon
+              name="arrow-up"
+              size={18}
+              uniProps={(theme) => ({ color: theme.colors.ink })}
+            />
+          )}
         </UIPressable>
       </View>
     </View>
