@@ -553,8 +553,9 @@ const hasQueuedChoice = (queryClient: QueryClient, messageId: string) =>
     (mutationKey) => queryClient.isMutating({ mutationKey }) > 0,
   );
 
-// a stream event leaves out what only the viewer sees: their reaction, vote and answer, and the
-// voters and attendees; the cached message keeps them until a fetch brings the real ones
+// a stream event leaves out what only the viewer sees: their reaction, vote and answer, the voters and
+// attendees, and the quote of a replied message, which the API resolves per viewer and sends as
+// unavailable without one; the cached message keeps them until a fetch brings the real ones
 const withViewerState = (
   event: ApiChatMessage,
   cached: ApiChatMessage,
@@ -562,6 +563,10 @@ const withViewerState = (
   const myEmoji = myChatReaction(cached);
   return {
     ...event,
+    replyTo:
+      event.replyTo && !event.replyTo.available && cached.replyTo
+        ? cached.replyTo
+        : event.replyTo,
     reactions:
       event.reactions?.map((reaction) => ({
         ...reaction,

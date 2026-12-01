@@ -170,3 +170,29 @@ test("a stream event keeps the viewer's own reaction, which it reports as false"
   };
   assert.deepEqual(data.pages[0]?.items[0]?.reactions, reactions(true));
 });
+
+test("a stream event keeps the quote of the replied message, which it reports as unavailable", () => {
+  const { queryClient } = setup();
+  const quote = (available: boolean) => ({
+    id: "c-1",
+    available,
+    body: available ? "m1" : null,
+    kind: available ? "text" : null,
+  });
+  mergeChatMessages(queryClient, "c", [
+    { ...message(5), replyTo: quote(true) },
+  ]);
+
+  mergeChatMessages(
+    queryClient,
+    "c",
+    [{ ...message(5), replyTo: quote(false) }],
+    undefined,
+    true,
+  );
+
+  const data = queryClient.getQueryData(key) as {
+    pages: { items: ApiChatMessage[] }[];
+  };
+  assert.deepEqual(data.pages[0]?.items[0]?.replyTo, quote(true));
+});
