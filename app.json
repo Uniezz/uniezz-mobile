@@ -70,7 +70,10 @@
         {
           "backgroundColor": "#0C0D14",
           "image": "./assets/images/splash-screen.png",
-          "imageWidth": 390
+          "imageWidth": 390,
+          "android": {
+            "image": "./assets/images/splash-screen-android.png"
+          }
         }
       ],
       [

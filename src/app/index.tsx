@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useWindowDimensions } from "react-native";
+import { Platform, useWindowDimensions } from "react-native";
 import { useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import Animated, {
@@ -16,6 +16,7 @@ import { useSession } from "@/contexts";
 import { UIPage } from "@/ui";
 import { SplashLogo } from "@/components/splash";
 import {
+  SPLASH_ANDROID_LOGO_SCALE,
   SPLASH_LAND_MS,
   SPLASH_LANDED_CENTER_Y,
   SPLASH_LANDED_WIDTH,
@@ -52,6 +53,8 @@ export default function LoadingScreen() {
 
   // starts as the native splash image (screen-centered), lands the U on UIPage's backdrop U;
   // the U sits SPLASH_LOGO_OFFSET_Y below the image center, and that offset scales too
+  // on Android the native U is smaller (SPLASH_ANDROID_LOGO_SCALE), so it starts there and grows
+  const startScale = Platform.OS === "android" ? SPLASH_ANDROID_LOGO_SCALE : 1;
   const landedScale = (SPLASH_LANDED_WIDTH * width) / SPLASH_LOGO_WIDTH;
   const landedY =
     SPLASH_LANDED_CENTER_Y * width -
@@ -63,7 +66,9 @@ export default function LoadingScreen() {
       {
         translateY: interpolate(land.value, [0, 1], [0, landedY]),
       },
-      { scale: interpolate(land.value, [0, 1], [1, landedScale]) },
+      {
+        scale: interpolate(land.value, [0, 1], [startScale, landedScale]),
+      },
     ],
   }));
   const coverStyle = useAnimatedStyle(() => ({ opacity: 1 - land.value }));
