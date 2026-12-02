@@ -55,7 +55,7 @@ import {
   useUpdateMyProfile,
   useMyNotifications,
 } from "@/hooks";
-import { Icon, UIBlur, UIGlass, UIIconButton, UIPage, UISubTabs } from "@/ui";
+import { Icon, UIBlur, UIIconButton, UIPage, UISubTabs } from "@/ui";
 import { ApiRequestError } from "@/api";
 
 export default function ProfileScreen() {
@@ -361,15 +361,15 @@ export default function ProfileScreen() {
         {hasNotifications ? <View style={styles.newDot} /> : null}
       </UIIconButton>
       <MenuView actions={menuActions} onPressAction={handleMenuAction}>
-        <UIGlass
-          radius={12}
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel={t("sidebar.settings")}
-          style={styles.more}
-        >
-          <Icon name="settings" size={18} />
-        </UIGlass>
+        <View pointerEvents="none">
+          <UIIconButton
+            size="lg"
+            accessibilityRole="button"
+            accessibilityLabel={t("sidebar.settings")}
+          >
+            <Icon name="settings" size={18} />
+          </UIIconButton>
+        </View>
       </MenuView>
     </View>
   ) : null;
@@ -503,11 +503,5 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(8),
-  },
-  more: {
-    width: theme.vs(44),
-    height: theme.vs(44),
-    alignItems: "center",
-    justifyContent: "center",
   },
 }));

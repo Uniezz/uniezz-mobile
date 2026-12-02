@@ -2,7 +2,8 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { StyleSheet } from "react-native-unistyles";
-import { UIPressable, UICoin, UIGlass, UIText } from "@/ui";
+import { View } from "react-native";
+import { UIPressable, UICoin, UIText } from "@/ui";
 import { formatCompactCount } from "@/utils";
 
 type CoinBalanceProps = {
@@ -11,7 +12,7 @@ type CoinBalanceProps = {
   isPressable?: boolean;
 };
 
-// the student's balance in the profile header, styled like the glass menu button beside it; opens the rewards screen
+// the student's balance in the profile header, a pill that opens the rewards screen
 export const CoinBalance = ({
   coins,
   isPressable = true,
@@ -25,22 +26,26 @@ export const CoinBalance = ({
       accessibilityLabel={`${t("rewards.balance")}: ${coins}`}
       onPress={isPressable ? handlePress : undefined}
       disabled={!isPressable}
+      hitSlop={6}
     >
-      <UIGlass radius={12} style={styles.button}>
+      <View style={styles.button}>
         <UICoin size="sm" />
         <UIText weight="semibold">{formatCompactCount(coins)}</UIText>
-      </UIGlass>
+      </View>
     </UIPressable>
   );
 };
 
 const styles = StyleSheet.create((theme) => ({
-  // the same height as the 44pt menu button next to it
+  // a quiet grey pill, so the balance reads as something to tap beside the plain icon buttons
   button: {
-    height: theme.vs(44),
+    height: theme.vs(34),
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(6),
-    paddingHorizontal: theme.s(12),
+    paddingLeft: theme.s(5),
+    paddingRight: theme.s(12),
+    borderRadius: theme.vs(17),
+    backgroundColor: theme.colors.white8,
   },
 }));

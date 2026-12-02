@@ -40,11 +40,9 @@ import {
 import {
   Icon,
   UIEmpty,
-  UIGlass,
+  UIIconButton,
   UIPage,
-  UIPressable,
   UIQueryError,
-  UISpinner,
   UIText,
 } from "@/ui";
 import { authorName, HEADER_COMPACT_OFFSET, GENDER_LABELS } from "@/utils";
@@ -126,28 +124,27 @@ export default function PublicProfileScreen() {
   const reportAction = profile ? (
     <View style={styles.actions}>
       {chatEnabled ? (
-        <UIPressable
+        <UIIconButton
+          size="lg"
           accessibilityRole="button"
           accessibilityLabel={t("app.message")}
-          accessibilityState={{ busy: isOpeningChat }}
-          disabled={isOpeningChat}
+          loading={isOpeningChat}
           onPress={handleMessagePress}
         >
-          <UIGlass radius={12} style={styles.more}>
-            {isOpeningChat ? <UISpinner /> : <Icon name="send" size={18} />}
-          </UIGlass>
-        </UIPressable>
+          <Icon name="send" size={18} />
+        </UIIconButton>
       ) : null}
       <MenuView actions={menuActions} onPressAction={handleMenuAction}>
-        <UIGlass
-          radius={12}
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel={t("students.actions")}
-          style={styles.more}
-        >
-          <Icon name="ellipsis" size={18} />
-        </UIGlass>
+        {/* the menu takes the tap; the button only draws it */}
+        <View pointerEvents="none">
+          <UIIconButton
+            size="lg"
+            accessibilityRole="button"
+            accessibilityLabel={t("students.actions")}
+          >
+            <Icon name="ellipsis" size={18} />
+          </UIIconButton>
+        </View>
       </MenuView>
     </View>
   ) : null;
@@ -299,11 +296,5 @@ const styles = StyleSheet.create((theme, rt) => ({
   actions: {
     flexDirection: "row",
     gap: theme.s(8),
-  },
-  more: {
-    width: theme.vs(44),
-    height: theme.vs(44),
-    alignItems: "center",
-    justifyContent: "center",
   },
 }));

@@ -1,7 +1,6 @@
 import { ReactNode } from "react";
-import { PressableProps } from "react-native";
+import { PressableProps, View } from "react-native";
 import { StyleSheet, UnistylesVariants } from "react-native-unistyles";
-import { UIGlass } from "./UIGlass";
 import { UIPressable } from "./UIPressable";
 import { UISpinner } from "./UISpinner";
 
@@ -30,9 +29,8 @@ export const UIIconButton = ({
       disabled={disabled || loading}
       accessibilityState={{ ...props.accessibilityState, busy: loading }}
     >
-      <UIGlass style={styles.glass}>
-        {loading ? <UISpinner /> : children}
-      </UIGlass>
+      {/* shortcut: no glass background or border for now; bring UIGlass back to restore them */}
+      <View style={styles.glass}>{loading ? <UISpinner /> : children}</View>
     </UIPressable>
   );
 };
