@@ -851,6 +851,9 @@ export const chatReplyPreview = (message: ApiChatMessage): ApiReplyPreview =>
 // Message: how far a bubble is swiped to the left before it answers, in points
 export const MESSAGE_REPLY_SWIPE = 60;
 
+// Message: a rightward drag this far never activates the reply swipe, so iOS swipe-back keeps it
+export const MESSAGE_SWIPE_RIGHT_OFF = 10_000;
+
 // the API edits the text of plain text messages only: not forwarded ones, polls, events, locations or
 // cards
 export const canEditChatMessage = (message: ApiChatMessage) =>

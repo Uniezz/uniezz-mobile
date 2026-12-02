@@ -24,6 +24,7 @@ import {
   MESSAGE_READ_TRANSITION,
   MESSAGE_HIGHLIGHT_OUT,
   MESSAGE_REPLY_SWIPE,
+  MESSAGE_SWIPE_RIGHT_OFF,
   CHAT_REACTION_EMOJIS,
   CHAT_QUICK_REACTION,
   CHAT_REACTION_ROWS,
@@ -500,6 +501,7 @@ export const Message = memo(function Message({
               // right to left for every message, as in Telegram
               renderRightActions={renderReplyAction}
               rightThreshold={MESSAGE_REPLY_SWIPE}
+              dragOffsetFromLeftEdge={MESSAGE_SWIPE_RIGHT_OFF}
               friction={2}
               overshootRight={false}
               onSwipeableWillOpen={handleSwipeOpen}
