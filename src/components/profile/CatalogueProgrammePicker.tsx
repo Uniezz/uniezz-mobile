@@ -1,10 +1,10 @@
 import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { RowPicker } from "@/components/RowPicker";
 import { useCatalogueProgrammes } from "@/hooks";
-import { UIInput, UIQueryError, UIText } from "@/ui";
+import { UIInput, UIQueryError, UISpinner, UIText } from "@/ui";
 import { STUDY_LEVELS, toSearchQuery } from "@/utils";
 
 type CatalogueProgrammePickerProps = {
@@ -68,7 +68,7 @@ export const CatalogueProgrammePicker = ({
         </UIText>
       ) : null}
       {isPending ? (
-        <ActivityIndicator color="white" />
+        <UISpinner />
       ) : isError ? (
         <UIQueryError message={t("apiState.error")} onRetry={refetch} />
       ) : items.length === 0 ? (

@@ -1,4 +1,9 @@
-import type { Profile, ProgrammeInput, UpdateProfileInput } from "@/@types";
+import type {
+  Profile,
+  ProgrammeInput,
+  ReorderProfilePhotosBody,
+  UpdateProfileInput,
+} from "@/@types";
 import { api } from "./client";
 
 export async function getMyProfile(): Promise<Profile> {
@@ -110,6 +115,13 @@ export async function getMyProfilePhotos() {
 
 export async function addMyProfilePhoto(mediaId: string) {
   await api.POST("/profile/photos", { body: { mediaId } });
+}
+
+// every additional photo's id in the new order; the avatar stays first and is left out
+export async function reorderMyProfilePhotos({
+  mediaIds,
+}: ReorderProfilePhotosBody) {
+  await api.PUT("/profile/photos", { body: { mediaIds } });
 }
 
 export async function deleteMyProfilePhoto(id: string) {

@@ -28,6 +28,8 @@ const system = (
   clientId: null,
   createdAt: new Date(0).toISOString(),
   deletedAt: null,
+  editedAt: null,
+  reactions: [],
   payload: { event, actorId: "a", params },
   sender: {
     id: deleted ? null : "a",

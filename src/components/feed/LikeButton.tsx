@@ -7,7 +7,6 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
-import { toast } from "sonner-native";
 import { useFeedLike } from "@/hooks";
 import { formatCompactCount } from "@/utils";
 import { UIPressable, Icon, UIText } from "@/ui";
@@ -20,15 +19,15 @@ type LikeButtonProps = {
 };
 
 export const LikeButton = ({ id, kind, liked, count }: LikeButtonProps) => {
-  const { t, i18n } = useTranslation();
-  const { mutateAsync: setLike, isPending } = useFeedLike();
+  const { t } = useTranslation();
+  const { mutate: setLike } = useFeedLike(id);
 
   const scale = useSharedValue(1);
   const heartStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.get() }],
   }));
 
-  const handlePress = async () => {
+  const handlePress = () => {
     // a quick bump on tap, before the server answers
     if (!liked) {
       scale.set(
@@ -38,11 +37,7 @@ export const LikeButton = ({ id, kind, liked, count }: LikeButtonProps) => {
         ),
       );
     }
-    try {
-      await setLike({ id, kind, liked: !liked, likesCount: count });
-    } catch {
-      toast.error(t("apiState.error"));
-    }
+    setLike({ kind, liked: !liked, likesCount: count });
   };
 
   return (
@@ -50,7 +45,6 @@ export const LikeButton = ({ id, kind, liked, count }: LikeButtonProps) => {
       accessibilityRole="button"
       accessibilityLabel={t(liked ? "apiState.unlike" : "apiState.like")}
       accessibilityState={{ selected: liked }}
-      disabled={isPending}
       hitSlop={8}
       onPress={handlePress}
       style={styles.button}
@@ -65,7 +59,7 @@ export const LikeButton = ({ id, kind, liked, count }: LikeButtonProps) => {
         />
       </Animated.View>
       <UIText size="sm" weight="semibold" color={liked ? "error" : "secondary"}>
-        {formatCompactCount(count, i18n.resolvedLanguage ?? i18n.language)}
+        {formatCompactCount(count)}
       </UIText>
     </UIPressable>
   );

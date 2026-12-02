@@ -6,7 +6,13 @@ import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { FeedComment } from "@/@types";
 import { useCommentReplies, useDeleteFeedComment } from "@/hooks";
-import { UIPressable, UIAvatar, UIText, UIUniversityLogo } from "@/ui";
+import {
+  UIPressable,
+  UIAvatar,
+  UISpinner,
+  UIText,
+  UIUniversityLogo,
+} from "@/ui";
 import { authorName, postDate, profileHref } from "@/utils";
 import { LikeButton } from "./LikeButton";
 
@@ -34,7 +40,8 @@ export const CommentItem = ({
     comment.id,
     expanded && isTopLevel,
   );
-  const { mutateAsync: deleteComment } = useDeleteFeedComment();
+  const { mutateAsync: deleteComment, isPending: isDeleting } =
+    useDeleteFeedComment();
   const name = authorName(comment.author) || t("apiState.student");
 
   const handleAuthorPress = () => {
@@ -145,12 +152,18 @@ export const CommentItem = ({
                   </UIPressable>
                   <UIPressable
                     accessibilityRole="button"
+                    accessibilityState={{ busy: isDeleting }}
+                    disabled={isDeleting}
                     onPress={handleDeletePress}
                     hitSlop={6}
                   >
-                    <UIText size="sm" weight="semibold" color="error">
-                      {t("app.remove")}
-                    </UIText>
+                    {isDeleting ? (
+                      <UISpinner />
+                    ) : (
+                      <UIText size="sm" weight="semibold" color="error">
+                        {t("app.remove")}
+                      </UIText>
+                    )}
                   </UIPressable>
                 </>
               ) : (

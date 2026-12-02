@@ -17,12 +17,24 @@ type ProfileOverviewProps = {
   isError: boolean;
   onRetry: () => void;
   onChangePhoto: () => void;
-  isUploadingPhoto: boolean;
+  /** the avatar being uploaded, shown at once in place of the current one */
+  pendingAvatarUri?: string;
+  /** the banner being uploaded, shown at once in place of the current one */
+  pendingBannerUri?: string;
+  /** the avatar or banner is being removed */
+  isRemovingAvatar: boolean;
+  isRemovingBanner: boolean;
   photos: ProfileGalleryPhoto[];
   onAddPhotos: () => void;
   onTakePhoto: () => void;
   isAddingPhotos: boolean;
+  /** picked photos still uploading, shown at the end of the gallery */
+  pendingPhotoUris: string[];
   onRemovePhoto: (id: string) => void;
+  /** the gallery photo being removed */
+  removingPhotoId?: string;
+  /** the gallery's photos dragged into a new order, the avatar left out */
+  onReorderPhotos: (ids: string[]) => void;
 };
 
 // the profile list header: identity, programmes, and the posts section title
@@ -32,12 +44,18 @@ export const ProfileOverview = ({
   isError,
   onRetry,
   onChangePhoto,
-  isUploadingPhoto,
+  pendingAvatarUri,
+  pendingBannerUri,
+  isRemovingAvatar,
+  isRemovingBanner,
   photos,
   onAddPhotos,
   onTakePhoto,
   isAddingPhotos,
+  pendingPhotoUris,
   onRemovePhoto,
+  removingPhotoId,
+  onReorderPhotos,
 }: ProfileOverviewProps) => {
   const { t } = useTranslation();
 
@@ -58,15 +76,16 @@ export const ProfileOverview = ({
   return (
     <View style={styles.page}>
       <ProfileHero
-        avatar={profile.avatarUrl}
+        avatar={pendingAvatarUri ?? profile.avatarUrl}
         name={authorName(profile) || t("apiState.student")}
         subtitle={profile.email}
         universityId={profile.universityId}
-        bannerUrl={profile.bannerUrl}
+        bannerUrl={pendingBannerUri ?? profile.bannerUrl}
         songUrl={profile.songUrl}
         onAvatarPress={onChangePhoto}
         avatarLabel={t("app.changePhoto")}
-        isAvatarDisabled={isUploadingPhoto}
+        isAvatarUploading={pendingAvatarUri !== undefined || isRemovingAvatar}
+        isBannerUploading={pendingBannerUri !== undefined || isRemovingBanner}
       >
         <ProfileFollows
           name={t("app.yourProfile")}
@@ -87,7 +106,10 @@ export const ProfileOverview = ({
         onAddPress={onAddPhotos}
         onCameraPress={onTakePhoto}
         isAdding={isAddingPhotos}
+        pendingUris={pendingPhotoUris}
         onRemovePress={onRemovePhoto}
+        removingId={removingPhotoId}
+        onReorder={onReorderPhotos}
       />
       {profile.programmes?.length ? (
         <View style={styles.section}>

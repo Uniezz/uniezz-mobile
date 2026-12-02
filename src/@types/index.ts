@@ -10,3 +10,4 @@ export * from "./report";
 export * from "./rewards";
 export * from "./study";
 export * from "./universities";
+export * from "./push";

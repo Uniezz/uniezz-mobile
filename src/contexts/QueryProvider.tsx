@@ -1,17 +1,18 @@
 import { useState } from "react";
 import { AppState } from "react-native";
-import {
-  focusManager,
-  QueryClient,
-  QueryClientProvider,
-} from "@tanstack/react-query";
+import { focusManager, QueryClient } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import Constants from "expo-constants";
+import * as Updates from "expo-updates";
 import { usePostHog } from "posthog-react-native";
 import {
   createAnalyticsMutationCache,
+  PERSISTED_QUERY_MAX_AGE,
   REVIEW_ACTIONS,
+  shouldPersistQuery,
   toastCoinsEarned,
 } from "@/utils";
-import { countActionForReview } from "@/store";
+import { countActionForReview, queryPersister } from "@/store";
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const posthog = usePostHog();
@@ -47,7 +48,19 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
     return new QueryClient({ mutationCache });
   });
 
+  // a few queries are kept between launches, so those screens open at once; a new build or update
+  // drops the saved cache, as its data may have a different shape
   return (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={{
+        persister: queryPersister,
+        maxAge: PERSISTED_QUERY_MAX_AGE,
+        buster: `${Constants.expoConfig?.version}-${Updates.updateId ?? "embedded"}`,
+        dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
+      }}
+    >
+      {children}
+    </PersistQueryClientProvider>
   );
 }

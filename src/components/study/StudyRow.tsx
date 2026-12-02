@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { UIPressable, UIGlass, UIText } from "@/ui";
+import { UIPressable, UIGlass, UISpinner, UIText } from "@/ui";
 import { RatingInput } from "./RatingInput";
 
 const ThemedSymbol = withUnistyles(SymbolView, (theme) => ({
@@ -23,6 +23,8 @@ type StudyRowProps = {
   onRate?: (rating: number) => void;
   isRating?: boolean;
   onPress: () => void;
+  /** the row is opening, e.g. a file downloading for its preview: a spinner shows, and taps wait */
+  isLoading?: boolean;
   /** right side, e.g. a delete button for the student's own file */
   action?: ReactNode;
 };
@@ -39,6 +41,7 @@ export function StudyRow({
   onRate,
   isRating,
   onPress,
+  isLoading,
   action,
 }: StudyRowProps) {
   const { t } = useTranslation();
@@ -46,6 +49,8 @@ export function StudyRow({
   return (
     <UIPressable
       accessibilityRole="button"
+      accessibilityState={{ busy: isLoading }}
+      disabled={isLoading}
       onPress={onPress}
       style={styles.cell}
     >
@@ -86,6 +91,7 @@ export function StudyRow({
             )}
           </View>
         </View>
+        {isLoading ? <UISpinner /> : null}
         {action}
         {rating === undefined ? null : (
           <View style={styles.ratingRow}>
@@ -118,6 +124,7 @@ export function StudyRow({
                 </UIText>
                 <RatingInput
                   value={myRating}
+                  isClearable
                   onChange={onRate}
                   disabled={isRating}
                   size="compact"

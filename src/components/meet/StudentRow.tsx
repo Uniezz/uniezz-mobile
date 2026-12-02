@@ -3,24 +3,17 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ProfileSummary } from "@/@types";
-import { useMyProfile, useUniversities } from "@/hooks";
-import {
-  UIPressable,
-  Icon,
-  UIAvatar,
-  UIGlass,
-  UIText,
-  UIUniversityLogo,
-} from "@/ui";
-import { authorName, profileHref } from "@/utils";
+import { useMyProfile } from "@/hooks";
+import { UIPressable, Icon, UIAvatar, UIText, UIUniversityLogo } from "@/ui";
+import { authorName, profileHref, UNIVERSITY_SHORT_NAMES } from "@/utils";
 
 // a student in the directory; opens their profile, or your own
 export const StudentRow = ({ student }: { student: ProfileSummary }) => {
   const { t } = useTranslation();
-  const { data: universities = [] } = useUniversities();
   const name = authorName(student) || t("apiState.student");
+  // the short code fits beside the logo; a full name like "Uniwersytet Marii Curie-Skłodowskiej" truncates
   const university =
-    universities.find(({ id }) => id === student.universityId)?.name ??
+    UNIVERSITY_SHORT_NAMES[student.universityId] ??
     student.universityId.toUpperCase();
   const { data: me } = useMyProfile();
   const handlePress = () => router.push(profileHref(student.id, me?.id));
@@ -30,42 +23,42 @@ export const StudentRow = ({ student }: { student: ProfileSummary }) => {
       accessibilityRole="button"
       accessibilityLabel={name}
       onPress={handlePress}
+      style={styles.row}
     >
-      <UIGlass radius={12} style={styles.row}>
-        <UIAvatar imageSrc={student.avatarUrl} style={styles.avatar} />
-        <View style={styles.text}>
-          <UIText weight="semibold" numberOfLines={1}>
-            {name}
+      <UIAvatar imageSrc={student.avatarUrl} style={styles.avatar} />
+      <View style={styles.text}>
+        <UIText weight="semibold" numberOfLines={1}>
+          {name}
+        </UIText>
+        <View style={styles.university}>
+          <UIUniversityLogo id={student.universityId} size="xxs" />
+          <UIText
+            size="sm"
+            color="secondary"
+            numberOfLines={1}
+            style={styles.universityName}
+          >
+            {university}
           </UIText>
-          <View style={styles.university}>
-            <UIUniversityLogo id={student.universityId} size="xxs" />
-            <UIText
-              size="sm"
-              color="secondary"
-              numberOfLines={1}
-              style={styles.universityName}
-            >
-              {university}
-            </UIText>
-          </View>
         </View>
-        <Icon
-          name="chevron-right"
-          size={16}
-          uniProps={(theme) => ({ color: theme.colors.white40 })}
-        />
-      </UIGlass>
+      </View>
+      <Icon
+        name="chevron-right"
+        size={16}
+        uniProps={(theme) => ({ color: theme.colors.white40 })}
+      />
     </UIPressable>
   );
 };
 
 const styles = StyleSheet.create((theme) => ({
   avatar: { borderWidth: 0 },
+  // a plain row like the chat list's, no card
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(12),
-    padding: theme.s(12),
+    paddingVertical: theme.vs(10),
   },
   text: {
     flex: 1,

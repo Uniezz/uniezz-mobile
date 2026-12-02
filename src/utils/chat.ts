@@ -9,6 +9,9 @@ import type {
   ChatEventAnswer,
   ApiChatStudent,
   ApiConversation,
+  ApiReplyPreview,
+  ChatDraft,
+  ChatReactionEmoji,
   PickedImage,
   WhoCanMessage,
 } from "@/@types";
@@ -37,8 +40,26 @@ export const chatTime = (
   ).format(date);
 };
 
+// ConversationRow: the width of the Delete button a swipe on a chat reveals, in design points
+export const CONVERSATION_DELETE_WIDTH = 72;
+
 export const isSameDay = (a: number, b: number) =>
   new Date(a).toDateString() === new Date(b).toDateString();
+
+// a message opens a new day in the thread: no older one, or the older one is from another day
+export const startsChatDay = (
+  message: ApiChatMessage,
+  older?: ApiChatMessage,
+) =>
+  !older ||
+  !isSameDay(Date.parse(older.createdAt), Date.parse(message.createdAt));
+
+// a message ends its sender's run: the newer one is a system line, from someone else or another day
+export const endsChatRun = (message: ApiChatMessage, newer?: ApiChatMessage) =>
+  !newer ||
+  newer.kind === "system" ||
+  newer.sender.id !== message.sender.id ||
+  !isSameDay(Date.parse(newer.createdAt), Date.parse(message.createdAt));
 
 // thread day separator: `todayLabel` for today, otherwise the date
 export const chatDay = (
@@ -71,6 +92,22 @@ export const CHAT_ALBUM_ROWS: Record<number, number[]> = {
 
 // the API's limit of images per message
 export const MAX_CHAT_PHOTOS = 5;
+
+// a message that failed to send goes back into the composer without losing what was typed since: its
+// text first, its photos before the new ones (up to the limit), and its quote unless another was picked
+export const mergeChatDraft = (
+  current: ChatDraft,
+  failed: ChatDraft,
+): ChatDraft => ({
+  text: [failed.text, current.text].filter(Boolean).join("\n"),
+  photos: [
+    ...failed.photos,
+    ...current.photos.filter(
+      ({ uri }) => !failed.photos.some((photo) => photo.uri === uri),
+    ),
+  ].slice(0, MAX_CHAT_PHOTOS),
+  replyTo: current.replyTo ?? failed.replyTo,
+});
 
 // "who can message me", narrowest last; it changes only new message requests
 export const WHO_CAN_MESSAGE = [
@@ -266,6 +303,8 @@ export const chatMessageText = (
 // a key with a partial init (or none) matches every query under it
 export const chatKeys = {
   conversations: ["get", "/chat/conversations"],
+  // every conversation's detail, e.g. to patch the one with a given peer
+  conversationDetails: ["get", "/chat/conversations/{id}"],
   conversation: (id: string) => [
     "get",
     "/chat/conversations/{id}",
@@ -323,6 +362,93 @@ export const updateChatMessage = (
     ),
   );
 
+// a message in the loaded thread (its pages or the jump-to pages), if it is there
+export const findChatMessage = (
+  queryClient: QueryClient,
+  conversationId: string,
+  messageId: string,
+) =>
+  [chatKeys.messages(conversationId), ["chat", "around", conversationId]]
+    .flatMap((queryKey) =>
+      queryClient.getQueriesData<MessagePages>({ queryKey }),
+    )
+    .flatMap(
+      ([, data]) => data?.pages.flatMap((page) => page.items ?? []) ?? [],
+    )
+    .find((message) => message.id === messageId);
+
+// a double tap on a message reacts with this one, as in Telegram
+export const CHAT_QUICK_REACTION: ChatReactionEmoji = "❤️";
+// the reaction picker's emojis, in the API's order
+export const CHAT_REACTION_EMOJIS: ChatReactionEmoji[] = [
+  "👍",
+  "👎",
+  "❤️",
+  "🔥",
+  "😂",
+  "😮",
+  "😢",
+  "🙏",
+  "👏",
+  "🎉",
+  "🤔",
+  "💯",
+];
+
+// Message: your own reaction presses the bubble in a touch and back, each way this long
+export const MESSAGE_BUMP_SCALE = 0.96;
+export const MESSAGE_BUMP_TRANSITION: Transition = {
+  type: "timing",
+  duration: 120,
+  easing: "easeOut",
+};
+
+// the same emojis in rows of 4 for the message menu on iOS: a compact row there holds at most 4 and
+// wraps the rest into one line each
+export const CHAT_REACTION_ROWS = [0, 4, 8].map((start) =>
+  CHAT_REACTION_EMOJIS.slice(start, start + 4),
+);
+
+// the reactions the app can draw; the API may add emojis an older app skips
+export const shownChatReactions = (message?: ApiChatMessage) =>
+  (message?.reactions ?? []).filter(({ emoji }) =>
+    CHAT_REACTION_EMOJIS.includes(emoji as ChatReactionEmoji),
+  );
+
+// the viewer's emoji on a message; undefined before they react
+export const myChatReaction = (message: ApiChatMessage) =>
+  message.reactions?.find(({ mine }) => mine)?.emoji;
+
+// the reactions as they read once the viewer's emoji becomes `emoji`, before the API answers; null
+// takes it back. Most used first, as the API sorts them
+export const reactedMessage = (
+  message: ApiChatMessage,
+  emoji: ChatReactionEmoji | null,
+): ApiChatMessage => {
+  const reactions = (message.reactions ?? [])
+    .map((reaction) =>
+      reaction.mine
+        ? { ...reaction, count: reaction.count - 1, mine: false }
+        : reaction,
+    )
+    .map((reaction) =>
+      reaction.emoji === emoji
+        ? { ...reaction, count: reaction.count + 1, mine: true }
+        : reaction,
+    );
+  const isNew =
+    emoji && !reactions.some((reaction) => reaction.emoji === emoji);
+  return {
+    ...message,
+    reactions: [
+      ...reactions,
+      ...(isNew ? [{ emoji, count: 1, mine: true }] : []),
+    ]
+      .filter(({ count }) => count > 0)
+      .sort((a, b) => b.count - a.count),
+  };
+};
+
 type ApiPoll = NonNullable<ApiChatMessage["poll"]>;
 
 // the poll as it reads once the viewer's choice becomes optionIds, before the API answers; an empty
@@ -373,6 +499,7 @@ export const pendingChatMessage = ({
   text,
   photos,
   sender,
+  replyTo,
   content,
 }: {
   conversationId: string;
@@ -380,6 +507,8 @@ export const pendingChatMessage = ({
   text: string;
   photos: PickedImage[];
   sender: ApiChatMessage["sender"];
+  /** the answered message's quote, shown at once */
+  replyTo?: ApiReplyPreview;
   /** a poll or an event, drawn as its card until the stored one replaces it */
   content?: Pick<ApiChatMessage, "kind" | "poll" | "event">;
 }): ApiChatMessage => ({
@@ -398,8 +527,11 @@ export const pendingChatMessage = ({
   })),
   createdAt: new Date().toISOString(),
   deletedAt: null,
+  editedAt: null,
+  reactions: [],
   payload: {},
   sender,
+  replyTo,
   ...content,
 });
 
@@ -463,12 +595,45 @@ export const pendingChatContent = (
 export const chatChoiceKeys = (messageId: string) => [
   ["chat", "poll-vote", messageId],
   ["chat", "event-answer", messageId],
+  ["chat", "reaction", messageId],
 ];
 
 const hasQueuedChoice = (queryClient: QueryClient, messageId: string) =>
   chatChoiceKeys(messageId).some(
     (mutationKey) => queryClient.isMutating({ mutationKey }) > 0,
   );
+
+// a stream event leaves out what only the viewer sees: their reaction, vote and answer, the voters and
+// attendees, and the quote of a replied message, which the API resolves per viewer and sends as
+// unavailable without one; the cached message keeps them until a fetch brings the real ones
+const withViewerState = (
+  event: ApiChatMessage,
+  cached: ApiChatMessage,
+): ApiChatMessage => {
+  const myEmoji = myChatReaction(cached);
+  return {
+    ...event,
+    replyTo:
+      event.replyTo && !event.replyTo.available && cached.replyTo
+        ? cached.replyTo
+        : event.replyTo,
+    reactions:
+      event.reactions?.map((reaction) => ({
+        ...reaction,
+        mine: reaction.emoji === myEmoji,
+      })) ?? null,
+    poll: event.poll && {
+      ...event.poll,
+      myVote: cached.poll?.myVote ?? event.poll.myVote,
+      voters: cached.poll?.voters ?? event.poll.voters,
+    },
+    event: event.event && {
+      ...event.event,
+      myAnswer: cached.event?.myAnswer ?? event.event.myAnswer,
+      attendees: cached.event?.attendees ?? event.event.attendees,
+    },
+  };
+};
 
 // writes fetched messages into a loaded thread (newest first): a known one is replaced (a pending one
 // by its clientId), a newer one joins the first page, and an older one the loaded pages lack stays out
@@ -478,6 +643,8 @@ export const mergeChatMessages = (
   fetched: ApiChatMessage[],
   /** a message whose last queued vote or answer just settled: the server's state applies to it */
   settledId?: string,
+  /** from a stream event, which leaves out the viewer's own state: see withViewerState */
+  isStreamEvent = false,
 ) =>
   queryClient.setQueriesData<MessagePages>(
     { queryKey: chatKeys.messages(id) },
@@ -494,6 +661,13 @@ export const mergeChatMessages = (
       const pendingKeys = new Set(
         loaded.filter(isPendingChatMessage).map(({ clientId }) => clientId),
       );
+      // the stream can bring the stored message before the send's own response: its pending copy then
+      // has nothing left to stand in for
+      const storedKeys = new Set(
+        loaded
+          .filter((message) => !isPendingChatMessage(message))
+          .map(({ clientId }) => clientId),
+      );
       // pending messages sit above everything, so the newest stored one sets the bar
       const newestSeq =
         loaded.find((message) => !isPendingChatMessage(message))?.seq ?? 0;
@@ -501,24 +675,30 @@ export const mergeChatMessages = (
         (message) =>
           !loadedIds.has(message.id) &&
           !pendingKeys.has(message.clientId) &&
+          !(
+            isPendingChatMessage(message) && storedKeys.has(message.clientId)
+          ) &&
           (isPendingChatMessage(message) || message.seq > newestSeq),
       );
       const replace = (message: ApiChatMessage) => {
-        const fresh =
+        const stored =
           byId.get(message.id) ??
           (isPendingChatMessage(message) && message.clientId
             ? byClientId.get(message.clientId)
             : undefined);
-        if (!fresh) return message;
-        // a vote or an answer still queued keeps the poll or event as the student left it, as the
-        // follow button does: the server's in-between state would flip it back until the last one lands.
-        // Its changeSeq stays too, so the catch-up after the last one fetches it again
+        if (!stored) return message;
+        const fresh = isStreamEvent ? withViewerState(stored, message) : stored;
+        // a vote, an answer or a reaction still queued keeps the poll, event or reactions as the
+        // student left it, as the follow button does: the server's in-between state would flip it back
+        // until the last one lands. Its changeSeq stays too, so the catch-up after the last one fetches
+        // it again
         return message.id !== settledId &&
           hasQueuedChoice(queryClient, message.id)
           ? {
               ...fresh,
               poll: message.poll,
               event: message.event,
+              reactions: message.reactions,
               changeSeq: message.changeSeq,
             }
           : fresh;
@@ -630,7 +810,10 @@ export const refetchChatConversation = (queryClient: QueryClient, id: string) =>
       chatKeys.conversations,
       chatKeys.unread,
       chatKeys.requests,
-    ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    ].map((queryKey) =>
+      // a request already on its way is left to finish instead of being cancelled and started again
+      queryClient.invalidateQueries({ queryKey }, { cancelRefetch: false }),
+    ),
   ]);
 
 // a left or removed conversation: its cache goes, the list and the badge refetch
@@ -651,3 +834,34 @@ export const forgetChatConversation = (
     ),
   );
 };
+
+// the quote of a message being answered, as the API sends it (the first 100 characters); a deleted one
+// is unavailable
+export const chatReplyPreview = (message: ApiChatMessage): ApiReplyPreview =>
+  message.deletedAt
+    ? { id: message.id, available: false, body: null, kind: null }
+    : {
+        id: message.id,
+        available: true,
+        body: message.body?.slice(0, 100) ?? null,
+        kind: message.kind,
+        sender: message.sender,
+      };
+
+// Message: how far a bubble is swiped to the left before it answers, in points
+export const MESSAGE_REPLY_SWIPE = 60;
+
+// Message: a rightward drag this far never activates the reply swipe, so iOS swipe-back keeps it
+export const MESSAGE_SWIPE_RIGHT_OFF = 10_000;
+
+// the API edits the text of plain text messages only: not forwarded ones, polls, events, locations or
+// cards
+export const canEditChatMessage = (message: ApiChatMessage) =>
+  !message.deletedAt && message.kind === "text" && !message.forward;
+
+// the API forwards text with its images, a card or a location; not polls, events or system lines
+export const canForwardChatMessage = (message: ApiChatMessage) =>
+  !message.deletedAt &&
+  message.kind !== "system" &&
+  !message.poll &&
+  !message.event;

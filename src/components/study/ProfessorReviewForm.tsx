@@ -7,7 +7,7 @@ import { toast } from "sonner-native";
 import type { CommentFormValues } from "@/@types";
 import { useReviewProfessor } from "@/hooks";
 import { commentSchema } from "@/schemas";
-import { UIButton, UIInput, UIPressable, UIText } from "@/ui";
+import { UIButton, UIInput, UIPressable, UISpinner, UIText } from "@/ui";
 import { apiErrorKey } from "@/utils";
 
 type ProfessorReviewFormProps = {
@@ -15,6 +15,8 @@ type ProfessorReviewFormProps = {
   /** your saved review's text; the field starts from it, and Remove shows */
   myReviewContent?: string;
   onDeletePress: () => void;
+  /** the review's Remove is on the way: it spins */
+  isDeleting?: boolean;
 };
 
 // your review of a professor, pinned under the professor page's reviews: a fixed field above the
@@ -23,6 +25,7 @@ export const ProfessorReviewForm = ({
   professorId,
   myReviewContent,
   onDeletePress,
+  isDeleting = false,
 }: ProfessorReviewFormProps) => {
   const { t } = useTranslation();
   const hasMyReview = myReviewContent !== undefined;
@@ -67,12 +70,17 @@ export const ProfessorReviewForm = ({
                 <UIPressable
                   accessibilityRole="button"
                   hitSlop={8}
-                  disabled={isSaving}
+                  accessibilityState={{ busy: isDeleting }}
+                  disabled={isSaving || isDeleting}
                   onPress={onDeletePress}
                 >
-                  <UIText size="sm" weight="semibold" color="error">
-                    {t("app.remove")}
-                  </UIText>
+                  {isDeleting ? (
+                    <UISpinner />
+                  ) : (
+                    <UIText size="sm" weight="semibold" color="error">
+                      {t("app.remove")}
+                    </UIText>
+                  )}
                 </UIPressable>
               ) : null}
             </View>

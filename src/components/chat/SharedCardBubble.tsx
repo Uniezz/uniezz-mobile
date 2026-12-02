@@ -1,12 +1,10 @@
-import ExpoQuickLook from "@magrinj/expo-quick-look";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { toast } from "sonner-native";
 import type { ApiSharedCard } from "@/@types";
-import { getStudyFile } from "@/api";
-import { Icon, UIImage, UIPressable, UIText } from "@/ui";
+import { useOpenStudyFile } from "@/hooks";
+import { Icon, UIImage, UIPressable, UISpinner, UIText } from "@/ui";
 
 type SharedCardBubbleProps = {
   card: ApiSharedCard;
@@ -16,16 +14,13 @@ type SharedCardBubbleProps = {
 // or the course). A tap opens the item; one deleted or hidden from the viewer only says so
 export const SharedCardBubble = ({ card }: SharedCardBubbleProps) => {
   const { t } = useTranslation();
-  const handlePress = async () => {
+  const { openFile, openingId } = useOpenStudyFile();
+  const isOpening = openingId === card.itemId;
+  const handlePress = () => {
     if (card.itemType === "post") return router.push(`/post/${card.itemId}`);
     if (card.itemType === "course")
       return router.push(`/course/${card.itemId}`);
-    try {
-      const { url } = await getStudyFile(card.itemId);
-      await ExpoQuickLook.previewFile({ uri: url, editingMode: "disabled" });
-    } catch {
-      toast.error(t("apiState.error"));
-    }
+    openFile(card.itemId);
   };
 
   if (!card.available) {
@@ -40,6 +35,8 @@ export const SharedCardBubble = ({ card }: SharedCardBubbleProps) => {
     <UIPressable
       accessibilityRole="button"
       accessibilityLabel={card.title ?? undefined}
+      accessibilityState={{ busy: isOpening }}
+      disabled={isOpening}
       onPress={handlePress}
       style={styles.card}
     >
@@ -69,6 +66,7 @@ export const SharedCardBubble = ({ card }: SharedCardBubbleProps) => {
           <UIText weight="semibold" numberOfLines={2} style={styles.title}>
             {card.title}
           </UIText>
+          {isOpening ? <UISpinner /> : null}
         </View>
         {card.subtitle ? (
           <UIText size="sm" color="soft" numberOfLines={1}>

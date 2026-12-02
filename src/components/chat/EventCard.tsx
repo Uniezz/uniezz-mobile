@@ -64,8 +64,8 @@ export const EventCard = ({ message, event }: EventCardProps) => {
         })}
       >
         {t("chat.eventCounts", {
-          going: formatCompactCount(event.going, locale),
-          maybe: formatCompactCount(event.maybe, locale),
+          going: formatCompactCount(event.going),
+          maybe: formatCompactCount(event.maybe),
         })}
       </UIText>
       {/* an event still on its way takes answers once stored */}

@@ -241,19 +241,10 @@ export default function PostScreen() {
             <UIIconButton
               accessibilityRole="button"
               accessibilityLabel={t("app.remove")}
-              disabled={isDeleting}
+              loading={isDeleting}
               onPress={handleDeletePress}
             >
               <Icon name="trash" size={18} />
-            </UIIconButton>
-          ) : null}
-          {post && isChatEnabled ? (
-            <UIIconButton
-              accessibilityRole="button"
-              accessibilityLabel={t("chat.sendToChat")}
-              onPress={handleSharePress}
-            >
-              <Icon name="send" size={18} />
             </UIIconButton>
           ) : null}
           {post && !isAuthor ? (
@@ -299,6 +290,7 @@ export default function PostScreen() {
                   onEdit={handleEdit}
                   onReport={handleCommentReport}
                   isAuthorDisabled={Boolean(filters.authorId)}
+                  onSharePress={isChatEnabled ? handleSharePress : undefined}
                 />
               )}
             />
@@ -315,6 +307,7 @@ export default function PostScreen() {
             <CommentComposer
               control={control}
               isSendDisabled={isSending || isUpdating || !isValid}
+              isSending={isSending || isUpdating}
               onSendPress={handleSendPress}
               label={
                 editing
@@ -340,7 +333,7 @@ export default function PostScreen() {
       {isChatEnabled ? (
         <ShareToChatSheet
           ref={shareRef}
-          card={{ itemType: "post", itemId: id }}
+          content={{ card: { itemType: "post", itemId: id } }}
         />
       ) : null}
       <ReportSheet

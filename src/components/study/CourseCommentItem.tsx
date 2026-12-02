@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { AnonymousComment } from "@/@types";
-import { Icon, UIPressable, UIText } from "@/ui";
+import { Icon, UIPressable, UISpinner, UIText } from "@/ui";
 import { chatTime } from "@/utils";
 
 type CourseCommentItemProps<T extends AnonymousComment> = {
@@ -10,6 +10,8 @@ type CourseCommentItemProps<T extends AnonymousComment> = {
   onDeletePress: (comment: T) => void;
   /** someone else's comment can be reported */
   onReportPress: (comment: T) => void;
+  /** its Delete is on the way: the icon spins */
+  isDeleting?: boolean;
 };
 
 // course comments and professor reviews are anonymous: no author, likes or replies
@@ -17,6 +19,7 @@ export function CourseCommentItem<T extends AnonymousComment>({
   comment,
   onDeletePress,
   onReportPress,
+  isDeleting = false,
 }: CourseCommentItemProps<T>) {
   const { t, i18n } = useTranslation();
   const handleDeletePress = () => onDeletePress(comment);
@@ -39,15 +42,21 @@ export function CourseCommentItem<T extends AnonymousComment>({
         accessibilityLabel={
           comment.isMine ? t("app.remove") : t("report.course_comment")
         }
+        accessibilityState={{ busy: isDeleting }}
+        disabled={isDeleting}
         onPress={comment.isMine ? handleDeletePress : handleReportPress}
         hitSlop={10}
         style={styles.action}
       >
-        <Icon
-          name={comment.isMine ? "trash" : "flag"}
-          size={16}
-          uniProps={(theme) => ({ color: theme.colors.white40 })}
-        />
+        {isDeleting ? (
+          <UISpinner />
+        ) : (
+          <Icon
+            name={comment.isMine ? "trash" : "flag"}
+            size={16}
+            uniProps={(theme) => ({ color: theme.colors.white40 })}
+          />
+        )}
       </UIPressable>
     </View>
   );

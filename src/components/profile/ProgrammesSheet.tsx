@@ -26,6 +26,7 @@ import {
   UIFadeScrollView,
   UIFormSheet,
   UISegmented,
+  UISpinner,
   UIText,
   UIUniversityLogo,
 } from "@/ui";
@@ -60,7 +61,7 @@ export const ProgrammesSheet = ({
   const { mutateAsync: replace, isPending: isReplacing } =
     useReplaceMyProgramme();
   const { mutateAsync: add, isPending: isAdding } = useAddMyProgramme();
-  const { mutateAsync: remove } = useDeleteMyProgramme();
+  const { mutateAsync: remove, isPending: isRemoving } = useDeleteMyProgramme();
   const {
     control,
     handleSubmit,
@@ -105,7 +106,7 @@ export const ProgrammesSheet = ({
   };
 
   const handleMakePrimaryPress = async () => {
-    if (!programme) return;
+    if (!programme || isReplacing) return;
     try {
       await replace({
         id: programme.id,
@@ -208,12 +209,18 @@ export const ProgrammesSheet = ({
         <UIPressable
           hitSlop={8}
           accessibilityRole="button"
+          accessibilityState={{ busy: isReplacing }}
+          disabled={isReplacing}
           onPress={handleMakePrimaryPress}
           style={styles.makePrimary}
         >
-          <UIText size="sm" weight="semibold" color="link">
-            {t("app.makePrimary")}
-          </UIText>
+          {isReplacing ? (
+            <UISpinner />
+          ) : (
+            <UIText size="sm" weight="semibold" color="link">
+              {t("app.makePrimary")}
+            </UIText>
+          )}
         </UIPressable>
       ) : null}
     </>
@@ -255,11 +262,14 @@ export const ProgrammesSheet = ({
       title={t("app.studyProgrammes")}
       actionLabel={programme ? t("apiState.save") : t("app.addProgramme")}
       isActionDisabled={
-        isFormShown && (!isDirty || !isValid || isReplacing || isAdding)
+        isFormShown &&
+        (!isDirty || !isValid || isReplacing || isAdding || isRemoving)
       }
+      isActionLoading={isFormShown && (isReplacing || isAdding)}
       onActionPress={isFormShown ? handleSavePress : handleAddPress}
       destructiveLabel={programme ? t("app.remove") : undefined}
       onDestructivePress={handleRemovePress}
+      isDestructiveLoading={isRemoving}
       onBackPress={isFormShown ? handleBackPress : undefined}
       backLabel={t("app.back")}
       onDismiss={handleDismiss}

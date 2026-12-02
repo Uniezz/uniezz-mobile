@@ -70,10 +70,18 @@
         {
           "backgroundColor": "#0C0D14",
           "image": "./assets/images/splash-screen.png",
-          "imageWidth": 390
+          "imageWidth": 390,
+          "android": {
+            "imageWidth": 256
+          }
         }
       ],
-      "expo-localization",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["en", "pl", "uk", "ru", "be", "de", "es"]
+        }
+      ],
       "expo-notifications",
       [
         "expo-font",

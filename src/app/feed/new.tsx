@@ -139,6 +139,7 @@ export default function NewPostScreen() {
           !newPostSchema.shape.title.safeParse(title).success ||
           !newPostSchema.shape.content.safeParse(content).success
         }
+        loading={isPending}
         onAction={handleSubmitPress}
         isScrolled={isScrolled}
         onLayout={handleHeaderLayout}
@@ -215,7 +216,11 @@ export default function NewPostScreen() {
           control={control}
           name="photos"
           render={({ field }) => (
-            <PostPhotosField value={field.value} onChange={field.onChange} />
+            <PostPhotosField
+              value={field.value}
+              onChange={field.onChange}
+              isUploading={isUploading}
+            />
           )}
         />
         <Controller

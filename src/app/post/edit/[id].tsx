@@ -71,6 +71,7 @@ export default function EditPostScreen() {
         title={t("apiState.editPost")}
         actionLabel={t("apiState.save")}
         disabled={isSaving || !isDirty}
+        loading={isSaving}
         onAction={handleSubmitPress}
         isScrolled={isScrolled}
         onLayout={handleHeaderLayout}

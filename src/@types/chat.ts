@@ -2,6 +2,8 @@ import type { PickedImage } from "./media";
 import type { components } from "./schema";
 
 export type MessageFormValues = { text: string; photos: PickedImage[] };
+// what the composer of one chat holds while the student is away from it, and what a failed send puts back
+export type ChatDraft = MessageFormValues & { replyTo?: ApiChatMessage };
 export type CreateGroupFormValues = { groupName: string; members: string[] };
 export type RenameGroupFormValues = { groupName: string };
 export type ChatSearchFormValues = { search: string };
@@ -27,15 +29,25 @@ export type PollFormValues = {
 
 // the /chat API
 export type ApiConversation = components["schemas"]["Conversation"];
+export type ApiPresence = components["schemas"]["Presence"];
+export type ApiChatUnread = components["schemas"]["GetChatUnreadOutputBody"];
+export type ApiReplyPreview = components["schemas"]["ReplyPreview"];
 export type ApiChatMessage = components["schemas"]["Message"];
 export type ApiLinkPreview = components["schemas"]["LinkPreview"];
 export type ApiSharedCard = components["schemas"]["SharedCard"];
+// an emoji under a message with how many reacted with it, and whether the viewer did
+export type ApiChatReactionCount = components["schemas"]["ReactionCount"];
+// who reacted to a message, and with what
+export type ApiChatReaction = components["schemas"]["Reaction"];
+// the emojis a student can react with
+export type ChatReactionEmoji =
+  components["schemas"]["ReactToChatMessageInputBody"]["emoji"];
 // a post, course or notes shared into a chat
 export type ChatCardInput = components["schemas"]["CardRequest"];
-// a message that is not text: one of a card, a poll, an event or a location
+// a message that is not text: one of a card, a poll, an event, a location or a forwarded message
 export type ChatContentInput = Pick<
   SendChatMessageInput,
-  "card" | "poll" | "event" | "location"
+  "card" | "poll" | "event" | "location" | "forwardOfId"
 >;
 export type ApiChatMember = components["schemas"]["Member"];
 export type ApiChatStudent = components["schemas"]["Student"];
@@ -61,6 +73,12 @@ export type ChatStreamEvent =
       data: { conversationId: string; changeSeq: number };
     }
   | { event: "conversation.removed"; data: { conversationId: string } }
+  // someone else is typing; it is never stored, and it lapses CHAT_TYPING_TTL after the last one
+  | { event: "typing"; data: { conversationId: string; userId: string } }
+  | {
+      event: "presence.updated";
+      data: { userId: string; online: boolean; lastSeenAt?: string };
+    }
   | {
       event: "read.updated";
       data: {
@@ -85,3 +103,6 @@ export type ChatStreamEvent =
     }
   | { event: "reconnect"; data: { afterMs: number } }
   | { event: "auth_expired" };
+
+// the chat list row whose swipe shows Delete; `close` shuts it when another row opens or a row is tapped
+export type ChatRowSwipe = { id: string; close: () => void };

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner-native";
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -51,25 +53,40 @@ export function useDeleteFeedPost() {
   });
 }
 
-export function useFeedLike() {
+// like a follow: a tap flips the heart and count at once, the button stays enabled, and taps queue one
+// request each (scope), so the last tap wins. Only the last one settles the cache from the server
+export function useFeedLike(id: string) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const mutationKey = ["feed", "like", id];
+  const isLast = () => queryClient.isMutating({ mutationKey }) === 1;
   return useMutation({
     meta: { analyticsAction: "post_like_set" },
+    mutationKey,
+    scope: { id: `feed-like-${id}` },
     // likesCount is the count before the tap, for the optimistic patch and its rollback
     mutationFn: ({
       likesCount: _,
       ...like
-    }: Parameters<typeof setFeedLike>[0] & { likesCount: number }) =>
-      setFeedLike(like),
-    // the heart and count change on tap; the server's answer then settles them
-    onMutate: ({ id, liked, likesCount }) =>
+    }: {
+      liked: boolean;
+      likesCount: number;
+      kind: "post" | "comment";
+    }) => setFeedLike({ id, ...like }),
+    onMutate: ({ liked, likesCount }) =>
       patchFeedItem(queryClient, id, {
         likedByMe: liked,
         likesCount: likesCount + (liked ? 1 : -1),
       }),
-    onError: (_, { id, liked, likesCount }) =>
-      patchFeedItem(queryClient, id, { likedByMe: !liked, likesCount }),
-    onSuccess: ({ liked, likesCount }, { id, kind }) => {
+    onError: (_, { liked, likesCount }) => {
+      toast.error(t("apiState.error"));
+      if (isLast()) {
+        patchFeedItem(queryClient, id, { likedByMe: !liked, likesCount });
+      }
+    },
+    onSuccess: ({ liked, likesCount }, { kind }) => {
+      // a refetch or the server's state while more taps wait would flip the heart back
+      if (!isLast()) return;
       patchFeedItem(queryClient, id, { likedByMe: liked, likesCount });
       // a like can pay coins and counts toward today's quests
       return Promise.all([
@@ -82,17 +99,24 @@ export function useFeedLike() {
   });
 }
 
-export function useFeedSave() {
+// works like a like: flips at once, stays enabled, queues taps, and the last one settles the cache
+export function useFeedSave(id: string) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const mutationKey = ["feed", "save", id];
+  const isLast = () => queryClient.isMutating({ mutationKey }) === 1;
   return useMutation({
     meta: { analyticsAction: "post_save_set" },
-    // savedByMe is the state before the tap, for the optimistic patch and its rollback
-    mutationFn: setFeedSave,
-    onMutate: ({ id, saved }) =>
-      patchFeedItem(queryClient, id, { savedByMe: saved }),
-    onError: (_, { id, saved }) =>
-      patchFeedItem(queryClient, id, { savedByMe: !saved }),
-    onSuccess: ({ saved }, { id }) => {
+    mutationKey,
+    scope: { id: `feed-save-${id}` },
+    mutationFn: (saved: boolean) => setFeedSave({ id, saved }),
+    onMutate: (saved) => patchFeedItem(queryClient, id, { savedByMe: saved }),
+    onError: (_, saved) => {
+      toast.error(t("apiState.error"));
+      if (isLast()) patchFeedItem(queryClient, id, { savedByMe: !saved });
+    },
+    onSuccess: ({ saved }) => {
+      if (!isLast()) return;
       patchFeedItem(queryClient, id, { savedByMe: saved });
       // The saved list gains or loses this post.
       return queryClient.invalidateQueries({ queryKey: ["feed", "saved"] });

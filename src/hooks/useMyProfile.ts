@@ -8,6 +8,7 @@ import {
   captureAction,
   patchFeedAuthor,
   takePhoto,
+  PERSISTED_QUERY_MAX_AGE,
 } from "@/utils";
 import { useUploadImages } from "./useMedia";
 import {
@@ -18,6 +19,7 @@ import {
   deleteMyBanner,
   deleteMyProfile,
   deleteMyProfilePhoto,
+  reorderMyProfilePhotos,
   deleteMyProgramme,
   getMyProfile,
   getMyProfilePhotos,
@@ -34,7 +36,8 @@ import type {
 export function useMyProfile() {
   return useQuery({
     staleTime: 5 * 60_000,
-    gcTime: 30 * 60_000,
+    // saved between launches, so it stays in the cache as long as the saved copy is used
+    gcTime: PERSISTED_QUERY_MAX_AGE,
     queryKey: ["profile", "me"],
     queryFn: getMyProfile,
   });
@@ -156,7 +159,8 @@ export function useDeleteMyAvatar() {
 export function useMyProfilePhotos() {
   return useQuery({
     staleTime: 5 * 60_000,
-    gcTime: 30 * 60_000,
+    // saved between launches, so it stays in the cache as long as the saved copy is used
+    gcTime: PERSISTED_QUERY_MAX_AGE,
     queryKey: ["profile", "photos"],
     queryFn: getMyProfilePhotos,
   });
@@ -178,13 +182,52 @@ export function useDeleteMyProfilePhoto() {
   });
 }
 
+// the dragged order shows at once; scoped, so quick drags save in order, and the last one refetches
+export function useReorderMyProfilePhotos() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    meta: { analyticsAction: "profile_photos_reorder" },
+    mutationKey: ["profile", "photos", "reorder"],
+    scope: { id: "profile-photos-reorder" },
+    mutationFn: reorderMyProfilePhotos,
+    onMutate: async ({ mediaIds }) => {
+      await queryClient.cancelQueries({ queryKey: ["profile", "photos"] });
+      queryClient.setQueryData<ProfilePhotosList>(
+        ["profile", "photos"],
+        (current) => {
+          const photos = current?.photos ?? [];
+          return (
+            current && {
+              photos: [
+                ...photos.filter((photo) => photo.isAvatar),
+                ...(mediaIds ?? []).flatMap(
+                  (id) => photos.find((photo) => photo.id === id) ?? [],
+                ),
+              ],
+            }
+          );
+        },
+      );
+    },
+    onSettled: () =>
+      queryClient.isMutating({
+        mutationKey: ["profile", "photos", "reorder"],
+      }) === 1
+        ? queryClient.invalidateQueries({ queryKey: ["profile", "photos"] })
+        : undefined,
+  });
+}
+
 // picks photos into the free slots, uploads them and adds them in the picked order, toasting the outcome
 export function usePickProfilePhotos(freeSlots: number) {
   const { t } = useTranslation();
   const posthog = usePostHog();
   const queryClient = useQueryClient();
-  const { mutateAsync: uploadImages, isPending: isUploading } =
-    useUploadImages("avatar");
+  const {
+    mutateAsync: uploadImages,
+    isPending: isUploading,
+    variables: uploading,
+  } = useUploadImages("avatar");
   const { mutateAsync: addPhotos, isPending: isSaving } = useMutation({
     meta: { analyticsAction: "profile_photo_add" },
     mutationFn: async (mediaIds: string[]) => {
@@ -236,7 +279,14 @@ export function usePickProfilePhotos(freeSlots: number) {
     }
   };
 
-  return { pickPhotos, takeProfilePhoto, isPending: isUploading || isSaving };
+  const isPending = isUploading || isSaving;
+  return {
+    pickPhotos,
+    takeProfilePhoto,
+    isPending,
+    // the picked photos show at once, each with a spinner, until the gallery refetches with them
+    pendingUris: isPending ? (uploading ?? []).map(({ uri }) => uri) : [],
+  };
 }
 
 export function useDeleteMyBanner() {
@@ -261,8 +311,11 @@ const PROFILE_IMAGE_ASPECTS = {
 export function usePickProfileImage(kind: keyof typeof PROFILE_IMAGE_ASPECTS) {
   const { t } = useTranslation();
   const posthog = usePostHog();
-  const { mutateAsync: uploadImages, isPending: isUploading } =
-    useUploadImages(kind);
+  const {
+    mutateAsync: uploadImages,
+    isPending: isUploading,
+    variables: uploading,
+  } = useUploadImages(kind);
   const { mutateAsync: updateProfile, isPending: isSaving } =
     useUpdateMyProfile();
 
@@ -301,5 +354,11 @@ export function usePickProfileImage(kind: keyof typeof PROFILE_IMAGE_ASPECTS) {
     }
   };
 
-  return { pickImage, isPending: isUploading || isSaving };
+  const isPending = isUploading || isSaving;
+  // the picked image shows at once, with a spinner, until the profile has the uploaded one
+  return {
+    pickImage,
+    isPending,
+    pendingUri: isPending ? uploading?.[0]?.uri : undefined,
+  };
 }

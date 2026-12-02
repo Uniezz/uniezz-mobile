@@ -1,3 +1,4 @@
+import type { Transition } from "react-native-ease";
 import type {
   Profile,
   Programme,
@@ -7,6 +8,21 @@ import type {
   Faculty,
   MaterialTab,
 } from "@/@types";
+
+// RatingInput: the values a tap can pick, as the API takes them
+export const RATING_SLOTS = [1, 2, 3, 4, 5] as const;
+// RatingInput icon sizes in design points
+export const RATING_ICON_SIZE = { default: 28, compact: 20 } as const;
+// RatingInput: a tap just above or below the row still rates
+export const RATING_HIT_SLOP = { top: 8, bottom: 8 };
+// RatingInput: a filled icon springs in from a smaller one
+export const RATING_FILLED = { opacity: 1, scale: 1 };
+export const RATING_EMPTY = { opacity: 0, scale: 0.4 };
+export const RATING_FILL_TRANSITION: Transition = {
+  type: "spring",
+  damping: 12,
+  stiffness: 260,
+};
 
 export const MATERIAL_TABS: readonly (readonly [MaterialTab, string])[] = [
   ["reviews", "app.courseReviews"],

@@ -5,11 +5,17 @@ import EventSource from "react-native-sse";
 import type { ChatStreamEvent, Profile } from "@/@types";
 import { API_BASE_URL } from "@/api";
 import { useSession } from "@/contexts";
+import { useChatTypingStore } from "@/store";
 import {
+  applyChatMessageEvent,
+  fillChatReplyPreview,
+  applyMyChatRead,
   catchUpChatThread,
   chatKeys,
   forgetChatConversation,
-  refetchChatConversation,
+  patchChatPresence,
+  refetchChatLists,
+  refreshChatConversation,
   updateChatMessage,
 } from "@/utils";
 
@@ -30,6 +36,8 @@ const CHAT_EVENTS: ChatEventName[] = [
   "conversation.removed",
   "read.updated",
   "location.updated",
+  "typing",
+  "presence.updated",
   "reconnect",
   "auth_expired",
 ];
@@ -50,17 +58,23 @@ export function useChatStream(isEnabled: boolean) {
     );
     let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
 
+    const myId = () => queryClient.getQueryData<Profile>(["profile", "me"])?.id;
     const handleEvent = (event: ChatStreamEvent) => {
       switch (event.event) {
         // the stream is no delivery guarantee: every (re)connect catches up. Loaded threads ask only
         // for what changed (changedAfter); the other chat queries go stale and what is on screen refetches
         case "ready": {
           const messagesPath = chatKeys.messages("")[1];
-          queryClient.invalidateQueries({
-            predicate: ({ queryKey }) =>
-              String(queryKey[1]).startsWith("/chat/") &&
-              queryKey[1] !== messagesPath,
-          });
+          // a request already on its way is fresh enough; cancelling it only to start it again was half
+          // of the aborted requests the API logged
+          queryClient.invalidateQueries(
+            {
+              predicate: ({ queryKey }) =>
+                String(queryKey[1]).startsWith("/chat/") &&
+                queryKey[1] !== messagesPath,
+            },
+            { cancelRefetch: false },
+          );
           const threadIds = queryClient
             .getQueryCache()
             .findAll({ queryKey: ["get", messagesPath] })
@@ -71,20 +85,57 @@ export function useChatStream(isEnabled: boolean) {
             ),
           );
         }
-        // anything in one conversation: its thread catches up, the rest of it refetches where shown
+        // a message comes whole: the thread, the list and the badge change in place, with no request.
+        // Only a conversation the list does not hold yet (a new chat or a request) refetches the lists.
+        // A sent message also ends its sender's typing at once
         case "message.created":
-        case "message.updated":
-        case "conversation.updated":
-          return refetchChatConversation(
+        case "message.updated": {
+          const { conversationId, changeSeq, message } = event.data;
+          const isNew = event.event === "message.created";
+          if (isNew && message.sender.id) {
+            useChatTypingStore
+              .getState()
+              .clearTyping(conversationId, message.sender.id);
+          }
+          const isListed = applyChatMessageEvent(
             queryClient,
-            event.data.conversationId,
+            conversationId,
+            changeSeq,
+            message,
+            isNew,
+            myId(),
           );
+          // a reply's quote comes unavailable: filled once the message is in the thread
+          if (isNew) fillChatReplyPreview(queryClient, conversationId, message);
+          return isListed || refetchChatLists(queryClient);
+        }
+        // a name, the members or a request's status: one request for the conversation itself
+        case "conversation.updated": {
+          const { conversationId } = event.data;
+          queryClient.invalidateQueries(
+            { queryKey: chatKeys.members(conversationId) },
+            { cancelRefetch: false },
+          );
+          return refreshChatConversation(queryClient, conversationId)
+            .then((isListed) =>
+              isListed ? undefined : refetchChatLists(queryClient),
+            )
+            .catch(() => refetchChatLists(queryClient));
+        }
         // the other student read the chat: kept for the "Read" mark, it changes nothing else
         case "read.updated": {
-          const { conversationId, userId, lastReadSeq } = event.data;
-          const myId = queryClient.getQueryData<Profile>(["profile", "me"])?.id;
-          if (userId === myId) {
-            return refetchChatConversation(queryClient, conversationId);
+          const { conversationId, userId, lastReadSeq, unreadCount } =
+            event.data;
+          // you read it, here or on another device: the unread counts drop in place
+          if (userId === myId()) {
+            return (
+              applyMyChatRead(
+                queryClient,
+                conversationId,
+                lastReadSeq,
+                unreadCount,
+              ) || refetchChatLists(queryClient)
+            );
           }
           return queryClient.setQueryData<number>(
             chatKeys.peerRead(conversationId),
@@ -114,6 +165,17 @@ export function useChatStream(isEnabled: boolean) {
         }
         case "conversation.removed":
           return forgetChatConversation(queryClient, event.data.conversationId);
+        case "typing":
+          return useChatTypingStore
+            .getState()
+            .setTyping(event.data.conversationId, event.data.userId);
+        case "presence.updated": {
+          const { userId, online, lastSeenAt } = event.data;
+          return patchChatPresence(queryClient, userId, {
+            online,
+            lastSeenAt: lastSeenAt ?? null,
+          });
+        }
         // the server is restarting and says when to come back
         case "reconnect":
           source.close();

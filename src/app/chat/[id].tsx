@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import type { FlashListRef } from "@shopify/flash-list";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Alert, Keyboard, LayoutChangeEvent, View } from "react-native";
@@ -17,6 +17,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type {
   ApiChatMessage,
+  ChatReactionEmoji,
   ChatSearchFormValues,
   MessageFormValues,
 } from "@/@types";
@@ -28,6 +29,8 @@ import {
   EventFormSheet,
   MessageComposer,
   PollFormSheet,
+  ReactionsSheet,
+  ShareToChatSheet,
 } from "@/components/chat";
 import { ReportSheet } from "@/components/report";
 import {
@@ -38,18 +41,25 @@ import {
   useChatThreadSearch,
   useCreateChatRequest,
   useDeleteChatMessage,
+  useEditChatMessage,
   useMarkChatRead,
   useMyProfile,
   usePublicProfile,
   useSendChatMessage,
+  useSendChatTyping,
 } from "@/hooks";
+import { getChatDraft, useChatDraftStore, useChatTyping } from "@/store";
 import { chatSearchSchema, messageSchema } from "@/schemas";
 import {
   apiErrorKey,
   authorName,
+  chatMessageText,
+  chatStatusLine,
   chatStudentName,
   conversationTitle,
+  mergeChatDraft,
   refreshChatPhotos,
+  shownChatReactions,
 } from "@/utils";
 import {
   Icon,
@@ -72,7 +82,7 @@ export default function ConversationScreen() {
     userId?: string;
   }>();
   const isDraft = Boolean(userId);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: profile } = useMyProfile();
   const {
     data: conversation,
@@ -107,6 +117,13 @@ export default function ConversationScreen() {
     showOlderMatch,
     showNewerMatch,
   } = useChatThreadSearch(id);
+  // a tap on a reply's quote goes to the answered message the way a search match does, its pages loaded
+  // around it when it is older than the thread holds; a search takes over. `count` makes each tap a jump
+  const [quoteJump, setQuoteJump] = useState<{ id?: string; count: number }>({
+    count: 0,
+  });
+  const targetId = matchId ?? quoteJump.id;
+  const jumpKey = matchId ? `search-${jump}` : `quote-${quoteJump.count}`;
   const {
     messages,
     isPending: areMessagesPending,
@@ -119,35 +136,85 @@ export default function ConversationScreen() {
     loadOlder,
     loadNewer,
     matchIndexInThread,
-  } = useChatThreadMessages(id, matchId, !isDraft);
-  const { sendMessage, isSending } = useSendChatMessage(id);
-  const { mutateAsync: deleteMessage } = useDeleteChatMessage(id);
-  const { mutate: markRead } = useMarkChatRead(id);
+  } = useChatThreadMessages(id, targetId, !isDraft);
+  const { sendMessage, isSendingText } = useSendChatMessage(id);
+  const {
+    deleteMessage,
+    isPending: isDeletingMessage,
+    deletingId,
+  } = useDeleteChatMessage(id);
+  const { editMessage, isPending: isEditingMessage } = useEditChatMessage(id);
+  const { markRead } = useMarkChatRead(id);
+  const notifyTyping = useSendChatTyping(id);
+  const typingIds = useChatTyping(id).filter(
+    (typingId) => typingId !== profile?.id,
+  );
   const { data: peerReadSeq } = useChatPeerRead(id);
   // a group's system messages name its members by id
   const isGroup = conversation?.kind === "group";
   const { data: memberPage } = useChatMembers(id, isGroup);
-  const memberNames = new Map(
-    (memberPage?.items ?? []).flatMap(({ student }) =>
-      student.id ? [[student.id, chatStudentName(student, t)] as const] : [],
-    ),
+  // useMemo, not the compiler's: passed on to chatMessageText below, the Map would be rebuilt with
+  // those calls on every render and change the names of every Message
+  const memberNames = useMemo(
+    () =>
+      new Map(
+        (memberPage?.items ?? []).flatMap(({ student }) =>
+          student.id
+            ? [[student.id, chatStudentName(student, t)] as const]
+            : [],
+        ),
+      ),
+    [memberPage, t],
   );
   const queryClient = useQueryClient();
   const reportRef = useRef<BottomSheetModal>(null);
   const pollRef = useRef<BottomSheetModal>(null);
   const eventRef = useRef<BottomSheetModal>(null);
+  const forwardRef = useRef<BottomSheetModal>(null);
   const [reportedMessageId, setReportedMessageId] = useState("");
+  const [forwardedMessageId, setForwardedMessageId] = useState("");
+  const reactionsRef = useRef<BottomSheetModal>(null);
+  // the message whose reactions the sheet lists, and the emoji chip picked there
+  const [reactionsMessageId, setReactionsMessageId] = useState("");
+  const [reactionsEmoji, setReactionsEmoji] = useState<ChatReactionEmoji>();
+  // the composer is this chat's draft, as in Telegram: its text, photos and quote stay when the student
+  // leaves, and a failed send goes back into it (src/store/chatDraftStore.ts)
+  const setDraft = useChatDraftStore(({ setDraft }) => setDraft);
+  // the message the next one answers, quoted above the composer
+  const replyTo =
+    useChatDraftStore(({ drafts }) => drafts[id]?.replyTo) ?? null;
+  const setReplyTo = (message: ApiChatMessage | null) =>
+    setDraft(id, { replyTo: message ?? undefined });
+  // the student's own message whose text the composer is changing; its text is no draft
+  const [editing, setEditing] = useState<ApiChatMessage | null>(null);
   const {
     control,
     handleSubmit,
     reset,
     getValues,
+    setValue,
+    setFocus,
     formState: { isValid },
   } = useForm<MessageFormValues>({
     resolver: zodResolver(messageSchema),
-    defaultValues: { text: "", photos: [] },
+    defaultValues: {
+      text: getChatDraft(id).text,
+      photos: getChatDraft(id).photos,
+    },
     mode: "onChange",
   });
+  // what the student types or picks is kept as the draft (MessageComposer), except an edit's text
+  const handleDraftChange = (draft: Partial<MessageFormValues>) =>
+    setDraft(id, draft);
+  const clearComposer = () => {
+    reset({ text: "", photos: [] });
+    setDraft(id, { text: "", photos: [] });
+  };
+  // the draft back in the field after an edit, which borrowed it
+  const restoreComposer = () => {
+    const { text, photos } = getChatDraft(id);
+    reset({ text, photos });
+  };
   const { bottom: bottomInset } = useSafeAreaInsets();
   // a message request: the recipient answers it first; the sender has one text message, then waits
   const isRequestBlocking =
@@ -159,9 +226,8 @@ export default function ConversationScreen() {
   const lastSeq = conversation?.lastSeq ?? 0;
   const isBehind = conversation ? conversation.lastReadSeq < lastSeq : false;
   useEffect(() => {
-    if (isBehind)
-      markRead({ params: { path: { id } }, body: { seq: lastSeq } });
-  }, [id, lastSeq, isBehind, markRead]);
+    if (isBehind) markRead(lastSeq);
+  }, [lastSeq, isBehind, markRead]);
 
   // the photos picked in the composer go out with the text in one message (the text may be empty then).
   // The message shows at once, but the field keeps its text until the API takes it: a refused text (such
@@ -172,7 +238,18 @@ export default function ConversationScreen() {
         const { id: createdId } = await createRequest(userId, text);
         // the same screen turns into the conversation, without a transition
         router.setParams({ id: createdId, userId: undefined });
-        reset();
+        clearComposer();
+      } catch (error) {
+        toast.error(t(apiErrorKey(error)));
+      }
+      return;
+    }
+    // an edit keeps the field until the API takes the new text, so a refused one stays there to fix
+    if (editing) {
+      try {
+        await editMessage(editing.id, text);
+        setEditing(null);
+        restoreComposer();
       } catch (error) {
         toast.error(t(apiErrorKey(error)));
       }
@@ -180,24 +257,73 @@ export default function ConversationScreen() {
     }
     // the sent message shows in the whole thread, not among the matches
     handleSearchClear();
+    // with photos the message shows at once with a spinner on each photo, so the draft clears right away
+    // instead of showing them twice; a failed one goes back into the field
+    const hasPhotos = photos.length > 0;
+    if (hasPhotos) clearComposer();
+    // the quote leaves the composer as the message goes out, as in Telegram
+    setReplyTo(null);
     sendMessage(
-      { text, photos },
+      { text, photos, replyTo: replyTo ?? undefined },
       {
         // clears only what was sent, never a draft changed while it went out
         onSuccess: () => {
+          if (hasPhotos) return;
           const current = getValues();
           // handleSubmit passes the schema's output: the text trimmed, the photos a copy (compared by uri)
           const isSame =
             current.text.trim() === text &&
             current.photos.map(({ uri }) => uri).join() ===
               photos.map(({ uri }) => uri).join();
-          if (isSame) reset();
+          if (isSame) clearComposer();
         },
-        onError: (error) => toast.error(t(apiErrorKey(error))),
+        // a text never left the field; photos come back beside whatever was typed since. The quote comes
+        // back through the draft (useSendChatMessage)
+        onError: (error) => {
+          toast.error(t(apiErrorKey(error)));
+          if (!hasPhotos) return;
+          const merged = mergeChatDraft(getValues(), { text, photos });
+          setValue("text", merged.text, { shouldValidate: true });
+          setValue("photos", merged.photos, { shouldValidate: true });
+        },
       },
     );
   };
   const handleSendPress = handleSubmit(send);
+  // an edit and a reply share the bar above the field: starting one drops the other, and an edit's
+  // text leaves the field with it
+  const handleEditCancel = () => {
+    setEditing(null);
+    restoreComposer();
+  };
+  const handleReplyMessage = (message: ApiChatMessage) => {
+    if (editing) handleEditCancel();
+    setReplyTo(message);
+    setFocus("text");
+  };
+  const handleReplyCancel = () => setReplyTo(null);
+  const handleEditMessage = (message: ApiChatMessage) => {
+    setReplyTo(null);
+    setEditing(message);
+    // the draft stays in the store meanwhile, and comes back after the edit
+    reset({ text: message.body ?? "", photos: [] });
+    setFocus("text");
+  };
+  // the composer's keyboard would cover the sheet's list
+  const handleForwardMessage = (message: ApiChatMessage) => {
+    Keyboard.dismiss();
+    setForwardedMessageId(message.id);
+    forwardRef.current?.present();
+  };
+  const handleReactionsPress = (
+    message: ApiChatMessage,
+    emoji?: ChatReactionEmoji,
+  ) => {
+    Keyboard.dismiss();
+    setReactionsMessageId(message.id);
+    setReactionsEmoji(emoji);
+    reactionsRef.current?.present();
+  };
   // the composer's keyboard would cover the sheet's form
   const handlePollPress = () => {
     Keyboard.dismiss();
@@ -215,9 +341,11 @@ export default function ConversationScreen() {
     reportRef.current?.present();
   };
   const handleDeleteMessage = (message: ApiChatMessage) => {
+    // one at a time: the message being deleted is dimmed and has no menu
+    if (isDeletingMessage) return;
     const confirmDelete = async () => {
       try {
-        await deleteMessage({ params: { path: { id: message.id } } });
+        await deleteMessage(message.id);
       } catch (error) {
         toast.error(t(apiErrorKey(error)));
       }
@@ -249,36 +377,43 @@ export default function ConversationScreen() {
   const handleSearchClear = () => {
     clearSearch();
     resetSearch();
+    setQuoteJump(({ count }) => ({ count }));
   };
   // the search field only exists while the keyboard is up; blurring it closes it, the query stays
   const handleSearchPress = () => setIsSearching(true);
   const handleSearchBlur = () => setIsSearching(false);
   // scrolled up the thread, a round button over the composer jumps back to the newest message
   const threadRef = useRef<FlashListRef<ApiChatMessage>>(null);
+  // by id, not by an index into messages, so the handler stays the same and Message's memo holds
+  const handleReplyQuotePress = (messageId: string) => {
+    if (searchQuery) handleSearchClear();
+    setQuoteJump(({ count }) => ({ id: messageId, count: count + 1 }));
+  };
   const [isLatestVisible, setIsLatestVisible] = useState(true);
   // each search or arrow press brings its match to the middle once its pages load; newer pages joining
   // under it later shift its index but do not pull the thread back
-  const scrolledJumpRef = useRef(0);
+  const scrolledJumpRef = useRef("");
   useEffect(() => {
-    if (matchIndexInThread < 0 || scrolledJumpRef.current === jump) return;
-    scrolledJumpRef.current = jump;
+    if (matchIndexInThread < 0 || scrolledJumpRef.current === jumpKey) return;
+    scrolledJumpRef.current = jumpKey;
     threadRef.current?.scrollToIndex({
       index: matchIndexInThread,
       viewPosition: 0.5,
       animated: true,
     });
-  }, [matchIndexInThread, jump]);
+  }, [matchIndexInThread, jumpKey]);
   // the match scrolled to lights up once per search or arrow press, then fades back
-  const [highlightEndedJump, setHighlightEndedJump] = useState(0);
+  const [highlightEndedJump, setHighlightEndedJump] = useState("");
   const highlightedId =
-    matchIndexInThread >= 0 && highlightEndedJump !== jump
-      ? matchId
+    matchIndexInThread >= 0 && highlightEndedJump !== jumpKey
+      ? targetId
       : undefined;
-  const handleHighlightEnd = () => setHighlightEndedJump(jump);
+  const handleHighlightEnd = () => setHighlightEndedJump(jumpKey);
   // with the keyboard open the newest message sits below offset 0, by KeyboardChatScrollView's lift
   const handleLatestPress = () => {
-    // the pages around an old match do not reach the newest message: back to the whole thread
-    if (isAroundMatch) return handleSearchClear();
+    // the pages around an old match do not reach the newest message: back to the whole thread, and
+    // down to its end too, or the thread stayed where it was as its pages swapped
+    if (isAroundMatch) handleSearchClear();
     const lift = KeyboardController.isVisible()
       ? Math.max(0, KeyboardController.state().height - bottomInset)
       : 0;
@@ -293,6 +428,15 @@ export default function ConversationScreen() {
   const title = conversation
     ? conversationTitle(conversation, t)
     : authorName(student) || t("apiState.student");
+  const statusLine = conversation
+    ? chatStatusLine(
+        conversation,
+        typingIds,
+        memberNames,
+        t,
+        i18n.resolvedLanguage ?? "en",
+      )
+    : undefined;
 
   // a group opens its members and settings; a direct chat opens the other student's profile
   const handleHeaderPress = () => {
@@ -343,11 +487,17 @@ export default function ConversationScreen() {
                 <UIText size="rg" weight="semibold" numberOfLines={1}>
                   {title}
                 </UIText>
-                {conversation?.kind === "group" ? (
-                  <UIText size="xs" color="secondary">
-                    {t("chat.members", {
-                      count: conversation.memberCount ?? 0,
-                    })}
+                {statusLine ? (
+                  <UIText
+                    size="xs"
+                    color={
+                      typingIds.length || conversation?.presence?.online
+                        ? "link"
+                        : "secondary"
+                    }
+                    numberOfLines={1}
+                  >
+                    {statusLine}
                   </UIText>
                 ) : null}
               </View>
@@ -410,6 +560,12 @@ export default function ConversationScreen() {
             isGroup={isGroup}
             names={memberNames}
             onDeleteMessage={handleDeleteMessage}
+            onReplyMessage={handleReplyMessage}
+            onReplyQuotePress={handleReplyQuotePress}
+            onForwardMessage={handleForwardMessage}
+            onEditMessage={handleEditMessage}
+            onReactionsPress={handleReactionsPress}
+            deletingId={deletingId}
             onReportMessage={handleReportMessage}
             onPhotoError={handlePhotoError}
             isKeyboardFrozen={isSearching}
@@ -452,9 +608,35 @@ export default function ConversationScreen() {
               <MessageComposer
                 control={control}
                 // a request's first message is text only
-                isAttachHidden={isDraft}
-                isSendDisabled={!isValid || isCreatingRequest || isSending}
+                // and an edit changes the text alone
+                isAttachHidden={isDraft || Boolean(editing)}
+                isSendDisabled={
+                  !isValid ||
+                  isCreatingRequest ||
+                  isSendingText ||
+                  isEditingMessage
+                }
+                isSending={
+                  isCreatingRequest || isSendingText || isEditingMessage
+                }
                 onSendPress={handleSendPress}
+                // a draft has no conversation to type into yet
+                // an edit changes an old message: the others see no "typing…" for it
+                onTyping={isDraft || editing ? undefined : notifyTyping}
+                onDraftChange={editing ? undefined : handleDraftChange}
+                replyTo={
+                  replyTo
+                    ? {
+                        name: chatStudentName(replyTo.sender, t),
+                        text: chatMessageText(replyTo, t, memberNames),
+                      }
+                    : undefined
+                }
+                onReplyCancel={handleReplyCancel}
+                editing={
+                  editing ? chatMessageText(editing, t, memberNames) : undefined
+                }
+                onEditCancel={handleEditCancel}
                 onPollPress={handlePollPress}
                 // the API takes events in groups only
                 onEventPress={isGroup ? handleEventPress : undefined}
@@ -503,6 +685,20 @@ export default function ConversationScreen() {
       />
       <PollFormSheet ref={pollRef} conversationId={id} />
       <EventFormSheet ref={eventRef} conversationId={id} />
+      <ShareToChatSheet
+        ref={forwardRef}
+        content={{ forwardOfId: forwardedMessageId }}
+      />
+      <ReactionsSheet
+        ref={reactionsRef}
+        messageId={reactionsMessageId}
+        // the counts follow the thread, so a reaction arriving meanwhile shows on its chip
+        reactions={shownChatReactions(
+          messages.find(({ id: shownId }) => shownId === reactionsMessageId),
+        )}
+        emoji={reactionsEmoji}
+        onEmojiChange={setReactionsEmoji}
+      />
       <ReportSheet
         ref={reportRef}
         targetId={reportedMessageId}

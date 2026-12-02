@@ -1,3 +1,4 @@
+import { PERSISTED_QUERY_MAX_AGE } from "@/utils";
 import { getCatalogueProgrammes, getUniversities } from "@/api";
 import {
   keepPreviousData,
@@ -5,10 +6,11 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 
+// changes about once a semester: kept a day, and saved between launches
 export function useUniversities() {
   return useQuery({
-    staleTime: 60 * 60_000,
-    gcTime: 2 * 60 * 60_000,
+    staleTime: 24 * 60 * 60_000,
+    gcTime: PERSISTED_QUERY_MAX_AGE,
     queryKey: ["universities"],
     queryFn: getUniversities,
   });

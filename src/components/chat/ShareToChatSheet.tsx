@@ -7,13 +7,13 @@ import { FlashList } from "@shopify/flash-list";
 import type { Ref } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, type ScrollViewProps, View } from "react-native";
+import { type ScrollViewProps, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
-import type { ChatCardInput, ShareToChatFormValues } from "@/@types";
+import type { ChatContentInput, ShareToChatFormValues } from "@/@types";
 import { RowPickerItem } from "@/components/RowPicker";
 import { useChatConversations, useSendChatContent } from "@/hooks";
-import { UIAvatar, UIEmpty, UIFormSheet, UIQueryError } from "@/ui";
+import { UIAvatar, UIEmpty, UIFormSheet, UIQueryError, UISpinner } from "@/ui";
 import { apiErrorKey, conversationTitle, SHEET_FOOTER_FADE } from "@/utils";
 
 // FlashList scrolls through the sheet's own scroll view, so the list and the sheet's drag work together;
@@ -31,16 +31,17 @@ const SheetScrollView = ({
 
 type ShareToChatSheetProps = {
   ref: Ref<BottomSheetModal>;
-  /** the post, course or notes sent as a card */
-  card: ChatCardInput;
+  /** a post, course or notes as a card, or a message to forward (forwardOfId) */
+  content: ChatContentInput;
 };
 
 // "Send to chat" from a post, course or notes: the student picks one of their conversations, newest
 // first, as a university on sign-in, and Send posts the item there as a card. Pending requests are left
 // out, as only an accepted chat takes cards
-export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
+export const ShareToChatSheet = ({ ref, content }: ShareToChatSheetProps) => {
   const { t } = useTranslation();
   const { dismiss } = useBottomSheetModal();
+  const isForward = Boolean(content.forwardOfId);
   const {
     data,
     isPending,
@@ -67,9 +68,9 @@ export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
     try {
       await sendContentAsync({
         conversationId: values.conversationId,
-        content: { card },
+        content,
       });
-      toast.success(t("chat.cardSent"));
+      toast.success(t(isForward ? "chat.forwarded" : "chat.cardSent"));
       dismiss();
     } catch (error) {
       // one toast: another failed try replaces it instead of stacking a second
@@ -87,10 +88,11 @@ export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
   return (
     <UIFormSheet
       ref={ref}
-      title={t("chat.sendToChat")}
+      title={t(isForward ? "chat.forward" : "chat.sendToChat")}
       actionLabel={t("app.send")}
       actionIcon="send"
       isActionDisabled={!isPicked || isSending}
+      isActionLoading={isSending}
       onActionPress={handleSendPress}
       onDismiss={handleDismiss}
       hasOwnScroll
@@ -117,7 +119,7 @@ export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
               onEndReached={handleEndReached}
               ListEmptyComponent={
                 isPending ? (
-                  <ActivityIndicator color="white" />
+                  <UISpinner />
                 ) : (
                   <UIQueryError
                     message={t("apiState.error")}
@@ -125,15 +127,13 @@ export const ShareToChatSheet = ({ ref, card }: ShareToChatSheetProps) => {
                   />
                 )
               }
-              ListFooterComponent={
-                isFetchingNextPage ? <ActivityIndicator color="white" /> : null
-              }
+              ListFooterComponent={isFetchingNextPage ? <UISpinner /> : null}
               renderItem={({ item, index }) => {
                 // a tap on the picked chat keeps it picked, as a radio does
                 const handlePress = () => onChange(item.id);
                 return (
                   <RowPickerItem
-                    appearance="inset"
+                    appearance="plain"
                     item={{
                       leading: (
                         <UIAvatar size="sm" imageSrc={item.peer?.avatarUrl} />

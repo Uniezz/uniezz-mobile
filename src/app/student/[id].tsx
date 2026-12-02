@@ -40,9 +40,8 @@ import {
 import {
   Icon,
   UIEmpty,
-  UIGlass,
+  UIIconButton,
   UIPage,
-  UIPressable,
   UIQueryError,
   UIText,
 } from "@/ui";
@@ -59,7 +58,7 @@ export default function PublicProfileScreen() {
   const { data: profile, isPending, isError, refetch } = usePublicProfile(id);
   const reportRef = useRef<BottomSheetModal>(null);
   const { mutateAsync: block } = useBlockStudent();
-  const { openChat } = useOpenDirectChat();
+  const { openChat, isPending: isOpeningChat } = useOpenDirectChat();
   const postFilters = { authorId: id };
   const {
     data: postPages,
@@ -125,26 +124,27 @@ export default function PublicProfileScreen() {
   const reportAction = profile ? (
     <View style={styles.actions}>
       {chatEnabled ? (
-        <UIPressable
+        <UIIconButton
+          size="lg"
           accessibilityRole="button"
           accessibilityLabel={t("app.message")}
+          loading={isOpeningChat}
           onPress={handleMessagePress}
         >
-          <UIGlass radius={12} style={styles.more}>
-            <Icon name="send" size={18} />
-          </UIGlass>
-        </UIPressable>
+          <Icon name="send" size={18} />
+        </UIIconButton>
       ) : null}
       <MenuView actions={menuActions} onPressAction={handleMenuAction}>
-        <UIGlass
-          radius={12}
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel={t("students.actions")}
-          style={styles.more}
-        >
-          <Icon name="ellipsis" size={18} />
-        </UIGlass>
+        {/* the menu takes the tap; the button only draws it */}
+        <View pointerEvents="none">
+          <UIIconButton
+            size="lg"
+            accessibilityRole="button"
+            accessibilityLabel={t("students.actions")}
+          >
+            <Icon name="ellipsis" size={18} />
+          </UIIconButton>
+        </View>
       </MenuView>
     </View>
   ) : null;
@@ -296,11 +296,5 @@ const styles = StyleSheet.create((theme, rt) => ({
   actions: {
     flexDirection: "row",
     gap: theme.s(8),
-  },
-  more: {
-    width: theme.vs(44),
-    height: theme.vs(44),
-    alignItems: "center",
-    justifyContent: "center",
   },
 }));

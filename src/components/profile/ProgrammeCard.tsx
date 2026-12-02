@@ -3,11 +3,17 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { PublicProgramme } from "@/@types";
 import { UIText } from "@/ui";
+import { STUDY_LEVELS } from "@/utils";
 
 type ProgrammeCardProps = {
   programme: Pick<
     PublicProgramme,
-    "programme" | "faculty" | "isPrimary" | "yearOfStudy" | "modeOfStudies"
+    | "programme"
+    | "faculty"
+    | "isPrimary"
+    | "yearOfStudy"
+    | "modeOfStudies"
+    | "level"
   >;
 };
 
@@ -19,6 +25,8 @@ export const ProgrammeCard = ({ programme }: ProgrammeCardProps) => {
       : programme.modeOfStudies === "part_time"
         ? t("app.modeOfStudiesPartTime")
         : null;
+  const level = STUDY_LEVELS.find(([value]) => value === programme.level)?.[1];
+  const studies = [level && t(level), mode].filter(Boolean).join(" · ");
   return (
     <View style={styles.card}>
       {programme.isPrimary ? (
@@ -34,21 +42,21 @@ export const ProgrammeCard = ({ programme }: ProgrammeCardProps) => {
           {programme.faculty}
         </UIText>
       ) : null}
-      {programme.yearOfStudy || mode ? (
+      {programme.yearOfStudy || studies ? (
         <View style={styles.details}>
           {programme.yearOfStudy ? (
             <UIText size="sm" weight="semibold">
               {t("app.studyYear", { year: programme.yearOfStudy })}
             </UIText>
           ) : null}
-          {programme.yearOfStudy && mode ? (
+          {programme.yearOfStudy && studies ? (
             <UIText size="sm" color="secondary">
               ·
             </UIText>
           ) : null}
-          {mode ? (
+          {studies ? (
             <UIText size="sm" weight="medium" color="secondary">
-              {mode}
+              {studies}
             </UIText>
           ) : null}
         </View>

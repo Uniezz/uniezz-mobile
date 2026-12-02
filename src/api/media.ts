@@ -1,4 +1,4 @@
-import type { PickedImage, UploadKind } from "@/@types";
+import type { PickedImage, UploadKind, UploadTimings } from "@/@types";
 // not the @/utils barrel: utils/apiErrorKey imports @/api, so the barrel would cycle
 import {
   compressImage,
@@ -8,7 +8,13 @@ import {
 } from "@/utils/media";
 import { api, ApiRequestError, apiError } from "./client";
 
-export async function uploadImage(image: PickedImage, kind: UploadKind) {
+// timings, when given, add up how long each step took (ms), to find what makes a send slow (UNI-318)
+export async function uploadImage(
+  image: PickedImage,
+  kind: UploadKind,
+  timings?: UploadTimings,
+) {
+  const startedAt = Date.now();
   const isPdf = kind === "exam" && image.mimeType === "application/pdf";
   const contentType = isPdf ? "application/pdf" : "image/jpeg";
   const errorKey =
@@ -24,6 +30,7 @@ export async function uploadImage(image: PickedImage, kind: UploadKind) {
       error,
     );
   });
+  const preparedAt = Date.now();
   const size = file.byteLength;
   if (
     size === 0 ||
@@ -38,6 +45,7 @@ export async function uploadImage(image: PickedImage, kind: UploadKind) {
   const { data } = await api.POST("/media/uploads", {
     body: { kind, size, contentType },
   });
+  const issuedAt = Date.now();
   const response = await fetch(data!.uploadUrl, {
     method: "PUT",
     headers: data!.headers,
@@ -50,6 +58,12 @@ export async function uploadImage(image: PickedImage, kind: UploadKind) {
       undefined,
       "postComposer.photosError",
     );
+  }
+  if (timings) {
+    timings.prepareMs += preparedAt - startedAt;
+    timings.urlMs += issuedAt - preparedAt;
+    timings.putMs += Date.now() - issuedAt;
+    timings.bytes += size;
   }
   return data!.mediaId;
 }

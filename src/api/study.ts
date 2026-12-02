@@ -102,6 +102,12 @@ export async function rateCourse({
   return data!;
 }
 
+// takes back the student's own rating; the course comes back fresh with its new average
+export async function deleteMyCourseRating(id: string) {
+  await api.DELETE("/study/courses/{id}/rating", { params: { path: { id } } });
+  return getCourse(id);
+}
+
 export async function getCourseComments(id: string, cursor?: string) {
   const { data } = await api.GET("/study/courses/{id}/comments", {
     params: { path: { id }, query: { cursor, limit: 20 } },
@@ -186,6 +192,14 @@ export async function rateProfessor({
   });
 
   return data!;
+}
+
+// takes back the student's own rating; the professor comes back fresh with the new average
+export async function deleteMyProfessorRating(id: string) {
+  await api.DELETE("/study/professors/{id}/rating", {
+    params: { path: { id } },
+  });
+  return getProfessor(id);
 }
 
 export async function getProfessor(id: string) {

@@ -1,10 +1,14 @@
-import { useRecyclingState } from "@shopify/flash-list";
+import { useFlashListContext, useRecyclingState } from "@shopify/flash-list";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { LayoutAnimation, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { FaqEntry } from "@/@types";
 import { UIPressable, Icon, UIGlass, UIText } from "@/ui";
-import { FAQ_STATUS_LABELS } from "@/utils";
+import {
+  FAQ_CLOSE_ANIMATION,
+  FAQ_OPEN_ANIMATION,
+  FAQ_STATUS_LABELS,
+} from "@/utils";
 
 type FaqItemProps = {
   entry: FaqEntry;
@@ -17,7 +21,16 @@ export function FaqItem({ entry, hasStatus }: FaqItemProps) {
   // FlashList reuses rows for other entries; this resets the open state when the entry changes
   const [isOpen, setIsOpen] = useRecyclingState(false, [entry.id]);
 
-  const handlePress = () => setIsOpen((open) => !open);
+  const list = useFlashListContext();
+
+  const handlePress = () => {
+    // FlashList stops recycling rows for this render, or the animation jumps
+    list?.getRef()?.prepareForLayoutAnimationRender();
+    LayoutAnimation.configureNext(
+      isOpen ? FAQ_CLOSE_ANIMATION : FAQ_OPEN_ANIMATION,
+    );
+    setIsOpen(!isOpen);
+  };
 
   return (
     <UIPressable

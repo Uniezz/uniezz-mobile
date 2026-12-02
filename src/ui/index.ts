@@ -37,3 +37,4 @@ export * from "./UIBlur";
 export * from "./UISkeletonText";
 export * from "./UISkeletonRow";
 export * from "./UIPhotoSourceMenu";
+export * from "./UISpinner";

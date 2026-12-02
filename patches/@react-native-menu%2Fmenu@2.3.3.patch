@@ -1,0 +1,20 @@
+diff --git a/ios/Shared/MenuViewImplementation.swift b/ios/Shared/MenuViewImplementation.swift
+index d36c8e43c55fb8e1b5cea03179333feda908f11a..36c12065329c3261560d04d555cce9931aca9094 100644
+--- a/ios/Shared/MenuViewImplementation.swift
++++ b/ios/Shared/MenuViewImplementation.swift
+@@ -85,7 +85,14 @@ public class MenuViewImplementation: UIButton {
+     }
+     
+     public override func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willEndFor configuration: UIContextMenuConfiguration, animator: UIContextMenuInteractionAnimating?) {
+-        sendMenuClose()
++        // once the menu has gone, so a change made on close does not land under its dismiss animation
++        guard let animator = animator else {
++            sendMenuClose()
++            return
++        }
++        animator.addCompletion { [weak self] in
++            self?.sendMenuClose()
++        }
+     }
+ 
+     func setup () {

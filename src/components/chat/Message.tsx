@@ -4,28 +4,50 @@ import {
   type NativeActionEvent,
 } from "@react-native-menu/menu";
 import * as Clipboard from "expo-clipboard";
+import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
+import { memo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import ReanimatedSwipeable, {
+  type SwipeableMethods,
+} from "react-native-gesture-handler/ReanimatedSwipeable";
 import { EaseView } from "react-native-ease";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
-import type { ApiChatMessage } from "@/@types";
-import { UIAvatar, UIPressable, UIText } from "@/ui";
+import type { ApiChatMessage, ChatReactionEmoji } from "@/@types";
+import { useHapticsStore } from "@/store";
+import { Icon, UIAvatar, UIPressable, UIText } from "@/ui";
 import {
   MESSAGE_HIGHLIGHT_IN,
   MESSAGE_READ_TRANSITION,
   MESSAGE_HIGHLIGHT_OUT,
+  MESSAGE_REPLY_SWIPE,
+  MESSAGE_SWIPE_RIGHT_OFF,
+  CHAT_REACTION_EMOJIS,
+  CHAT_QUICK_REACTION,
+  CHAT_REACTION_ROWS,
+  MESSAGE_BUMP_SCALE,
+  MESSAGE_BUMP_TRANSITION,
+  apiErrorKey,
+  canEditChatMessage,
+  canForwardChatMessage,
   chatDay,
   chatMessageText,
   chatMessageTime,
   chatStudentName,
   isPendingChatMessage,
-  isSameDay,
+  myChatReaction,
   shownChatCard,
+  shownChatReactions,
   splitChatText,
 } from "@/utils";
-import { useCancelChatEvent, useCloseChatPoll } from "@/hooks";
+import {
+  useCancelChatEvent,
+  useCloseChatPoll,
+  useReactToChatMessage,
+} from "@/hooks";
 import { LocationCard } from "./LocationCard";
 import { EventCard } from "./EventCard";
 import { LinkPreviewCard } from "./LinkPreviewCard";
@@ -33,13 +55,16 @@ import { MessageLink } from "./MessageLink";
 import { PollCard } from "./PollCard";
 import { SharedCardBubble } from "./SharedCardBubble";
 import { MessagePhotos } from "./MessagePhotos";
+import { MessageReaction } from "./MessageReaction";
+import { MessageReplyQuote } from "./MessageReplyQuote";
 
 type MessageProps = {
   message: ApiChatMessage;
-  /** the message above, so a new day gets its date line */
-  previous?: ApiChatMessage;
-  /** the message below, so a group names the sender once, under their last message in a row */
-  next?: ApiChatMessage;
+  /** the first message of its day: it gets the date line. Flags, not the neighbours themselves, so a
+   * change to a neighbour does not redraw this message */
+  isNewDay: boolean;
+  /** the last of its sender's run: in a group, someone else's names the sender under it */
+  isRunEnd: boolean;
   /** sent by the signed-in student, on the right */
   isMine: boolean;
   /** a group chat names who wrote each run of messages from someone else */
@@ -60,15 +85,34 @@ type MessageProps = {
   isHighlighted?: boolean;
   /** the highlight is up; the caller drops `isHighlighted`, and it fades back */
   onHighlightEnd?: () => void;
+  /** its Delete is on the way: dimmed like a pending one, with no menu */
+  isDeleting?: boolean;
+  /** the message this one answers, when it is loaded */
+  repliedMessage?: ApiChatMessage;
+  /** a swipe to the left or the menu's Reply */
+  onReply: (message: ApiChatMessage) => void;
+  /** a tap on the quote of the answered message */
+  onReplyQuotePress: (messageId: string) => void;
+  /** the menu's Reactions: who reacted, on All */
+  onReactionsPress: (
+    message: ApiChatMessage,
+    emoji?: ChatReactionEmoji,
+  ) => void;
+  /** the menu's Edit, on the student's own text message */
+  onEdit: (message: ApiChatMessage) => void;
+  /** the menu's Forward */
+  onForward: (message: ApiChatMessage) => void;
 };
 
 // one message in a thread: a bubble with its album, text and time, or a centred system line.
 // A long press opens the native menu, as the profile's ⋯ menu does; from 2.3 the library lifts the
 // whole bubble as the menu's preview, where iOS 26 drew a glass lens over tall ones
-export const Message = ({
+// memo: a FlashList renders every visible row again on each cache change, e.g. each reaction; only the
+// message whose props changed redraws
+export const Message = memo(function Message({
   message,
-  previous,
-  next,
+  isNewDay,
+  isRunEnd,
   isMine,
   isGroup,
   isLastOwn = false,
@@ -79,21 +123,42 @@ export const Message = ({
   onPhotoError,
   isHighlighted = false,
   onHighlightEnd,
-}: MessageProps) => {
+  isDeleting = false,
+  repliedMessage,
+  onReply,
+  onReplyQuotePress,
+  onForward,
+  onEdit,
+  onReactionsPress,
+}: MessageProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en";
   const createdAt = Date.parse(message.createdAt);
-  const isNewDay =
-    !previous || !isSameDay(Date.parse(previous.createdAt), createdAt);
   const hasPhotos = (message.attachments?.length ?? 0) > 0;
   const text = chatMessageText(message, t, names);
-  const time = chatMessageTime(message.createdAt, locale);
-  // shown before the API stored it: dimmed, and no menu yet
-  const isPending = isPendingChatMessage(message);
+  const sentAt = chatMessageTime(message.createdAt, locale);
+  const time =
+    message.editedAt && !message.deletedAt
+      ? t("chat.editedAt", { time: sentAt })
+      : sentAt;
   const poll = message.deletedAt ? undefined : message.poll;
-  const { mutate: closePoll } = useCloseChatPoll(message.conversationId);
+  const { closePoll, isPending: isClosingPoll } = useCloseChatPoll(
+    message.conversationId,
+  );
   const event = message.deletedAt ? undefined : message.event;
-  const { mutate: cancelEvent } = useCancelChatEvent(message.conversationId);
+  const { cancelEvent, isPending: isCancellingEvent } = useCancelChatEvent(
+    message.conversationId,
+  );
+  const { react } = useReactToChatMessage(message.conversationId, message.id);
+  const myEmoji = myChatReaction(message);
+  const reactions = message.deletedAt ? [] : shownChatReactions(message);
+  // shown before the API stored it, or while a delete, close or cancel is on the way: dimmed, and no menu
+  const isPending =
+    isPendingChatMessage(message) ||
+    isDeleting ||
+    isClosingPoll ||
+    isCancellingEvent;
+  const showError = (error: unknown) => toast.error(t(apiErrorKey(error)));
   const location = message.deletedAt ? undefined : message.location;
   const card = shownChatCard(message);
   // a poll, event, location or card carries its text in the body too, for clients that cannot draw
@@ -102,13 +167,7 @@ export const Message = ({
   const hasText = !hasContent && Boolean(message.deletedAt || message.body);
   // in a group, the last of someone else's run (before another sender, a system line or a new day)
   // carries the sender's avatar and name under it
-  const isSenderShown =
-    isGroup &&
-    !isMine &&
-    (!next ||
-      next.kind === "system" ||
-      next.sender.id !== message.sender.id ||
-      !isSameDay(Date.parse(next.createdAt), createdAt));
+  const isSenderShown = isGroup && !isMine && isRunEnd;
 
   // a deleted account has no id, and no profile to open
   const handleSenderPress = () =>
@@ -121,9 +180,41 @@ export const Message = ({
     Clipboard.setStringAsync(message.body ?? "").then(() =>
       toast.success(t("chat.copied")),
     );
-  // Copy for text; Delete on your own message, Report on someone else's
+  // the emojis on top: three compact rows of 4 on iOS, a submenu on Android, which has no row; the
+  // viewer's own is checked
+  const reactionAction = (emoji: string): MenuAction => ({
+    id: `react:${emoji}`,
+    title: emoji,
+    state: emoji === myEmoji ? "on" : "off",
+  });
+  const reactionActions: MenuAction[] =
+    Platform.OS === "ios"
+      ? CHAT_REACTION_ROWS.map((row, index) => ({
+          id: `reactions:${index}`,
+          title: "",
+          displayInline: true,
+          preferredElementSize: "small",
+          subactions: row.map(reactionAction),
+        }))
+      : [
+          {
+            id: "reactions",
+            title: t("chat.react"),
+            subactions: CHAT_REACTION_EMOJIS.map(reactionAction),
+          },
+        ];
+  // then Reply and Forward, as in Telegram; Copy for text; Delete on your own message, Report on
+  // someone else's
   const menuActions: MenuAction[] = [
+    ...reactionActions,
+    { id: "reply", title: t("chat.reply") },
+    ...(canForwardChatMessage(message)
+      ? [{ id: "forward", title: t("chat.forward") }]
+      : []),
     ...(hasText && message.body ? [{ id: "copy", title: t("chat.copy") }] : []),
+    ...(isMine && canEditChatMessage(message)
+      ? [{ id: "edit", title: t("chat.edit") }]
+      : []),
     // the creator closes their poll; votes stop from then on
     ...(poll && isMine && !poll.closed
       ? [{ id: "closePoll", title: t("chat.closePoll") }]
@@ -131,6 +222,10 @@ export const Message = ({
     // and their event, until it is canceled or over
     ...(event && isMine && !event.canceledAt && !event.ended
       ? [{ id: "cancelEvent", title: t("chat.cancelEvent") }]
+      : []),
+    // who reacted: from the menu, as the chips sit inside it and a long press on one opened both
+    ...(reactions.length > 0
+      ? [{ id: "whoReacted", title: t("chat.reactions") }]
       : []),
     isMine
       ? {
@@ -144,12 +239,67 @@ export const Message = ({
           attributes: { destructive: true },
         },
   ];
+  // choosing the emoji the viewer already reacted with takes it back
+  // your own reaction gives the bubble a short bump, which settles back on its own
+  const [isBumped, setIsBumped] = useState(false);
+  const bumpReact = (emoji: ChatReactionEmoji | null) => {
+    setIsBumped(true);
+    react(emoji);
+  };
+  const handleBumpEnd = () => setIsBumped(false);
+  // a double tap takes back your reaction, whichever it is, or reacts with the quick one
+  const handleDoubleTap = () => bumpReact(myEmoji ? null : CHAT_QUICK_REACTION);
+  // a tap on a chip belongs to the chip: there the bubble's double tap waits for this one to fail,
+  // which it does not, and the chip's own press still runs; off while there are no chips
+  const chipTap = Gesture.Tap()
+    .enabled(reactions.length > 0)
+    .cancelsTouchesInView(false);
+  // the list keeps the keyboard up only for a tap something claims; the double tap is a native gesture,
+  // so the bubble claims the touch itself, or the first tap closed the keyboard and moved the thread
+  // away from the second. Links, chips and quotes inside still get theirs first
+  const handleClaimTouch = () => hasMenu;
+  // a poll's options are its own, as the chips are: a double tap there votes, it does not react
+  const pollOptionsTap = Gesture.Tap()
+    .enabled(Boolean(poll))
+    .cancelsTouchesInView(false);
+  // off on events, locations and cards, whose buttons and links cover the bubble
+  const doubleTap = Gesture.Tap()
+    .enabled(!(event || location || card))
+    .numberOfTaps(2)
+    .requireExternalGestureToFail(chipTap, pollOptionsTap)
+    .runOnJS(true)
+    .onEnd(handleDoubleTap);
+  // on iOS a reaction picked in the menu waits for it to close (onCloseMenu fires once the dismiss
+  // animation ends, patches/@react-native-menu): set under that animation, the bubble jumped as the
+  // menu's snapshot of it gave way to the resized one. Android's menu has no snapshot
+  // undefined: nothing picked; null: your reaction taken back
+  const [pendingReaction, setPendingReaction] = useState<
+    ChatReactionEmoji | null | undefined
+  >(undefined);
+  const handleReact = (emoji: ChatReactionEmoji) => {
+    const next = emoji === myEmoji ? null : emoji;
+    if (Platform.OS === "ios") setPendingReaction(next);
+    else bumpReact(next);
+  };
+  const handleMenuClose = () => {
+    if (pendingReaction === undefined) return;
+    bumpReact(pendingReaction);
+    setPendingReaction(undefined);
+  };
   const handleMenuAction = ({ nativeEvent }: NativeActionEvent) => {
+    const emoji = CHAT_REACTION_EMOJIS.find(
+      (item) => nativeEvent.event === `react:${item}`,
+    );
+    if (emoji) return handleReact(emoji);
+    if (nativeEvent.event === "reply") return onReply(message);
+    if (nativeEvent.event === "forward") return onForward(message);
     if (nativeEvent.event === "copy") return handleCopy();
+    if (nativeEvent.event === "edit") return onEdit(message);
+    if (nativeEvent.event === "whoReacted") return onReactionsPress(message);
     if (nativeEvent.event === "closePoll")
-      return closePoll({ params: { path: { id: message.id } } });
+      return closePoll(message.id).catch(showError);
     if (nativeEvent.event === "cancelEvent")
-      return cancelEvent({ params: { path: { id: message.id } } });
+      return cancelEvent(message.id).catch(showError);
     if (nativeEvent.event === "delete") return onDelete(message);
     if (nativeEvent.event === "report") return onReport(message);
   };
@@ -159,6 +309,51 @@ export const Message = ({
   };
   // pending and deleted messages have nothing to act on
   const hasMenu = !isPending && !message.deletedAt;
+  // a swipe to the left past the threshold answers the message and springs back, as in Telegram
+  const swipeRef = useRef<SwipeableMethods>(null);
+  const handleSwipeOpen = () => {
+    swipeRef.current?.close();
+    onReply(message);
+    if (useHapticsStore.getState().enabled)
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  };
+  const renderReplyAction = () => (
+    <View style={styles.replyAction}>
+      <Icon
+        name="reply"
+        size={18}
+        uniProps={(theme) => ({ color: theme.colors.white60 })}
+      />
+    </View>
+  );
+
+  // inside the bubble, as in Telegram: the chips wrap across the whole bubble and the time ends their
+  // last line
+  const reactionChips =
+    reactions.length > 0 && !isPending
+      ? reactions.map((reaction) => (
+          <MessageReaction
+            key={reaction.emoji}
+            reaction={reaction}
+            isOnMine={isMine}
+            onPress={bumpReact}
+          />
+        ))
+      : null;
+  // always wrapped, the chips' gesture off without chips: wrapping only with chips remounted the line
+  // and its gesture on each reaction, which taxed JS on quick repeated double taps
+  const footer = (
+    <GestureDetector gesture={chipTap}>
+      <View style={styles.footer(Boolean(reactionChips))}>
+        {reactionChips ? (
+          <View style={styles.footerChips}>{reactionChips}</View>
+        ) : null}
+        <UIText size="xs" style={styles.time(isMine, Boolean(reactionChips))}>
+          {time}
+        </UIText>
+      </View>
+    </GestureDetector>
+  );
 
   const textContent = (
     <>
@@ -176,14 +371,16 @@ export const Message = ({
       {message.linkPreview && !message.deletedAt ? (
         <LinkPreviewCard preview={message.linkPreview} isMine={isMine} />
       ) : null}
-      <UIText size="xs" style={styles.time(isMine)}>
-        {time}
-      </UIText>
+      {footer}
     </>
   );
 
   const bubble = (
-    <View
+    <EaseView
+      animate={{ scale: isBumped ? MESSAGE_BUMP_SCALE : 1 }}
+      transition={MESSAGE_BUMP_TRANSITION}
+      onTransitionEnd={handleBumpEnd}
+      onStartShouldSetResponder={handleClaimTouch}
       style={styles.bubble(
         isMine,
         hasPhotos,
@@ -203,36 +400,58 @@ export const Message = ({
         onTransitionEnd={handleHighlightEnd}
         style={styles.highlight}
       />
+      {message.forward && !message.deletedAt ? (
+        <UIText
+          size="xs"
+          color="soft"
+          numberOfLines={1}
+          style={styles.forwarded(hasPhotos)}
+        >
+          {message.forward.sender
+            ? t("chat.forwardedFrom", {
+                name: chatStudentName(message.forward.sender, t),
+              })
+            : t("chat.forwarded")}
+        </UIText>
+      ) : null}
+      {message.replyTo && !message.deletedAt ? (
+        <View style={styles.quote(hasPhotos)}>
+          <MessageReplyQuote
+            preview={message.replyTo}
+            replied={repliedMessage}
+            isMine={isMine}
+            names={names}
+            onPress={onReplyQuotePress}
+          />
+        </View>
+      ) : null}
       {poll ? (
         <View style={styles.cardContent}>
-          <PollCard message={message} poll={poll} isMine={isMine} />
-          <UIText size="xs" style={styles.time(isMine)}>
-            {time}
-          </UIText>
+          <PollCard
+            message={message}
+            poll={poll}
+            isMine={isMine}
+            optionsGesture={pollOptionsTap}
+          />
+          {footer}
         </View>
       ) : null}
       {location ? (
         <View style={styles.cardContent}>
           <LocationCard location={location} />
-          <UIText size="xs" style={styles.time(isMine)}>
-            {time}
-          </UIText>
+          {footer}
         </View>
       ) : null}
       {event ? (
         <View style={styles.cardContent}>
           <EventCard message={message} event={event} />
-          <UIText size="xs" style={styles.time(isMine)}>
-            {time}
-          </UIText>
+          {footer}
         </View>
       ) : null}
       {card ? (
         <View style={styles.cardContent}>
           <SharedCardBubble card={card} />
-          <UIText size="xs" style={styles.time(isMine)}>
-            {time}
-          </UIText>
+          {footer}
         </View>
       ) : null}
       {hasPhotos ? (
@@ -240,6 +459,7 @@ export const Message = ({
           <MessagePhotos
             attachments={message.attachments ?? []}
             onError={handlePhotoError}
+            isUploading={isPending}
           />
           {/* a photo without text carries its time over the album, as in Telegram */}
           {hasText ? null : (
@@ -249,12 +469,17 @@ export const Message = ({
               </UIText>
             </View>
           )}
+          {hasText || !reactionChips ? null : (
+            <GestureDetector gesture={chipTap}>
+              <View style={styles.photoReactions}>{reactionChips}</View>
+            </GestureDetector>
+          )}
         </View>
       ) : null}
       {hasText ? (
         <View style={styles.text(hasPhotos)}>{textContent}</View>
       ) : null}
-    </View>
+    </EaseView>
   );
 
   return (
@@ -271,16 +496,28 @@ export const Message = ({
       ) : (
         <>
           {hasMenu ? (
-            <MenuView
-              shouldOpenOnLongPress
-              // Copy stays first even when the menu opens upward near the composer
-              preferredMenuElementOrder="fixed"
-              actions={menuActions}
-              onPressAction={handleMenuAction}
-              style={styles.menu(isMine)}
+            <ReanimatedSwipeable
+              ref={swipeRef}
+              // right to left for every message, as in Telegram
+              renderRightActions={renderReplyAction}
+              rightThreshold={MESSAGE_REPLY_SWIPE}
+              dragOffsetFromLeftEdge={MESSAGE_SWIPE_RIGHT_OFF}
+              friction={2}
+              overshootRight={false}
+              onSwipeableWillOpen={handleSwipeOpen}
             >
-              {bubble}
-            </MenuView>
+              <MenuView
+                shouldOpenOnLongPress
+                // Reply stays first even when the menu opens upward near the composer
+                preferredMenuElementOrder="fixed"
+                actions={menuActions}
+                onPressAction={handleMenuAction}
+                onCloseMenu={handleMenuClose}
+                style={styles.menu(isMine)}
+              >
+                <GestureDetector gesture={doubleTap}>{bubble}</GestureDetector>
+              </MenuView>
+            </ReanimatedSwipeable>
           ) : (
             bubble
           )}
@@ -319,9 +556,22 @@ export const Message = ({
       ) : null}
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create((theme) => ({
+  replyAction: {
+    justifyContent: "center",
+    paddingHorizontal: theme.s(16),
+  },
+  // a bubble with photos frames them thinly, so its labels keep the text's insets
+  forwarded: (hasPhotos: boolean) => ({
+    paddingHorizontal: hasPhotos ? theme.s(9) : theme.s(12),
+    paddingTop: hasPhotos ? theme.vs(4) : theme.vs(8),
+  }),
+  quote: (hasPhotos: boolean) => ({
+    paddingHorizontal: hasPhotos ? theme.s(3) : theme.s(8),
+    paddingTop: hasPhotos ? 0 : theme.vs(8),
+  }),
   item: {
     paddingBottom: theme.vs(6),
   },
@@ -343,6 +593,33 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.s(6),
     marginTop: theme.vs(4),
   },
+  // the bottom line of a bubble, as in Telegram: the reactions on the left, the time on the right.
+  // The time never wraps with the chips: Android sized the bubble to fit both on one line, then
+  // wrapped the time off it by a rounding error, and it vanished
+  footer: (hasReactions: boolean) => ({
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: theme.s(4),
+    // a chip is 20pt, the time line 16: margins of 2 keep a row of chips at 16, so a first reaction
+    // leaves the bubble's height, and the thread above it, exactly where they were
+    marginVertical: hasReactions ? -theme.vs(2) : 0,
+  }),
+  // the chips wrap among themselves; the time stays beside their last line
+  footerChips: {
+    flexShrink: 1,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: theme.s(4),
+  },
+  // under an album without text, whose time sits over the photos
+  photoReactions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: theme.s(4),
+    paddingHorizontal: theme.s(8),
+    paddingTop: theme.vs(6),
+    paddingBottom: theme.vs(5),
+  },
   // the menu wraps the bubble, so it takes the bubble's side
   menu: (mine: boolean) => ({
     alignSelf: mine ? "flex-end" : "flex-start",
@@ -360,7 +637,7 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.vs(16),
     borderWidth: mine ? 0 : 1,
     borderColor: theme.colors.white10,
-    backgroundColor: mine ? theme.colors.blue : theme.colors.surface60,
+    backgroundColor: mine ? theme.colors.blue : theme.colors.surface,
     opacity: isPending ? 0.6 : 1,
   }),
   // the same insets as a text bubble, the time under the card
@@ -384,8 +661,14 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.s(underPhotos ? 11 : 14),
     gap: theme.vs(2),
   }),
-  time: (mine: boolean) => ({
+  // pushed to the end of the line; lifted back over the footer's negative margin beside chips
+  time: (mine: boolean, hasReactions = false) => ({
     alignSelf: "flex-end",
+    // a set line, so the footer is the same 16pt with chips and without
+    lineHeight: theme.vs(16),
+    marginLeft: "auto",
+    paddingLeft: theme.s(4),
+    marginBottom: hasReactions ? theme.vs(2) : 0,
     color: mine ? theme.colors.white60 : theme.colors.white40,
   }),
   timeOverPhoto: {

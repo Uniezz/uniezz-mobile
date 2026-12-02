@@ -1,7 +1,6 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FlashList } from "@shopify/flash-list";
-import ExpoQuickLook from "@magrinj/expo-quick-look";
 import { router, useLocalSearchParams } from "expo-router";
 import { useFeatureFlag, usePostHog } from "posthog-react-native";
 import { useRef, useState } from "react";
@@ -27,6 +26,7 @@ import { SymbolView } from "expo-symbols";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { ChatCardInput, CommentFormValues, CourseComment } from "@/@types";
+import { ApiRequestError } from "@/api";
 import { ShareToChatSheet } from "@/components/chat";
 import { CommentComposer } from "@/components/feed";
 import { ReportSheet } from "@/components/report";
@@ -44,6 +44,7 @@ import {
   useCourse,
   useRateCourse,
   useCourseFiles,
+  useOpenStudyFile,
 } from "@/hooks";
 import { commentSchema } from "@/schemas";
 import {
@@ -63,7 +64,6 @@ import {
   captureAction,
   apiErrorKey,
 } from "@/utils";
-import { getStudyFile } from "@/api";
 
 const ThemedSymbol = withUnistyles(SymbolView, (theme) => ({
   tintColor: theme.colors.amber,
@@ -81,8 +81,11 @@ export default function CourseScreen() {
   const { t } = useTranslation();
   const { bottom: bottomInset } = useSafeAreaInsets();
   const posthog = usePostHog();
-  const { data: course, isPending, isError, refetch } = useCourse(id);
+  const { data: course, isPending, isError, error, refetch } = useCourse(id);
+  // removed, e.g. since a notification about it was sent
+  const isGone = error instanceof ApiRequestError && error.status === 404;
   const { data: filePages } = useCourseFiles(id);
+  const { openFile, openingId } = useOpenStudyFile();
   const {
     data: commentPages,
     isPending: areCommentsPending,
@@ -97,7 +100,11 @@ export default function CourseScreen() {
   } = useRateCourse();
   const { mutateAsync: addComment, isPending: isSending } =
     useAddCourseComment();
-  const { mutateAsync: deleteComment } = useDeleteCourseComment(id);
+  const {
+    mutateAsync: deleteComment,
+    isPending: isDeletingComment,
+    variables: deletingCommentId,
+  } = useDeleteCourseComment(id);
   const reportRef = useRef<BottomSheetModal>(null);
   // the course, or one of its files as notes, sent to a chat as a card
   const shareRef = useRef<BottomSheetModal>(null);
@@ -194,6 +201,8 @@ export default function CourseScreen() {
     () => captureAction(posthog, "course_comment_form", "validation_failed"),
   );
   const handleDeletePress = (comment: CourseComment) => {
+    // one at a time: the comment being deleted spins
+    if (isDeletingComment) return;
     const confirmDelete = () =>
       deleteComment(comment.id).catch(() => toast.error(t("apiState.error")));
     Alert.alert(t("study.deleteCommentTitle"), undefined, [
@@ -257,6 +266,8 @@ export default function CourseScreen() {
         ListHeaderComponent={
           isPending ? (
             <StudyRowSkeleton />
+          ) : isGone ? (
+            <UIEmpty message={t("apiState.unavailable")} />
           ) : isError ? (
             <UIQueryError message={t("apiState.error")} onRetry={refetch} />
           ) : (
@@ -321,6 +332,7 @@ export default function CourseScreen() {
                   </UIText>
                   <RatingInput
                     value={myRating}
+                    isClearable
                     onChange={handleRatingChange}
                     disabled={isRating}
                     size="compact"
@@ -334,17 +346,7 @@ export default function CourseScreen() {
                   </UIText>
                   {files.map((file) => {
                     const label = FILE_TYPES[file.type];
-                    const handlePress = async () => {
-                      try {
-                        const { url } = await getStudyFile(file.id);
-                        await ExpoQuickLook.previewFile({
-                          uri: url,
-                          editingMode: "disabled",
-                        });
-                      } catch {
-                        toast.error(t("apiState.error"));
-                      }
-                    };
+                    const handlePress = () => openFile(file.id);
                     const handleFileSharePress = () =>
                       shareCard({ itemType: "notes", itemId: file.id });
                     return (
@@ -353,6 +355,7 @@ export default function CourseScreen() {
                         title={file.title}
                         subtitle={t(label)}
                         onPress={handlePress}
+                        isLoading={openingId === file.id}
                         action={
                           isChatEnabled ? (
                             <UIIconButton
@@ -385,6 +388,7 @@ export default function CourseScreen() {
             comment={item}
             onDeletePress={handleDeletePress}
             onReportPress={handleCommentReportPress}
+            isDeleting={isDeletingComment && deletingCommentId === item.id}
           />
         )}
       />
@@ -411,7 +415,7 @@ export default function CourseScreen() {
         onDismiss={handleSheetDismiss}
       />
       {isChatEnabled ? (
-        <ShareToChatSheet ref={shareRef} card={sharedCard} />
+        <ShareToChatSheet ref={shareRef} content={{ card: sharedCard }} />
       ) : null}
       <ReportSheet
         ref={commentReportRef}

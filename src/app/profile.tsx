@@ -5,7 +5,6 @@ import {
   NativeActionEvent,
 } from "@react-native-menu/menu";
 import {
-  authorName,
   HEADER_COMPACT_OFFSET,
   apiErrorKey,
   MAX_PROFILE_PHOTOS,
@@ -14,13 +13,7 @@ import type { FlashListRef } from "@shopify/flash-list";
 import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Alert,
-  LayoutChangeEvent,
-  Linking,
-  Platform,
-  View,
-} from "react-native";
+import { Alert, LayoutChangeEvent, Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFeatureFlag } from "posthog-react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -41,6 +34,7 @@ import {
   ProfileHeader,
   ProfileOverview,
   ProfilePostList,
+  NotificationSettingsSheet,
   ProgrammesSheet,
 } from "@/components/profile";
 import { CoinBalance } from "@/components/rewards";
@@ -52,18 +46,16 @@ import {
   useDeleteMyBanner,
   useDeleteMyProfile,
   useDeleteMyProfilePhoto,
+  useReorderMyProfilePhotos,
   useMyProfile,
   useMyProfilePhotos,
   useDeleteMyPushToken,
-  useMyPushSettings,
-  useNotificationPermission,
-  useUpdateMyPushSettings,
   usePickProfileImage,
   usePickProfilePhotos,
-  useRequestNotificationPermission,
   useUpdateMyProfile,
+  useMyNotifications,
 } from "@/hooks";
-import { Icon, UIGlass, UIPage, UISubTabs, UIBlur } from "@/ui";
+import { Icon, UIBlur, UIIconButton, UIPage, UISubTabs } from "@/ui";
 import { ApiRequestError } from "@/api";
 
 export default function ProfileScreen() {
@@ -75,10 +67,13 @@ export default function ProfileScreen() {
     useDeleteMyBanner();
   const { mutateAsync: deleteProfile, isPending: isDeletingProfile } =
     useDeleteMyProfile();
-  const { pickImage: handleChangePhotoPress, isPending: isUploadingPhoto } =
+  const { pickImage: handleChangePhotoPress, pendingUri: pendingAvatarUri } =
     usePickProfileImage("avatar");
-  const { pickImage: handleChangeBannerPress, isPending: isUploadingBanner } =
-    usePickProfileImage("banner");
+  const {
+    pickImage: handleChangeBannerPress,
+    isPending: isUploadingBanner,
+    pendingUri: pendingBannerUri,
+  } = usePickProfileImage("banner");
   const { data: photoList } = useMyProfilePhotos();
   const photos = photoList?.photos ?? [];
   const galleryPhotos = photos.map(({ url, id, isAvatar }) => ({
@@ -90,28 +85,32 @@ export default function ProfileScreen() {
     pickPhotos: handleAddPhotosPress,
     takeProfilePhoto: handleTakePhotoPress,
     isPending: isAddingPhotos,
+    pendingUris: pendingPhotoUris,
   } = usePickProfilePhotos(MAX_PROFILE_PHOTOS - photos.length);
-  const { mutateAsync: deletePhoto } = useDeleteMyProfilePhoto();
-  const { isEnabled: areNotificationsEnabled, canAsk: canAskNotifications } =
-    useNotificationPermission();
-  const { mutateAsync: requestNotifications } =
-    useRequestNotificationPermission();
-  const { data: pushSettings } = useMyPushSettings();
-  const { mutateAsync: updatePushSettings } = useUpdateMyPushSettings();
+  const {
+    mutateAsync: deletePhoto,
+    isPending: isDeletingPhoto,
+    variables: deletingPhotoId,
+  } = useDeleteMyProfilePhoto();
+  const { mutate: reorderPhotos } = useReorderMyProfilePhotos();
   const { mutateAsync: deletePushToken } = useDeleteMyPushToken();
-  // on only when the system allows them and the account has not switched them off
-  const arePushesOn =
-    areNotificationsEnabled && pushSettings?.enabled !== false;
   const { clearSession } = useSession();
   const coinsEnabled = useFeatureFlag("coins") !== false;
   const programmesRef = useRef<BottomSheetModal>(null);
   const detailsRef = useRef<BottomSheetModal>(null);
   const privacyRef = useRef<BottomSheetModal>(null);
+  const notificationSettingsRef = useRef<BottomSheetModal>(null);
+  // the dot shows while the notification list holds something new
+  const { data: notifications } = useMyNotifications();
+  const hasNotifications = Boolean(notifications?.pages[0]?.items?.length);
+  const handleNotificationsPress = () => router.push("/notifications");
   const { top: topInset } = useSafeAreaInsets();
   const [tabIndex, setTabIndex] = useState(0);
   const [headerHeight, setHeaderHeight] = useState(0);
   const [tabBarHeight, setTabBarHeight] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
+  // signing out spans the push token request and the session clear, which is no mutation
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const tabOffsets = useRef([0, 0, 0]);
   const overviewHeight = useRef(0);
   const headerOffset = Math.max(headerHeight - topInset, 0);
@@ -190,7 +189,16 @@ export default function ProfileScreen() {
     }
   };
 
+  // the photos move at once; a failed save puts them back and says so
+  const handleReorderPhotos = (mediaIds: string[]) =>
+    reorderPhotos(
+      { mediaIds },
+      { onError: () => toast.error(t("apiState.profileSaveError")) },
+    );
+
   const handleRemoveGalleryPhotoPress = async (id: string) => {
+    // one at a time: the photo being removed spins and has no remove button
+    if (isDeletingPhoto) return;
     try {
       await deletePhoto(id);
       toast.success(t("app.saved"));
@@ -208,56 +216,29 @@ export default function ProfileScreen() {
     }
   };
 
-  // once the system allows them, the switch is the account's; before that the app can ask only once,
-  // and after a refusal only the system settings can turn them on
-  const handleNotificationsPress = () => {
-    if (areNotificationsEnabled) return handleTogglePushes();
-    if (!canAskNotifications) return Linking.openSettings();
-    Alert.alert(
-      t("app.notificationsPromptTitle"),
-      t("app.notificationsPromptMessage"),
-      [
-        { text: t("app.notNow"), style: "cancel" },
-        {
-          text: t("app.notificationsEnable"),
-          onPress: handleEnableNotifications,
-        },
-      ],
-    );
-  };
-  const handleEnableNotifications = async () => {
-    try {
-      const { granted } = await requestNotifications();
-      if (!granted) return;
-      if (pushSettings?.enabled === false) {
-        await updatePushSettings({ body: { enabled: true } });
-      }
-    } catch {
-      toast.error(t("apiState.error"));
-    }
-  };
-  const handleTogglePushes = async () => {
-    try {
-      await updatePushSettings({ body: { enabled: !arePushesOn } });
-    } catch (error) {
-      toast.error(t(apiErrorKey(error)));
-    }
-  };
-
   const handleLogoutPress = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    // one toast while the request runs; signing out leaves the screen, so it is dismissed there
+    const toastId = toast.loading(t("auth.loggingOut"));
     // the device stops getting this account's pushes; signing out goes on without it
     await deletePushToken({}).catch(() => undefined);
     try {
       await clearSession();
+      toast.dismiss(toastId);
     } catch {
-      toast.error(t("auth.logoutError"));
+      toast.error(t("auth.logoutError"), { id: toastId });
+    } finally {
+      setIsLoggingOut(false);
     }
   };
 
   const confirmDeleteProfile = async () => {
+    const toastId = toast.loading(t("auth.deletingAccount"));
     try {
       await deleteProfile();
       await clearSession();
+      toast.dismiss(toastId);
     } catch (error) {
       toast.error(
         t(
@@ -265,6 +246,7 @@ export default function ProfileScreen() {
             ? "auth.reauthenticateToDelete"
             : apiErrorKey(error, "apiState.error"),
         ),
+        { id: toastId },
       );
     }
   };
@@ -300,7 +282,7 @@ export default function ProfileScreen() {
       return;
     }
     if (nativeEvent.event === "notifications")
-      return handleNotificationsPress();
+      return notificationSettingsRef.current?.present();
     if (nativeEvent.event === "details") return detailsRef.current?.present();
     if (nativeEvent.event === "privacy") return privacyRef.current?.present();
     if (nativeEvent.event === "programmes")
@@ -316,11 +298,8 @@ export default function ProfileScreen() {
     { id: "details", title: t("app.personalDetails") },
     { id: "programmes", title: t("app.studyProgrammes") },
     { id: "privacy", title: t("app.profileVisibility") },
-    {
-      id: "notifications",
-      title: t("topbar.notifications"),
-      state: arePushesOn ? "on" : "off",
-    },
+    // which pushes come, in a sheet of switches: a menu closed on every tap and held two levels only
+    { id: "notifications", title: t("topbar.notifications") },
     {
       id: "haptics",
       title: t("app.haptics"),
@@ -357,7 +336,7 @@ export default function ProfileScreen() {
     {
       id: "logout",
       title: t("auth.logOut"),
-      attributes: { destructive: true },
+      attributes: { destructive: true, disabled: isLoggingOut },
     },
     {
       id: "deleteProfile",
@@ -369,16 +348,28 @@ export default function ProfileScreen() {
   const headerAction = profile ? (
     <View style={styles.headerActions}>
       {coinsEnabled ? <CoinBalance coins={profile.coins} /> : null}
+      <UIIconButton
+        accessibilityRole="button"
+        accessibilityLabel={
+          hasNotifications
+            ? `${t("topbar.notifications")}, ${t("notifications.new")}`
+            : t("topbar.notifications")
+        }
+        onPress={handleNotificationsPress}
+      >
+        <Icon name="bell" size={18} />
+        {hasNotifications ? <View style={styles.newDot} /> : null}
+      </UIIconButton>
       <MenuView actions={menuActions} onPressAction={handleMenuAction}>
-        <UIGlass
-          radius={12}
-          accessible
-          accessibilityRole="button"
-          accessibilityLabel={t("app.moreOptions")}
-          style={styles.more}
-        >
-          <Icon name="ellipsis" size={18} />
-        </UIGlass>
+        <View pointerEvents="none">
+          <UIIconButton
+            size="lg"
+            accessibilityRole="button"
+            accessibilityLabel={t("sidebar.settings")}
+          >
+            <Icon name="settings" size={18} />
+          </UIIconButton>
+        </View>
       </MenuView>
     </View>
   ) : null;
@@ -391,12 +382,18 @@ export default function ProfileScreen() {
         isError={isError}
         onRetry={refetch}
         onChangePhoto={handleChangePhotoPress}
-        isUploadingPhoto={isUploadingPhoto}
+        pendingAvatarUri={pendingAvatarUri}
+        pendingBannerUri={pendingBannerUri}
+        isRemovingAvatar={isRemovingPhoto}
+        isRemovingBanner={isRemovingBanner}
         photos={galleryPhotos}
         onAddPhotos={handleAddPhotosPress}
         onTakePhoto={handleTakePhotoPress}
         isAddingPhotos={isAddingPhotos}
+        pendingPhotoUris={pendingPhotoUris}
         onRemovePhoto={handleRemoveGalleryPhotoPress}
+        onReorderPhotos={handleReorderPhotos}
+        removingPhotoId={isDeletingPhoto ? deletingPhotoId : undefined}
       />
     </View>
   );
@@ -415,11 +412,10 @@ export default function ProfileScreen() {
 
   return (
     <UIPage>
+      {/* your own profile keeps its title when scrolled: who you are needs no reminder, and the actions
+          keep their room */}
       <ProfileHeader
         title={t("app.profile")}
-        name={profile ? authorName(profile) || t("apiState.student") : ""}
-        avatarUrl={profile?.avatarUrl}
-        universityId={profile?.universityId}
         isScrolled={isScrolled}
         action={headerAction}
         onLayout={handleHeaderLayout}
@@ -461,6 +457,7 @@ export default function ProfileScreen() {
           />
         </>
       ) : null}
+      <NotificationSettingsSheet ref={notificationSettingsRef} />
       <ProgrammesSheet
         ref={programmesRef}
         programmes={profile?.programmes ?? []}
@@ -490,15 +487,21 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor:
       Platform.OS === "android" ? theme.colors.ink : theme.colors.ink40,
   },
+  // what is new: a dot over the bell's corner, ringed in the page color
+  newDot: {
+    position: "absolute",
+    top: theme.vs(8),
+    right: theme.s(8),
+    width: theme.vs(10),
+    height: theme.vs(10),
+    borderRadius: theme.vs(5),
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
+    backgroundColor: theme.colors.blue,
+  },
   headerActions: {
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(8),
-  },
-  more: {
-    width: theme.vs(44),
-    height: theme.vs(44),
-    alignItems: "center",
-    justifyContent: "center",
   },
 }));

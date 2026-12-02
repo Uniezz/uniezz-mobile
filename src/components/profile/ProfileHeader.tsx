@@ -19,8 +19,8 @@ import {
 
 type ProfileHeaderProps = {
   title: string;
-  /** shown instead of the title once scrolled */
-  name: string;
+  /** shown instead of the title once scrolled; without it, e.g. on your own profile, the title stays */
+  name?: string;
   avatarUrl?: string | null;
   /** shown with its logo under the name */
   universityId?: string;
@@ -44,6 +44,7 @@ export const ProfileHeader = ({
   onBackPress,
 }: ProfileHeaderProps) => {
   const { t } = useTranslation();
+  const isNameShown = isScrolled && Boolean(name);
 
   return (
     <View style={styles.header} onLayout={onLayout}>
@@ -65,8 +66,8 @@ export const ProfileHeader = ({
         <View style={styles.titles}>
           <EaseView
             animate={{
-              opacity: isScrolled ? 0 : 1,
-              translateY: isScrolled ? -PROFILE_HEADER_TITLE_SHIFT : 0,
+              opacity: isNameShown ? 0 : 1,
+              translateY: isNameShown ? -PROFILE_HEADER_TITLE_SHIFT : 0,
             }}
             transition={HEADER_TRANSITION}
             style={styles.title}
@@ -77,8 +78,8 @@ export const ProfileHeader = ({
           </EaseView>
           <EaseView
             animate={{
-              opacity: isScrolled ? 1 : 0,
-              translateY: isScrolled ? 0 : PROFILE_HEADER_TITLE_SHIFT,
+              opacity: isNameShown ? 1 : 0,
+              translateY: isNameShown ? 0 : PROFILE_HEADER_TITLE_SHIFT,
             }}
             transition={HEADER_TRANSITION}
             style={[styles.title, styles.person]}

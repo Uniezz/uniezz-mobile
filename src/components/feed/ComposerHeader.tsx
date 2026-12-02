@@ -3,13 +3,22 @@ import { useTranslation } from "react-i18next";
 import { LayoutChangeEvent, View, Platform } from "react-native";
 import { EaseView } from "react-native-ease";
 import { StyleSheet } from "react-native-unistyles";
-import { UIPressable, Icon, UIIconButton, UIText, UIBlur } from "@/ui";
+import {
+  UIPressable,
+  Icon,
+  UIIconButton,
+  UISpinner,
+  UIText,
+  UIBlur,
+} from "@/ui";
 import { HEADER_TRANSITION } from "@/utils";
 
 type ComposerHeaderProps = {
   title: string;
   actionLabel: string;
   disabled: boolean;
+  /** a spinner over the action's label while it publishes or saves */
+  loading?: boolean;
   onAction: () => void;
   /** form scrolled: blurred backdrop behind the header */
   isScrolled: boolean;
@@ -22,6 +31,7 @@ export const ComposerHeader = ({
   title,
   actionLabel,
   disabled,
+  loading = false,
   onAction,
   isScrolled,
   onLayout,
@@ -54,13 +64,20 @@ export const ComposerHeader = ({
         </UIText>
         <UIPressable
           accessibilityRole="button"
+          accessibilityState={{ disabled, busy: loading }}
           disabled={disabled}
           onPress={onAction}
-          style={styles.action(disabled)}
+          style={styles.action(disabled && !loading)}
         >
-          <UIText weight="semibold" color="black">
+          {/* the label stays laid out under the spinner, so the button keeps its width */}
+          <UIText weight="semibold" color="black" style={styles.label(loading)}>
             {actionLabel}
           </UIText>
+          {loading ? (
+            <View style={styles.spinner}>
+              <UISpinner tone="dark" />
+            </View>
+          ) : null}
         </UIPressable>
       </View>
     </View>
@@ -108,4 +125,10 @@ const styles = StyleSheet.create((theme, rt) => ({
     justifyContent: "center",
     backgroundColor: disabled ? theme.colors.white40 : theme.colors.white,
   }),
+  label: (hidden: boolean) => ({ opacity: hidden ? 0 : 1 }),
+  spinner: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 }));

@@ -10,6 +10,11 @@ import {
 import { router, useSegments } from "expo-router";
 import { useEffect } from "react";
 import { $api, registerMyPushToken } from "@/api";
+import {
+  notificationKeys,
+  removeFromLists,
+  PERSISTED_QUERY_MAX_AGE,
+} from "@/utils";
 import { openConversation } from "./useChat";
 
 const projectId: string | undefined =
@@ -19,19 +24,79 @@ const projectId: string | undefined =
 export const useMyPushSettings = () =>
   $api.useQuery("get", "/push/settings/me", undefined, {
     staleTime: 5 * 60_000,
-    gcTime: 30 * 60_000,
+    // saved between launches, so it stays in the cache as long as the saved copy is used
+    gcTime: PERSISTED_QUERY_MAX_AGE,
   });
 
+// a toggle, like a follow: the menu shows the new state at once; taps queue one request each (scope),
+// and only the last one refetches, so a refetch never flips it back while more wait
 export function useUpdateMyPushSettings() {
   const queryClient = useQueryClient();
+  const { queryKey } = $api.queryOptions("get", "/push/settings/me");
   return $api.useMutation("patch", "/push/settings/me", {
     meta: { analyticsAction: "push_settings_update" },
-    onSuccess: (settings) =>
+    scope: { id: "push-settings" },
+    onMutate: async ({ body }) => {
+      await queryClient.cancelQueries({ queryKey });
       queryClient.setQueryData(
-        $api.queryOptions("get", "/push/settings/me").queryKey,
-        settings,
+        queryKey,
+        (settings) => settings && { ...settings, ...body },
+      );
+    },
+    onSettled: () =>
+      queryClient.isMutating({
+        mutationKey: ["patch", "/push/settings/me"],
+      }) === 1 && queryClient.invalidateQueries({ queryKey }),
+  });
+}
+
+// the in-app notifications: matches, comments, likes, follows and invites, newest first. Seen ones are
+// removed, so the list holds only what is new
+export const useMyNotifications = () =>
+  $api.useInfiniteQuery(
+    "get",
+    "/push/notifications/me",
+    { params: { query: { limit: 20 } } },
+    {
+      staleTime: 30_000,
+      gcTime: 10 * 60_000,
+      initialPageParam: null,
+      getNextPageParam: (page) => page.nextCursor,
+    },
+  );
+
+// opened, from the list or from its push: it leaves the list at once; already gone succeeds
+export function useDeleteMyNotification() {
+  const queryClient = useQueryClient();
+  const { mutate } = $api.useMutation("delete", "/push/notifications/{id}", {
+    meta: { analyticsAction: "notification_open" },
+    onMutate: ({ params }) =>
+      removeFromLists<{ id: string }>(
+        queryClient,
+        notificationKeys,
+        ({ id }) => id === params.path.id,
       ),
   });
+  return {
+    deleteNotification: (id: string) => mutate({ params: { path: { id } } }),
+  };
+}
+
+// the header's clear-all: the list empties at once, and refetches once the server has cleared it
+export function useDeleteMyNotifications() {
+  const queryClient = useQueryClient();
+  const { mutate, isPending } = $api.useMutation(
+    "delete",
+    "/push/notifications/me",
+    {
+      meta: { analyticsAction: "notifications_clear" },
+      onMutate: () =>
+        removeFromLists(queryClient, notificationKeys, () => true),
+      onSettled: () =>
+        queryClient.invalidateQueries({ queryKey: notificationKeys }),
+    },
+  );
+  return { deleteNotifications: () => mutate({}), isPending };
 }
 
 // before signing out, so the device stops getting the account's pushes; already gone succeeds
@@ -55,7 +120,8 @@ export function useRegisterPushToken() {
   });
 }
 
-// a tap on a push opens the chat, or the profile of a new match, also when it started the app.
+// a tap on a push opens what it is about, also when it started the app: the chat, the post, the course,
+// or the profile of whoever did it; one that is also in the notification list leaves it.
 // With no notification handler set, pushes show only outside the app, where the open app already
 // gets everything through the chat stream
 export function useNotificationTaps(sessionToken: string | undefined) {
@@ -63,6 +129,7 @@ export function useNotificationTaps(sessionToken: string | undefined) {
   // no segments: the splash route, which replaces itself with the feed when its intro ends and
   // would replace a chat opened before that; the tap waits for it and opens on top of the feed
   const isPastSplash = useSegments().length > 0;
+  const { deleteNotification } = useDeleteMyNotification();
 
   useEffect(() => {
     if (
@@ -73,12 +140,17 @@ export function useNotificationTaps(sessionToken: string | undefined) {
     )
       return;
     clearLastNotificationResponse();
-    const { conversationId, userId } =
+    const { conversationId, postId, courseId, userId, notificationId } =
       response.notification.request.content.data ?? {};
+    if (typeof notificationId === "string") deleteNotification(notificationId);
     if (typeof conversationId === "string") {
       openConversation(conversationId);
+    } else if (typeof postId === "string") {
+      router.push({ pathname: "/post/[id]", params: { id: postId } });
+    } else if (typeof courseId === "string") {
+      router.push({ pathname: "/course/[id]", params: { id: courseId } });
     } else if (typeof userId === "string") {
       router.push({ pathname: "/student/[id]", params: { id: userId } });
     }
-  }, [sessionToken, isPastSplash, response]);
+  }, [sessionToken, isPastSplash, response, deleteNotification]);
 }

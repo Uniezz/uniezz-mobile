@@ -1,7 +1,6 @@
 import { FlashList } from "@shopify/flash-list";
 import { useTranslation } from "react-i18next";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
-import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { FollowList } from "@/@types";
 import { StudentRow } from "@/components/meet";
@@ -54,21 +53,15 @@ export function FollowsList({
       onEndReached={handleEndReached}
       ListEmptyComponent={
         isPending ? (
-          <UISkeletonRow isGlass count={6} />
+          <UISkeletonRow count={6} />
         ) : isError ? (
           <UIQueryError message={t("apiState.error")} onRetry={refetch} />
         ) : (
           <UIEmpty message={t("follows.empty")} />
         )
       }
-      ListFooterComponent={
-        isFetchingNextPage ? <UISkeletonRow isGlass /> : null
-      }
-      renderItem={({ item }) => (
-        <View style={styles.cell}>
-          <StudentRow student={item} />
-        </View>
-      )}
+      ListFooterComponent={isFetchingNextPage ? <UISkeletonRow /> : null}
+      renderItem={({ item }) => <StudentRow student={item} />}
     />
   );
 }
@@ -81,7 +74,4 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingHorizontal: theme.s(16),
     paddingBottom: theme.vs(40),
   }),
-  cell: {
-    paddingBottom: theme.vs(10),
-  },
 }));

@@ -1,12 +1,11 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import { useSession } from "@/contexts";
 import { useRedeemInvite } from "@/hooks";
-import { UIPage } from "@/ui";
+import { UIPage, UISpinner } from "@/ui";
 import { apiErrorKey } from "@/utils";
 
 // an invite link: a guest signs up with the code, a signed-in student applies it to their account
@@ -43,7 +42,7 @@ export default function InviteScreen() {
   }
   return (
     <UIPage style={styles.page}>
-      <ActivityIndicator color="white" />
+      <UISpinner />
     </UIPage>
   );
 }

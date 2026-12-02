@@ -34,7 +34,12 @@ import {
   UIUniversityLogo,
   UISkeletonRow,
 } from "@/ui";
-import { apiErrorKey, authorName, captureAction } from "@/utils";
+import {
+  apiErrorKey,
+  authorName,
+  captureAction,
+  UNIVERSITY_SHORT_NAMES,
+} from "@/utils";
 
 // creates a group, or with a groupId adds people to that group
 export default function NewGroupScreen() {
@@ -43,8 +48,9 @@ export default function NewGroupScreen() {
   const { t } = useTranslation();
   const posthog = usePostHog();
   const { createGroup, isPending: isCreating } = useCreateChatGroup();
-  const { mutateAsync: addMembers, isPending: isAddingMembers } =
-    useAddChatMembers(groupId ?? "");
+  const { addMembers, isPending: isAddingMembers } = useAddChatMembers(
+    groupId ?? "",
+  );
   const { data: memberPage } = useChatMembers(groupId ?? "", isAdding);
   const memberIds = new Set(
     (memberPage?.items ?? []).map(({ student }) => student.id),
@@ -105,10 +111,7 @@ export default function NewGroupScreen() {
     async ({ groupName, members: picked }) => {
       try {
         if (groupId) {
-          await addMembers({
-            params: { path: { id: groupId } },
-            body: { userIds: picked },
-          });
+          await addMembers(picked);
           router.back();
           return;
         }
@@ -202,14 +205,14 @@ export default function NewGroupScreen() {
             onEndReached={handleEndReached}
             ListEmptyComponent={
               isPending ? (
-                <UISkeletonRow isGlass count={8} />
+                <UISkeletonRow count={8} />
               ) : isError ? (
                 <UIQueryError message={t("apiState.error")} onRetry={refetch} />
               ) : null
             }
             ListFooterComponent={
               isFetchingNextPage ? (
-                <UISkeletonRow isGlass />
+                <UISkeletonRow />
               ) : isAdding ? null : (
                 <UIText size="sm" color="secondary" style={styles.hint}>
                   {t("app.minimumMembers")}
@@ -218,7 +221,6 @@ export default function NewGroupScreen() {
             }
             renderItem={({ item: student, index }) => {
               const isSelected = field.value.includes(student.id);
-              const isFirst = index === 0;
               const isLast = index === students.length - 1;
               const handleRowPress = () =>
                 field.onChange(
@@ -227,27 +229,23 @@ export default function NewGroupScreen() {
                     : [...field.value, student.id],
                 );
               return (
-                <View style={styles.panel(isFirst, isLast)}>
-                  <RowPickerItem
-                    appearance="inset"
-                    isMultiple
-                    isSelected={isSelected}
-                    isLast={isLast}
-                    onPress={handleRowPress}
-                    item={{
-                      leading: <UIAvatar imageSrc={student.avatarUrl} />,
-                      topText: authorName(student) || t("apiState.student"),
-                      bottomLeading: (
-                        <UIUniversityLogo
-                          id={student.universityId}
-                          size="xxs"
-                        />
-                      ),
-                      // the short code, as on post cards
-                      bottomText: student.universityId.toUpperCase(),
-                    }}
-                  />
-                </View>
+                <RowPickerItem
+                  appearance="plain"
+                  isMultiple
+                  isSelected={isSelected}
+                  isLast={isLast}
+                  onPress={handleRowPress}
+                  item={{
+                    leading: <UIAvatar imageSrc={student.avatarUrl} />,
+                    topText: authorName(student) || t("apiState.student"),
+                    bottomLeading: (
+                      <UIUniversityLogo id={student.universityId} size="xxs" />
+                    ),
+                    bottomText:
+                      UNIVERSITY_SHORT_NAMES[student.universityId] ??
+                      student.universityId.toUpperCase(),
+                  }}
+                />
               );
             }}
           />
@@ -315,22 +313,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   grow: {
     flex: 1,
   },
-  // each row draws its slice of the RowPicker "inset" panel, so the virtualized rows read as one panel
-  panel: (isFirst: boolean, isLast: boolean) => ({
-    paddingHorizontal: theme.s(6),
-    paddingTop: isFirst ? theme.vs(6) : 0,
-    paddingBottom: isLast ? theme.vs(6) : theme.vs(2),
-    backgroundColor: theme.colors.white3,
-    borderColor: theme.colors.white12,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderTopWidth: isFirst ? 1 : 0,
-    borderBottomWidth: isLast ? 1 : 0,
-    borderTopLeftRadius: isFirst ? theme.vs(24) : 0,
-    borderTopRightRadius: isFirst ? theme.vs(24) : 0,
-    borderBottomLeftRadius: isLast ? theme.vs(24) : 0,
-    borderBottomRightRadius: isLast ? theme.vs(24) : 0,
-  }),
   hint: {
     paddingTop: theme.vs(4),
   },

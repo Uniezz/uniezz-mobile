@@ -2,17 +2,23 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatMessage } from "@/@types";
-import { UIImage, UIPressable } from "@/ui";
+import { UIImage, UIPressable, UISpinner } from "@/ui";
 import { CHAT_ALBUM_ROWS, previewImages } from "@/utils";
 
 type MessagePhotosProps = {
   attachments: NonNullable<ApiChatMessage["attachments"]>;
   /** a photo failed to load, e.g. because its link expired */
   onError: () => void;
+  /** the message is still going out: each photo shows a spinner */
+  isUploading?: boolean;
 };
 
 // a message's photos as one album; a tap opens them full screen from that photo
-export const MessagePhotos = ({ attachments, onError }: MessagePhotosProps) => {
+export const MessagePhotos = ({
+  attachments,
+  onError,
+  isUploading,
+}: MessagePhotosProps) => {
   const { t } = useTranslation();
   const urls = attachments.map(({ url }) => url);
   const rows = CHAT_ALBUM_ROWS[urls.length] ?? [urls.length];
@@ -45,6 +51,7 @@ export const MessagePhotos = ({ attachments, onError }: MessagePhotosProps) => {
                     onError={onError}
                     style={StyleSheet.absoluteFill}
                   />
+                  {isUploading ? <UISpinner cover /> : null}
                 </UIPressable>
               ))}
           </View>

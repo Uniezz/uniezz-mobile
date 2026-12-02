@@ -1,10 +1,12 @@
 import { FlashList, FlashListRef } from "@shopify/flash-list";
 import { Ref } from "react";
-import { ActivityIndicator, ScrollViewProps } from "react-native";
+import { ScrollViewProps, View } from "react-native";
 import { KeyboardChatScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
-import type { ApiChatMessage } from "@/@types";
+import type { ApiChatMessage, ChatReactionEmoji } from "@/@types";
+import { UISpinner } from "@/ui";
+import { endsChatRun, startsChatDay } from "@/utils";
 import { Message } from "./Message";
 
 // lifts the latest messages with the keyboard, like the post comments; inverted, as the list is.
@@ -41,6 +43,21 @@ type ChatThreadProps = {
   peerReadSeq?: number;
   /** the message menu's Delete and Report */
   onDeleteMessage: (message: ApiChatMessage) => void;
+  /** the message whose Delete is on the way */
+  deletingId?: string;
+  /** a swipe or the menu's Reply: the composer quotes the message */
+  onReplyMessage: (message: ApiChatMessage) => void;
+  /** a tap on a quote: the thread scrolls to the answered message */
+  onReplyQuotePress: (messageId: string) => void;
+  /** the menu's Forward: the student picks a chat to send it to */
+  onForwardMessage: (message: ApiChatMessage) => void;
+  /** the menu's Edit: the composer takes the message's text */
+  onEditMessage: (message: ApiChatMessage) => void;
+  /** the message menu's Reactions: the sheet of who reacted */
+  onReactionsPress: (
+    message: ApiChatMessage,
+    emoji?: ChatReactionEmoji,
+  ) => void;
   onReportMessage: (message: ApiChatMessage) => void;
   /** a photo in a message failed to load */
   onPhotoError: (message: ApiChatMessage) => void;
@@ -71,7 +88,13 @@ export function ChatThread({
   onPhotoError,
   isKeyboardFrozen = false,
   highlightedId,
+  deletingId,
   onHighlightEnd,
+  onReplyMessage,
+  onReplyQuotePress,
+  onForwardMessage,
+  onEditMessage,
+  onReactionsPress,
 }: ChatThreadProps) {
   // only the newest of the student's own messages carries the "Read" mark
   const lastOwnIndex = messages.findIndex(
@@ -106,13 +129,17 @@ export function ChatThread({
       // the inverted list's header is its bottom, under the newest message
       ListHeaderComponent={
         isFetchingNewer ? (
-          <ActivityIndicator color="white" style={styles.older} />
+          <View style={styles.older}>
+            <UISpinner />
+          </View>
         ) : null
       }
       // the inverted list's footer is its top, above the oldest message
       ListFooterComponent={
         isFetchingOlder ? (
-          <ActivityIndicator color="white" style={styles.older} />
+          <View style={styles.older}>
+            <UISpinner />
+          </View>
         ) : null
       }
       keyboardDismissMode="interactive"
@@ -123,9 +150,9 @@ export function ChatThread({
         <Message
           message={item}
           // the message shown above this one is the older one, next in the array
-          previous={messages[index + 1]}
+          isNewDay={startsChatDay(item, messages[index + 1])}
           // and the one below it is the newer one, before it
-          next={messages[index - 1]}
+          isRunEnd={endsChatRun(item, messages[index - 1])}
           isMine={item.sender.id === myId}
           isGroup={isGroup}
           names={names}
@@ -136,6 +163,17 @@ export function ChatThread({
           onPhotoError={onPhotoError}
           isHighlighted={item.id === highlightedId}
           onHighlightEnd={onHighlightEnd}
+          isDeleting={item.id === deletingId}
+          repliedMessage={
+            item.replyTo
+              ? messages.find(({ id }) => id === item.replyTo?.id)
+              : undefined
+          }
+          onReply={onReplyMessage}
+          onReplyQuotePress={onReplyQuotePress}
+          onForward={onForwardMessage}
+          onEdit={onEditMessage}
+          onReactionsPress={onReactionsPress}
         />
       )}
     />
@@ -148,6 +186,7 @@ const styles = StyleSheet.create((theme) => ({
     paddingTop: composerHeight + theme.vs(8),
   }),
   older: {
+    alignItems: "center",
     paddingVertical: theme.vs(12),
   },
 }));

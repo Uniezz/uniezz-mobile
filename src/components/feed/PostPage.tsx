@@ -10,9 +10,11 @@ import {
 } from "react-native";
 import { EaseView } from "react-native-ease";
 import { KeyboardChatScrollView } from "react-native-keyboard-controller";
+import { type SharedValue, useDerivedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import type { FeedComment } from "@/@types";
+import { ApiRequestError } from "@/api";
 import { useFeedPost, useFeedComments, useMyProfile } from "@/hooks";
 import { UIEmpty, UIQueryError, UIText, UISkeletonRow } from "@/ui";
 import { HEADER_TRANSITION } from "@/utils";
@@ -23,8 +25,15 @@ import { PostCardSkeleton } from "./PostCardSkeleton";
 
 // lifts the visible comments with the keyboard, so the one being read stays in view;
 // the list ends above the home indicator (UIPage pads it), which the keyboard already covers.
-// `freeze` (passed through FlashList) keeps the off-screen pages from reacting to the keyboard.
-const CommentsScrollView = (props: ScrollViewProps & { freeze?: boolean }) => {
+// `freeze` (passed through FlashList) keeps the off-screen pages from reacting to the keyboard, and
+// `blankSpace`, the free space under a short post, takes the keyboard in, so a post that fits stays put
+// instead of going under the header.
+const CommentsScrollView = (
+  props: ScrollViewProps & {
+    freeze?: boolean;
+    blankSpace?: SharedValue<number>;
+  },
+) => {
   const { bottom } = useSafeAreaInsets();
   return <KeyboardChatScrollView {...props} offset={bottom} />;
 };
@@ -42,6 +51,8 @@ type PostPageProps = {
   onReport: (comment: FeedComment) => void;
   /** opened from the author's profile, which is the screen behind */
   isAuthorDisabled?: boolean;
+  /** Send to chat from the post's card; left out while chat is off */
+  onSharePress?: () => void;
 };
 
 // one post in the post pager: its card, then its comments
@@ -55,9 +66,12 @@ export const PostPage = ({
   onEdit,
   onReport,
   isAuthorDisabled,
+  onSharePress,
 }: PostPageProps) => {
   const { t } = useTranslation();
-  const { data: post, isPending, isError, refetch } = useFeedPost(id);
+  const { data: post, isPending, isError, error, refetch } = useFeedPost(id);
+  // deleted, e.g. since a notification about it was sent
+  const isGone = error instanceof ApiRequestError && error.status === 404;
   const { data: profile } = useMyProfile();
   const {
     data: commentPages,
@@ -78,6 +92,14 @@ export const PostPage = ({
   const handleCardLayout = (event: LayoutChangeEvent) => {
     setCardHeight(event.nativeEvent.layout.height);
   };
+  // plain numbers in, so nothing reads a shared value while rendering
+  const [contentHeight, setContentHeight] = useState(0);
+  const blankSpace = useDerivedValue(
+    () => Math.max(0, height - contentHeight),
+    [height, contentHeight],
+  );
+  const handleContentSizeChange = (_width: number, contentSize: number) =>
+    setContentHeight(contentSize);
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     setIsSummaryShown(
       cardHeight > 0 && event.nativeEvent.contentOffset.y > cardHeight,
@@ -91,12 +113,18 @@ export const PostPage = ({
 
   const listHeader = isPending ? (
     <PostCardSkeleton />
+  ) : isGone ? (
+    <UIEmpty message={t("apiState.unavailable")} />
   ) : isError || !post ? (
     <UIQueryError message={t("apiState.error")} onRetry={refetch} />
   ) : (
     <View style={styles.listHeader}>
       <View onLayout={handleCardLayout}>
-        <PostCard post={post} isAuthorDisabled={isAuthorDisabled} />
+        <PostCard
+          post={post}
+          isAuthorDisabled={isAuthorDisabled}
+          onSharePress={onSharePress}
+        />
       </View>
       <View style={styles.commentsHeading}>
         <UIText size="title3" weight="semibold">
@@ -115,7 +143,7 @@ export const PostPage = ({
         ref={listRef}
         renderScrollComponent={CommentsScrollView}
         // FlashList forwards these to its scroll component; a typed prop for it doesn't exist
-        overrideProps={{ freeze: !isCurrent }}
+        overrideProps={{ freeze: !isCurrent, blankSpace }}
         data={post ? comments : []}
         keyExtractor={(comment) => comment.id}
         onScroll={handleScroll}
@@ -124,6 +152,7 @@ export const PostPage = ({
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.list(composerHeight)}
+        onContentSizeChange={handleContentSizeChange}
         onEndReached={handleEndReached}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={
@@ -173,9 +202,8 @@ const styles = StyleSheet.create((theme) => ({
     width,
     height,
   }),
+  // its own height, not the page's, which the blank space is measured from
   list: (composerHeight: number) => ({
-    // lets the empty-state cat fill the space under the header and centre in it
-    flexGrow: 1,
     paddingHorizontal: theme.s(16),
     paddingBottom: composerHeight + theme.vs(16),
   }),

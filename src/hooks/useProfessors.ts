@@ -10,6 +10,7 @@ import {
   getProfessor,
   getProfessorReviews,
   getProfessors,
+  deleteMyProfessorRating,
   rateProfessor,
   reviewProfessor,
 } from "@/api";
@@ -29,7 +30,8 @@ export function useRateProfessor() {
   const queryClient = useQueryClient();
   return useMutation({
     meta: { analyticsAction: "professor_rate" },
-    mutationFn: rateProfessor,
+    mutationFn: ({ id, rating }: { id: string; rating: number }) =>
+      rating > 0 ? rateProfessor({ id, rating }) : deleteMyProfessorRating(id),
     onSuccess: (professor) => {
       queryClient.setQueryData(["study", "professor", professor.id], professor);
       queryClient.setQueriesData<

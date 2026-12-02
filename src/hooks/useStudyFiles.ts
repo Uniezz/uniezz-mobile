@@ -8,9 +8,13 @@ import {
   addCourseFile,
   deleteStudyFile,
   getCourseFiles,
+  getStudyFile,
   searchStudyFiles,
 } from "@/api";
 import { removeFromLists } from "@/utils";
+import ExpoQuickLook from "@magrinj/expo-quick-look";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner-native";
 
 // file urls are short-lived links, so lists refresh often
 export function useStudyFiles(filters: StudyFileFilters = {}) {
@@ -57,4 +61,22 @@ export function useAddCourseFile() {
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: ["study", "files"] }),
   });
+}
+
+// the file downloads before its preview opens, which takes a while: the row spins until then, and
+// further taps wait for it instead of opening the file twice
+export function useOpenStudyFile() {
+  const { t } = useTranslation();
+  const { mutate, isPending, variables } = useMutation({
+    meta: { analyticsAction: "study_file_open" },
+    mutationFn: async (id: string) => {
+      const { url } = await getStudyFile(id);
+      await ExpoQuickLook.previewFile({ uri: url, editingMode: "disabled" });
+    },
+    onError: () => toast.error(t("apiState.error")),
+  });
+  const openFile = (id: string) => {
+    if (!isPending) mutate(id);
+  };
+  return { openFile, openingId: isPending ? variables : undefined };
 }

@@ -65,17 +65,21 @@ export function useCreateComment() {
     mutationKey: ["feed", "create-comment"],
     meta: { analyticsAction: "comment_create" },
     mutationFn: createFeedComment,
-    onSuccess: (_, { id, replyToCommentId }) =>
-      Promise.all([
+    // the field clears once the new comment is in the list; the post's count and rewards refresh behind it
+    onSuccess: (_, { id, replyToCommentId }) => {
+      queryClient
+        .invalidateQueries({ queryKey: ["feed", "post", id] })
+        .catch(() => undefined);
+      // a reply can pay coins and counts toward today's quests
+      invalidateRewards(queryClient).catch(() => undefined);
+      return Promise.all([
         queryClient.invalidateQueries({ queryKey: ["feed", "comments", id] }),
-        queryClient.invalidateQueries({ queryKey: ["feed", "post", id] }),
         replyToCommentId &&
           queryClient.invalidateQueries({
             queryKey: ["feed", "replies", replyToCommentId],
           }),
-        // a reply can pay coins and counts toward today's quests
-        invalidateRewards(queryClient),
-      ]),
+      ]);
+    },
   });
 
   function createComment(

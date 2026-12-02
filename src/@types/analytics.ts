@@ -1,3 +1,4 @@
+import type { UploadTimings } from "./media";
 import "@tanstack/react-query";
 
 export type ActionOutcome =
@@ -5,7 +6,8 @@ export type ActionOutcome =
 
 export type ActionProperties = {
   storage?: "local";
-};
+  durationMs?: number;
+} & Partial<UploadTimings> & { photos?: number; sendMs?: number };
 
 declare module "@tanstack/react-query" {
   interface Register {

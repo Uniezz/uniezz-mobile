@@ -7,7 +7,7 @@ import type { ApiChatMessage } from "../src/@types";
 process.env.EXPO_PUBLIC_API_URL = "https://api.test";
 process.env.EXPO_PUBLIC_PROJECT_TOKEN = "phc_test";
 
-const { mergeChatMessages } = await import("../src/utils/chat");
+const { mergeChatMessages, reactedMessage } = await import("../src/utils/chat");
 
 const key = [
   "get",
@@ -26,6 +26,8 @@ const message = (seq: number, body = `m${seq}`): ApiChatMessage => ({
   clientId: null,
   createdAt: new Date(seq * 1000).toISOString(),
   deletedAt: null,
+  editedAt: null,
+  reactions: [],
   payload: {},
   sender: {
     id: "s",
@@ -123,4 +125,74 @@ test("a failed pending message leaves the thread", () => {
   removeChatMessage(queryClient, "c", "pending:k2");
 
   assert.deepEqual(seqs()[0], ["5:m5", "4:m4"]);
+});
+
+test("a reaction moves the viewer's emoji and keeps the most used first", () => {
+  const reacted = reactedMessage(
+    {
+      ...message(1),
+      reactions: [
+        { emoji: "🔥", count: 2, mine: false },
+        { emoji: "❤️", count: 1, mine: true },
+      ],
+    },
+    "👍",
+  );
+  assert.deepEqual(reacted.reactions, [
+    { emoji: "🔥", count: 2, mine: false },
+    { emoji: "👍", count: 1, mine: true },
+  ]);
+  assert.deepEqual(reactedMessage(reacted, null).reactions, [
+    { emoji: "🔥", count: 2, mine: false },
+  ]);
+});
+
+test("a stream event keeps the viewer's own reaction, which it reports as false", () => {
+  const { queryClient } = setup();
+  const reactions = (mine: boolean) => [
+    { emoji: "🔥", count: 2, mine },
+    { emoji: "❤️", count: 1, mine: false },
+  ];
+  mergeChatMessages(queryClient, "c", [
+    { ...message(5), reactions: reactions(true) },
+  ]);
+
+  mergeChatMessages(
+    queryClient,
+    "c",
+    [{ ...message(5), reactions: reactions(false) }],
+    undefined,
+    true,
+  );
+
+  const data = queryClient.getQueryData(key) as {
+    pages: { items: ApiChatMessage[] }[];
+  };
+  assert.deepEqual(data.pages[0]?.items[0]?.reactions, reactions(true));
+});
+
+test("a stream event keeps the quote of the replied message, which it reports as unavailable", () => {
+  const { queryClient } = setup();
+  const quote = (available: boolean) => ({
+    id: "c-1",
+    available,
+    body: available ? "m1" : null,
+    kind: available ? "text" : null,
+  });
+  mergeChatMessages(queryClient, "c", [
+    { ...message(5), replyTo: quote(true) },
+  ]);
+
+  mergeChatMessages(
+    queryClient,
+    "c",
+    [{ ...message(5), replyTo: quote(false) }],
+    undefined,
+    true,
+  );
+
+  const data = queryClient.getQueryData(key) as {
+    pages: { items: ApiChatMessage[] }[];
+  };
+  assert.deepEqual(data.pages[0]?.items[0]?.replyTo, quote(true));
 });

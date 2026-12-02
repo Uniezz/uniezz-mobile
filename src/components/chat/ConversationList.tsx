@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { FlashList } from "@shopify/flash-list";
 import { Keyboard, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { ApiConversation } from "@/@types";
+import type { ApiConversation, ChatRowSwipe } from "@/@types";
 import { useChatRequests } from "@/hooks";
 import { conversationTitle } from "@/utils";
 import { ChatSettingsSheet } from "./ChatSettingsSheet";
@@ -52,6 +52,16 @@ export function ConversationList({
   onCreate,
 }: ConversationListProps) {
   const { t } = useTranslation();
+  // the row whose Delete is showing: one at a time, and a tap on any row closes it instead of opening a chat
+  const [swipe, setSwipe] = useState<ChatRowSwipe>();
+  const handleSwipeOpen = (next: ChatRowSwipe) => {
+    if (swipe && swipe.id !== next.id) swipe.close();
+    setSwipe(next);
+  };
+  // a row closing because another opened leaves the new one in place
+  const handleSwipeClose = (id: string) =>
+    setSwipe((current) => (current?.id === id ? undefined : current));
+  const handleSwipeDismiss = () => swipe?.close();
   const [search, setSearch] = useState("");
   // the list filters by `query`, applied only on submit as in the feed; `search` is the text being typed
   const [query, setQuery] = useState("");
@@ -96,11 +106,15 @@ export function ConversationList({
   const listPending = isRequests ? areRequestsPending : isPending;
   const listError = isRequests ? isRequestsError : isError;
   // shortcut: search filters only the loaded pages; the API has no conversation search yet
-  const visible = (isRequests ? requests : conversations).filter(
-    (item) =>
-      conversationTitle(item, t).toLowerCase().includes(query.toLowerCase()) &&
-      (filter !== "groups" || item.kind === "group"),
-  );
+  const tabItems = (tab: (typeof FILTERS)[number][0]) =>
+    (tab === "requests" ? requests : conversations).filter(
+      (item) =>
+        conversationTitle(item, t)
+          .toLowerCase()
+          .includes(query.toLowerCase()) &&
+        (tab !== "groups" || item.kind === "group"),
+    );
+  const isEmpty = tabItems(filter).length === 0;
   return (
     <>
       <View style={styles.page}>
@@ -142,33 +156,59 @@ export function ConversationList({
         </View>
         {/* the people you matched with, a chat with each a tap away; a long press removes one */}
         <ConnectionAvatarList />
-        <FlashList
-          maintainVisibleContentPosition={{ disabled: true }}
-          style={styles.list}
-          contentContainerStyle={styles.listContent}
-          data={visible}
-          keyExtractor={(item) => item.id}
-          showsVerticalScrollIndicator={false}
-          refreshing={isRequests ? areRequestsRefreshing : refreshing}
-          onRefresh={isRequests ? handleRequestsRefresh : onRefresh}
-          onEndReached={isRequests ? handleRequestsEndReached : onEndReached}
-          ListEmptyComponent={
-            listPending ? (
-              <UISkeletonRow avatarSize="lg" count={8} />
-            ) : listError ? (
-              <UIQueryError
-                message={t("apiState.error")}
-                onRetry={isRequests ? refetchRequests : onRetry}
+        {/* a list per tab, all kept mounted and stacked: a row's swipe is heavy to mount, so switching
+            tabs only shows another list instead of mounting every row again */}
+        <View style={styles.lists}>
+          {FILTERS.map(([tab]) => {
+            const isTabRequests = tab === "requests";
+            return (
+              <FlashList
+                key={tab}
+                maintainVisibleContentPosition={{ disabled: true }}
+                style={styles.list(tab === filter)}
+                // the other tabs' lists stay mounted underneath: a screen reader skips them
+                accessibilityElementsHidden={tab !== filter}
+                importantForAccessibility={
+                  tab === filter ? "auto" : "no-hide-descendants"
+                }
+                contentContainerStyle={styles.listContent}
+                data={tabItems(tab)}
+                extraData={swipe !== undefined}
+                keyExtractor={(item) => item.id}
+                showsVerticalScrollIndicator={false}
+                refreshing={isTabRequests ? areRequestsRefreshing : refreshing}
+                onRefresh={isTabRequests ? handleRequestsRefresh : onRefresh}
+                onEndReached={
+                  isTabRequests ? handleRequestsEndReached : onEndReached
+                }
+                ListEmptyComponent={
+                  (isTabRequests ? areRequestsPending : isPending) ? (
+                    <UISkeletonRow avatarSize="lg" count={8} />
+                  ) : (isTabRequests ? isRequestsError : isError) ? (
+                    <UIQueryError
+                      message={t("apiState.error")}
+                      onRetry={isTabRequests ? refetchRequests : onRetry}
+                    />
+                  ) : null
+                }
+                renderItem={({ item }) => (
+                  <ConversationRow
+                    conversation={item}
+                    onOpen={onOpen}
+                    canDelete={!isTabRequests}
+                    isSwipeShown={swipe !== undefined}
+                    onSwipeOpen={handleSwipeOpen}
+                    onSwipeClose={handleSwipeClose}
+                    onSwipeDismiss={handleSwipeDismiss}
+                  />
+                )}
               />
-            ) : null
-          }
-          renderItem={({ item }) => (
-            <ConversationRow conversation={item} onOpen={onOpen} />
-          )}
-        />
+            );
+          })}
+        </View>
       </View>
       {/* beside the list, not inside it, so the cat centres on the screen like every other empty state */}
-      {!listPending && !listError && visible.length === 0 ? (
+      {!listPending && !listError && isEmpty ? (
         <UIEmpty
           isScreenCentred
           message={t(isRequests ? "chat.noRequests" : "app.empty")}
@@ -211,9 +251,15 @@ const styles = StyleSheet.create((theme) => ({
     marginHorizontal: -theme.s(16),
     marginTop: -theme.vs(4),
   },
-  list: {
+  lists: {
     flex: 1,
   },
+  // the other tabs' lists stay laid out underneath, hidden and untouchable
+  list: (isActive: boolean) => ({
+    ...StyleSheet.absoluteFillObject,
+    opacity: isActive ? 1 : 0,
+    pointerEvents: isActive ? "auto" : "none",
+  }),
   // keeps the last row clear of the tab bar
   listContent: {
     paddingBottom: theme.vs(110),

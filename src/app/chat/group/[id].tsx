@@ -42,9 +42,13 @@ export default function GroupScreen() {
   const { data: memberPage, isPending, isError, refetch } = useChatMembers(id);
   const members = memberPage?.items ?? [];
   const isOwner = conversation?.myRole === "owner";
-  const { mutateAsync: rename, isPending: isRenaming } = useRenameChatGroup();
-  const { mutateAsync: removeMember } = useRemoveChatMember(id);
-  const { mutateAsync: leave, isPending: isLeaving } = useLeaveChatGroup(id);
+  const { rename, isPending: isRenaming } = useRenameChatGroup(id);
+  const {
+    removeMember,
+    isPending: isRemovingMember,
+    removingUserId,
+  } = useRemoveChatMember(id);
+  const { leave, isPending: isLeaving } = useLeaveChatGroup(id);
   const {
     control,
     handleSubmit,
@@ -67,10 +71,7 @@ export default function GroupScreen() {
 
   const handleRenamePress = handleSubmit(async ({ groupName }) => {
     try {
-      const renamed = await rename({
-        params: { path: { id } },
-        body: { name: groupName },
-      });
+      const renamed = await rename(groupName);
       reset({ groupName: renamed.name ?? groupName });
       toast.success(t("app.saved"));
     } catch (error) {
@@ -82,9 +83,11 @@ export default function GroupScreen() {
     router.push({ pathname: "/chat/new", params: { groupId: id } });
 
   const handleRemovePress = (userId: string, name: string) => {
+    // one at a time: the member being removed spins
+    if (isRemovingMember) return;
     const confirmRemove = async () => {
       try {
-        await removeMember({ params: { path: { id, userId } } });
+        await removeMember(userId);
       } catch (error) {
         toast.error(t(apiErrorKey(error)));
       }
@@ -99,7 +102,7 @@ export default function GroupScreen() {
   const handleLeavePress = () => {
     const confirmLeave = async () => {
       try {
-        await leave({ params: { path: { id } } });
+        await leave();
         router.dismissTo("/(tabs)/chat");
       } catch (error) {
         toast.error(t(apiErrorKey(error)));
@@ -135,7 +138,7 @@ export default function GroupScreen() {
     <UIIconButton
       accessibilityRole="button"
       accessibilityLabel={t("chat.leaveGroup")}
-      disabled={isLeaving}
+      loading={isLeaving}
       onPress={handleLeavePress}
     >
       <Icon
@@ -186,18 +189,17 @@ export default function GroupScreen() {
         contentContainerStyle={styles.list}
         ListEmptyComponent={
           isPending ? (
-            <UISkeletonRow isGlass count={4} />
+            <UISkeletonRow count={4} />
           ) : isError ? (
             <UIQueryError message={t("apiState.error")} onRetry={refetch} />
           ) : null
         }
-        renderItem={({ item: member, index }) => (
+        renderItem={({ item: member }) => (
           <GroupMember
             member={member}
-            isFirst={index === 0}
-            isLast={index === members.length - 1}
             canRemove={isOwner && member.student.id !== profile?.id}
             onRemove={handleRemovePress}
+            isRemoving={member.student.id === removingUserId}
           />
         )}
       />

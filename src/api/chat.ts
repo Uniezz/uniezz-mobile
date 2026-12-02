@@ -1,12 +1,21 @@
 import type {
   ApiChatMessage,
   ChatEventAnswer,
+  ChatReactionEmoji,
   SendChatMessageInput,
 } from "@/@types";
 import { api } from "./client";
 
 // the rest of chat goes through openapi-react-query hooks (src/hooks/useChat.ts); these run inside
 // larger steps: a catch-up through every page, and a send after its photos upload
+
+// one message, e.g. the one a reply from the stream quotes, which the event leaves unavailable
+export async function getChatMessage(id: string) {
+  const { data } = await api.GET("/chat/messages/{id}", {
+    params: { path: { id } },
+  });
+  return data!;
+}
 
 // catch-up mode: everything created or changed after a changeSeq, deleted messages included,
 // oldest change first, read through every page
@@ -63,6 +72,19 @@ export async function answerChatEvent(
   await api.DELETE("/chat/messages/{id}/rsvp", { params });
 }
 
+// the viewer's reaction to a message, replacing an earlier one; null takes it back
+export async function reactToChatMessage(
+  messageId: string,
+  emoji: ChatReactionEmoji | null,
+) {
+  const params = { path: { id: messageId } };
+  if (emoji) {
+    await api.PUT("/chat/messages/{id}/reaction", { params, body: { emoji } });
+    return;
+  }
+  await api.DELETE("/chat/messages/{id}/reaction", { params });
+}
+
 // jump mode: the page around a message (it and older ones, then newer ones), newest first; older
 // (nextCursor) and newer (newerCursor) pages go by cursor alone, as the API refuses aroundId with one
 export async function getChatMessagesAround(
@@ -73,7 +95,7 @@ export async function getChatMessagesAround(
   const { data } = await api.GET("/chat/conversations/{id}/messages", {
     params: {
       path: { id },
-      query: cursor ? { cursor, limit: 30 } : { aroundId, limit: 30 },
+      query: cursor ? { cursor, limit: 50 } : { aroundId, limit: 50 },
     },
   });
   return data!;

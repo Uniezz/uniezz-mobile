@@ -1,36 +1,53 @@
 import { ReactNode } from "react";
-import { PressableProps } from "react-native";
+import { PressableProps, View } from "react-native";
 import { StyleSheet, UnistylesVariants } from "react-native-unistyles";
 import { UIGlass } from "./UIGlass";
 import { UIPressable } from "./UIPressable";
+import { UISpinner } from "./UISpinner";
 
 type UIIconButtonProps = UnistylesVariants<typeof styles> & {
   children?: ReactNode;
+  /** a spinner in place of the icon while the action runs; the button is disabled */
+  loading?: boolean;
+  /** a glass background and border, for a button over content that scrolls under it, such as the
+   *  composer's attach button; icon buttons in headers and rows have none */
+  glass?: boolean;
 } & PressableProps;
 
 export const UIIconButton = ({
   children,
   size,
   style,
+  disabled,
+  loading = false,
+  glass = false,
   ...props
 }: UIIconButtonProps) => {
   styles.useVariants({ size });
   return (
     <UIPressable
       style={(state) => [
-        styles.iconContainer(state.pressed),
+        styles.iconContainer(state.pressed, !!disabled && !loading),
         typeof style === "function" ? style(state) : style,
       ]}
       {...props}
+      disabled={disabled || loading}
+      accessibilityState={{ ...props.accessibilityState, busy: loading }}
     >
-      <UIGlass style={styles.glass}>{children}</UIGlass>
+      {glass ? (
+        <UIGlass style={styles.glass}>
+          {loading ? <UISpinner /> : children}
+        </UIGlass>
+      ) : (
+        <View style={styles.glass}>{loading ? <UISpinner /> : children}</View>
+      )}
     </UIPressable>
   );
 };
 
 const styles = StyleSheet.create((theme) => ({
   // rounded square, as every icon button in the v2 design
-  iconContainer: (pressed: boolean) => ({
+  iconContainer: (pressed: boolean, isDisabled: boolean) => ({
     borderRadius: theme.vs(12),
     variants: {
       size: {
@@ -52,7 +69,7 @@ const styles = StyleSheet.create((theme) => ({
         },
       },
     },
-    opacity: pressed ? 0.8 : 1,
+    opacity: isDisabled ? 0.5 : pressed ? 0.8 : 1,
   }),
   glass: {
     flex: 1,

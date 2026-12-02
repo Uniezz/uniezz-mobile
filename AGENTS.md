@@ -53,14 +53,15 @@
 - Disable a footer `KeyboardStickyView` (`enabled={false}`) while another overlay, such as `UISearchOverlay`, owns the keyboard. Do not put a blurred or filled background behind a pinned footer button unless asked.
 - Give scrollable lists on screens with inputs `keyboardDismissMode="on-drag"`.
 - Do not repeat the screen title as a section heading on the same screen.
-- Render lists of students as one inset panel with dividers, like `RowPickerItem` with `appearance="inset"`. Show the university as its logo plus the short code (`universityId.toUpperCase()`), not the full name.
+- Render a student, a notification or a conversation in a list as a plain row like `ConversationRow`: avatar beside the text, no card background, border or dividers. Show the university as its logo plus the short code (`UNIVERSITY_SHORT_NAMES[universityId] ?? universityId.toUpperCase()`), not the full name.
 - Make a student's avatar and name open their profile wherever they appear, including under group chat messages.
 - Open an existing chat over the Chat tab (`router.dismissTo("/(tabs)/chat")`, then push it), so Back leads to the chat list, not the screen it was opened from.
 - Format every displayed count with `formatCompactCount`. Keep the exact number in the accessibility label.
 - Keep a control the same size in every state: use a constant border width and change only its color. Use an icon-only button with an `accessibilityLabel` when a label overflows in longer languages, such as Polish.
 - Do not list universities or their number in copy, such as "the five Lublin universities": there are more, and the list grows. Say "Lublin universities"; the university list comes from the API (`useUniversities`).
 - Show a count and its label on one line, such as "**2** Following", not stacked.
-- Keep chat sync cursors (`changeSeq`) moving only through the catch-up (`catchUpChatThread`). Do not merge a send or other mutation response into the message cache first: that moves the cursor past messages others sent a moment earlier, and they are never fetched.
+- Keep chat sync cursors (`changeSeq`) moving only through the catch-up (`catchUpChatThread`) and stream message events. Do not merge a send or other mutation response into the message cache first: that moves the cursor past messages others sent a moment earlier, and they are never fetched. Stream events are safe: within one connection the server never drops a message event (it closes the stream instead), and every reconnect catches up.
+- Apply chat stream events to the cache in place (`src/utils/chatEvents.ts`). Do not refetch the list, the badge or the requests on every event; refetch only after `ready` or for a conversation the list does not hold yet, and pass `{ cancelRefetch: false }` so a request already on its way is not cancelled.
 
 ## Releases
 

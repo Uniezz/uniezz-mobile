@@ -66,12 +66,17 @@ const apiMiddleware: Middleware = {
     if (response.ok) {
       if (response.status === 204) {
         const allowsNoContent =
-          (request.method === "POST" && schemaPath === "/auth/otp/request") ||
+          (request.method === "POST" &&
+            ["/auth/otp/request", "/chat/conversations/{id}/typing"].includes(
+              schemaPath,
+            )) ||
           (request.method === "PUT" &&
             [
               "/connections/blocks/{id}",
               "/profile/onboarding",
+              "/profile/photos",
               "/profiles/{id}/follow",
+              "/push/tokens/me",
             ].includes(schemaPath)) ||
           (request.method === "DELETE" &&
             [
@@ -84,6 +89,15 @@ const apiMiddleware: Middleware = {
               "/chat/conversations/{id}/members/me",
               "/chat/conversations/{id}/members/{userId}",
               "/chat/messages/{id}",
+              "/chat/messages/{id}/reaction",
+              "/chat/messages/{id}/rsvp",
+              "/profile/banner",
+              "/push/tokens/me",
+              "/study/courses/{id}",
+              "/study/courses/{id}/rating",
+              "/study/professors/{id}/rating",
+              "/push/notifications/me",
+              "/push/notifications/{id}",
               "/connections/{id}",
               "/connections/blocks/{id}",
               "/study/comments/{id}",

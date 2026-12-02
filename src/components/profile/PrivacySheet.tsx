@@ -43,6 +43,7 @@ export const PrivacySheet = ({ ref, privacy, onSaved }: PrivacySheetProps) => {
       title={t("app.profileVisibility")}
       actionLabel={t("apiState.save")}
       isActionDisabled={!isDirty || isPending}
+      isActionLoading={isPending}
       onActionPress={handleSavePress}
       onDismiss={handleDismiss}
     >
