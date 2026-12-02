@@ -98,6 +98,7 @@
     },
   },
   "patchedDependencies": {
+    "react-native-gesture-handler@2.32.0": "patches/react-native-gesture-handler@2.32.0.patch",
     "react-native-ease-skeleton@0.7.0": "patches/react-native-ease-skeleton@0.7.0.patch",
     "@react-native-menu/menu@2.3.3": "patches/@react-native-menu%2Fmenu@2.3.3.patch",
   },

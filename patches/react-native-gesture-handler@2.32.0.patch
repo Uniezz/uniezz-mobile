@@ -1,0 +1,34 @@
+diff --git a/android/src/main/java/com/swmansion/gesturehandler/react/RNGestureHandlerRootView.kt b/android/src/main/java/com/swmansion/gesturehandler/react/RNGestureHandlerRootView.kt
+index 2801b8a0f58ce56febccb7f4588279263b314863..35137ee267214425debcacf924d331b549258089 100644
+--- a/android/src/main/java/com/swmansion/gesturehandler/react/RNGestureHandlerRootView.kt
++++ b/android/src/main/java/com/swmansion/gesturehandler/react/RNGestureHandlerRootView.kt
+@@ -34,10 +34,25 @@ class RNGestureHandlerRootView(context: Context?) : ReactViewGroup(context) {
+     rootHelper?.tearDown()
+   }
+ 
+-  override fun dispatchTouchEvent(event: MotionEvent) = if (rootViewEnabled && rootHelper!!.dispatchTouchEvent(event)) {
+-    true
+-  } else {
+-    super.dispatchTouchEvent(event)
++  // whether the views below got a cancel for the touch the handlers took over
++  private var childrenCancelled = false
++
++  override fun dispatchTouchEvent(event: MotionEvent): Boolean {
++    if (event.actionMasked == MotionEvent.ACTION_DOWN) {
++      childrenCancelled = false
++    }
++    if (!rootViewEnabled || !rootHelper!!.dispatchTouchEvent(event)) {
++      return super.dispatchTouchEvent(event)
++    }
++    // the views below never learned the touch ended, so a native long press (a menu's) still fired;
++    // cancel them once, as a ViewGroup does when it intercepts
++    if (!childrenCancelled) {
++      childrenCancelled = true
++      val cancel = MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_CANCEL }
++      super.dispatchTouchEvent(cancel)
++      cancel.recycle()
++    }
++    return true
+   }
+ 
+   override fun dispatchGenericMotionEvent(ev: MotionEvent) =
