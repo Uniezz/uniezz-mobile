@@ -247,15 +247,6 @@ export default function PostScreen() {
               <Icon name="trash" size={18} />
             </UIIconButton>
           ) : null}
-          {post && isChatEnabled ? (
-            <UIIconButton
-              accessibilityRole="button"
-              accessibilityLabel={t("chat.sendToChat")}
-              onPress={handleSharePress}
-            >
-              <Icon name="send" size={18} />
-            </UIIconButton>
-          ) : null}
           {post && !isAuthor ? (
             <UIIconButton
               accessibilityRole="button"
@@ -299,6 +290,7 @@ export default function PostScreen() {
                   onEdit={handleEdit}
                   onReport={handleCommentReport}
                   isAuthorDisabled={Boolean(filters.authorId)}
+                  onSharePress={isChatEnabled ? handleSharePress : undefined}
                 />
               )}
             />

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiFeedPost } from "@/@types";
-import { Icon, UIText } from "@/ui";
+import { Icon, UIPressable, UIText } from "@/ui";
 import { postDate } from "@/utils";
 import { AuthorRow } from "./AuthorRow";
 import { LikeButton } from "./LikeButton";
@@ -13,11 +13,17 @@ import { SaveButton } from "./SaveButton";
 type PostCardProps = {
   post: ApiFeedPost;
   isAuthorDisabled?: boolean;
+  /** Send to chat, beside Save; left out while chat is off */
+  onSharePress?: () => void;
 };
 
 // the full post on its own screen: author, title, body, media, tags, likes and audience
 // (the comment count is in the "Comments" heading below it)
-export const PostCard = ({ post, isAuthorDisabled }: PostCardProps) => {
+export const PostCard = ({
+  post,
+  isAuthorDisabled,
+  onSharePress,
+}: PostCardProps) => {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en";
   const createdAt = postDate(
@@ -72,6 +78,21 @@ export const PostCard = ({ post, isAuthorDisabled }: PostCardProps) => {
           count={post.likesCount}
         />
         <SaveButton id={post.id} saved={post.savedByMe} />
+        {onSharePress ? (
+          <UIPressable
+            accessibilityRole="button"
+            accessibilityLabel={t("chat.sendToChat")}
+            hitSlop={8}
+            onPress={onSharePress}
+            style={styles.row}
+          >
+            <Icon
+              name="send"
+              size={14}
+              uniProps={(theme) => ({ color: theme.colors.white60 })}
+            />
+          </UIPressable>
+        ) : null}
         <View style={[styles.row, styles.grow]}>
           <Icon
             name="users"
