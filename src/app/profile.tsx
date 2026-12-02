@@ -5,23 +5,15 @@ import {
   NativeActionEvent,
 } from "@react-native-menu/menu";
 import {
-  authorName,
   HEADER_COMPACT_OFFSET,
   apiErrorKey,
   MAX_PROFILE_PHOTOS,
-  PUSH_CATEGORIES,
 } from "@/utils";
 import type { FlashListRef } from "@shopify/flash-list";
 import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Alert,
-  LayoutChangeEvent,
-  Linking,
-  Platform,
-  View,
-} from "react-native";
+import { Alert, LayoutChangeEvent, Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFeatureFlag } from "posthog-react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -35,13 +27,14 @@ import {
 } from "@/store/languageStore";
 import { useHapticsStore } from "@/store/hapticsStore";
 import * as Haptics from "expo-haptics";
-import type { ProfileListItem, PushCategory } from "@/@types";
+import type { ProfileListItem } from "@/@types";
 import {
   PersonalDetailsSheet,
   PrivacySheet,
   ProfileHeader,
   ProfileOverview,
   ProfilePostList,
+  NotificationSettingsSheet,
   ProgrammesSheet,
 } from "@/components/profile";
 import { CoinBalance } from "@/components/rewards";
@@ -56,15 +49,12 @@ import {
   useMyProfile,
   useMyProfilePhotos,
   useDeleteMyPushToken,
-  useMyPushSettings,
-  useNotificationPermission,
-  useUpdateMyPushSettings,
   usePickProfileImage,
   usePickProfilePhotos,
-  useRequestNotificationPermission,
   useUpdateMyProfile,
+  useMyNotifications,
 } from "@/hooks";
-import { Icon, UIGlass, UIPage, UISubTabs, UIBlur } from "@/ui";
+import { Icon, UIBlur, UIGlass, UIIconButton, UIPage, UISubTabs } from "@/ui";
 import { ApiRequestError } from "@/api";
 
 export default function ProfileScreen() {
@@ -101,21 +91,17 @@ export default function ProfileScreen() {
     isPending: isDeletingPhoto,
     variables: deletingPhotoId,
   } = useDeleteMyProfilePhoto();
-  const { isEnabled: areNotificationsEnabled, canAsk: canAskNotifications } =
-    useNotificationPermission();
-  const { mutateAsync: requestNotifications } =
-    useRequestNotificationPermission();
-  const { data: pushSettings } = useMyPushSettings();
-  const { mutateAsync: updatePushSettings } = useUpdateMyPushSettings();
   const { mutateAsync: deletePushToken } = useDeleteMyPushToken();
-  // on only when the system allows them and the account has not switched them off
-  const arePushesOn =
-    areNotificationsEnabled && pushSettings?.enabled !== false;
   const { clearSession } = useSession();
   const coinsEnabled = useFeatureFlag("coins") !== false;
   const programmesRef = useRef<BottomSheetModal>(null);
   const detailsRef = useRef<BottomSheetModal>(null);
   const privacyRef = useRef<BottomSheetModal>(null);
+  const notificationSettingsRef = useRef<BottomSheetModal>(null);
+  // the dot shows while the notification list holds something new
+  const { data: notifications } = useMyNotifications();
+  const hasNotifications = Boolean(notifications?.pages[0]?.items?.length);
+  const handleNotificationsPress = () => router.push("/notifications");
   const { top: topInset } = useSafeAreaInsets();
   const [tabIndex, setTabIndex] = useState(0);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -221,42 +207,6 @@ export default function ProfileScreen() {
     }
   };
 
-  // once the system allows them, the switch is the account's; before that the app can ask only once,
-  // and after a refusal only the system settings can turn them on
-  const handleNotificationsPress = () => {
-    if (areNotificationsEnabled) return handleTogglePushes();
-    if (!canAskNotifications) return Linking.openSettings();
-    Alert.alert(
-      t("app.notificationsPromptTitle"),
-      t("app.notificationsPromptMessage"),
-      [
-        { text: t("app.notNow"), style: "cancel" },
-        {
-          text: t("app.notificationsEnable"),
-          onPress: handleEnableNotifications,
-        },
-      ],
-    );
-  };
-  const handleEnableNotifications = async () => {
-    try {
-      const { granted } = await requestNotifications();
-      if (!granted) return;
-      if (pushSettings?.enabled === false) {
-        await updatePushSettings({ body: { enabled: true } });
-      }
-    } catch {
-      toast.error(t("apiState.error"));
-    }
-  };
-  const handleTogglePushes = async () => {
-    try {
-      await updatePushSettings({ body: { enabled: !arePushesOn } });
-    } catch (error) {
-      toast.error(t(apiErrorKey(error)));
-    }
-  };
-
   const handleLogoutPress = async () => {
     if (isLoggingOut) return;
     setIsLoggingOut(true);
@@ -314,21 +264,7 @@ export default function ProfileScreen() {
     // saved in the background so push notifications come in this language too
     updateProfile({ language: code });
   };
-  // a category switch only matters while every push is on
-  const handleTogglePushCategory = async (category: PushCategory) => {
-    try {
-      await updatePushSettings({
-        body: { [category]: !pushSettings?.[category] },
-      });
-    } catch (error) {
-      toast.error(t(apiErrorKey(error)));
-    }
-  };
   const handleMenuAction = ({ nativeEvent }: NativeActionEvent) => {
-    const category = PUSH_CATEGORIES.find(
-      ([item]) => nativeEvent.event === `push:${item}`,
-    );
-    if (category) return handleTogglePushCategory(category[0]);
     const language = LANGUAGES.find((code) => nativeEvent.event === code);
     if (language) return handleLanguagePress(language);
     if (nativeEvent.event === "haptics") {
@@ -337,7 +273,7 @@ export default function ProfileScreen() {
       return;
     }
     if (nativeEvent.event === "notifications")
-      return handleNotificationsPress();
+      return notificationSettingsRef.current?.present();
     if (nativeEvent.event === "details") return detailsRef.current?.present();
     if (nativeEvent.event === "privacy") return privacyRef.current?.present();
     if (nativeEvent.event === "programmes")
@@ -353,25 +289,8 @@ export default function ProfileScreen() {
     { id: "details", title: t("app.personalDetails") },
     { id: "programmes", title: t("app.studyProgrammes") },
     { id: "privacy", title: t("app.profileVisibility") },
-    // the main switch, then one per category, greyed out while it is off
-    {
-      id: "notificationsMenu",
-      title: t("topbar.notifications"),
-      subactions: [
-        {
-          id: "notifications",
-          title: t("app.pushAll"),
-          state: arePushesOn ? "on" : "off",
-        },
-        // flat, not an inline group: the menu's native props carry two levels, and a third was dropped
-        ...PUSH_CATEGORIES.map(([category, label]) => ({
-          id: `push:${category}`,
-          title: t(label),
-          state: pushSettings?.[category] ? ("on" as const) : ("off" as const),
-          attributes: { disabled: !arePushesOn },
-        })),
-      ],
-    },
+    // which pushes come, in a sheet of switches: a menu closed on every tap and held two levels only
+    { id: "notifications", title: t("topbar.notifications") },
     {
       id: "haptics",
       title: t("app.haptics"),
@@ -420,15 +339,27 @@ export default function ProfileScreen() {
   const headerAction = profile ? (
     <View style={styles.headerActions}>
       {coinsEnabled ? <CoinBalance coins={profile.coins} /> : null}
+      <UIIconButton
+        accessibilityRole="button"
+        accessibilityLabel={
+          hasNotifications
+            ? `${t("topbar.notifications")}, ${t("notifications.new")}`
+            : t("topbar.notifications")
+        }
+        onPress={handleNotificationsPress}
+      >
+        <Icon name="bell" size={18} />
+        {hasNotifications ? <View style={styles.newDot} /> : null}
+      </UIIconButton>
       <MenuView actions={menuActions} onPressAction={handleMenuAction}>
         <UIGlass
           radius={12}
           accessible
           accessibilityRole="button"
-          accessibilityLabel={t("app.moreOptions")}
+          accessibilityLabel={t("sidebar.settings")}
           style={styles.more}
         >
-          <Icon name="ellipsis" size={18} />
+          <Icon name="settings" size={18} />
         </UIGlass>
       </MenuView>
     </View>
@@ -471,11 +402,10 @@ export default function ProfileScreen() {
 
   return (
     <UIPage>
+      {/* your own profile keeps its title when scrolled: who you are needs no reminder, and the actions
+          keep their room */}
       <ProfileHeader
         title={t("app.profile")}
-        name={profile ? authorName(profile) || t("apiState.student") : ""}
-        avatarUrl={profile?.avatarUrl}
-        universityId={profile?.universityId}
         isScrolled={isScrolled}
         action={headerAction}
         onLayout={handleHeaderLayout}
@@ -517,6 +447,7 @@ export default function ProfileScreen() {
           />
         </>
       ) : null}
+      <NotificationSettingsSheet ref={notificationSettingsRef} />
       <ProgrammesSheet
         ref={programmesRef}
         programmes={profile?.programmes ?? []}
@@ -545,6 +476,18 @@ const styles = StyleSheet.create((theme) => ({
     // Android has no real blur: an opaque fill, so nothing scrolls through
     backgroundColor:
       Platform.OS === "android" ? theme.colors.ink : theme.colors.ink40,
+  },
+  // what is new: a dot over the bell's corner, ringed in the page color
+  newDot: {
+    position: "absolute",
+    top: theme.vs(8),
+    right: theme.s(8),
+    width: theme.vs(10),
+    height: theme.vs(10),
+    borderRadius: theme.vs(5),
+    borderWidth: 2,
+    borderColor: theme.colors.ink,
+    backgroundColor: theme.colors.blue,
   },
   headerActions: {
     flexDirection: "row",

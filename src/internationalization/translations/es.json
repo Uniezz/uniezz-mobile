@@ -876,6 +876,7 @@
     "post_like": "A {{who}} le gustó tu publicación",
     "comment_like": "A {{who}} le gustó tu comentario",
     "course_comment": "{{who}} comentó tu curso",
-    "referral": "{{who}} se unió con tu invitación"
+    "referral": "{{who}} se unió con tu invitación",
+    "new": "Notificaciones nuevas"
   }
 }

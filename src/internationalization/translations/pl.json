@@ -892,6 +892,7 @@
     "post_like": "{{who}}: polubienie Twojego posta",
     "comment_like": "{{who}}: polubienie Twojego komentarza",
     "course_comment": "{{who}}: komentarz do Twojego kursu",
-    "referral": "{{who}}: rejestracja z Twojego zaproszenia"
+    "referral": "{{who}}: rejestracja z Twojego zaproszenia",
+    "new": "Nowe powiadomienia"
   }
 }
