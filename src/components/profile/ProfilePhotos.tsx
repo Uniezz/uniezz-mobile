@@ -117,6 +117,7 @@ export const ProfilePhotos = ({
             gap={s(8)}
             scrollableRef={scrollRef}
             autoScrollDirection="horizontal"
+            overDrag="horizontal"
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
           >
@@ -168,13 +169,16 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  // bleeds past the page's side padding, so photos scroll to the screen edge instead of clipping 20pt in
+  // bleeds past the page's side padding, so photos scroll to the screen edge instead of clipping 20pt in,
+  // and 8pt up and down, so a photo lifted for dragging (10% larger) is not cut off
   scroller: {
     marginHorizontal: -theme.s(20),
+    marginVertical: -theme.vs(8),
   },
   row: {
     gap: theme.s(8),
     paddingHorizontal: theme.s(20),
+    paddingVertical: theme.vs(8),
   },
   thumb: {
     width: theme.vs(96),
