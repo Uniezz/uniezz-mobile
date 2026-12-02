@@ -4,6 +4,7 @@ import {
   type NativeActionEvent,
 } from "@react-native-menu/menu";
 import * as Clipboard from "expo-clipboard";
+import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { memo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -16,6 +17,7 @@ import { EaseView } from "react-native-ease";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { ApiChatMessage, ChatReactionEmoji } from "@/@types";
+import { useHapticsStore } from "@/store";
 import { Icon, UIAvatar, UIPressable, UIText } from "@/ui";
 import {
   MESSAGE_HIGHLIGHT_IN,
@@ -311,6 +313,8 @@ export const Message = memo(function Message({
   const handleSwipeOpen = () => {
     swipeRef.current?.close();
     onReply(message);
+    if (useHapticsStore.getState().enabled)
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
   const renderReplyAction = () => (
     <View style={styles.replyAction}>
