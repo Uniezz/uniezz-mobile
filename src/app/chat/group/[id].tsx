@@ -189,16 +189,14 @@ export default function GroupScreen() {
         contentContainerStyle={styles.list}
         ListEmptyComponent={
           isPending ? (
-            <UISkeletonRow isGlass count={4} />
+            <UISkeletonRow count={4} />
           ) : isError ? (
             <UIQueryError message={t("apiState.error")} onRetry={refetch} />
           ) : null
         }
-        renderItem={({ item: member, index }) => (
+        renderItem={({ item: member }) => (
           <GroupMember
             member={member}
-            isFirst={index === 0}
-            isLast={index === members.length - 1}
             canRemove={isOwner && member.student.id !== profile?.id}
             onRemove={handleRemovePress}
             isRemoving={member.student.id === removingUserId}

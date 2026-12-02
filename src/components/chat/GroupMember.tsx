@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatMember } from "@/@types";
 import { Icon, UIAvatar, UIIconButton, UIText, UIUniversityLogo } from "@/ui";
-import { chatStudentName } from "@/utils";
+import { chatStudentName, UNIVERSITY_SHORT_NAMES } from "@/utils";
 
 type GroupMemberProps = {
   member: ApiChatMember;
@@ -12,20 +12,14 @@ type GroupMemberProps = {
   onRemove: (userId: string, name: string) => void;
   /** this member is being removed: the button spins */
   isRemoving?: boolean;
-  /** the first and last rows close the panel the rows draw together */
-  isFirst: boolean;
-  isLast: boolean;
 };
 
-// one member of a group: avatar, name, university and the owner mark, drawn as a slice of one
-// inset panel like the people picker, so the virtualized rows read as one list
+// one member of a group: avatar, name, university and the owner mark, a plain row like the chat list's
 export const GroupMember = ({
   member,
   canRemove,
   onRemove,
   isRemoving,
-  isFirst,
-  isLast,
 }: GroupMemberProps) => {
   const { t } = useTranslation();
   const { student } = member;
@@ -35,75 +29,54 @@ export const GroupMember = ({
   const handleRemovePress = () => userId && onRemove(userId, name);
 
   return (
-    <View style={styles.panel(isFirst, isLast)}>
-      <View style={styles.row(isLast)}>
-        <UIAvatar imageSrc={student.avatarUrl} />
-        <View style={styles.text}>
-          <UIText weight="semibold" size="rg" numberOfLines={1}>
-            {name}
-          </UIText>
-          {student.universityId ? (
-            <View style={styles.university}>
-              <UIUniversityLogo id={student.universityId} size="xxs" />
-              <UIText
-                size="sm"
-                color="secondary"
-                numberOfLines={1}
-                style={styles.universityCode}
-              >
-                {student.universityId.toUpperCase()}
-              </UIText>
-            </View>
-          ) : null}
-        </View>
-        {member.role === "owner" ? (
-          <UIText size="xs" weight="semibold" color="secondary">
-            {t("chat.owner")}
-          </UIText>
-        ) : null}
-        {canRemove && userId ? (
-          <UIIconButton
-            size="sm"
-            accessibilityRole="button"
-            accessibilityLabel={t("chat.removeMemberTitle", { name })}
-            loading={isRemoving}
-            onPress={handleRemovePress}
-          >
-            <Icon name="x" size={14} />
-          </UIIconButton>
+    <View style={styles.row}>
+      <UIAvatar imageSrc={student.avatarUrl} />
+      <View style={styles.text}>
+        <UIText weight="semibold" size="rg" numberOfLines={1}>
+          {name}
+        </UIText>
+        {student.universityId ? (
+          <View style={styles.university}>
+            <UIUniversityLogo id={student.universityId} size="xxs" />
+            <UIText
+              size="sm"
+              color="secondary"
+              numberOfLines={1}
+              style={styles.universityCode}
+            >
+              {UNIVERSITY_SHORT_NAMES[student.universityId] ??
+                student.universityId.toUpperCase()}
+            </UIText>
+          </View>
         ) : null}
       </View>
+      {member.role === "owner" ? (
+        <UIText size="xs" weight="semibold" color="secondary">
+          {t("chat.owner")}
+        </UIText>
+      ) : null}
+      {canRemove && userId ? (
+        <UIIconButton
+          size="sm"
+          accessibilityRole="button"
+          accessibilityLabel={t("chat.removeMemberTitle", { name })}
+          loading={isRemoving}
+          onPress={handleRemovePress}
+        >
+          <Icon name="x" size={14} />
+        </UIIconButton>
+      ) : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create((theme) => ({
-  // the same panel slice as the people picker in chat/new
-  panel: (isFirst: boolean, isLast: boolean) => ({
-    paddingHorizontal: theme.s(6),
-    paddingTop: isFirst ? theme.vs(6) : 0,
-    paddingBottom: isLast ? theme.vs(6) : theme.vs(2),
-    backgroundColor: theme.colors.white3,
-    borderColor: theme.colors.white12,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderTopWidth: isFirst ? 1 : 0,
-    borderBottomWidth: isLast ? 1 : 0,
-    borderTopLeftRadius: isFirst ? theme.vs(24) : 0,
-    borderTopRightRadius: isFirst ? theme.vs(24) : 0,
-    borderBottomLeftRadius: isLast ? theme.vs(24) : 0,
-    borderBottomRightRadius: isLast ? theme.vs(24) : 0,
-  }),
-  // the RowPicker "inset" row: a divider under every row but the last
-  row: (isLast: boolean) => ({
+  row: {
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(12),
-    paddingVertical: theme.vs(11),
-    paddingHorizontal: theme.s(10),
-    borderBottomWidth: 1,
-    borderBottomColor: isLast ? "transparent" : theme.colors.white5,
-  }),
+    paddingVertical: theme.vs(10),
+  },
   text: {
     flex: 1,
     gap: theme.vs(2),
