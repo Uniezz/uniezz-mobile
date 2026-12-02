@@ -109,13 +109,13 @@ export default function NotificationsScreen() {
         onEndReached={handleEndReached}
         ListEmptyComponent={
           isPending ? (
-            <UISkeletonRow isGlass count={8} />
+            <UISkeletonRow avatarSize="lg" count={8} />
           ) : isError ? (
             <UIQueryError message={t("apiState.error")} onRetry={refetch} />
           ) : null
         }
         ListFooterComponent={
-          isFetchingNextPage ? <UISkeletonRow isGlass /> : null
+          isFetchingNextPage ? <UISkeletonRow avatarSize="lg" /> : null
         }
         renderItem={({ item }) => <NotificationRow notification={item} />}
       />

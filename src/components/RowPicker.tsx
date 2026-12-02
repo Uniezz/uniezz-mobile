@@ -104,98 +104,116 @@ export const RowPicker = ({
   );
 };
 
-const styles = StyleSheet.create((theme) => ({
-  group: {
-    backgroundColor: theme.colors.ink70,
-    borderRadius: theme.vs(24),
-    variants: {
-      appearance: {
-        inset: {
-          padding: theme.s(6),
-          gap: theme.vs(2),
-          backgroundColor: theme.colors.white3,
-          borderColor: theme.colors.white12,
+const styles = StyleSheet.create((theme) => {
+  // shared by the inset and plain appearances, which differ only in their dividers
+  const insetItem = (isItemSelected: boolean) => ({
+    paddingVertical: theme.vs(11),
+    paddingHorizontal: theme.s(10),
+    backgroundColor: isItemSelected ? theme.colors.white5 : "transparent",
+    // constant 1px border on every row so selecting one doesn't shift the content
+    borderWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: isItemSelected ? theme.colors.white20 : "transparent",
+  });
+  const insetRadio = (isItemSelected: boolean) => ({
+    borderWidth: 1.5,
+    borderColor: isItemSelected ? theme.colors.sky : theme.colors.white20,
+    backgroundColor: "transparent",
+  });
+  const insetRadioDot = {
+    width: theme.vs(10),
+    height: theme.vs(10),
+    borderRadius: theme.vs(5),
+    backgroundColor: theme.colors.sky,
+  };
+  return {
+    group: {
+      backgroundColor: theme.colors.ink70,
+      borderRadius: theme.vs(24),
+      variants: {
+        appearance: {
+          inset: {
+            padding: theme.s(6),
+            gap: theme.vs(2),
+            backgroundColor: theme.colors.white3,
+            borderColor: theme.colors.white12,
+          },
         },
       },
     },
-  },
-  textContainer: {
-    flex: 1,
-    gap: theme.vs(2),
-  },
-  bottom: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.s(6),
-  },
-  // Geist's caps sit below the middle of its line box, so beside the logo the text looks low
-  bottomText: {
-    flexShrink: 1,
-    transform: [{ translateY: -theme.vs(1) }],
-  },
-  item: (isItemSelected: boolean, isLast: boolean) => ({
-    alignItems: "center",
-    flexDirection: "row",
-    gap: theme.s(12),
-    paddingVertical: theme.vs(13),
-    paddingHorizontal: theme.s(16),
-    backgroundColor: isItemSelected ? theme.colors.blue20 : "transparent",
-    borderBottomWidth: isLast ? 0 : 1,
-    borderBottomColor: theme.colors.white5,
-    variants: {
-      appearance: {
-        inset: {
-          paddingVertical: theme.vs(11),
-          paddingHorizontal: theme.s(10),
-          // only the selected row is rounded, so the dividers on the others stay straight
-          borderRadius: isItemSelected ? theme.vs(12) : 0,
-          backgroundColor: isItemSelected ? theme.colors.white5 : "transparent",
-          // constant 1px border on every row so selecting one doesn't shift the content
-          borderWidth: 1,
-          borderBottomWidth: 1,
-          borderColor: isItemSelected ? theme.colors.white20 : "transparent",
-          borderBottomColor: isItemSelected
-            ? theme.colors.white20
-            : isLast
-              ? "transparent"
-              : theme.colors.white5,
+    textContainer: {
+      flex: 1,
+      gap: theme.vs(2),
+    },
+    bottom: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: theme.s(6),
+    },
+    // Geist's caps sit below the middle of its line box, so beside the logo the text looks low
+    bottomText: {
+      flexShrink: 1,
+      transform: [{ translateY: -theme.vs(1) }],
+    },
+    item: (isItemSelected: boolean, isLast: boolean) => ({
+      alignItems: "center",
+      flexDirection: "row",
+      gap: theme.s(12),
+      paddingVertical: theme.vs(13),
+      paddingHorizontal: theme.s(16),
+      backgroundColor: isItemSelected ? theme.colors.blue20 : "transparent",
+      borderBottomWidth: isLast ? 0 : 1,
+      borderBottomColor: theme.colors.white5,
+      variants: {
+        appearance: {
+          inset: {
+            ...insetItem(isItemSelected),
+            // only the selected row is rounded, so the dividers on the others stay straight
+            borderRadius: isItemSelected ? theme.vs(12) : 0,
+            borderBottomColor: isItemSelected
+              ? theme.colors.white20
+              : isLast
+                ? "transparent"
+                : theme.colors.white5,
+          },
+          // inset without dividers, for lists of people that read as plain rows
+          plain: {
+            ...insetItem(isItemSelected),
+            borderRadius: theme.vs(12),
+            borderBottomColor: isItemSelected
+              ? theme.colors.white20
+              : "transparent",
+          },
+        },
+      },
+    }),
+    radio: (isItemSelected: boolean) => ({
+      width: theme.vs(22),
+      height: theme.vs(22),
+      borderRadius: theme.vs(11),
+      borderWidth: isItemSelected ? 0 : 1.5,
+      borderColor: theme.colors.white20,
+      backgroundColor: isItemSelected ? theme.colors.white : "transparent",
+      justifyContent: "center",
+      alignItems: "center",
+      variants: {
+        appearance: {
+          inset: insetRadio(isItemSelected),
+          plain: insetRadio(isItemSelected),
+        },
+      },
+    }),
+    radioDot: {
+      width: theme.vs(8),
+      height: theme.vs(8),
+      borderRadius: theme.vs(4),
+      backgroundColor: theme.colors.ink,
+      variants: {
+        appearance: {
+          inset: insetRadioDot,
+          plain: insetRadioDot,
         },
       },
     },
-  }),
-  radio: (isItemSelected: boolean) => ({
-    width: theme.vs(22),
-    height: theme.vs(22),
-    borderRadius: theme.vs(11),
-    borderWidth: isItemSelected ? 0 : 1.5,
-    borderColor: theme.colors.white20,
-    backgroundColor: isItemSelected ? theme.colors.white : "transparent",
-    justifyContent: "center",
-    alignItems: "center",
-    variants: {
-      appearance: {
-        inset: {
-          borderWidth: 1.5,
-          borderColor: isItemSelected ? theme.colors.sky : theme.colors.white20,
-          backgroundColor: "transparent",
-        },
-      },
-    },
-  }),
-  radioDot: {
-    width: theme.vs(8),
-    height: theme.vs(8),
-    borderRadius: theme.vs(4),
-    backgroundColor: theme.colors.ink,
-    variants: {
-      appearance: {
-        inset: {
-          width: theme.vs(10),
-          height: theme.vs(10),
-          borderRadius: theme.vs(5),
-          backgroundColor: theme.colors.sky,
-        },
-      },
-    },
-  },
-}));
+  };
+});

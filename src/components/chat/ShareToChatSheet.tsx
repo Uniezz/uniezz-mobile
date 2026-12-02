@@ -133,7 +133,7 @@ export const ShareToChatSheet = ({ ref, content }: ShareToChatSheetProps) => {
                 const handlePress = () => onChange(item.id);
                 return (
                   <RowPickerItem
-                    appearance="inset"
+                    appearance="plain"
                     item={{
                       leading: (
                         <UIAvatar size="sm" imageSrc={item.peer?.avatarUrl} />

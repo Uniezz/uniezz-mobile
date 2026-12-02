@@ -9,7 +9,7 @@ const AVATAR_SIZES = { sm: 32, default: 40, lg: 48 } as const;
 type UISkeletonRowProps = {
   /** the avatar size of the row it stands in for, as UIAvatar's `size` */
   avatarSize?: keyof typeof AVATAR_SIZES;
-  /** a glass card, as student and member rows; plain for chat rows and comments */
+  /** a glass card, for rows still drawn as cards; plain rows (students, chats, notifications) leave it out */
   isGlass?: boolean;
   /** stacked copies, e.g. a screenful while the list loads */
   count?: number;

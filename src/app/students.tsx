@@ -7,7 +7,6 @@ import {
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  View,
 } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { StudentRow } from "@/components/meet";
@@ -105,19 +104,13 @@ export default function StudentsScreen() {
         onEndReached={handleEndReached}
         ListEmptyComponent={
           isPending ? (
-            <UISkeletonRow isGlass count={8} />
+            <UISkeletonRow count={8} />
           ) : isError ? (
             <UIQueryError message={t("apiState.error")} onRetry={refetch} />
           ) : null
         }
-        ListFooterComponent={
-          isFetchingNextPage ? <UISkeletonRow isGlass /> : null
-        }
-        renderItem={({ item }) => (
-          <View style={styles.cell}>
-            <StudentRow student={item} />
-          </View>
-        )}
+        ListFooterComponent={isFetchingNextPage ? <UISkeletonRow /> : null}
+        renderItem={({ item }) => <StudentRow student={item} />}
       />
       {/* beside the list, not inside it, so the cat centres on the screen like every other empty state */}
       {!isPending && !isError && students.length === 0 ? (
@@ -143,7 +136,4 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingHorizontal: theme.s(16),
     paddingBottom: theme.vs(40),
   }),
-  cell: {
-    paddingBottom: theme.vs(10),
-  },
 }));
