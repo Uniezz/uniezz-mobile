@@ -363,8 +363,8 @@ export const CHAT_REACTION_EMOJIS: ChatReactionEmoji[] = [
   "💯",
 ];
 
-// Message: your own reaction grows the bubble a touch and back, each way this long
-export const MESSAGE_BUMP_SCALE = 1.04;
+// Message: your own reaction presses the bubble in a touch and back, each way this long
+export const MESSAGE_BUMP_SCALE = 0.96;
 export const MESSAGE_BUMP_TRANSITION: Transition = {
   type: "timing",
   duration: 120,
