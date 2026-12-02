@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiNotification } from "@/@types";
 import { useDeleteMyNotification, useMyProfile } from "@/hooks";
-import { UIAvatar, UIGlass, UIPressable, UIText } from "@/ui";
+import { UIAvatar, UIPressable, UIText } from "@/ui";
 import {
   authorName,
   formatCompactCount,
@@ -44,44 +44,43 @@ export const NotificationRow = ({
       accessibilityRole="button"
       accessibilityLabel={text}
       onPress={handlePress}
+      style={styles.row}
     >
-      <UIGlass radius={12} style={styles.row}>
-        <UIPressable
-          accessibilityRole="button"
-          accessibilityLabel={name}
-          onPress={handleAvatarPress}
-        >
-          <UIAvatar imageSrc={actor.avatarUrl} style={styles.avatar} />
-        </UIPressable>
-        <View style={styles.text}>
-          <UIText numberOfLines={2}>{text}</UIText>
-          {preview ? (
-            <UIText size="sm" color="secondary" numberOfLines={2}>
-              {preview}
-            </UIText>
-          ) : null}
-          <UIText size="xs" color="secondary">
-            {postDate(
-              { eventDate: null, createdAt: updatedAt },
-              i18n.resolvedLanguage ?? "en",
-            )}
+      <UIPressable
+        accessibilityRole="button"
+        accessibilityLabel={name}
+        onPress={handleAvatarPress}
+      >
+        <UIAvatar size="lg" imageSrc={actor.avatarUrl} />
+      </UIPressable>
+      <View style={styles.text}>
+        <UIText numberOfLines={2}>{text}</UIText>
+        {preview ? (
+          <UIText size="sm" color="secondary" numberOfLines={2}>
+            {preview}
           </UIText>
-        </View>
-      </UIGlass>
+        ) : null}
+        <UIText size="xs" color="secondary">
+          {postDate(
+            { eventDate: null, createdAt: updatedAt },
+            i18n.resolvedLanguage ?? "en",
+          )}
+        </UIText>
+      </View>
     </UIPressable>
   );
 };
 
+// a plain row like the chat list's, no card: the avatar beside the text, at its top for a preview
 const styles = StyleSheet.create((theme) => ({
-  avatar: { borderWidth: 0 },
   row: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     gap: theme.s(12),
-    padding: theme.s(12),
+    paddingVertical: theme.vs(10),
   },
   text: {
     flex: 1,
-    gap: theme.vs(4),
+    gap: theme.vs(3),
   },
 }));

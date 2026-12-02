@@ -877,6 +877,8 @@
     "comment_like": "{{who}} gefällt dein Kommentar",
     "course_comment": "{{who}} hat deinen Kurs kommentiert",
     "referral": "{{who}} ist über deine Einladung beigetreten",
-    "new": "Neue Mitteilungen"
+    "new": "Neue Mitteilungen",
+    "clearAll": "Alle löschen",
+    "clearAllTitle": "Alle Mitteilungen löschen?"
   }
 }

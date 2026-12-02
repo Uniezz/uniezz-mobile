@@ -1,19 +1,21 @@
 import { FlashList } from "@shopify/flash-list";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type {
-  LayoutChangeEvent,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
+import {
+  Alert,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from "react-native";
-import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { NotificationRow } from "@/components/notifications";
 import { useDeleteMyNotifications, useMyNotifications } from "@/hooks";
 import {
+  Icon,
   UICollapsingHeader,
   UIEmpty,
+  UIIconButton,
   UIPage,
   UIQueryError,
   UISkeletonRow,
@@ -35,15 +37,39 @@ export default function NotificationsScreen() {
     hasNextPage,
     isFetchingNextPage,
   } = useMyNotifications();
-  const { deleteNotifications } = useDeleteMyNotifications();
+  const { deleteNotifications, isPending: isClearing } =
+    useDeleteMyNotifications();
   // events added to the API after this build are skipped
   const notifications =
     data?.pages
       .flatMap((page) => page.items ?? [])
       .filter(({ event }) => NOTIFICATION_EVENTS.includes(event)) ?? [];
 
-  // leaving the screen marks the whole list as seen; opening one entry pushes over it, so it stays
-  useEffect(() => () => deleteNotifications({}), [deleteNotifications]);
+  // clearing every entry sits in the header, red, as the one destructive action, after a confirm
+  const handleClearPress = () =>
+    Alert.alert(t("notifications.clearAllTitle"), undefined, [
+      { text: t("postComposer.cancel"), style: "cancel" },
+      {
+        text: t("notifications.clearAll"),
+        style: "destructive",
+        onPress: deleteNotifications,
+      },
+    ]);
+  const headerActions =
+    notifications.length > 0 ? (
+      <UIIconButton
+        accessibilityRole="button"
+        accessibilityLabel={t("notifications.clearAll")}
+        loading={isClearing}
+        onPress={handleClearPress}
+      >
+        <Icon
+          name="trash"
+          size={18}
+          uniProps={(theme) => ({ color: theme.colors.red })}
+        />
+      </UIIconButton>
+    ) : null;
 
   const handleBackPress = () => router.back();
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) =>
@@ -67,6 +93,7 @@ export default function NotificationsScreen() {
         isCompact={isHeaderCompact}
         onBackPress={handleBackPress}
         backLabel={t("app.back")}
+        actions={headerActions}
         onLayout={handleHeaderLayout}
       />
       <FlashList
@@ -90,11 +117,7 @@ export default function NotificationsScreen() {
         ListFooterComponent={
           isFetchingNextPage ? <UISkeletonRow isGlass /> : null
         }
-        renderItem={({ item }) => (
-          <View style={styles.cell}>
-            <NotificationRow notification={item} />
-          </View>
-        )}
+        renderItem={({ item }) => <NotificationRow notification={item} />}
       />
       {!isPending && !isError && notifications.length === 0 ? (
         <UIEmpty isScreenCentred message={t("notifications.empty")} />
@@ -110,7 +133,4 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingHorizontal: theme.s(16),
     paddingBottom: theme.vs(40),
   }),
-  cell: {
-    paddingBottom: theme.vs(10),
-  },
 }));

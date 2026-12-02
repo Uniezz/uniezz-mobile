@@ -77,16 +77,21 @@ export function useDeleteMyNotification() {
   };
 }
 
-// the student saw the whole list: it is cleared on the server, and the cached one goes stale
+// the header's clear-all: the list empties at once, and refetches once the server has cleared it
 export function useDeleteMyNotifications() {
   const queryClient = useQueryClient();
-  const { mutate } = $api.useMutation("delete", "/push/notifications/me", {
-    meta: { analyticsAction: "notifications_seen" },
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: notificationKeys }),
-  });
-  // mutate is stable, so a screen can call it when it unmounts
-  return { deleteNotifications: mutate };
+  const { mutate, isPending } = $api.useMutation(
+    "delete",
+    "/push/notifications/me",
+    {
+      meta: { analyticsAction: "notifications_clear" },
+      onMutate: () =>
+        removeFromLists(queryClient, notificationKeys, () => true),
+      onSettled: () =>
+        queryClient.invalidateQueries({ queryKey: notificationKeys }),
+    },
+  );
+  return { deleteNotifications: () => mutate({}), isPending };
 }
 
 // before signing out, so the device stops getting the account's pushes; already gone succeeds

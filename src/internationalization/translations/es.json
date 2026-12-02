@@ -877,6 +877,8 @@
     "comment_like": "A {{who}} le gustó tu comentario",
     "course_comment": "{{who}} comentó tu curso",
     "referral": "{{who}} se unió con tu invitación",
-    "new": "Notificaciones nuevas"
+    "new": "Notificaciones nuevas",
+    "clearAll": "Borrar todas",
+    "clearAllTitle": "¿Borrar todas las notificaciones?"
   }
 }

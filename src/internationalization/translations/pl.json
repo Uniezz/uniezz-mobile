@@ -893,6 +893,8 @@
     "comment_like": "{{who}}: polubienie Twojego komentarza",
     "course_comment": "{{who}}: komentarz do Twojego kursu",
     "referral": "{{who}}: rejestracja z Twojego zaproszenia",
-    "new": "Nowe powiadomienia"
+    "new": "Nowe powiadomienia",
+    "clearAll": "Wyczyść wszystkie",
+    "clearAllTitle": "Wyczyścić wszystkie powiadomienia?"
   }
 }
