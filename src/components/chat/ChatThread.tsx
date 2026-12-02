@@ -58,8 +58,6 @@ type ChatThreadProps = {
     message: ApiChatMessage,
     emoji?: ChatReactionEmoji,
   ) => void;
-  /** a tap on "Not sent" under a message with photos that failed to go out */
-  onFailedSendPress: (message: ApiChatMessage) => void;
   onReportMessage: (message: ApiChatMessage) => void;
   /** a photo in a message failed to load */
   onPhotoError: (message: ApiChatMessage) => void;
@@ -97,7 +95,6 @@ export function ChatThread({
   onForwardMessage,
   onEditMessage,
   onReactionsPress,
-  onFailedSendPress,
 }: ChatThreadProps) {
   // only the newest of the student's own messages carries the "Read" mark
   const lastOwnIndex = messages.findIndex(
@@ -177,7 +174,6 @@ export function ChatThread({
           onForward={onForwardMessage}
           onEdit={onEditMessage}
           onReactionsPress={onReactionsPress}
-          onFailedSendPress={onFailedSendPress}
         />
       )}
     />

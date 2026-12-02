@@ -188,9 +188,6 @@
     "editedAt": "змінено {{time}}",
     "forwarded": "Переслано",
     "forwardedFrom": "Переслано від {{name}}",
-    "sendFailed": "Не надіслано. Торкніться, щоб повторити",
-    "sendFailedTitle": "Повідомлення не надіслано",
-    "retry": "Повторити",
     "removeMemberTitle": "Видалити {{name}} з групи?",
     "leaveGroup": "Вийти з групи",
     "leaveGroupTitle": "Вийти з групи?",
@@ -274,7 +271,8 @@
     "liveEnded": "Трансляцію завершено",
     "openInMaps": "Відкрити в Картах",
     "pollNoVoters": "Поки ніхто не голосував",
-    "photoShared": "Надіслано фото"
+    "photoShared": "Надіслано фото",
+    "draft": "Чернетка:"
   },
   "connections": {
     "subtitle": "Студенти університетів Любліна",

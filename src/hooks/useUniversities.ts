@@ -1,3 +1,4 @@
+import { PERSISTED_QUERY_MAX_AGE } from "@/utils";
 import { getCatalogueProgrammes, getUniversities } from "@/api";
 import {
   keepPreviousData,
@@ -9,7 +10,7 @@ import {
 export function useUniversities() {
   return useQuery({
     staleTime: 24 * 60 * 60_000,
-    gcTime: 24 * 60 * 60_000,
+    gcTime: PERSISTED_QUERY_MAX_AGE,
     queryKey: ["universities"],
     queryFn: getUniversities,
   });

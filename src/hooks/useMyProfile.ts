@@ -8,6 +8,7 @@ import {
   captureAction,
   patchFeedAuthor,
   takePhoto,
+  PERSISTED_QUERY_MAX_AGE,
 } from "@/utils";
 import { useUploadImages } from "./useMedia";
 import {
@@ -35,7 +36,8 @@ import type {
 export function useMyProfile() {
   return useQuery({
     staleTime: 5 * 60_000,
-    gcTime: 30 * 60_000,
+    // saved between launches, so it stays in the cache as long as the saved copy is used
+    gcTime: PERSISTED_QUERY_MAX_AGE,
     queryKey: ["profile", "me"],
     queryFn: getMyProfile,
   });
@@ -157,7 +159,8 @@ export function useDeleteMyAvatar() {
 export function useMyProfilePhotos() {
   return useQuery({
     staleTime: 5 * 60_000,
-    gcTime: 30 * 60_000,
+    // saved between launches, so it stays in the cache as long as the saved copy is used
+    gcTime: PERSISTED_QUERY_MAX_AGE,
     queryKey: ["profile", "photos"],
     queryFn: getMyProfilePhotos,
   });

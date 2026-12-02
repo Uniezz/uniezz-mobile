@@ -10,7 +10,11 @@ import {
 import { router, useSegments } from "expo-router";
 import { useEffect } from "react";
 import { $api, registerMyPushToken } from "@/api";
-import { notificationKeys, removeFromLists } from "@/utils";
+import {
+  notificationKeys,
+  removeFromLists,
+  PERSISTED_QUERY_MAX_AGE,
+} from "@/utils";
 import { openConversation } from "./useChat";
 
 const projectId: string | undefined =
@@ -20,7 +24,8 @@ const projectId: string | undefined =
 export const useMyPushSettings = () =>
   $api.useQuery("get", "/push/settings/me", undefined, {
     staleTime: 5 * 60_000,
-    gcTime: 30 * 60_000,
+    // saved between launches, so it stays in the cache as long as the saved copy is used
+    gcTime: PERSISTED_QUERY_MAX_AGE,
   });
 
 // a toggle, like a follow: the menu shows the new state at once; taps queue one request each (scope),

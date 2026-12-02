@@ -35,6 +35,8 @@ type MessageComposerProps = {
   onSendPress: () => void;
   /** the student typed: the others see "typing…" */
   onTyping?: () => void;
+  /** the student changed the text or the photos: kept as the chat's draft */
+  onDraftChange?: (draft: Partial<MessageFormValues>) => void;
   /** the message being answered: quoted above the field, with a button to drop the reply */
   replyTo?: { name: string; text: string };
   onReplyCancel?: () => void;
@@ -56,6 +58,7 @@ export const MessageComposer = ({
   isSending,
   onSendPress,
   onTyping,
+  onDraftChange,
   replyTo,
   onReplyCancel,
   editing,
@@ -93,8 +96,12 @@ export const MessageComposer = ({
         const photos = field.value;
         const hasPhotos = photos.length > 0;
         const isAttachDisabled = photos.length >= MAX_CHAT_PHOTOS;
+        const changePhotos = (next: PickedImage[]) => {
+          field.onChange(next);
+          onDraftChange?.({ photos: next });
+        };
         const addPhotos = (picked: PickedImage[]) =>
-          field.onChange(
+          changePhotos(
             [
               ...photos,
               ...picked.filter(
@@ -123,7 +130,7 @@ export const MessageComposer = ({
           if (photo) addPhotos([photo]);
         };
         const handleRemovePhoto = (uri: string) =>
-          field.onChange(photos.filter((photo) => photo.uri !== uri));
+          changePhotos(photos.filter((photo) => photo.uri !== uri));
         // the + menu: photos join the message being typed; a poll is a message of its own
         const attachActions: MenuAction[] = [
           {
@@ -220,6 +227,7 @@ export const MessageComposer = ({
                   render={({ field: textField }) => {
                     const handleTextChange = (text: string) => {
                       textField.onChange(text);
+                      onDraftChange?.({ text });
                       if (text) onTyping?.();
                     };
                     return (

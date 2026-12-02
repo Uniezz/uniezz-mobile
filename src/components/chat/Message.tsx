@@ -45,7 +45,6 @@ import {
   useCloseChatPoll,
   useReactToChatMessage,
 } from "@/hooks";
-import { useIsChatSendFailed } from "@/store";
 import { LocationCard } from "./LocationCard";
 import { EventCard } from "./EventCard";
 import { LinkPreviewCard } from "./LinkPreviewCard";
@@ -100,8 +99,6 @@ type MessageProps = {
   onEdit: (message: ApiChatMessage) => void;
   /** the menu's Forward */
   onForward: (message: ApiChatMessage) => void;
-  /** a tap on "Not sent" under a message with photos that failed */
-  onFailedSendPress: (message: ApiChatMessage) => void;
 };
 
 // one message in a thread: a bubble with its album, text and time, or a centred system line.
@@ -130,7 +127,6 @@ export const Message = memo(function Message({
   onForward,
   onEdit,
   onReactionsPress,
-  onFailedSendPress,
 }: MessageProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en";
@@ -153,8 +149,6 @@ export const Message = memo(function Message({
   const { react } = useReactToChatMessage(message.conversationId, message.id);
   const myEmoji = myChatReaction(message);
   const reactions = message.deletedAt ? [] : shownChatReactions(message);
-  const isFailed = useIsChatSendFailed(message.id);
-  const handleFailedPress = () => onFailedSendPress(message);
   // shown before the API stored it, or while a delete, close or cancel is on the way: dimmed, and no menu
   const isPending =
     isPendingChatMessage(message) ||
@@ -458,7 +452,7 @@ export const Message = memo(function Message({
           <MessagePhotos
             attachments={message.attachments ?? []}
             onError={handlePhotoError}
-            isUploading={isPending && !isFailed}
+            isUploading={isPending}
           />
           {/* a photo without text carries its time over the album, as in Telegram */}
           {hasText ? null : (
@@ -535,18 +529,6 @@ export const Message = memo(function Message({
           ) : null}
         </>
       )}
-      {isFailed ? (
-        <UIPressable
-          accessibilityRole="button"
-          onPress={handleFailedPress}
-          hitSlop={8}
-          style={styles.failed}
-        >
-          <UIText size="xs" weight="semibold" color="error">
-            {t("chat.sendFailed")}
-          </UIText>
-        </UIPressable>
-      ) : null}
       {/* the line is there before it is read, so "Read" fades in without moving the thread */}
       {isLastOwn ? (
         <EaseView
@@ -569,10 +551,6 @@ export const Message = memo(function Message({
 });
 
 const styles = StyleSheet.create((theme) => ({
-  failed: {
-    alignSelf: "flex-end",
-    paddingTop: theme.vs(4),
-  },
   replyAction: {
     justifyContent: "center",
     paddingHorizontal: theme.s(16),

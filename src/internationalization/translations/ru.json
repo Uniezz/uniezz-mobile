@@ -188,9 +188,6 @@
     "editedAt": "изменено {{time}}",
     "forwarded": "Переслано",
     "forwardedFrom": "Переслано от {{name}}",
-    "sendFailed": "Не отправлено. Нажмите, чтобы повторить",
-    "sendFailedTitle": "Сообщение не отправлено",
-    "retry": "Повторить",
     "removeMemberTitle": "Удалить {{name}} из группы?",
     "leaveGroup": "Выйти из группы",
     "leaveGroupTitle": "Выйти из группы?",
@@ -274,7 +271,8 @@
     "liveEnded": "Трансляция завершена",
     "openInMaps": "Открыть в Картах",
     "pollNoVoters": "Пока никто не голосовал",
-    "photoShared": "Отправлено фото"
+    "photoShared": "Отправлено фото",
+    "draft": "Черновик:"
   },
   "connections": {
     "subtitle": "Студенты вузов Люблина",

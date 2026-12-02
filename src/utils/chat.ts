@@ -10,6 +10,7 @@ import type {
   ApiChatStudent,
   ApiConversation,
   ApiReplyPreview,
+  ChatDraft,
   ChatReactionEmoji,
   PickedImage,
   WhoCanMessage,
@@ -91,6 +92,22 @@ export const CHAT_ALBUM_ROWS: Record<number, number[]> = {
 
 // the API's limit of images per message
 export const MAX_CHAT_PHOTOS = 5;
+
+// a message that failed to send goes back into the composer without losing what was typed since: its
+// text first, its photos before the new ones (up to the limit), and its quote unless another was picked
+export const mergeChatDraft = (
+  current: ChatDraft,
+  failed: ChatDraft,
+): ChatDraft => ({
+  text: [failed.text, current.text].filter(Boolean).join("\n"),
+  photos: [
+    ...failed.photos,
+    ...current.photos.filter(
+      ({ uri }) => !failed.photos.some((photo) => photo.uri === uri),
+    ),
+  ].slice(0, MAX_CHAT_PHOTOS),
+  replyTo: current.replyTo ?? failed.replyTo,
+});
 
 // "who can message me", narrowest last; it changes only new message requests
 export const WHO_CAN_MESSAGE = [
@@ -344,6 +361,21 @@ export const updateChatMessage = (
         : data,
     ),
   );
+
+// a message in the loaded thread (its pages or the jump-to pages), if it is there
+export const findChatMessage = (
+  queryClient: QueryClient,
+  conversationId: string,
+  messageId: string,
+) =>
+  [chatKeys.messages(conversationId), ["chat", "around", conversationId]]
+    .flatMap((queryKey) =>
+      queryClient.getQueriesData<MessagePages>({ queryKey }),
+    )
+    .flatMap(
+      ([, data]) => data?.pages.flatMap((page) => page.items ?? []) ?? [],
+    )
+    .find((message) => message.id === messageId);
 
 // a double tap on a message reacts with this one, as in Telegram
 export const CHAT_QUICK_REACTION: ChatReactionEmoji = "❤️";
@@ -803,14 +835,18 @@ export const forgetChatConversation = (
   );
 };
 
-// the quote of a message being answered, as the API sends it (the first 100 characters)
-export const chatReplyPreview = (message: ApiChatMessage): ApiReplyPreview => ({
-  id: message.id,
-  available: true,
-  body: message.body?.slice(0, 100) ?? null,
-  kind: message.kind,
-  sender: message.sender,
-});
+// the quote of a message being answered, as the API sends it (the first 100 characters); a deleted one
+// is unavailable
+export const chatReplyPreview = (message: ApiChatMessage): ApiReplyPreview =>
+  message.deletedAt
+    ? { id: message.id, available: false, body: null, kind: null }
+    : {
+        id: message.id,
+        available: true,
+        body: message.body?.slice(0, 100) ?? null,
+        kind: message.kind,
+        sender: message.sender,
+      };
 
 // Message: how far a bubble is swiped to the left before it answers, in points
 export const MESSAGE_REPLY_SWIPE = 60;

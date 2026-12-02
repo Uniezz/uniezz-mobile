@@ -166,6 +166,11 @@ export function ConversationList({
                 key={tab}
                 maintainVisibleContentPosition={{ disabled: true }}
                 style={styles.list(tab === filter)}
+                // the other tabs' lists stay mounted underneath: a screen reader skips them
+                accessibilityElementsHidden={tab !== filter}
+                importantForAccessibility={
+                  tab === filter ? "auto" : "no-hide-descendants"
+                }
                 contentContainerStyle={styles.listContent}
                 data={tabItems(tab)}
                 extraData={swipe !== undefined}

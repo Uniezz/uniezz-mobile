@@ -16,7 +16,7 @@ import {
   useLeaveChatGroup,
   useMyProfile,
 } from "@/hooks";
-import { useChatTyping } from "@/store";
+import { useChatDraftStore, useChatTyping } from "@/store";
 import { useHapticsStore } from "@/store/hapticsStore";
 import { Icon, UIAvatar, UIPressable, UISpinner, UIText } from "@/ui";
 import {
@@ -65,6 +65,10 @@ export const ConversationRow = ({
   // someone typing replaces the last message, as in Telegram
   const isTyping = useChatTyping(conversation.id).some(
     (userId) => userId !== profile?.id,
+  );
+  // an unsent text replaces the last message, in red "Draft:", as in Telegram
+  const draft = useChatDraftStore(
+    ({ drafts }) => drafts[conversation.id]?.text.trim() ?? "",
   );
   const title = conversationTitle(conversation, t);
   const isGroup = conversation.kind === "group";
@@ -194,7 +198,10 @@ export const ConversationRow = ({
           </View>
           <View style={styles.line}>
             <View style={styles.preview}>
-              {!isTyping && lastMessage && isChatPhotoMessage(lastMessage) ? (
+              {!isTyping &&
+              !draft &&
+              lastMessage &&
+              isChatPhotoMessage(lastMessage) ? (
                 <Icon
                   name="camera"
                   size={16}
@@ -209,16 +216,29 @@ export const ConversationRow = ({
               <UIText
                 size="body"
                 color={
-                  isTyping ? "link" : unreadCount > 0 ? "white" : "secondary"
+                  isTyping
+                    ? "link"
+                    : unreadCount > 0 && !draft
+                      ? "white"
+                      : "secondary"
                 }
                 numberOfLines={1}
                 style={styles.previewText}
               >
-                {isTyping
-                  ? t("chat.typing")
-                  : lastMessage
-                    ? chatMessageText(lastMessage, t)
-                    : ""}
+                {isTyping ? (
+                  t("chat.typing")
+                ) : draft ? (
+                  <>
+                    <UIText size="body" color="error">
+                      {t("chat.draft")}
+                    </UIText>{" "}
+                    {draft}
+                  </>
+                ) : lastMessage ? (
+                  chatMessageText(lastMessage, t)
+                ) : (
+                  ""
+                )}
               </UIText>
             </View>
             {unreadCount > 0 ? (

@@ -176,9 +176,6 @@
     "editedAt": "bearbeitet {{time}}",
     "forwarded": "Weitergeleitet",
     "forwardedFrom": "Weitergeleitet von {{name}}",
-    "sendFailed": "Nicht gesendet. Tippen zum Wiederholen",
-    "sendFailedTitle": "Nachricht nicht gesendet",
-    "retry": "Wiederholen",
     "removeMemberTitle": "{{name}} entfernen?",
     "leaveGroup": "Verlassen",
     "leaveGroupTitle": "Gruppe verlassen?",
@@ -258,7 +255,8 @@
     "liveEnded": "Live-Standort beendet",
     "openInMaps": "In Karten öffnen",
     "pollNoVoters": "Noch keine Stimmen",
-    "photoShared": "Foto geteilt"
+    "photoShared": "Foto geteilt",
+    "draft": "Entwurf:"
   },
   "connections": {
     "subtitle": "Studierende Lubliner Hochschulen",

@@ -48,7 +48,7 @@ import {
   useSendChatMessage,
   useSendChatTyping,
 } from "@/hooks";
-import { useChatTyping } from "@/store";
+import { getChatDraft, useChatDraftStore, useChatTyping } from "@/store";
 import { chatSearchSchema, messageSchema } from "@/schemas";
 import {
   apiErrorKey,
@@ -57,6 +57,7 @@ import {
   chatStatusLine,
   chatStudentName,
   conversationTitle,
+  mergeChatDraft,
   refreshChatPhotos,
   shownChatReactions,
 } from "@/utils";
@@ -136,8 +137,7 @@ export default function ConversationScreen() {
     loadNewer,
     matchIndexInThread,
   } = useChatThreadMessages(id, targetId, !isDraft);
-  const { sendMessage, isSendingText, retrySend, discardSend } =
-    useSendChatMessage(id);
+  const { sendMessage, isSendingText } = useSendChatMessage(id);
   const {
     deleteMessage,
     isPending: isDeletingMessage,
@@ -177,22 +177,44 @@ export default function ConversationScreen() {
   // the message whose reactions the sheet lists, and the emoji chip picked there
   const [reactionsMessageId, setReactionsMessageId] = useState("");
   const [reactionsEmoji, setReactionsEmoji] = useState<ChatReactionEmoji>();
+  // the composer is this chat's draft, as in Telegram: its text, photos and quote stay when the student
+  // leaves, and a failed send goes back into it (src/store/chatDraftStore.ts)
+  const setDraft = useChatDraftStore(({ setDraft }) => setDraft);
   // the message the next one answers, quoted above the composer
-  const [replyTo, setReplyTo] = useState<ApiChatMessage | null>(null);
-  // the student's own message whose text the composer is changing
+  const replyTo =
+    useChatDraftStore(({ drafts }) => drafts[id]?.replyTo) ?? null;
+  const setReplyTo = (message: ApiChatMessage | null) =>
+    setDraft(id, { replyTo: message ?? undefined });
+  // the student's own message whose text the composer is changing; its text is no draft
   const [editing, setEditing] = useState<ApiChatMessage | null>(null);
   const {
     control,
     handleSubmit,
     reset,
     getValues,
+    setValue,
     setFocus,
     formState: { isValid },
   } = useForm<MessageFormValues>({
     resolver: zodResolver(messageSchema),
-    defaultValues: { text: "", photos: [] },
+    defaultValues: {
+      text: getChatDraft(id).text,
+      photos: getChatDraft(id).photos,
+    },
     mode: "onChange",
   });
+  // what the student types or picks is kept as the draft (MessageComposer), except an edit's text
+  const handleDraftChange = (draft: Partial<MessageFormValues>) =>
+    setDraft(id, draft);
+  const clearComposer = () => {
+    reset({ text: "", photos: [] });
+    setDraft(id, { text: "", photos: [] });
+  };
+  // the draft back in the field after an edit, which borrowed it
+  const restoreComposer = () => {
+    const { text, photos } = getChatDraft(id);
+    reset({ text, photos });
+  };
   const { bottom: bottomInset } = useSafeAreaInsets();
   // a message request: the recipient answers it first; the sender has one text message, then waits
   const isRequestBlocking =
@@ -216,7 +238,7 @@ export default function ConversationScreen() {
         const { id: createdId } = await createRequest(userId, text);
         // the same screen turns into the conversation, without a transition
         router.setParams({ id: createdId, userId: undefined });
-        reset();
+        clearComposer();
       } catch (error) {
         toast.error(t(apiErrorKey(error)));
       }
@@ -227,7 +249,7 @@ export default function ConversationScreen() {
       try {
         await editMessage(editing.id, text);
         setEditing(null);
-        reset();
+        restoreComposer();
       } catch (error) {
         toast.error(t(apiErrorKey(error)));
       }
@@ -236,9 +258,9 @@ export default function ConversationScreen() {
     // the sent message shows in the whole thread, not among the matches
     handleSearchClear();
     // with photos the message shows at once with a spinner on each photo, so the draft clears right away
-    // instead of showing them twice; a failed one stays in the thread with Retry
+    // instead of showing them twice; a failed one goes back into the field
     const hasPhotos = photos.length > 0;
-    if (hasPhotos) reset();
+    if (hasPhotos) clearComposer();
     // the quote leaves the composer as the message goes out, as in Telegram
     setReplyTo(null);
     sendMessage(
@@ -253,9 +275,17 @@ export default function ConversationScreen() {
             current.text.trim() === text &&
             current.photos.map(({ uri }) => uri).join() ===
               photos.map(({ uri }) => uri).join();
-          if (isSame) reset();
+          if (isSame) clearComposer();
         },
-        onError: (error) => toast.error(t(apiErrorKey(error))),
+        // a text never left the field; photos come back beside whatever was typed since. The quote comes
+        // back through the draft (useSendChatMessage)
+        onError: (error) => {
+          toast.error(t(apiErrorKey(error)));
+          if (!hasPhotos) return;
+          const merged = mergeChatDraft(getValues(), { text, photos });
+          setValue("text", merged.text, { shouldValidate: true });
+          setValue("photos", merged.photos, { shouldValidate: true });
+        },
       },
     );
   };
@@ -264,7 +294,7 @@ export default function ConversationScreen() {
   // text leaves the field with it
   const handleEditCancel = () => {
     setEditing(null);
-    reset();
+    restoreComposer();
   };
   const handleReplyMessage = (message: ApiChatMessage) => {
     if (editing) handleEditCancel();
@@ -275,24 +305,10 @@ export default function ConversationScreen() {
   const handleEditMessage = (message: ApiChatMessage) => {
     setReplyTo(null);
     setEditing(message);
-    // keepDefaultValues: the empty form stays the default, so reset() after a cancel or a save clears it
-    reset(
-      { text: message.body ?? "", photos: [] },
-      { keepDefaultValues: true },
-    );
+    // the draft stays in the store meanwhile, and comes back after the edit
+    reset({ text: message.body ?? "", photos: [] });
     setFocus("text");
   };
-  // a message with photos that did not go out: send it again, or drop it
-  const handleFailedSendPress = (message: ApiChatMessage) =>
-    Alert.alert(t("chat.sendFailedTitle"), undefined, [
-      { text: t("postComposer.cancel"), style: "cancel" },
-      {
-        text: t("chat.delete"),
-        style: "destructive",
-        onPress: () => discardSend(message.id),
-      },
-      { text: t("chat.retry"), onPress: () => retrySend(message.id) },
-    ]);
   // the composer's keyboard would cover the sheet's list
   const handleForwardMessage = (message: ApiChatMessage) => {
     Keyboard.dismiss();
@@ -549,7 +565,6 @@ export default function ConversationScreen() {
             onForwardMessage={handleForwardMessage}
             onEditMessage={handleEditMessage}
             onReactionsPress={handleReactionsPress}
-            onFailedSendPress={handleFailedSendPress}
             deletingId={deletingId}
             onReportMessage={handleReportMessage}
             onPhotoError={handlePhotoError}
@@ -606,7 +621,9 @@ export default function ConversationScreen() {
                 }
                 onSendPress={handleSendPress}
                 // a draft has no conversation to type into yet
-                onTyping={isDraft ? undefined : notifyTyping}
+                // an edit changes an old message: the others see no "typing…" for it
+                onTyping={isDraft || editing ? undefined : notifyTyping}
+                onDraftChange={editing ? undefined : handleDraftChange}
                 replyTo={
                   replyTo
                     ? {

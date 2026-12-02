@@ -1,7 +1,14 @@
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 import type { ApiChatMessage, ApiChatUnread, ApiConversation } from "@/@types";
 import { $api } from "@/api/client";
-import { chatKeys, mergeChatMessages } from "./chat";
+import { getChatMessage } from "@/api/chat";
+import {
+  chatKeys,
+  chatReplyPreview,
+  findChatMessage,
+  mergeChatMessages,
+  updateChatMessage,
+} from "./chat";
 
 type ConversationPages = InfiniteData<{
   items: ApiConversation[] | null;
@@ -97,8 +104,10 @@ export const applyChatMessageEvent = (
     return true;
   }
   const isMine = message.sender.id === myId;
-  // the server counts every message from someone else, but no system line, as unread
-  const isUnread = !isMine && message.kind !== "system";
+  // the server counts every message from someone else, but no system line, as unread; a list fetched
+  // after the message was sent already holds it (its lastSeq reached it), so it is not counted twice
+  const isUnread =
+    !isMine && message.kind !== "system" && message.seq > listed.lastSeq;
   patchConversation(
     queryClient,
     conversationId,
@@ -120,6 +129,27 @@ export const applyChatMessageEvent = (
     patchChatUnread(queryClient, -listed.unreadCount, -1);
   }
   return true;
+};
+
+// a stream event sends a reply's quote as unavailable, as the API resolves it per viewer: the quote is
+// filled from the answered message, found in the loaded thread or fetched once. An answered message
+// that is gone or hidden stays unavailable
+export const fillChatReplyPreview = async (
+  queryClient: QueryClient,
+  conversationId: string,
+  message: ApiChatMessage,
+) => {
+  const replyTo = message.replyTo;
+  if (!replyTo || replyTo.available) return;
+  const answered =
+    findChatMessage(queryClient, conversationId, replyTo.id) ??
+    (await getChatMessage(replyTo.id).catch(() => undefined));
+  if (!answered) return;
+  updateChatMessage(queryClient, conversationId, message.id, (current) =>
+    current.replyTo?.available
+      ? current
+      : { ...current, replyTo: chatReplyPreview(answered) },
+  );
 };
 
 export const applyMyChatRead = (

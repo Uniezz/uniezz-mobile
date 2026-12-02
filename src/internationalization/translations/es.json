@@ -176,9 +176,6 @@
     "editedAt": "editado {{time}}",
     "forwarded": "Reenviado",
     "forwardedFrom": "Reenviado de {{name}}",
-    "sendFailed": "No enviado. Toca para reintentar",
-    "sendFailedTitle": "Mensaje no enviado",
-    "retry": "Reintentar",
     "removeMemberTitle": "¿Quitar a {{name}} del grupo?",
     "leaveGroup": "Salir del grupo",
     "leaveGroupTitle": "¿Salir del grupo?",
@@ -258,7 +255,8 @@
     "liveEnded": "Ubicación en tiempo real finalizada",
     "openInMaps": "Abrir en Mapas",
     "pollNoVoters": "Aún no hay votos",
-    "photoShared": "Foto compartida"
+    "photoShared": "Foto compartida",
+    "draft": "Borrador:"
   },
   "connections": {
     "subtitle": "Estudiantes de las universidades de Lublin",

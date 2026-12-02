@@ -9,6 +9,14 @@ import { api } from "./client";
 // the rest of chat goes through openapi-react-query hooks (src/hooks/useChat.ts); these run inside
 // larger steps: a catch-up through every page, and a send after its photos upload
 
+// one message, e.g. the one a reply from the stream quotes, which the event leaves unavailable
+export async function getChatMessage(id: string) {
+  const { data } = await api.GET("/chat/messages/{id}", {
+    params: { path: { id } },
+  });
+  return data!;
+}
+
 // catch-up mode: everything created or changed after a changeSeq, deleted messages included,
 // oldest change first, read through every page
 export async function getChatMessageChanges(id: string, changedAfter: number) {

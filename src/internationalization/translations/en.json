@@ -180,9 +180,6 @@
     "editedAt": "edited {{time}}",
     "forwarded": "Forwarded",
     "forwardedFrom": "Forwarded from {{name}}",
-    "sendFailed": "Not sent. Tap to retry",
-    "sendFailedTitle": "Message not sent",
-    "retry": "Retry",
     "removeMemberTitle": "Remove {{name}}?",
     "leaveGroup": "Leave group",
     "leaveGroupTitle": "Leave group?",
@@ -262,7 +259,8 @@
     "liveEnded": "Live location ended",
     "openInMaps": "Open in Maps",
     "pollNoVoters": "No votes yet",
-    "photoShared": "Shared a photo"
+    "photoShared": "Shared a photo",
+    "draft": "Draft:"
   },
   "connections": {
     "subtitle": "Meet students from Lublin universities",

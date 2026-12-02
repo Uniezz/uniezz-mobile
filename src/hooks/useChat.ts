@@ -8,7 +8,7 @@ import { useThrottledCallback } from "@tanstack/react-pacer";
 import { usePostHog } from "posthog-react-native";
 import { useCallback } from "react";
 import { router } from "expo-router";
-import { useChatFailedSendStore } from "@/store";
+import { useChatDraftStore } from "@/store";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner-native";
 import type {
@@ -57,6 +57,7 @@ import {
   removeFromLists,
   updateChatMessage,
   votedPoll,
+  PERSISTED_QUERY_MAX_AGE,
 } from "@/utils";
 
 // mutations and useChatStream mark what changed stale, and what is on screen refetches; the stale
@@ -81,7 +82,8 @@ export const useChatConversations = () =>
 export const useMyChatSettings = () =>
   $api.useQuery("get", "/chat/settings/me", undefined, {
     staleTime: 5 * 60_000,
-    gcTime: 30 * 60_000,
+    // saved between launches, so it stays in the cache as long as the saved copy is used
+    gcTime: PERSISTED_QUERY_MAX_AGE,
   });
 
 export function useUpdateMyChatSettings() {
@@ -806,14 +808,15 @@ export function useSendChatMessage(id: string) {
       await queryClient.cancelQueries({ queryKey: chatKeys.messages(id) });
       showPendingMessage(variables);
     },
-    // a message with photos stays in the thread marked as not sent, with Retry; a text was never shown,
-    // and stays in the field to fix
+    // nothing is lost: a message with photos leaves the thread and goes back into the composer's draft,
+    // photos and quote included; a text was never shown and stays in the field, and its quote comes back
     onError: (_, { text, photos, replyTo, key }) => {
-      if (photos.length) {
-        useChatFailedSendStore
-          .getState()
-          .markFailed(`pending:${key}`, { text, photos, replyTo });
-      }
+      if (photos.length) removeChatMessage(queryClient, id, `pending:${key}`);
+      useChatDraftStore.getState().restoreDraft(id, {
+        text: photos.length ? text : "",
+        photos,
+        replyTo,
+      });
     },
     // the sent message comes with the catch-up, not from this response: merging it first would move
     // the changedAfter cursor past a message someone else sent a moment earlier, which is then skipped.
@@ -862,16 +865,5 @@ export function useSendChatMessage(id: string) {
     // only a text waits in the field while it goes out; a message with photos is already in the thread,
     // so another one can follow at once
     isSendingText: isPending && variables?.photos.length === 0,
-    retrySend: (messageId: string) => {
-      const failed = useChatFailedSendStore.getState().failed[messageId];
-      if (!failed) return;
-      useChatFailedSendStore.getState().clearFailed(messageId);
-      removeChatMessage(queryClient, id, messageId);
-      mutate({ ...failed, key: idempotencyKey() });
-    },
-    discardSend: (messageId: string) => {
-      useChatFailedSendStore.getState().clearFailed(messageId);
-      removeChatMessage(queryClient, id, messageId);
-    },
   };
 }

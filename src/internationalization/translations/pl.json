@@ -188,9 +188,6 @@
     "editedAt": "edytowano {{time}}",
     "forwarded": "Przekazano",
     "forwardedFrom": "Przekazano od {{name}}",
-    "sendFailed": "Nie wysłano. Dotknij, aby ponowić",
-    "sendFailedTitle": "Wiadomość nie została wysłana",
-    "retry": "Ponów",
     "removeMemberTitle": "Usunąć {{name}} z grupy?",
     "leaveGroup": "Opuść grupę",
     "leaveGroupTitle": "Opuścić tę grupę?",
@@ -274,7 +271,8 @@
     "liveEnded": "Udostępnianie zakończone",
     "openInMaps": "Otwórz w Mapach",
     "pollNoVoters": "Nikt jeszcze nie głosował",
-    "photoShared": "Udostępniono zdjęcie"
+    "photoShared": "Udostępniono zdjęcie",
+    "draft": "Szkic:"
   },
   "connections": {
     "subtitle": "Poznawaj studentów lubelskich uczelni",

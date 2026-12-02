@@ -2,6 +2,8 @@ import type { PickedImage } from "./media";
 import type { components } from "./schema";
 
 export type MessageFormValues = { text: string; photos: PickedImage[] };
+// what the composer of one chat holds while the student is away from it, and what a failed send puts back
+export type ChatDraft = MessageFormValues & { replyTo?: ApiChatMessage };
 export type CreateGroupFormValues = { groupName: string; members: string[] };
 export type RenameGroupFormValues = { groupName: string };
 export type ChatSearchFormValues = { search: string };

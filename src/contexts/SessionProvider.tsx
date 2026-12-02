@@ -16,6 +16,7 @@ import {
   loadStoredSession,
   queryPersister,
   storeSession,
+  useChatDraftStore,
 } from "@/store";
 
 type SessionContextValue = {
@@ -80,6 +81,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setSession(null);
     queryClient.clear();
     queryPersister.removeClient();
+    useChatDraftStore.getState().clearDrafts();
     try {
       await deleteStoredSession();
       captureAction(posthog, "session_clear", "succeeded");
