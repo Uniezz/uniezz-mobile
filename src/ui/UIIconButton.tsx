@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { PressableProps, View } from "react-native";
 import { StyleSheet, UnistylesVariants } from "react-native-unistyles";
+import { UIGlass } from "./UIGlass";
 import { UIPressable } from "./UIPressable";
 import { UISpinner } from "./UISpinner";
 
@@ -8,6 +9,9 @@ type UIIconButtonProps = UnistylesVariants<typeof styles> & {
   children?: ReactNode;
   /** a spinner in place of the icon while the action runs; the button is disabled */
   loading?: boolean;
+  /** a glass background and border, for a button over content that scrolls under it, such as the
+   *  composer's attach button; icon buttons in headers and rows have none */
+  glass?: boolean;
 } & PressableProps;
 
 export const UIIconButton = ({
@@ -16,6 +20,7 @@ export const UIIconButton = ({
   style,
   disabled,
   loading = false,
+  glass = false,
   ...props
 }: UIIconButtonProps) => {
   styles.useVariants({ size });
@@ -29,8 +34,13 @@ export const UIIconButton = ({
       disabled={disabled || loading}
       accessibilityState={{ ...props.accessibilityState, busy: loading }}
     >
-      {/* shortcut: no glass background or border for now; bring UIGlass back to restore them */}
-      <View style={styles.glass}>{loading ? <UISpinner /> : children}</View>
+      {glass ? (
+        <UIGlass style={styles.glass}>
+          {loading ? <UISpinner /> : children}
+        </UIGlass>
+      ) : (
+        <View style={styles.glass}>{loading ? <UISpinner /> : children}</View>
+      )}
     </UIPressable>
   );
 };

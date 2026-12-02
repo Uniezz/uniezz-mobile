@@ -344,7 +344,9 @@ export const Message = memo(function Message({
   const footer = (
     <GestureDetector gesture={chipTap}>
       <View style={styles.footer(Boolean(reactionChips))}>
-        {reactionChips}
+        {reactionChips ? (
+          <View style={styles.footerChips}>{reactionChips}</View>
+        ) : null}
         <UIText size="xs" style={styles.time(isMine, Boolean(reactionChips))}>
           {time}
         </UIText>
@@ -589,16 +591,24 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.s(6),
     marginTop: theme.vs(4),
   },
-  // the bottom line of a bubble, as in Telegram: the reactions on the left, the time on the right
+  // the bottom line of a bubble, as in Telegram: the reactions on the left, the time on the right.
+  // The time never wraps with the chips: Android sized the bubble to fit both on one line, then
+  // wrapped the time off it by a rounding error, and it vanished
   footer: (hasReactions: boolean) => ({
     flexDirection: "row",
-    flexWrap: "wrap",
     alignItems: "flex-end",
     gap: theme.s(4),
     // a chip is 20pt, the time line 16: margins of 2 keep a row of chips at 16, so a first reaction
     // leaves the bubble's height, and the thread above it, exactly where they were
     marginVertical: hasReactions ? -theme.vs(2) : 0,
   }),
+  // the chips wrap among themselves; the time stays beside their last line
+  footerChips: {
+    flexShrink: 1,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: theme.s(4),
+  },
   // under an album without text, whose time sits over the photos
   photoReactions: {
     flexDirection: "row",

@@ -204,6 +204,7 @@ export const MessageComposer = ({
                   <View pointerEvents="none">
                     <UIIconButton
                       size="lg"
+                      glass
                       accessibilityRole="button"
                       accessibilityLabel={t("app.attach")}
                     >
