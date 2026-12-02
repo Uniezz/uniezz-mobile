@@ -722,7 +722,9 @@
     "noSavedPosts": "Aún no hay publicaciones guardadas",
     "profile": "Perfil",
     "songUrlError": "Introduce un enlace http o https de máx. 500 caracteres.",
-    "photos": "Fotos"
+    "photos": "Fotos",
+    "movePhotoLeft": "Mover a la izquierda",
+    "movePhotoRight": "Mover a la derecha"
   },
   "study": {
     "filters": "Filtros",

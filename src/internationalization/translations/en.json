@@ -731,7 +731,9 @@
     "blockTitle": "Block student?",
     "blockDescription": "You won't see each other anywhere on uniezz.",
     "blocked": "Student blocked.",
-    "photos": "Photos"
+    "photos": "Photos",
+    "movePhotoLeft": "Move left",
+    "movePhotoRight": "Move right"
   },
   "study": {
     "filters": "Filters",

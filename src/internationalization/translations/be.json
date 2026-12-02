@@ -737,7 +737,9 @@
     "noSavedPosts": "Пакуль няма захаваных допісаў",
     "profile": "Профіль студэнта",
     "songUrlError": "Увядзіце спасылку http або https да 500 сімвалаў.",
-    "photos": "Фота"
+    "photos": "Фота",
+    "movePhotoLeft": "Пасунуць улева",
+    "movePhotoRight": "Пасунуць управа"
   },
   "study": {
     "filters": "Фільтры",

@@ -74,6 +74,7 @@ const apiMiddleware: Middleware = {
             [
               "/connections/blocks/{id}",
               "/profile/onboarding",
+              "/profile/photos",
               "/profiles/{id}/follow",
               "/push/tokens/me",
             ].includes(schemaPath)) ||

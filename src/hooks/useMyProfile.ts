@@ -18,6 +18,7 @@ import {
   deleteMyBanner,
   deleteMyProfile,
   deleteMyProfilePhoto,
+  reorderMyProfilePhotos,
   deleteMyProgramme,
   getMyProfile,
   getMyProfilePhotos,
@@ -175,6 +176,42 @@ export function useDeleteMyProfilePhoto() {
             photos: (current.photos ?? []).filter((photo) => photo.id !== id),
           },
       ),
+  });
+}
+
+// the dragged order shows at once; scoped, so quick drags save in order, and the last one refetches
+export function useReorderMyProfilePhotos() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    meta: { analyticsAction: "profile_photos_reorder" },
+    mutationKey: ["profile", "photos", "reorder"],
+    scope: { id: "profile-photos-reorder" },
+    mutationFn: reorderMyProfilePhotos,
+    onMutate: async ({ mediaIds }) => {
+      await queryClient.cancelQueries({ queryKey: ["profile", "photos"] });
+      queryClient.setQueryData<ProfilePhotosList>(
+        ["profile", "photos"],
+        (current) => {
+          const photos = current?.photos ?? [];
+          return (
+            current && {
+              photos: [
+                ...photos.filter((photo) => photo.isAvatar),
+                ...(mediaIds ?? []).flatMap(
+                  (id) => photos.find((photo) => photo.id === id) ?? [],
+                ),
+              ],
+            }
+          );
+        },
+      );
+    },
+    onSettled: () =>
+      queryClient.isMutating({
+        mutationKey: ["profile", "photos", "reorder"],
+      }) === 1
+        ? queryClient.invalidateQueries({ queryKey: ["profile", "photos"] })
+        : undefined,
   });
 }
 

@@ -745,7 +745,9 @@
     "blockTitle": "Zablokować tego studenta?",
     "blockDescription": "Nie zobaczycie się nigdzie w uniezz.",
     "blocked": "Student zablokowany.",
-    "photos": "Zdjęcia"
+    "photos": "Zdjęcia",
+    "movePhotoLeft": "Przesuń w lewo",
+    "movePhotoRight": "Przesuń w prawo"
   },
   "study": {
     "filters": "Filtry",

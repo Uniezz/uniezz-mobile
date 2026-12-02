@@ -46,6 +46,7 @@ import {
   useDeleteMyBanner,
   useDeleteMyProfile,
   useDeleteMyProfilePhoto,
+  useReorderMyProfilePhotos,
   useMyProfile,
   useMyProfilePhotos,
   useDeleteMyPushToken,
@@ -91,6 +92,7 @@ export default function ProfileScreen() {
     isPending: isDeletingPhoto,
     variables: deletingPhotoId,
   } = useDeleteMyProfilePhoto();
+  const { mutate: reorderPhotos } = useReorderMyProfilePhotos();
   const { mutateAsync: deletePushToken } = useDeleteMyPushToken();
   const { clearSession } = useSession();
   const coinsEnabled = useFeatureFlag("coins") !== false;
@@ -186,6 +188,13 @@ export default function ProfileScreen() {
       toast.error(t("apiState.profileSaveError"));
     }
   };
+
+  // the photos move at once; a failed save puts them back and says so
+  const handleReorderPhotos = (mediaIds: string[]) =>
+    reorderPhotos(
+      { mediaIds },
+      { onError: () => toast.error(t("apiState.profileSaveError")) },
+    );
 
   const handleRemoveGalleryPhotoPress = async (id: string) => {
     // one at a time: the photo being removed spins and has no remove button
@@ -383,6 +392,7 @@ export default function ProfileScreen() {
         isAddingPhotos={isAddingPhotos}
         pendingPhotoUris={pendingPhotoUris}
         onRemovePhoto={handleRemoveGalleryPhotoPress}
+        onReorderPhotos={handleReorderPhotos}
         removingPhotoId={isDeletingPhoto ? deletingPhotoId : undefined}
       />
     </View>

@@ -722,7 +722,9 @@
     "noSavedPosts": "Noch nichts gespeichert",
     "profile": "Profil",
     "songUrlError": "Gib einen http- oder https-Link mit max. 500 Zeichen ein.",
-    "photos": "Fotos"
+    "photos": "Fotos",
+    "movePhotoLeft": "Nach links",
+    "movePhotoRight": "Nach rechts"
   },
   "study": {
     "filters": "Filter",

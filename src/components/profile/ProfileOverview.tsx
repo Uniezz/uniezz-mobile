@@ -33,6 +33,8 @@ type ProfileOverviewProps = {
   onRemovePhoto: (id: string) => void;
   /** the gallery photo being removed */
   removingPhotoId?: string;
+  /** the gallery's photos dragged into a new order, the avatar left out */
+  onReorderPhotos: (ids: string[]) => void;
 };
 
 // the profile list header: identity, programmes, and the posts section title
@@ -53,6 +55,7 @@ export const ProfileOverview = ({
   pendingPhotoUris,
   onRemovePhoto,
   removingPhotoId,
+  onReorderPhotos,
 }: ProfileOverviewProps) => {
   const { t } = useTranslation();
 
@@ -106,6 +109,7 @@ export const ProfileOverview = ({
         pendingUris={pendingPhotoUris}
         onRemovePress={onRemovePhoto}
         removingId={removingPhotoId}
+        onReorder={onReorderPhotos}
       />
       {profile.programmes?.length ? (
         <View style={styles.section}>

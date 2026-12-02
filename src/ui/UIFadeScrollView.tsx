@@ -1,5 +1,6 @@
 import { LayoutChangeEvent, ScrollViewProps, View } from "react-native";
 import Animated, {
+  type AnimatedRef,
   Extrapolation,
   interpolate,
   useAnimatedRef,
@@ -22,18 +23,22 @@ type UIFadeScrollViewProps = Omit<
 > & {
   /** the background the content fades into */
   fadeColor?: FadeColor;
+  /** for code that drives the scroll from the UI thread, e.g. a sortable row scrolling while dragging */
+  scrollRef?: AnimatedRef<Animated.ScrollView>;
 };
 
 // a ScrollView whose content fades out at an edge only while more of it is hidden past that edge
 export const UIFadeScrollView = ({
   horizontal,
   fadeColor = "ink",
+  scrollRef,
   style,
   children,
   ...props
 }: UIFadeScrollViewProps) => {
   const fadeDistance = horizontal ? s(FADE_DISTANCE) : vs(FADE_DISTANCE);
-  const ref = useAnimatedRef<Animated.ScrollView>();
+  const ownRef = useAnimatedRef<Animated.ScrollView>();
+  const ref = scrollRef ?? ownRef;
   const offset = useScrollOffset(ref);
   const size = useSharedValue(0);
   const contentSize = useSharedValue(0);

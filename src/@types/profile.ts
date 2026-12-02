@@ -29,5 +29,7 @@ export type ProfileListItem = "overview" | "tabs" | ApiFeedPost;
 export type ProfilePhoto = components["schemas"]["ProfilePhoto"];
 export type ProfilePhotosList =
   components["schemas"]["ListProfilePhotosOutputBody"];
+export type ReorderProfilePhotosBody =
+  components["schemas"]["ReorderProfilePhotosInputBody"];
 /** a photo in the profile strip; one with an id can be removed */
 export type ProfileGalleryPhoto = { url: string; id?: string };

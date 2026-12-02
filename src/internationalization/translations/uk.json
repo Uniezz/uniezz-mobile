@@ -745,7 +745,9 @@
     "blockTitle": "Заблокувати студента?",
     "blockDescription": "Ви більше не бачитимете одне одного в uniezz.",
     "blocked": "Студента заблоковано.",
-    "photos": "Фото"
+    "photos": "Фото",
+    "movePhotoLeft": "Посунути ліворуч",
+    "movePhotoRight": "Посунути праворуч"
   },
   "study": {
     "filters": "Фільтри",
