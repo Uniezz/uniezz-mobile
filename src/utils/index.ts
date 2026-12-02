@@ -37,3 +37,4 @@ export * from "./chatText";
 export * from "./spinner";
 export * from "./push";
 export * from "./moveItem";
+export * from "./queryPersist";

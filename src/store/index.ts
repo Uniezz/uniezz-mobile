@@ -7,3 +7,4 @@ export * from "./reviewStore";
 export * from "./appUpdateStore";
 export * from "./chatTypingStore";
 export * from "./chatFailedSendStore";
+export * from "./queryStorage";

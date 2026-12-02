@@ -11,7 +11,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { usePostHog } from "posthog-react-native";
 import { captureAction } from "@/utils";
 import { useRequestNotificationPermission } from "@/hooks/useNotifications";
-import { deleteStoredSession, loadStoredSession, storeSession } from "@/store";
+import {
+  deleteStoredSession,
+  loadStoredSession,
+  queryPersister,
+  storeSession,
+} from "@/store";
 
 type SessionContextValue = {
   session: IssuedSession | null;
@@ -74,6 +79,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setApiAccessToken(null);
     setSession(null);
     queryClient.clear();
+    queryPersister.removeClient();
     try {
       await deleteStoredSession();
       captureAction(posthog, "session_clear", "succeeded");
