@@ -11,9 +11,9 @@ export const SPLASH_SHINE_END_MS =
   SPLASH_SHINE_DELAY_MS + SPLASH_SHINE_MS * SPLASH_SHINE_COUNT;
 
 export const SPLASH_LAND_MS = 700;
-// Android 12+ masks the splash icon with a circle that cut the U's top corners, so its png
-// (splash-screen-android.png) is the same U scaled to 832 of 1024 px around the canvas center
-export const SPLASH_ANDROID_LOGO_SCALE = 832 / 1024;
+// Android 12+ masks the splash icon with a 192 dp circle, which cut the U's top corners at 390 dp;
+// at 256 dp (android.imageWidth in app.json) they sit about 85 dp from the center, inside it
+export const SPLASH_ANDROID_LOGO_SCALE = 256 / 390;
 // must match expo-splash-screen imageWidth in app.json (the png is a 1024 px canvas)
 export const SPLASH_NATIVE_IMAGE_WIDTH = 390;
 const NATIVE_SCALE = SPLASH_NATIVE_IMAGE_WIDTH / 1024;

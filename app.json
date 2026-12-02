@@ -72,7 +72,7 @@
           "image": "./assets/images/splash-screen.png",
           "imageWidth": 390,
           "android": {
-            "image": "./assets/images/splash-screen-android.png"
+            "imageWidth": 256
           }
         }
       ],
