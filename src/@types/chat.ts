@@ -101,3 +101,6 @@ export type ChatStreamEvent =
     }
   | { event: "reconnect"; data: { afterMs: number } }
   | { event: "auth_expired" };
+
+// the chat list row whose swipe shows Delete; `close` shuts it when another row opens or a row is tapped
+export type ChatRowSwipe = { id: string; close: () => void };

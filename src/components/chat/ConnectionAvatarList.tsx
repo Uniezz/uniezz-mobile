@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { FlashList } from "@shopify/flash-list";
-import { Alert, View } from "react-native";
+import { Alert, FlatList, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { Connection } from "@/@types";
@@ -51,7 +50,8 @@ export function ConnectionAvatarList() {
 
   return (
     <View style={styles.section}>
-      <FlashList
+      {/* a plain FlatList: it sizes to its matches, where a horizontal FlashList clipped them */}
+      <FlatList
         horizontal
         data={connections}
         keyExtractor={(connection) => connection.id}

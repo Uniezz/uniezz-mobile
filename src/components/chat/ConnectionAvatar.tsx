@@ -55,7 +55,7 @@ export const ConnectionAvatar = ({
 const styles = StyleSheet.create((theme) => ({
   match: {
     width: theme.s(64),
-    // FlashList ignores gap, so each match keeps its own spacing
+    // the list ignores gap, so each match keeps its own spacing
     marginRight: theme.s(14),
     alignItems: "center",
     gap: theme.vs(2),

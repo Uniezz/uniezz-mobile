@@ -1,24 +1,23 @@
-import {
-  type MenuAction,
-  MenuView,
-  type NativeActionEvent,
-} from "@react-native-menu/menu";
+import type { MenuAction, NativeActionEvent } from "@react-native-menu/menu";
 import { useRecyclingState } from "@shopify/flash-list";
+import * as Haptics from "expo-haptics";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, type AccessibilityActionEvent, View } from "react-native";
 import ReanimatedSwipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable";
+import type { SharedValue } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
-import type { ApiConversation } from "@/@types";
+import type { ApiConversation, ChatRowSwipe } from "@/@types";
 import {
   useDeleteChatConversation,
   useLeaveChatGroup,
   useMyProfile,
 } from "@/hooks";
 import { useChatTyping } from "@/store";
+import { useHapticsStore } from "@/store/hapticsStore";
 import { Icon, UIAvatar, UIPressable, UISpinner, UIText } from "@/ui";
 import {
   apiErrorKey,
@@ -27,12 +26,20 @@ import {
   conversationTitle,
   isChatPhotoMessage,
 } from "@/utils";
+import { ConversationDeleteAction } from "./ConversationDeleteAction";
 
 type ConversationRowProps = {
   conversation: ApiConversation;
   onOpen: (id: string) => void;
   /** a swipe to the left shows Delete; off for message requests, which have Decline */
   canDelete?: boolean;
+  /** some row shows Delete: a tap on any row only closes it */
+  isSwipeShown: boolean;
+  /** this row's Delete showed; `close` shuts it, for the list to call on a tap elsewhere */
+  onSwipeOpen: (swipe: ChatRowSwipe) => void;
+  onSwipeClose: (id: string) => void;
+  /** a tap on a row while some row shows Delete */
+  onSwipeDismiss: () => void;
 };
 
 // one conversation in the chat list: who, when, the last message and the unread count.
@@ -42,6 +49,10 @@ export const ConversationRow = ({
   conversation,
   onOpen,
   canDelete = false,
+  isSwipeShown,
+  onSwipeOpen,
+  onSwipeClose,
+  onSwipeDismiss,
 }: ConversationRowProps) => {
   const { t, i18n } = useTranslation();
   const swipeRef = useRef<SwipeableMethods>(null);
@@ -57,7 +68,18 @@ export const ConversationRow = ({
   );
   const title = conversationTitle(conversation, t);
   const isGroup = conversation.kind === "group";
-  const handlePress = () => onOpen(conversation.id);
+  const handlePress = () =>
+    isSwipeShown ? onSwipeDismiss() : onOpen(conversation.id);
+  // a swipe that locks open answers with a tap
+  const handleSwipeOpen = () => {
+    onSwipeOpen({
+      id: conversation.id,
+      close: () => swipeRef.current?.close(),
+    });
+    if (useHapticsStore.getState().enabled)
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  };
+  const handleSwipeClose = () => onSwipeClose(conversation.id);
 
   const showError = (error: unknown) => toast.error(t(apiErrorKey(error)));
   const deleteFor = (forEveryone: boolean) =>
@@ -115,17 +137,15 @@ export const ConversationRow = ({
   const handleAccessibilityAction = ({
     nativeEvent,
   }: AccessibilityActionEvent) => runDeleteAction(nativeEvent.actionName);
-  const renderDeleteAction = () => (
-    <MenuView actions={deleteActions} onPressAction={handleDeleteAction}>
-      {/* the menu takes the tap; the button only draws it */}
-      <View
-        pointerEvents="none"
-        accessibilityLabel={t("chat.delete")}
-        style={styles.deleteAction}
-      >
-        <Icon name="trash" size={20} />
-      </View>
-    </MenuView>
+  const renderDeleteAction = (
+    _progress: SharedValue<number>,
+    translation: SharedValue<number>,
+  ) => (
+    <ConversationDeleteAction
+      translation={translation}
+      actions={deleteActions}
+      onPressAction={handleDeleteAction}
+    />
   );
 
   const row = (
@@ -144,7 +164,6 @@ export const ConversationRow = ({
       onAccessibilityAction={canDelete ? handleAccessibilityAction : undefined}
       disabled={isLeaving}
       onPress={handlePress}
-      style={styles.pressable}
     >
       <View style={styles.row}>
         <View>
@@ -220,6 +239,8 @@ export const ConversationRow = ({
   return (
     <ReanimatedSwipeable
       ref={swipeRef}
+      onSwipeableWillOpen={handleSwipeOpen}
+      onSwipeableWillClose={handleSwipeClose}
       renderRightActions={renderDeleteAction}
       rightThreshold={40}
       friction={2}
@@ -232,16 +253,6 @@ export const ConversationRow = ({
 
 const styles = StyleSheet.create((theme) => ({
   // opaque, so the Delete button behind it shows only as the row slides away
-  pressable: {
-    backgroundColor: theme.colors.ink,
-  },
-  deleteAction: {
-    width: theme.s(72),
-    height: "100%",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: theme.colors.red,
-  },
   row: {
     flexDirection: "row",
     alignItems: "center",

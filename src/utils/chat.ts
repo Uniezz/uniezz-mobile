@@ -39,6 +39,9 @@ export const chatTime = (
   ).format(date);
 };
 
+// ConversationRow: the width of the Delete button a swipe on a chat reveals, in design points
+export const CONVERSATION_DELETE_WIDTH = 72;
+
 export const isSameDay = (a: number, b: number) =>
   new Date(a).toDateString() === new Date(b).toDateString();
 
