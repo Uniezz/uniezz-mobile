@@ -3,6 +3,8 @@ import type { ApiFeedPost, FeedFilterValues } from "@/@types";
 
 export const FEED_TYPES = ["all", "announcement", "question", "event"] as const;
 export const FEED_MAX_CACHED_PAGES = 5;
+// the types a new post can take, in the order of the composer's segmented picker
+export const POST_TYPES = ["question", "announcement", "event"] as const;
 
 export const INITIAL_FILTERS: FeedFilterValues = {
   type: "all",

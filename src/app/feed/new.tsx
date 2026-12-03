@@ -3,6 +3,7 @@ import {
   captureAction,
   defaultEventStart,
   HEADER_COMPACT_OFFSET,
+  POST_TYPES,
   apiErrorKey,
 } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -35,8 +36,6 @@ import {
 } from "@/hooks";
 import { newPostSchema } from "@/schemas";
 import { UIPage, UISegmented } from "@/ui";
-
-const POST_TYPES = ["question", "announcement", "event"] as const;
 
 const samePhotos = (
   left: NewPostFormValues["photos"],
@@ -124,6 +123,7 @@ export default function NewPostScreen() {
   const handleSubmitPress = () => onSubmit();
   const handleTypePress = (index: number) => {
     const next = POST_TYPES[index];
+    if (!next) return;
     setValue("type", next);
     // the picker shows a date from the first frame; keep the form on that same future hour
     if (next === "event" && !getValues("eventDate")) {
