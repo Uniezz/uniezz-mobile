@@ -8,6 +8,8 @@ import { QueryProvider, SessionProvider, useSession } from "@/contexts";
 import { Stack, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import * as SystemUI from "expo-system-ui";
+import { dismissAllNotificationsAsync } from "expo-notifications";
+import { AppState } from "react-native";
 import { useEffect } from "react";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StyleSheet } from "react-native-unistyles";
@@ -27,6 +29,14 @@ SplashScreen.preventAutoHideAsync();
 
 // the window behind the navigator is white by default and shows through during push transitions
 SystemUI.setBackgroundColorAsync(darkTheme.colors.ink);
+
+// opening the app, cold or from the background, clears its pushes from the notification center.
+// The badge is left alone: the server sets it, or the app from GET /chat/unread
+dismissAllNotificationsAsync();
+AppState.addEventListener(
+  "change",
+  (state) => state === "active" && dismissAllNotificationsAsync(),
+);
 
 function RootNavigator(): React.JSX.Element {
   const { session } = useSession();
