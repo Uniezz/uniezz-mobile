@@ -23,3 +23,4 @@ export { MessageLink } from "./MessageLink";
 export { MessageReaction } from "./MessageReaction";
 export { ReactionRow } from "./ReactionRow";
 export { ReactionsSheet } from "./ReactionsSheet";
+export { TypingDots } from "./TypingDots";

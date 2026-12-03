@@ -98,3 +98,10 @@ export const lastSeenText = (
     }).format(date),
   });
 };
+
+// TypingDots: one entry per dot; each starts its pulse this many ms after the one before, so they ripple
+export const TYPING_DOT_DELAYS = [0, 160, 320];
+// TypingDots: a dot fades and grows in, then back, over and over
+export const TYPING_DOT_START = { opacity: 0.3, scale: 0.7 };
+export const TYPING_DOT_END = { opacity: 1, scale: 1 };
+export const TYPING_DOT_DURATION = 480;

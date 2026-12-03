@@ -26,6 +26,7 @@ import {
   ChatSearchBar,
   ChatThread,
   ChatThreadSkeleton,
+  TypingDots,
   EventFormSheet,
   MessageComposer,
   PollFormSheet,
@@ -488,17 +489,21 @@ export default function ConversationScreen() {
                   {title}
                 </UIText>
                 {statusLine ? (
-                  <UIText
-                    size="xs"
-                    color={
-                      typingIds.length || conversation?.presence?.online
-                        ? "link"
-                        : "secondary"
-                    }
-                    numberOfLines={1}
-                  >
-                    {statusLine}
-                  </UIText>
+                  <View style={styles.status}>
+                    {typingIds.length ? <TypingDots /> : null}
+                    <UIText
+                      size="xs"
+                      color={
+                        typingIds.length || conversation?.presence?.online
+                          ? "link"
+                          : "secondary"
+                      }
+                      numberOfLines={1}
+                      style={styles.statusText}
+                    >
+                      {statusLine}
+                    </UIText>
+                  </View>
                 ) : null}
               </View>
             </UIPressable>
@@ -731,6 +736,12 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
     gap: theme.vs(1),
   },
+  status: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(4),
+  },
+  statusText: { flexShrink: 1 },
   empty: StyleSheet.absoluteFillObject,
   emptyArea: { flex: 1 },
   // floats over the thread, so it pads itself as the page would
