@@ -20,7 +20,7 @@ import {
 } from "@/api";
 import type { FeedFilters, FeedPostsPageParam } from "@/@types";
 import { findCachedPost, patchFeedItem, removeFromLists } from "@/utils";
-import { invalidateRewards } from "./useRewards";
+import { applyCoinsEarned } from "./useRewards";
 
 export function useUpdateFeedPost() {
   const queryClient = useQueryClient();
@@ -84,16 +84,27 @@ export function useFeedLike(id: string) {
         patchFeedItem(queryClient, id, { likedByMe: !liked, likesCount });
       }
     },
-    onSuccess: ({ liked, likesCount }, { kind }) => {
+    onSuccess: (result, { kind }) => {
       // a refetch or the server's state while more taps wait would flip the heart back
       if (!isLast()) return;
-      patchFeedItem(queryClient, id, { likedByMe: liked, likesCount });
-      // a like can pay coins and counts toward today's quests
+      patchFeedItem(queryClient, id, {
+        likedByMe: result.liked,
+        likesCount: result.likesCount,
+      });
+      // a like can pay coins (only a post's like says how many) and counts toward today's quests; no
+      // request for either. Featured ranking follows this week's post likes: it refreshes on its next show
       return Promise.all([
-        invalidateRewards(queryClient),
-        // Featured ranking follows this week's post likes.
+        applyCoinsEarned(
+          queryClient,
+          "coinsEarned" in result && typeof result.coinsEarned === "number"
+            ? result.coinsEarned
+            : 0,
+        ),
         kind === "post" &&
-          queryClient.invalidateQueries({ queryKey: ["feed", "featured"] }),
+          queryClient.invalidateQueries({
+            queryKey: ["feed", "featured"],
+            refetchType: "none",
+          }),
       ]);
     },
   });

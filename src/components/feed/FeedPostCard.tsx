@@ -61,6 +61,7 @@ export const FeedPostCard = ({ post, filters }: FeedPostCardProps) => {
           <View style={styles.cover}>
             <UIImage
               source={{ uri: cover }}
+              recyclingKey={cover}
               fallback={undefined}
               contentFit="cover"
               style={StyleSheet.absoluteFill}

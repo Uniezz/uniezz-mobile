@@ -217,7 +217,7 @@ export const useChatMessages = (id: string, isEnabled = true) =>
     {
       enabled: isEnabled,
       staleTime: 5_000,
-      gcTime: 10 * 60_000,
+      gcTime: 6 * 60_000,
       initialPageParam: null,
       getNextPageParam: (page) => page.nextCursor,
     },

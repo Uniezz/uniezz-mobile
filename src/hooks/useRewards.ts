@@ -12,6 +12,7 @@ import {
   getMyInviteCode,
   redeemInvite,
 } from "@/api";
+import type { Profile } from "@/@types";
 
 export function useMyInviteCode() {
   return useQuery({
@@ -53,6 +54,25 @@ export function useMyCoinGrants() {
 }
 
 // for mutations that can pay coins: the quests, the history and the balance on the profile change
+// an action that may pay coins, settled without a request: what it paid adds to the cached balance, which
+// every tab's header shows, and quests and history only go stale, so they refetch once their screen opens
+export const applyCoinsEarned = (
+  queryClient: QueryClient,
+  coinsEarned: number,
+) => {
+  if (coinsEarned > 0) {
+    queryClient.setQueryData<Profile>(
+      ["profile", "me"],
+      (profile) =>
+        profile && { ...profile, coins: profile.coins + coinsEarned },
+    );
+  }
+  return queryClient.invalidateQueries({
+    queryKey: ["rewards"],
+    refetchType: "none",
+  });
+};
+
 export const invalidateRewards = (queryClient: QueryClient) =>
   Promise.all([
     queryClient.invalidateQueries({ queryKey: ["rewards"] }),

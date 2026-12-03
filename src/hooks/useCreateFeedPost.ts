@@ -2,7 +2,7 @@ import { idempotencyKey } from "@/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFeedPost } from "@/api";
 import type { CreatePostInput } from "@/@types";
-import { invalidateRewards } from "./useRewards";
+import { applyCoinsEarned } from "./useRewards";
 
 export function useCreateFeedPost() {
   const queryClient = useQueryClient();
@@ -13,10 +13,12 @@ export function useCreateFeedPost() {
       createFeedPost(body, key),
     onSuccess: (post) => {
       queryClient.setQueryData(["feed", "post", post.id], post);
-      // a post counts toward today's quests
+      // the lists it can join refetch where they show; other posts, comments and likes stay as they are.
+      // A post can pay coins and counts toward today's quests, which needs no request
       return Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["feed"] }),
-        invalidateRewards(queryClient),
+        queryClient.invalidateQueries({ queryKey: ["feed", "posts"] }),
+        queryClient.invalidateQueries({ queryKey: ["feed", "featured"] }),
+        applyCoinsEarned(queryClient, post.coinsEarned),
       ]);
     },
   });

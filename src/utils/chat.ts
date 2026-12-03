@@ -786,6 +786,20 @@ export const catchUpChatThread = async (
   }
 };
 
+// a chat the student closed keeps only its newest page: the older ones they scrolled through leave
+// memory, and opening it again refetches one page instead of every one. Its freshness stays as it was.
+// The catch-up cursor can only drop with it, which fetches a few changes again but never skips one
+export const trimChatThread = (queryClient: QueryClient, id: string) => {
+  const queryKey = chatKeys.messages(id);
+  const data = queryClient.getQueryData<MessagePages>(queryKey);
+  if (!data || data.pages.length <= 1) return;
+  queryClient.setQueryData<MessagePages>(
+    queryKey,
+    { pages: data.pages.slice(0, 1), pageParams: data.pageParams.slice(0, 1) },
+    { updatedAt: queryClient.getQueryState(queryKey)?.dataUpdatedAt },
+  );
+};
+
 // a photo failed to load: when its link has expired, the message is fetched again with fresh links.
 // fetchQuery runs one request for several photos of the same message failing at once
 export const refreshChatPhotos = async (

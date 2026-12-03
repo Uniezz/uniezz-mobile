@@ -22,6 +22,7 @@ export const UIAvatar = ({
       <Image
         style={styles.container}
         cachePolicy={"memory-disk"}
+        recyclingKey={typeof imageSrc === "string" ? imageSrc : undefined}
         contentFit="cover"
         source={
           !imageSrc

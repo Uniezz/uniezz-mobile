@@ -46,6 +46,7 @@ export const MessagePhotos = ({
                   <UIImage
                     // the link is presigned and changes on every fetch; the media id keeps the cached photo
                     source={{ uri: url, cacheKey: mediaId }}
+                    recyclingKey={mediaId}
                     fallback={undefined}
                     contentFit="cover"
                     onError={onError}

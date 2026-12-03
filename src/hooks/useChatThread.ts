@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ApiRequestError } from "@/api";
-import { isInChatAround, toSearchQuery } from "@/utils";
+import { isInChatAround, toSearchQuery, trimChatThread } from "@/utils";
 import {
   useChatMessageSearch,
   useChatConversation,
@@ -74,6 +74,17 @@ export const useChatThreadMessages = (
 ) => {
   const queryClient = useQueryClient();
   const live = useChatMessages(id, isEnabled);
+  // runs once the screen unmounts, after the back animation, so it never holds up navigation
+  useEffect(
+    () => () => {
+      trimChatThread(queryClient, id);
+      queryClient.removeQueries({
+        queryKey: ["chat", "around", id],
+        exact: false,
+      });
+    },
+    [queryClient, id],
+  );
   const liveMessages =
     live.data?.pages.flatMap((page) => page.items ?? []) ?? [];
   const [previousAroundId, setPreviousAroundId] = useState<string>();

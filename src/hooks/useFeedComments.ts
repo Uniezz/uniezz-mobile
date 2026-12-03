@@ -11,7 +11,7 @@ import {
   getFeedComments,
   updateFeedComment,
 } from "@/api";
-import { invalidateRewards } from "./useRewards";
+import { applyCoinsEarned } from "./useRewards";
 
 export function useFeedComments(id: string) {
   return useInfiniteQuery({
@@ -66,12 +66,12 @@ export function useCreateComment() {
     meta: { analyticsAction: "comment_create" },
     mutationFn: createFeedComment,
     // the field clears once the new comment is in the list; the post's count and rewards refresh behind it
-    onSuccess: (_, { id, replyToCommentId }) => {
+    onSuccess: ({ coinsEarned }, { id, replyToCommentId }) => {
       queryClient
         .invalidateQueries({ queryKey: ["feed", "post", id] })
         .catch(() => undefined);
-      // a reply can pay coins and counts toward today's quests
-      invalidateRewards(queryClient).catch(() => undefined);
+      // a reply can pay coins and counts toward today's quests; neither needs a request
+      applyCoinsEarned(queryClient, coinsEarned).catch(() => undefined);
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: ["feed", "comments", id] }),
         replyToCommentId &&
