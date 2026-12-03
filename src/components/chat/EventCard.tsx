@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatMessage } from "@/@types";
 import { useAnswerChatEvent } from "@/hooks";
-import { Icon, UIChip, UIText } from "@/ui";
+import { Icon, UIChip, UILinkText, UIText } from "@/ui";
 import {
   CHAT_EVENT_ANSWERS,
   formatCompactCount,
@@ -45,9 +45,9 @@ export const EventCard = ({ message, event }: EventCardProps) => {
       {event.place ? (
         <View style={styles.line}>
           <Icon name="map-pin" size={14} />
-          <UIText size="sm" color="soft" style={styles.grow}>
+          <UILinkText size="sm" color="soft" style={styles.grow}>
             {event.place}
-          </UIText>
+          </UILinkText>
         </View>
       ) : null}
       {isClosed ? (

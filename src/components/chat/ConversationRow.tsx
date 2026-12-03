@@ -57,8 +57,14 @@ export const ConversationRow = ({
 }: ConversationRowProps) => {
   const { t, i18n } = useTranslation();
   const swipeRef = useRef<SwipeableMethods>(null);
+  // pin and mute move or redraw the row; they wait for the swipe's close animation to end
+  // (onSwipeableClose), or FlashList reorders the list while the row still slides back
+  const afterCloseRef = useRef<(() => void) | null>(null);
   // FlashList reuses the row for another chat; this closes a swipe left open on the previous one
-  useRecyclingState(null, [conversation.id], () => swipeRef.current?.reset());
+  useRecyclingState(null, [conversation.id], () => {
+    afterCloseRef.current = null;
+    swipeRef.current?.reset();
+  });
   const { deleteChat } = useDeleteChatConversation();
   const { leave, isPending: isLeaving } = useLeaveChatGroup(conversation.id);
   const { updateMyConversation } = useUpdateMyChatConversation(conversation.id);
@@ -86,6 +92,15 @@ export const ConversationRow = ({
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   };
   const handleSwipeClose = () => onSwipeClose(conversation.id);
+  const handleSwipeClosed = () => {
+    afterCloseRef.current?.();
+    afterCloseRef.current = null;
+  };
+  // the swipe actions only show while it is open, so its close always ends with onSwipeableClose
+  const closeSwipeThen = (action: () => void) => {
+    afterCloseRef.current = action;
+    swipeRef.current?.close();
+  };
 
   const showError = (error: unknown) => toast.error(t(apiErrorKey(error)));
   const deleteFor = (forEveryone: boolean) =>
@@ -140,18 +155,12 @@ export const ConversationRow = ({
     updateMyConversation({ pinned: !pinned });
     toast.success(t(pinned ? "chat.unpinnedToast" : "chat.pinnedToast"));
   };
-  const handlePinPress = () => {
-    swipeRef.current?.close();
-    togglePin();
-  };
-  const handleMutePress = () => {
-    swipeRef.current?.close();
-    toggleMute();
-  };
+  const handlePinPress = () => closeSwipeThen(togglePin);
+  const handleMutePress = () => closeSwipeThen(toggleMute);
   const runRowAction = (id: string) => {
+    if (id === "pin") return closeSwipeThen(togglePin);
+    if (id === "mute") return closeSwipeThen(toggleMute);
     swipeRef.current?.close();
-    if (id === "pin") return togglePin();
-    if (id === "mute") return toggleMute();
     if (id === "forMe") return deleteFor(false);
     if (id === "forBoth") return confirmDeleteForBoth();
     if (id === "leave") return confirmLeave();
@@ -310,6 +319,7 @@ export const ConversationRow = ({
       ref={swipeRef}
       onSwipeableWillOpen={handleSwipeOpen}
       onSwipeableWillClose={handleSwipeClose}
+      onSwipeableClose={handleSwipeClosed}
       renderRightActions={renderSwipeActions}
       rightThreshold={40}
       friction={2}

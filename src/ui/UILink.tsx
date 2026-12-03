@@ -1,20 +1,19 @@
 import * as WebBrowser from "expo-web-browser";
 import { useTranslation } from "react-i18next";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, type UnistylesVariants } from "react-native-unistyles";
 import { toast } from "sonner-native";
-import { UIText } from "@/ui";
 import { chatLinkLabel } from "@/utils";
+import { UIText } from "./UIText";
 
-type MessageLinkProps = {
+type UILinkProps = UnistylesVariants<typeof styles> & {
   link: string;
-  /** on the student's own blue bubble the link is white */
-  isMine: boolean;
 };
 
-// a link inside a message's text: a short label of its host and path, underlined; a tap opens the
-// whole link in the in-app browser
-export const MessageLink = ({ link, isMine }: MessageLinkProps) => {
+// one link inside UILinkText, not used on its own: a short label of its host and path, underlined; a tap opens the whole link in
+// the in-app browser
+export const UILink = ({ link, tone = "link" }: UILinkProps) => {
   const { t } = useTranslation();
+  styles.useVariants({ tone });
   const handlePress = async () => {
     try {
       await WebBrowser.openBrowserAsync(link);
@@ -28,7 +27,7 @@ export const MessageLink = ({ link, isMine }: MessageLinkProps) => {
       accessibilityRole="link"
       accessibilityHint={link}
       onPress={handlePress}
-      style={styles.link(isMine)}
+      style={styles.link}
     >
       {chatLinkLabel(link)}
     </UIText>
@@ -36,8 +35,14 @@ export const MessageLink = ({ link, isMine }: MessageLinkProps) => {
 };
 
 const styles = StyleSheet.create((theme) => ({
-  link: (isMine: boolean) => ({
-    color: isMine ? theme.colors.white : theme.colors.sky,
+  link: {
     textDecorationLine: "underline",
-  }),
+    variants: {
+      tone: {
+        link: { color: theme.colors.sky },
+        // on the student's own blue chat bubble
+        inverse: { color: theme.colors.white },
+      },
+    },
+  },
 }));

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiFeedPost } from "@/@types";
-import { Icon, UIPressable, UIText } from "@/ui";
+import { Icon, UILinkText, UIPressable, UIText } from "@/ui";
 import { postDate } from "@/utils";
 import { AuthorRow } from "./AuthorRow";
 import { LikeButton } from "./LikeButton";
@@ -57,9 +57,13 @@ export const PostCard = ({
           </View>
         ) : null}
         {post.content ? (
-          <UIText size="rg" color="soft" style={[styles.body, styles.inset]}>
+          <UILinkText
+            size="rg"
+            color="soft"
+            style={[styles.body, styles.inset]}
+          >
             {post.content}
-          </UIText>
+          </UILinkText>
         ) : null}
       </View>
       {post.mediaUrls?.length ? <PostMedia urls={post.mediaUrls} /> : null}

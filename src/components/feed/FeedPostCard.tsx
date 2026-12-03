@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiFeedPost, FeedFilters } from "@/@types";
-import { UIPressable, UIGlass, UIImage, UIText } from "@/ui";
+import { UIPressable, UIGlass, UIImage, UILinkText, UIText } from "@/ui";
 import { postDate } from "@/utils";
 import { AuthorRow } from "./AuthorRow";
 
@@ -48,9 +48,13 @@ export const FeedPostCard = ({ post, filters }: FeedPostCardProps) => {
             {post.title}
           </UIText>
           {hasCover ? null : (
-            <UIText color="secondary" numberOfLines={4} style={styles.preview}>
+            <UILinkText
+              color="secondary"
+              numberOfLines={4}
+              style={styles.preview}
+            >
               {post.content}
-            </UIText>
+            </UILinkText>
           )}
         </View>
         {cover ? (

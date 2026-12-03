@@ -10,6 +10,7 @@ import {
   UIPressable,
   UIAvatar,
   UISpinner,
+  UILinkText,
   UIStaffName,
   UIText,
   UIUniversityLogo,
@@ -121,12 +122,15 @@ export const CommentItem = ({
               )}
             </UIText>
           </UIPressable>
-          <UIText
-            color={comment.deleted ? "secondary" : "soft"}
-            style={styles.text}
-          >
-            {comment.deleted ? t("apiState.deletedComment") : comment.content}
-          </UIText>
+          {comment.deleted ? (
+            <UIText color="secondary" style={styles.text}>
+              {t("apiState.deletedComment")}
+            </UIText>
+          ) : (
+            <UILinkText color="soft" style={styles.text}>
+              {comment.content ?? ""}
+            </UILinkText>
+          )}
           {comment.deleted ? null : (
             <View style={styles.actions}>
               <LikeButton

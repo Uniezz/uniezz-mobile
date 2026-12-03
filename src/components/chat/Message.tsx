@@ -18,7 +18,14 @@ import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { ApiChatMessage, ChatReactionEmoji } from "@/@types";
 import { useHapticsStore } from "@/store";
-import { Icon, UIAvatar, UIPressable, UIStaffName, UIText } from "@/ui";
+import {
+  Icon,
+  UIAvatar,
+  UILinkText,
+  UIPressable,
+  UIStaffName,
+  UIText,
+} from "@/ui";
 import {
   MESSAGE_HIGHLIGHT_IN,
   MESSAGE_HIGHLIGHT_OUT,
@@ -41,7 +48,6 @@ import {
   myChatReaction,
   shownChatCard,
   shownChatReactions,
-  splitChatText,
 } from "@/utils";
 import {
   useCancelChatEvent,
@@ -51,7 +57,6 @@ import {
 import { LocationCard } from "./LocationCard";
 import { EventCard } from "./EventCard";
 import { LinkPreviewCard } from "./LinkPreviewCard";
-import { MessageLink } from "./MessageLink";
 import { PollCard } from "./PollCard";
 import { SharedCardBubble } from "./SharedCardBubble";
 import { MessagePhotos } from "./MessagePhotos";
@@ -369,17 +374,15 @@ export const Message = memo(function Message({
 
   const textContent = (
     <>
-      <UIText color={message.deletedAt ? "secondary" : "white"}>
-        {message.body && !message.deletedAt
-          ? splitChatText(message.body).map((part, index) =>
-              part.kind === "link" ? (
-                <MessageLink key={index} link={part.value} isMine={isMine} />
-              ) : (
-                part.value
-              ),
-            )
-          : text}
-      </UIText>
+      {message.body && !message.deletedAt ? (
+        <UILinkText color="white" linkTone={isMine ? "inverse" : "link"}>
+          {message.body}
+        </UILinkText>
+      ) : (
+        <UIText color={message.deletedAt ? "secondary" : "white"}>
+          {text}
+        </UIText>
+      )}
       {message.linkPreview && !message.deletedAt ? (
         <LinkPreviewCard preview={message.linkPreview} isMine={isMine} />
       ) : null}

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { Profile, ProfileGalleryPhoto } from "@/@types";
-import { UIQueryError, UIText } from "@/ui";
+import { UILinkText, UIQueryError, UIText } from "@/ui";
 import { authorName } from "@/utils";
 import { InterestChips } from "./InterestChips";
 import { ProfileFollows } from "./ProfileFollows";
@@ -94,9 +94,9 @@ export const ProfileOverview = ({
           followingCount={profile.followingCount}
         />
         {profile.bio ? (
-          <UIText size="rg" color="soft" style={styles.bio}>
+          <UILinkText size="rg" color="soft" style={styles.bio}>
             {profile.bio}
-          </UIText>
+          </UILinkText>
         ) : null}
         {profile.interests?.length ? (
           <InterestChips interests={profile.interests} />

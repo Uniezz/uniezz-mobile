@@ -19,7 +19,6 @@ export { PollFormSheet } from "./PollFormSheet";
 export { EventCard } from "./EventCard";
 export { EventFormSheet } from "./EventFormSheet";
 export { LocationCard } from "./LocationCard";
-export { MessageLink } from "./MessageLink";
 export { MessageReaction } from "./MessageReaction";
 export { ReactionRow } from "./ReactionRow";
 export { ReactionsSheet } from "./ReactionsSheet";

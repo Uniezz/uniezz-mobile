@@ -40,4 +40,5 @@ export * from "./UIPhotoSourceMenu";
 export * from "./UISpinner";
 export * from "./UIStaffBadge";
 export * from "./UIStaffName";
+export * from "./UILinkText";
 export * from "./UIAlert";
