@@ -442,6 +442,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/chat/members/candidates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the students the logged-in student may add to a group conversation
+     * @description The students createGroupConversation and addChatMembers accept from the caller: their Connections, and students they follow who follow them back, whose whoCanMessage lets the caller message them and who are not minors while the caller is an adult. Blocked and banned students are left out, and a full group still lists candidates but rejects them with 409 group_full. The order is stable but not alphabetical.
+     */
+    get: operations["listChatMemberCandidates"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/chat/messages/{id}": {
     parameters: {
       query?: never;
@@ -2580,6 +2600,8 @@ export interface components {
       id: string;
       /** @example Kowalski */
       lastName: string | null;
+      /** @description Staff roles of the student; empty for students without one. Set by Uniezz, never by the student */
+      roles: string[] | null;
       /** @example umcs */
       universityId: string;
     };
@@ -3452,6 +3474,11 @@ export interface components {
     };
     ListChatConversationsOutputBody: {
       items: components["schemas"]["Conversation"][] | null;
+      /** @description Pass as cursor to get the next page; null on the last page */
+      nextCursor: string | null;
+    };
+    ListChatMemberCandidatesOutputBody: {
+      items: components["schemas"]["Student"][] | null;
       /** @description Pass as cursor to get the next page; null on the last page */
       nextCursor: string | null;
     };
@@ -4544,6 +4571,8 @@ export interface components {
       id: string | null;
       /** @example Kowalski */
       lastName: string | null;
+      /** @description Staff roles of the student; empty for students without one and for deleted students. Set by Uniezz, never by the student */
+      roles: string[] | null;
       /** @example umcs */
       universityId: string | null;
     };
@@ -6711,6 +6740,80 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  listChatMemberCandidates: {
+    parameters: {
+      query?: {
+        /** @description Up to 5 words of at least 3 characters; every word must appear in the student's first or last name, case and accents ignored */
+        q?: string;
+        /** @description Leave out the members of this group; omitted when picking students for a new group. A conversation the caller is not in answers 404, a direct conversation 400 */
+        conversationId?: string;
+        /** @description nextCursor from the previous page; omit for the first page */
+        cursor?: string;
+        /** @description Maximum number of items in the page */
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListChatMemberCandidatesOutputBody"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
       };
       /** @description Unauthorized */
       401: {

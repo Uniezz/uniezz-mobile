@@ -14,8 +14,7 @@ import type { CreateGroupFormValues } from "@/@types";
 import { RowPickerItem } from "@/components";
 import {
   useAddChatMembers,
-  useChatMembers,
-  useConnections,
+  useChatMemberCandidates,
   useCreateChatGroup,
 } from "@/hooks";
 import { addGroupMembersSchema, createGroupSchema } from "@/schemas";
@@ -38,6 +37,8 @@ import {
   apiErrorKey,
   authorName,
   captureAction,
+  isActiveChatStudent,
+  toSearchQuery,
   UNIVERSITY_SHORT_NAMES,
 } from "@/utils";
 
@@ -51,10 +52,6 @@ export default function NewGroupScreen() {
   const { addMembers, isPending: isAddingMembers } = useAddChatMembers(
     groupId ?? "",
   );
-  const { data: memberPage } = useChatMembers(groupId ?? "", isAdding);
-  const memberIds = new Set(
-    (memberPage?.items ?? []).map(({ student }) => student.id),
-  );
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   // the header floats over the page; the pinned name field and heading start below it, so it keeps its size
@@ -67,18 +64,10 @@ export default function NewGroupScreen() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useConnections();
-  // the API takes only the student's own connections into a group.
-  // shortcut: search filters the loaded connections; the API has no connection search yet
-  const needle = query.trim().toLowerCase();
-  const students = (data?.pages.flatMap((page) => page.items ?? []) ?? [])
-    .map(({ profile }) => profile)
-    // people already in the group are not offered again
-    .filter(
-      (student) =>
-        !memberIds.has(student.id) &&
-        authorName(student).toLowerCase().includes(needle),
-    );
+  } = useChatMemberCandidates(toSearchQuery(query), groupId);
+  const students = (
+    data?.pages.flatMap((page) => page.items ?? []) ?? []
+  ).filter(isActiveChatStudent);
   const {
     control,
     handleSubmit,
@@ -98,6 +87,11 @@ export default function NewGroupScreen() {
   const handleSearchPress = () => setIsSearching(true);
   const handleSearchClose = () => setIsSearching(false);
   const handleSearchSubmit = () => {
+    // the API matches only words of 3+ letters; with none, the search would quietly list everyone
+    if (search.trim() && !toSearchQuery(search)) {
+      toast.error(t("chat.searchMinLength"));
+      return;
+    }
     setQuery(search);
     Keyboard.dismiss();
   };
@@ -238,6 +232,7 @@ export default function NewGroupScreen() {
                   item={{
                     leading: <UIAvatar imageSrc={student.avatarUrl} />,
                     topText: authorName(student) || t("apiState.student"),
+                    roles: student.roles,
                     bottomLeading: (
                       <UIUniversityLogo id={student.universityId} size="xxs" />
                     ),

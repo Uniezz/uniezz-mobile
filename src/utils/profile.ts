@@ -145,3 +145,10 @@ export const staffRoleKey = (roles: string[]) =>
     : roles.includes("moderator")
       ? "common.roleModerator"
       : "common.staff";
+
+// a name as a screen reader says it: with the staff role after it, as UIStaffBadge shows it
+export const staffAccessibilityName = (
+  name: string,
+  roles: string[] | null | undefined,
+  t: TFunction,
+) => (roles?.length ? `${name}, ${t(staffRoleKey(roles))}` : name);

@@ -61,6 +61,7 @@ import {
   mergeChatDraft,
   refreshChatPhotos,
   shownChatReactions,
+  staffAccessibilityName,
 } from "@/utils";
 import {
   Icon,
@@ -73,6 +74,7 @@ import {
   UIQueryError,
   UISearchOverlay,
   UISkeleton,
+  UIStaffName,
   UIText,
   UIAlert,
 } from "@/ui";
@@ -435,6 +437,8 @@ export default function ConversationScreen() {
   const title = conversation
     ? conversationTitle(conversation, t)
     : authorName(student) || t("apiState.student");
+  // the other student of a direct chat, or of a draft; a group has none
+  const peer = conversation ? conversation.peer : student;
   const statusLine = conversation
     ? chatStatusLine(
         conversation,
@@ -482,7 +486,7 @@ export default function ConversationScreen() {
           {conversation || isDraft ? (
             <UIPressable
               accessibilityRole="button"
-              accessibilityLabel={title}
+              accessibilityLabel={staffAccessibilityName(title, peer?.roles, t)}
               onPress={handleHeaderPress}
               style={styles.identity}
             >
@@ -491,9 +495,12 @@ export default function ConversationScreen() {
                 imageSrc={conversation?.peer?.avatarUrl ?? student?.avatarUrl}
               />
               <View style={styles.who}>
-                <UIText size="rg" weight="semibold" numberOfLines={1}>
-                  {title}
-                </UIText>
+                <UIStaffName
+                  name={title}
+                  roles={peer?.roles}
+                  size="rg"
+                  weight="semibold"
+                />
                 {statusLine ? (
                   <View style={styles.status}>
                     {typingIds.length ? <TypingDots /> : null}

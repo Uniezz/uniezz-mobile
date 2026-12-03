@@ -10,11 +10,17 @@ import {
   UIPressable,
   UIAvatar,
   UISpinner,
+  UIStaffName,
   UIText,
   UIUniversityLogo,
   UIAlert,
 } from "@/ui";
-import { authorName, postDate, profileHref } from "@/utils";
+import {
+  authorName,
+  postDate,
+  profileHref,
+  staffAccessibilityName,
+} from "@/utils";
 import { LikeButton } from "./LikeButton";
 
 type CommentItemProps = {
@@ -44,6 +50,7 @@ export const CommentItem = ({
   const { mutateAsync: deleteComment, isPending: isDeleting } =
     useDeleteFeedComment();
   const name = authorName(comment.author) || t("apiState.student");
+  const nameLabel = staffAccessibilityName(name, comment.author?.roles, t);
 
   const handleAuthorPress = () => {
     if (!comment.author) return;
@@ -91,19 +98,18 @@ export const CommentItem = ({
         <View style={styles.content}>
           <UIPressable
             accessibilityRole="link"
-            accessibilityLabel={name}
+            accessibilityLabel={nameLabel}
             disabled={!comment.author}
             onPress={handleAuthorPress}
             style={styles.top}
           >
-            <UIText
+            <UIStaffName
+              name={name}
+              roles={comment.author?.roles}
               size="body"
               weight="semibold"
-              numberOfLines={1}
               style={styles.name}
-            >
-              {name}
-            </UIText>
+            />
             {comment.author ? (
               <UIUniversityLogo id={comment.author.universityId} size="xxs" />
             ) : null}

@@ -471,6 +471,21 @@ export const useChatMembers = (id: string, isEnabled = true) =>
     { enabled: isEnabled, staleTime: 60_000, gcTime: 10 * 60_000 },
   );
 
+// who the student may put in a group: their connections and mutual follows, found by name on the server;
+// with a group's id, its members are left out
+export const useChatMemberCandidates = (q?: string, conversationId?: string) =>
+  $api.useInfiniteQuery(
+    "get",
+    "/chat/members/candidates",
+    { params: { query: { q, conversationId, limit: 30 } } },
+    {
+      staleTime: 30_000,
+      gcTime: 5 * 60_000,
+      initialPageParam: null,
+      getNextPageParam: (page) => page.nextCursor,
+    },
+  );
+
 // what read.updated events reported while the app ran: a direct chat's Conversation also carries
 // peerLastReadSeq, which a group's lacks; the query never fetches
 export const useChatPeerRead = (id: string) =>

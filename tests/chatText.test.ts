@@ -38,6 +38,7 @@ const system = (
     avatarUrl: null,
     deleted,
     universityId: null,
+    roles: null,
   },
 });
 

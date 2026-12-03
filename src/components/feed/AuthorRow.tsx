@@ -4,8 +4,14 @@ import { StyleProp, ViewStyle } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { Author } from "@/@types";
 import { useMyProfile } from "@/hooks";
-import { UIPressable, UIAvatar, UIText, UIUniversityLogo } from "@/ui";
-import { authorName, profileHref } from "@/utils";
+import {
+  UIPressable,
+  UIAvatar,
+  UIStaffName,
+  UIText,
+  UIUniversityLogo,
+} from "@/ui";
+import { authorName, profileHref, staffAccessibilityName } from "@/utils";
 
 type AuthorRowProps = {
   author: Author;
@@ -16,7 +22,8 @@ type AuthorRowProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-// avatar, name, university and meta; the whole row opens the author's profile
+// avatar, name with a staff member's role badge, university and meta; the whole row opens the
+// author's profile
 export const AuthorRow = ({
   author,
   meta,
@@ -31,16 +38,20 @@ export const AuthorRow = ({
   return (
     <UIPressable
       accessibilityRole="link"
-      accessibilityLabel={name}
+      accessibilityLabel={staffAccessibilityName(name, author.roles, t)}
       onPress={handlePress}
       disabled={disabled}
       hitSlop={6}
       style={[styles.row, style]}
     >
       <UIAvatar size="sm" imageSrc={author.avatarUrl} />
-      <UIText size="sm" weight="medium" numberOfLines={1} style={styles.name}>
-        {name}
-      </UIText>
+      <UIStaffName
+        name={name}
+        roles={author.roles}
+        size="sm"
+        weight="medium"
+        style={styles.name}
+      />
       <UIUniversityLogo id={author.universityId} size="xxs" />
       {meta ? (
         <UIText

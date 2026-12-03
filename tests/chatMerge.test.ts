@@ -36,6 +36,7 @@ const message = (seq: number, body = `m${seq}`): ApiChatMessage => ({
     avatarUrl: null,
     deleted: false,
     universityId: "umcs",
+    roles: null,
   },
 });
 

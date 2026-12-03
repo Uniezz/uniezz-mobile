@@ -96,14 +96,6 @@ export function ChatThread({
   onEditMessage,
   onReactionsPress,
 }: ChatThreadProps) {
-  // only the newest of the student's own messages carries the "Read" mark
-  const lastOwnIndex = messages.findIndex(
-    (message) =>
-      message.sender.id === myId &&
-      message.kind !== "system" &&
-      !message.deletedAt,
-  );
-
   return (
     <FlashList
       ref={ref}
@@ -156,8 +148,7 @@ export function ChatThread({
           isMine={item.sender.id === myId}
           isGroup={isGroup}
           names={names}
-          isLastOwn={index === lastOwnIndex}
-          isReadByPeer={index === lastOwnIndex && item.seq <= peerReadSeq}
+          isRead={item.seq <= peerReadSeq}
           onDelete={onDeleteMessage}
           onReport={onReportMessage}
           onPhotoError={onPhotoError}

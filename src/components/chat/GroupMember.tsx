@@ -2,8 +2,19 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatMember } from "@/@types";
-import { Icon, UIAvatar, UIIconButton, UIText, UIUniversityLogo } from "@/ui";
-import { chatStudentName, UNIVERSITY_SHORT_NAMES } from "@/utils";
+import {
+  Icon,
+  UIAvatar,
+  UIIconButton,
+  UIStaffName,
+  UIText,
+  UIUniversityLogo,
+} from "@/ui";
+import {
+  chatStudentName,
+  staffAccessibilityName,
+  UNIVERSITY_SHORT_NAMES,
+} from "@/utils";
 
 type GroupMemberProps = {
   member: ApiChatMember;
@@ -32,9 +43,17 @@ export const GroupMember = ({
     <View style={styles.row}>
       <UIAvatar imageSrc={student.avatarUrl} />
       <View style={styles.text}>
-        <UIText weight="semibold" size="rg" numberOfLines={1}>
-          {name}
-        </UIText>
+        <View
+          accessible
+          accessibilityLabel={staffAccessibilityName(name, student.roles, t)}
+        >
+          <UIStaffName
+            name={name}
+            roles={student.roles}
+            size="rg"
+            weight="semibold"
+          />
+        </View>
         {student.universityId ? (
           <View style={styles.university}>
             <UIUniversityLogo id={student.universityId} size="xxs" />

@@ -121,11 +121,6 @@ export const DRAFT_CHAT_ID = "draft";
 
 // the thread's loading placeholder: one-line text bubbles, newest last, mine on the right. Message's
 // a search match's bubble lights up once the scroll lands (the delay), then holds and fades back
-// how "Read" fades in under the student's newest message
-export const MESSAGE_READ_TRANSITION: Transition = {
-  type: "timing",
-  duration: 250,
-};
 export const MESSAGE_HIGHLIGHT_IN: Transition = {
   type: "timing",
   duration: 150,
@@ -146,6 +141,12 @@ export const CHAT_SKELETON_BUBBLES = [
   { isMine: true, width: 110 },
   { isMine: true, width: 170 },
 ];
+
+// a student who still has an account: a deleted one comes without an id and university
+export const isActiveChatStudent = (
+  student: ApiChatStudent,
+): student is ApiChatStudent & { id: string; universityId: string } =>
+  student.id !== null && student.universityId !== null;
 
 // a student as chat shows them: their name, or "Deleted account" once they deleted it
 export const chatStudentName = (
@@ -322,6 +323,8 @@ export const chatKeys = {
     "/chat/conversations/{id}/members",
     { params: { path: { id } } },
   ],
+  // who may join a group; any change to a group's members changes it
+  memberCandidates: ["get", "/chat/members/candidates"],
   unread: ["get", "/chat/unread"],
   requests: ["get", "/chat/requests"],
   // the others' read position, filled by read.updated events while the app runs
@@ -545,6 +548,7 @@ export const pendingChatSender = (
   lastName: me?.lastName ?? null,
   avatarUrl: me?.avatarUrl ?? null,
   universityId: me?.universityId ?? null,
+  roles: me?.roles ?? null,
   deleted: false,
 });
 
@@ -808,6 +812,7 @@ export const refetchChatConversation = (queryClient: QueryClient, id: string) =>
     ...[
       chatKeys.conversation(id),
       chatKeys.members(id),
+      chatKeys.memberCandidates,
       chatKeys.conversations,
       chatKeys.unread,
       chatKeys.requests,

@@ -18,10 +18,9 @@ import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { ApiChatMessage, ChatReactionEmoji } from "@/@types";
 import { useHapticsStore } from "@/store";
-import { Icon, UIAvatar, UIPressable, UIText } from "@/ui";
+import { Icon, UIAvatar, UIPressable, UIStaffName, UIText } from "@/ui";
 import {
   MESSAGE_HIGHLIGHT_IN,
-  MESSAGE_READ_TRANSITION,
   MESSAGE_HIGHLIGHT_OUT,
   MESSAGE_REPLY_SWIPE,
   MESSAGE_SWIPE_RIGHT_OFF,
@@ -37,6 +36,7 @@ import {
   chatMessageText,
   chatMessageTime,
   chatStudentName,
+  staffAccessibilityName,
   isPendingChatMessage,
   myChatReaction,
   shownChatCard,
@@ -69,10 +69,8 @@ type MessageProps = {
   isMine: boolean;
   /** a group chat names who wrote each run of messages from someone else */
   isGroup: boolean;
-  /** the student's newest own message, which keeps a line for "Read" under it */
-  isLastOwn?: boolean;
-  /** the other student has read this one, shown under it as "Read" */
-  isReadByPeer?: boolean;
+  /** the other student has read this one: two ticks beside the time instead of one */
+  isRead?: boolean;
   /** names for the ids system messages carry, e.g. the group's members */
   names?: ReadonlyMap<string, string>;
   /** the context menu's Delete, on the student's own message */
@@ -115,8 +113,7 @@ export const Message = memo(function Message({
   isRunEnd,
   isMine,
   isGroup,
-  isLastOwn = false,
-  isReadByPeer = false,
+  isRead = false,
   names,
   onDelete,
   onReport,
@@ -327,6 +324,18 @@ export const Message = memo(function Message({
     </View>
   );
 
+  // the student's own sent message, as in Telegram: one tick once sent, two once the other student read
+  // it. A group has no read position, so it keeps one
+  const ticks =
+    isMine && !isPending && !message.deletedAt ? (
+      <Icon
+        name={isRead ? "check-check" : "check"}
+        size={14}
+        accessibilityLabel={t(isRead ? "chat.read" : "chat.sent")}
+        uniProps={(theme) => ({ color: theme.colors.white60 })}
+      />
+    ) : null;
+
   // inside the bubble, as in Telegram: the chips wrap across the whole bubble and the time ends their
   // last line
   const reactionChips =
@@ -348,9 +357,12 @@ export const Message = memo(function Message({
         {reactionChips ? (
           <View style={styles.footerChips}>{reactionChips}</View>
         ) : null}
-        <UIText size="xs" style={styles.time(isMine, Boolean(reactionChips))}>
-          {time}
-        </UIText>
+        <View style={styles.meta(Boolean(reactionChips))}>
+          <UIText size="xs" style={styles.time(isMine)}>
+            {time}
+          </UIText>
+          {ticks}
+        </View>
       </View>
     </GestureDetector>
   );
@@ -467,6 +479,7 @@ export const Message = memo(function Message({
               <UIText size="xs" color="white">
                 {time}
               </UIText>
+              {ticks}
             </View>
           )}
           {hasText || !reactionChips ? null : (
@@ -524,36 +537,27 @@ export const Message = memo(function Message({
           {isSenderShown ? (
             <UIPressable
               accessibilityRole="button"
-              accessibilityLabel={chatStudentName(message.sender, t)}
+              accessibilityLabel={staffAccessibilityName(
+                chatStudentName(message.sender, t),
+                message.sender.roles,
+                t,
+              )}
               disabled={!message.sender.id}
               onPress={handleSenderPress}
               style={styles.sender}
             >
               <UIAvatar size="xs" imageSrc={message.sender.avatarUrl} />
-              <UIText size="xs" weight="semibold" color="secondary">
-                {chatStudentName(message.sender, t)}
-              </UIText>
+              <UIStaffName
+                name={chatStudentName(message.sender, t)}
+                roles={message.sender.roles}
+                size="xs"
+                weight="semibold"
+                color="secondary"
+              />
             </UIPressable>
           ) : null}
         </>
       )}
-      {/* the line is there before it is read, so "Read" fades in without moving the thread */}
-      {isLastOwn ? (
-        <EaseView
-          initialAnimate={{ opacity: isReadByPeer ? 1 : 0 }}
-          animate={{ opacity: isReadByPeer ? 1 : 0 }}
-          transition={MESSAGE_READ_TRANSITION}
-          accessibilityElementsHidden={!isReadByPeer}
-          importantForAccessibility={
-            isReadByPeer ? "auto" : "no-hide-descendants"
-          }
-          style={styles.read}
-        >
-          <UIText size="xs" color="secondary">
-            {t("chat.read")}
-          </UIText>
-        </EaseView>
-      ) : null}
     </View>
   );
 });
@@ -661,27 +665,32 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.s(underPhotos ? 11 : 14),
     gap: theme.vs(2),
   }),
-  // pushed to the end of the line; lifted back over the footer's negative margin beside chips
-  time: (mine: boolean, hasReactions = false) => ({
+  // the time and the ticks, pushed to the end of the line; lifted back over the footer's negative
+  // margin beside chips
+  meta: (hasReactions: boolean) => ({
     alignSelf: "flex-end",
-    // a set line, so the footer is the same 16pt with chips and without
-    lineHeight: theme.vs(16),
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(3),
     marginLeft: "auto",
     paddingLeft: theme.s(4),
     marginBottom: hasReactions ? theme.vs(2) : 0,
+  }),
+  time: (mine: boolean) => ({
+    // a set line, so the footer is the same 16pt with chips and without
+    lineHeight: theme.vs(16),
     color: mine ? theme.colors.white60 : theme.colors.white40,
   }),
   timeOverPhoto: {
     position: "absolute",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(3),
     right: theme.s(8),
     bottom: theme.vs(8),
     paddingHorizontal: theme.s(6),
     paddingVertical: theme.vs(2),
     borderRadius: theme.vs(10),
     backgroundColor: theme.colors.ink40,
-  },
-  read: {
-    alignSelf: "flex-end",
-    paddingTop: theme.vs(2),
   },
 }));
