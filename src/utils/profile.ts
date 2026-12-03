@@ -126,6 +126,8 @@ export const discoverCardFacts = (card: DiscoverCard, t: TFunction) => {
     .join(" · ");
 };
 
+// a student without photos: the same cat as UIAvatar's fallback
+export const PROFILE_CAT = require("../../assets/profile-cat.png");
 // UIStaffBadge: the app's logo before the role
 export const STAFF_BADGE_LOGO = require("../../assets/images/staff-logo.png");
 

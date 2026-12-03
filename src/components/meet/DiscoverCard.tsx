@@ -13,7 +13,7 @@ import {
   UIStaffBadge,
   UIText,
 } from "@/ui";
-import { discoverCardFacts } from "@/utils";
+import { PROFILE_CAT, discoverCardFacts } from "@/utils";
 
 type DiscoverCardProps = {
   card: DiscoverCardData;
@@ -153,7 +153,15 @@ export function DiscoverCard({
           </View>
         </View>
       ) : (
-        <View style={styles.plain}>{summary}</View>
+        <View style={styles.plain}>
+          <UIImage
+            source={PROFILE_CAT}
+            fallback={undefined}
+            contentFit="contain"
+            style={StyleSheet.absoluteFill}
+          />
+          {summary}
+        </View>
       )}
     </View>
   );
