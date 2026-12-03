@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { LayoutAnimation, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { FaqEntry } from "@/@types";
-import { UIPressable, Icon, UIGlass, UIText } from "@/ui";
+import { UIPressable, Icon, UIGlass, UILinkText, UIText } from "@/ui";
 import {
   FAQ_CLOSE_ANIMATION,
   FAQ_OPEN_ANIMATION,
@@ -55,7 +55,9 @@ export function FaqItem({ entry, hasStatus }: FaqItemProps) {
           ) : null}
           <Icon name={isOpen ? "chevron-up" : "chevron-down"} size={16} />
         </View>
-        {isOpen ? <UIText color="secondary">{entry.answer}</UIText> : null}
+        {isOpen ? (
+          <UILinkText color="secondary">{entry.answer}</UILinkText>
+        ) : null}
       </UIGlass>
     </UIPressable>
   );
