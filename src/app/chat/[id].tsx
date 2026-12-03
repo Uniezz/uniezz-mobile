@@ -333,19 +333,26 @@ export default function ConversationScreen() {
     setReactionsEmoji(emoji);
     reactionsRef.current?.present();
   };
-  // the composer's keyboard would cover the sheet's form
-  const handlePollPress = () => {
-    Keyboard.dismiss();
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const handleSheetDismiss = () => setIsSheetOpen(false);
+  // the composer's keyboard would cover the sheet's form; freeze only once it is gone, or the
+  // composer misses it closing and stays up behind the sheet
+  const handlePollPress = async () => {
+    await KeyboardController.dismiss();
+    setIsSheetOpen(true);
     pollRef.current?.present();
   };
-  const handleEventPress = () => {
-    Keyboard.dismiss();
+  const handleEventPress = async () => {
+    await KeyboardController.dismiss();
+    setIsSheetOpen(true);
     eventRef.current?.present();
   };
 
   // the message menu: Report opens the report sheet; Delete removes your own message for everyone,
   // and it stays as a "Message deleted" line
-  const handleReportMessage = (message: ApiChatMessage) => {
+  const handleReportMessage = async (message: ApiChatMessage) => {
+    await KeyboardController.dismiss();
+    setIsSheetOpen(true);
     setReportedMessageId(message.id);
     reportRef.current?.present();
   };
@@ -586,7 +593,7 @@ export default function ConversationScreen() {
             deletingId={deletingId}
             onReportMessage={handleReportMessage}
             onPhotoError={handlePhotoError}
-            isKeyboardFrozen={isSearching}
+            isKeyboardFrozen={isSearching || isSheetOpen}
             highlightedId={highlightedId}
             onHighlightEnd={handleHighlightEnd}
           />
@@ -595,8 +602,8 @@ export default function ConversationScreen() {
           // over the list's bottom, so messages scroll on under it; the inverted thread keeps its newest
           // message above it. UIPage already lifts it off the home indicator; above the keyboard that gap is dropped
           <KeyboardStickyView
-            // the search field owns the keyboard while it is open
-            enabled={!isSearching}
+            // search or a sheet owns the keyboard; the composer behind stays put
+            enabled={!isSearching && !isSheetOpen}
             offset={{ opened: bottomInset }}
             style={styles.composer}
             onLayout={handleComposerLayout}
@@ -670,7 +677,7 @@ export default function ConversationScreen() {
         <KeyboardAvoidingView
           behavior="padding"
           // search owns the keyboard and the composer stays down, so the cat stays put as well
-          enabled={!isSearching}
+          enabled={!isSearching && !isSheetOpen}
           pointerEvents="box-none"
           style={styles.empty}
         >
@@ -701,8 +708,16 @@ export default function ConversationScreen() {
           />
         )}
       />
-      <PollFormSheet ref={pollRef} conversationId={id} />
-      <EventFormSheet ref={eventRef} conversationId={id} />
+      <PollFormSheet
+        ref={pollRef}
+        conversationId={id}
+        onDismiss={handleSheetDismiss}
+      />
+      <EventFormSheet
+        ref={eventRef}
+        conversationId={id}
+        onDismiss={handleSheetDismiss}
+      />
       <ShareToChatSheet
         ref={forwardRef}
         content={{ forwardOfId: forwardedMessageId }}
@@ -721,6 +736,7 @@ export default function ConversationScreen() {
         ref={reportRef}
         targetId={reportedMessageId}
         targetType="message"
+        onDismiss={handleSheetDismiss}
       />
     </UIPage>
   );

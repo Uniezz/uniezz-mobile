@@ -144,13 +144,15 @@ export const MessageComposer = ({
             attributes: { disabled: isAttachDisabled },
           },
           { id: "poll", title: t("chat.poll") },
-          ...(onEventPress ? [{ id: "event", title: t("chat.event") }] : []),
+          ...(onEventPress
+            ? [{ id: "createEvent", title: t("chat.event") }]
+            : []),
         ];
         const handleAttachAction = ({ nativeEvent }: NativeActionEvent) => {
           if (nativeEvent.event === "photo") return handleAttachPress();
           if (nativeEvent.event === "camera") return handleCameraPress();
           if (nativeEvent.event === "poll") return onPollPress();
-          if (nativeEvent.event === "event") return onEventPress?.();
+          if (nativeEvent.event === "createEvent") return onEventPress?.();
         };
 
         return (

@@ -1,5 +1,10 @@
 import { usePostHog } from "posthog-react-native";
-import { captureAction, HEADER_COMPACT_OFFSET, apiErrorKey } from "@/utils";
+import {
+  captureAction,
+  defaultEventStart,
+  HEADER_COMPACT_OFFSET,
+  apiErrorKey,
+} from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -52,6 +57,7 @@ export default function NewPostScreen() {
     control,
     handleSubmit,
     getValues,
+    setValue,
     formState: { errors },
   } = useForm<NewPostFormValues>({
     resolver: zodResolver(newPostSchema),
@@ -116,6 +122,14 @@ export default function NewPostScreen() {
     () => captureAction(posthog, "post_create_form", "validation_failed"),
   );
   const handleSubmitPress = () => onSubmit();
+  const handleTypePress = (index: number) => {
+    const next = POST_TYPES[index];
+    setValue("type", next);
+    // the picker shows a date from the first frame; keep the form on that same future hour
+    if (next === "event" && !getValues("eventDate")) {
+      setValue("eventDate", defaultEventStart());
+    }
+  };
 
   // the header floats over the form; scrolling fades in its blurred backdrop
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -162,7 +176,7 @@ export default function NewPostScreen() {
                 t("app.event"),
               ]}
               selectedItemIndex={POST_TYPES.indexOf(field.value)}
-              onPress={(index) => field.onChange(POST_TYPES[index])}
+              onPress={handleTypePress}
             />
           )}
         />

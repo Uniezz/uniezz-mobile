@@ -21,6 +21,7 @@ import {
   ConnectionPreferencesForm,
   DiscoverCard,
   DiscoverDetailsSheet,
+  MatchToast,
 } from "@/components/meet";
 import { ReportSheet } from "@/components/report";
 import {
@@ -31,7 +32,6 @@ import {
 } from "@/hooks";
 import { ProfileButton } from "@/components/profile";
 import {
-  UIAvatar,
   UIPressable,
   Icon,
   UIEmpty,
@@ -147,14 +147,16 @@ export default function MeetScreen() {
       // the toast opens the chat tab, where the new match leads its row; a direct chat with someone
       // new has no id yet, and asking the API for one would hold the screen
       const handleOpenChats = () => router.navigate("/(tabs)/chat");
-      toast.success(t("app.connected"), {
-        description: authorName(profile) || t("apiState.student"),
-        icon: <UIAvatar size="sm" imageSrc={profile.avatarUrl} />,
-        action: { label: t("tabs.chat"), onClick: handleOpenChats },
-        onPress: handleOpenChats,
-        duration: 8000,
-        styles: matchToastStyles,
-      });
+      toast.custom(
+        <MatchToast
+          name={authorName(profile) || t("apiState.student")}
+          avatarUrl={profile.avatarUrl}
+          title={t("app.connected")}
+          actionLabel={t("tabs.chat")}
+          onPress={handleOpenChats}
+        />,
+        { duration: 8000, onPress: handleOpenChats },
+      );
       if (useHapticsStore.getState().enabled) {
         await Haptics.notificationAsync(
           Haptics.NotificationFeedbackType.Success,
@@ -343,15 +345,4 @@ const styles = StyleSheet.create((theme, rt) => ({
     backgroundColor: theme.colors.white,
   },
   action: (isDimmed: boolean) => ({ opacity: isDimmed ? 0.5 : 1 }),
-}));
-
-// green like the success text it replaces, so a match reads apart from the plain white toasts
-const matchToastStyles = StyleSheet.create((theme) => ({
-  toast: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.green30,
-    borderWidth: 1,
-    borderRadius: theme.vs(16),
-  },
-  title: { color: theme.colors.green },
 }));

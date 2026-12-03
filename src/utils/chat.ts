@@ -201,8 +201,20 @@ export const answeredEvent = (
 export const isLiveChatLocation = (location: ApiChatLocation) =>
   Boolean(location.live && !location.live.stoppedAt);
 
-// a new event's form starts empty; the date is picked
-export const EVENT_DEFAULT_VALUES = { title: "", startsAt: null, place: "" };
+// the next full hour: "now" is already past by the time the form is sent, and the API refuses it
+export const defaultEventStart = () => {
+  const start = new Date();
+  start.setMinutes(0, 0, 0);
+  start.setHours(start.getHours() + 1);
+  return start;
+};
+
+// a new event's form: the date is the next hour, which the picker shows and the request accepts
+export const eventFormDefaults = () => ({
+  title: "",
+  startsAt: defaultEventStart(),
+  place: "",
+});
 
 // a poll's bars grow to their share and its percentages slide in as they change
 export const POLL_BAR_TRANSITION: Transition = {

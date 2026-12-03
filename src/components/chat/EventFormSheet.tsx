@@ -12,11 +12,13 @@ import { PostEventField } from "@/components/feed";
 import { useSendChatContent } from "@/hooks";
 import { eventSchema } from "@/schemas";
 import { UIFormSheet, UIInput } from "@/ui";
-import { EVENT_DEFAULT_VALUES, apiErrorKey } from "@/utils";
+import { eventFormDefaults, apiErrorKey } from "@/utils";
 
 type EventFormSheetProps = {
   ref: Ref<BottomSheetModal>;
   conversationId: string;
+  /** the sheet closed, so the chat composer follows the keyboard again */
+  onDismiss?: () => void;
 };
 
 // a new event from a group's + menu: a title, when it starts and where; members answer going, maybe or
@@ -24,6 +26,7 @@ type EventFormSheetProps = {
 export const EventFormSheet = ({
   ref,
   conversationId,
+  onDismiss,
 }: EventFormSheetProps) => {
   const { t } = useTranslation();
   const { dismiss } = useBottomSheetModal();
@@ -35,7 +38,7 @@ export const EventFormSheet = ({
     formState: { isDirty },
   } = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
-    defaultValues: EVENT_DEFAULT_VALUES,
+    defaultValues: eventFormDefaults(),
   });
 
   // the event shows in the thread at once, so the sheet closes without waiting; a failed send says so
@@ -54,11 +57,14 @@ export const EventFormSheet = ({
       },
       { onError: (error) => toast.error(t(apiErrorKey(error))) },
     );
-    reset();
+    reset(eventFormDefaults());
     dismiss();
   });
-  // a closed sheet starts over next time
-  const handleDismiss = () => reset();
+  // a closed sheet starts over next time, with a start that is still in the future
+  const handleDismiss = () => {
+    reset(eventFormDefaults());
+    onDismiss?.();
+  };
 
   return (
     <UIFormSheet

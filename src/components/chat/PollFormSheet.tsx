@@ -26,11 +26,17 @@ import { MAX_POLL_OPTIONS, POLL_DEFAULT_VALUES, apiErrorKey } from "@/utils";
 type PollFormSheetProps = {
   ref: Ref<BottomSheetModal>;
   conversationId: string;
+  /** the sheet closed, so the chat composer follows the keyboard again */
+  onDismiss?: () => void;
 };
 
 // a new poll from the composer's + menu: a question, 2 to 10 options, and whether students may pick
 // several and stay anonymous; it is sent as its own message
-export const PollFormSheet = ({ ref, conversationId }: PollFormSheetProps) => {
+export const PollFormSheet = ({
+  ref,
+  conversationId,
+  onDismiss,
+}: PollFormSheetProps) => {
   const { t } = useTranslation();
   const { dismiss } = useBottomSheetModal();
   const { sendContent } = useSendChatContent();
@@ -59,7 +65,10 @@ export const PollFormSheet = ({ ref, conversationId }: PollFormSheetProps) => {
   });
   const handleAddOptionPress = () => append({ text: "" });
   // a closed sheet starts over next time
-  const handleDismiss = () => reset();
+  const handleDismiss = () => {
+    reset();
+    onDismiss?.();
+  };
 
   return (
     <UIFormSheet

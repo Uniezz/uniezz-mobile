@@ -5,7 +5,7 @@ import DateTimePicker, {
 import { useTranslation } from "react-i18next";
 import { Platform, View } from "react-native";
 import { StyleSheet, type UnistylesVariants } from "react-native-unistyles";
-import { Icon, UIPressable, UIGlass, UIText } from "@/ui";
+import { Icon, UIPressable, UIText } from "@/ui";
 
 type PickerMode = "date" | "time";
 
@@ -65,15 +65,16 @@ export const PostEventField = ({
       </UIPressable>
     );
   };
-  // iOS shows its compact picker beside the label
+  // iOS compact control sits in the row; no blur and no clipping, so its popup can open
   const renderRow = (mode: PickerMode, label: string, isDivided: boolean) => (
     <View style={[styles.row, isDivided && styles.divided]}>
       <UIText weight="medium">{label}</UIText>
       <DateTimePicker
         value={date}
         mode={mode}
+        display="compact"
+        locale={locale}
         minimumDate={mode === "date" ? new Date() : undefined}
-        themeVariant="dark"
         onValueChange={handleChange}
       />
     </View>
@@ -95,10 +96,10 @@ export const PostEventField = ({
           {renderAndroidField("time", t("postComposer.time"))}
         </>
       ) : (
-        <UIGlass radius={appearance === "input" ? 12 : 16} style={styles.card}>
+        <View style={styles.card}>
           {renderRow("date", t("postComposer.date"), false)}
           {renderRow("time", t("postComposer.time"), true)}
-        </UIGlass>
+        </View>
       )}
       {errorText ? (
         <UIText size="sm" weight="semibold" color="error">
@@ -124,14 +125,16 @@ const styles = StyleSheet.create((theme) => ({
   },
   card: {
     paddingHorizontal: theme.s(16),
+    borderWidth: 1,
+    borderRadius: theme.vs(16),
+    borderColor: theme.colors.white10,
+    backgroundColor: theme.colors.white3,
     variants: {
       appearance: {
         // the look of UIInput's field, for forms made of inputs such as a chat event
         input: {
-          borderWidth: 1,
           borderRadius: theme.vs(12),
           borderColor: theme.colors.white12,
-          backgroundColor: theme.colors.white3,
           paddingHorizontal: theme.s(14),
         },
       },
