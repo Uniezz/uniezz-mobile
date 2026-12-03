@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import type { FlashListRef } from "@shopify/flash-list";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Keyboard, LayoutChangeEvent, View } from "react-native";
@@ -440,6 +440,14 @@ export default function ConversationScreen() {
   const handleComposerLayout = (event: LayoutChangeEvent) => {
     setComposerHeight(event.nativeEvent.layout.height);
   };
+  // onLayout reports a frame after the thread first draws, and a cached thread drew behind the composer,
+  // then jumped. Read before that frame (synchronous in the New Architecture) when the thread or its
+  // skeleton appears, as the composer may change in that same commit; onLayout keeps up after that
+  const composerRef = useRef<View>(null);
+  useLayoutEffect(() => {
+    const height = composerRef.current?.getBoundingClientRect().height;
+    if (height) setComposerHeight(height);
+  }, [areMessagesPending]);
 
   const title = conversation
     ? conversationTitle(conversation, t)
@@ -606,6 +614,7 @@ export default function ConversationScreen() {
             enabled={!isSearching && !isSheetOpen}
             offset={{ opened: bottomInset }}
             style={styles.composer}
+            ref={composerRef}
             onLayout={handleComposerLayout}
           >
             {isLatestVisible && !isAroundMatch ? null : (

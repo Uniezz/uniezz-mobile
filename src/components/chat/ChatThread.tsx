@@ -174,7 +174,7 @@ export function ChatThread({
 const styles = StyleSheet.create((theme) => ({
   // the list is flipped: its top padding is the room left under the newest message for the composer
   list: (composerHeight: number) => ({
-    paddingTop: (composerHeight || theme.vs(44 + 12)) + theme.vs(8),
+    paddingTop: composerHeight + theme.vs(8),
   }),
   older: {
     alignItems: "center",
