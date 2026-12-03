@@ -99,6 +99,8 @@ export default function PostScreen() {
   const handlePagerLayout = (event: LayoutChangeEvent) => {
     setPagerHeight(event.nativeEvent.layout.height);
   };
+  const [isPagerDrawn, setIsPagerDrawn] = useState(false);
+  const handlePagerLoad = () => setIsPagerDrawn(true);
   const { bottom: bottomInset } = useSafeAreaInsets();
   const handleComposerLayout = (event: LayoutChangeEvent) => {
     setComposerHeight(event.nativeEvent.layout.height);
@@ -243,7 +245,11 @@ export default function PostScreen() {
               loading={isDeleting}
               onPress={handleDeletePress}
             >
-              <Icon name="trash" size={18} />
+              <Icon
+                name="trash"
+                size={18}
+                uniProps={(theme) => ({ color: theme.colors.red })}
+              />
             </UIIconButton>
           ) : null}
           {post && !isAuthor ? (
@@ -258,16 +264,21 @@ export default function PostScreen() {
         </View>
         <View style={styles.grow} onLayout={handlePagerLayout}>
           {/* under the pager: FlashList keeps its pages transparent until it has measured them, so this shows
-              through on those frames, and the opaque page covers it once drawn */}
-          <View style={styles.loading}>
-            <PostPageSkeleton />
-          </View>
+              through on those frames. The pager stays hidden until it has drawn (onLoad), then takes the
+              skeleton's place in one frame: the two never show at once through the post's glass card */}
+          {isPagerDrawn ? null : (
+            <View style={styles.loading}>
+              <PostPageSkeleton />
+            </View>
+          )}
           {/* waits for the list, so the pager opens on this post's page */}
           {pagerHeight && !isFeedPending ? (
             <FlashList
               ref={pagerRef}
               horizontal
               pagingEnabled
+              onLoad={handlePagerLoad}
+              style={styles.pager(isPagerDrawn)}
               data={ids}
               initialScrollIndex={index}
               onEndReached={handlePagerEndReached}
@@ -374,6 +385,8 @@ const styles = StyleSheet.create((theme) => ({
     right: 0,
     paddingHorizontal: theme.s(16),
   },
+  // hidden, not unmounted, until drawn: FlashList measures and draws its pages only while mounted
+  pager: (isDrawn: boolean) => ({ opacity: isDrawn ? 1 : 0 }),
   composer: {
     position: "absolute",
     left: 0,

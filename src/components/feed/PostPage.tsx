@@ -203,11 +203,10 @@ export const PostPage = ({
 };
 
 const styles = StyleSheet.create((theme) => ({
-  // opaque, so it hides the route's skeleton underneath
+  // transparent over UIPage's backdrop; the route's skeleton leaves once the pager draws (onLoad)
   page: (width: number, height: number) => ({
     width,
     height,
-    backgroundColor: theme.colors.ink,
   }),
   // its own height, not the page's, which the blank space is measured from
   list: (composerHeight: number) => ({
