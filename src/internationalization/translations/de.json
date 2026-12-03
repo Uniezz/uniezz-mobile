@@ -869,7 +869,11 @@
       "description": "So finden dich Leute aus deiner Fakultät.",
       "title": "Was studierst du?"
     },
-    "skip": "Überspringen"
+    "skip": "Überspringen",
+    "invite": {
+      "description": "Hat dich ein Freund eingeladen? Gib seinen Code ein: Du bekommst 50 Münzen, er 100. Du kannst das überspringen.",
+      "title": "Einladungscode?"
+    }
   },
   "follows": {
     "follow": "Folgen",

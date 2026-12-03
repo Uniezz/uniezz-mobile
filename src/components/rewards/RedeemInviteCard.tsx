@@ -10,8 +10,15 @@ import { redeemInviteSchema } from "@/schemas";
 import { UIButton, UIGlass, UIInput, UIText } from "@/ui";
 import { apiErrorKey } from "@/utils";
 
+type RedeemInviteCardProps = {
+  /** just the field and the button, no card or heading, where the screen's title asks for the code, e.g. onboarding */
+  isPlain?: boolean;
+};
+
 // a friend's invitation code, for a new account that didn't sign up through the link
-export const RedeemInviteCard = () => {
+export const RedeemInviteCard = ({
+  isPlain = false,
+}: RedeemInviteCardProps) => {
   const { t } = useTranslation();
   const { mutateAsync: redeem, isPending } = useRedeemInvite();
   const {
@@ -36,6 +43,39 @@ export const RedeemInviteCard = () => {
     }
   });
 
+  const form = (
+    <View style={styles.form}>
+      <Controller
+        control={control}
+        name="code"
+        render={({ field }) => (
+          <UIInput
+            accessibilityLabel={t("rewards.redeemTitle")}
+            placeholder="A1B2C3D"
+            value={field.value}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            onSubmitEditing={handleApplyPress}
+            maxLength={7}
+            returnKeyType="done"
+            style={styles.input}
+          />
+        )}
+      />
+      <UIButton
+        type="coin"
+        radius="sm"
+        disabled={!isValid || isPending}
+        onPress={handleApplyPress}
+      >
+        <UIText weight="semibold" color="black">
+          {t("rewards.redeemSubmit")}
+        </UIText>
+      </UIButton>
+    </View>
+  );
+
+  if (isPlain) return form;
   return (
     <UIGlass radius={16} style={styles.card}>
       <View style={styles.text}>
@@ -44,33 +84,7 @@ export const RedeemInviteCard = () => {
           {t("rewards.redeemHint")}
         </UIText>
       </View>
-      <View style={styles.form}>
-        <Controller
-          control={control}
-          name="code"
-          render={({ field }) => (
-            <UIInput
-              accessibilityLabel={t("rewards.redeemTitle")}
-              placeholder="A1B2C3D"
-              value={field.value}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-              onSubmitEditing={handleApplyPress}
-              maxLength={7}
-              returnKeyType="done"
-              style={styles.input}
-            />
-          )}
-        />
-        <UIButton
-          type="secondary"
-          radius="sm"
-          disabled={!isValid || isPending}
-          onPress={handleApplyPress}
-        >
-          <UIText weight="semibold">{t("rewards.redeemSubmit")}</UIText>
-        </UIButton>
-      </View>
+      {form}
     </UIGlass>
   );
 };

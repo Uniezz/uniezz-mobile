@@ -869,7 +869,11 @@
       "description": "Añade tu carrera para que te encuentren en tu facultad.",
       "title": "¿Qué estudias?"
     },
-    "skip": "Omitir"
+    "skip": "Omitir",
+    "invite": {
+      "description": "¿Te invitó un amigo? Escribe su código: tú ganas 50 monedas y él 100. Puedes saltar este paso.",
+      "title": "¿Tienes un código?"
+    }
   },
   "follows": {
     "follow": "Seguir",

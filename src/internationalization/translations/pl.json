@@ -883,7 +883,11 @@
       "description": "Dodaj kierunek, by osoby z wydziału mogły Cię znaleźć.",
       "title": "Co studiujesz?"
     },
-    "skip": "Pomiń"
+    "skip": "Pomiń",
+    "invite": {
+      "description": "Trafiłeś tu od znajomego? Wpisz jego kod: ty dostajesz 50 monet, on 100. Możesz to pominąć.",
+      "title": "Masz kod zaproszenia?"
+    }
   },
   "follows": {
     "follow": "Obserwuj",

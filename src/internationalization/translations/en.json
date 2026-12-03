@@ -869,7 +869,11 @@
       "description": "Add your programme so people from your faculty can find you.",
       "title": "What do you study?"
     },
-    "skip": "Skip"
+    "skip": "Skip",
+    "invite": {
+      "description": "Came here from a friend? Enter their code: you get 50 coins, they get 100. You can skip this.",
+      "title": "Got an invite code?"
+    }
   },
   "follows": {
     "follow": "Follow",

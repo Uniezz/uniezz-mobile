@@ -73,7 +73,13 @@ export const toDetailsValues = (
 });
 
 // first sign-in onboarding, in web's order
-export const ONBOARDING_STEPS = ["photo", "details", "programmes"] as const;
+export const ONBOARDING_STEPS = [
+  "photo",
+  "details",
+  "programmes",
+  // optional: a friend's code, for someone who didn't sign up through their link
+  "invite",
+] as const;
 
 // how far the header titles slide while crossfading
 export const PROFILE_HEADER_TITLE_SHIFT = vs(10);

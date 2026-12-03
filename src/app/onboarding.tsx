@@ -15,6 +15,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { PersonalDetailsFormValues } from "@/@types";
 import { AuthPage } from "@/components/auth";
+import { RedeemInviteCard } from "@/components/rewards";
 import {
   GenderIcon,
   ProgrammeCard,
@@ -53,7 +54,7 @@ import {
   apiErrorKey,
 } from "@/utils";
 
-// first sign-in onboarding, as on web: photo, details, programmes. It shows until the profile's
+// first sign-in onboarding, as on web: photo, details, programmes, then an optional invite code. It shows until the profile's
 // onboardedAt is set; skipping or finishing sets it for good, on every device
 export default function OnboardingScreen() {
   const { t } = useTranslation();
@@ -317,6 +318,7 @@ export default function OnboardingScreen() {
             />
           </>
         ) : null}
+        {key === "invite" ? <RedeemInviteCard isPlain /> : null}
         {key === "programmes" ? (
           <>
             {programmes.map((item) => (

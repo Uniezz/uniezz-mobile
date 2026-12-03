@@ -26,7 +26,7 @@ export const UIButton = ({
   // loading keeps the full colour, so the spinner reads as progress rather than a dead button
   const isDimmed = !!disabled && !loading && isSolid;
   // the label stays laid out under the spinner, so the button keeps its size
-  const isLightFill = type === undefined;
+  const isLightFill = type === undefined || type === "coin";
 
   return (
     <UIPressable
@@ -72,6 +72,10 @@ const styles = StyleSheet.create((theme) => ({
         },
         brand: {
           backgroundColor: theme.colors.blue,
+        },
+        // coins to earn, e.g. applying an invite code
+        coin: {
+          backgroundColor: theme.colors.amber,
         },
         danger: {
           backgroundColor: theme.colors.red,
