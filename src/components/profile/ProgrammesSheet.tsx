@@ -4,7 +4,7 @@ import { usePostHog } from "posthog-react-native";
 import { type Ref, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type {
@@ -29,6 +29,7 @@ import {
   UISpinner,
   UIText,
   UIUniversityLogo,
+  UIAlert,
 } from "@/ui";
 import {
   STUDY_YEARS,
@@ -128,7 +129,7 @@ export const ProgrammesSheet = ({
     }
   };
   const handleRemovePress = () =>
-    Alert.alert(t("app.remove"), programme?.programme, [
+    UIAlert.show(t("app.remove"), programme?.programme, [
       { text: t("postComposer.cancel"), style: "cancel" },
       { text: t("app.remove"), style: "destructive", onPress: confirmRemove },
     ]);

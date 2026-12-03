@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Alert, FlatList, View } from "react-native";
+import { FlatList, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { Connection } from "@/@types";
@@ -9,6 +9,7 @@ import {
   useOpenDirectChat,
 } from "@/hooks";
 import { ConnectionAvatar } from "./ConnectionAvatar";
+import { UIAlert } from "@/ui";
 
 // a tap opens the direct conversation with the match
 export function ConnectionAvatarList() {
@@ -32,7 +33,7 @@ export function ConnectionAvatarList() {
     openChat(connection.profile.id);
   const handleRemove = (connection: Connection) =>
     !isRemoving &&
-    Alert.alert(
+    UIAlert.show(
       t("connections.removeTitle"),
       t("connections.removeDescription"),
       [

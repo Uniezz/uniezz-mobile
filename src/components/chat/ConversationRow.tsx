@@ -3,7 +3,7 @@ import { useRecyclingState } from "@shopify/flash-list";
 import * as Haptics from "expo-haptics";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, type AccessibilityActionEvent, View } from "react-native";
+import { type AccessibilityActionEvent, View } from "react-native";
 import ReanimatedSwipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable";
@@ -19,7 +19,7 @@ import {
 } from "@/hooks";
 import { useChatDraftStore, useChatTyping } from "@/store";
 import { useHapticsStore } from "@/store/hapticsStore";
-import { Icon, UIAvatar, UIPressable, UISpinner, UIText } from "@/ui";
+import { Icon, UIAvatar, UIPressable, UISpinner, UIText, UIAlert } from "@/ui";
 import {
   apiErrorKey,
   chatMessageText,
@@ -92,7 +92,7 @@ export const ConversationRow = ({
     deleteChat({ id: conversation.id, forEveryone }).catch(showError);
   // deleting for both cannot be undone, so it asks first; for me the chat comes back with a new message
   const confirmDeleteForBoth = () =>
-    Alert.alert(
+    UIAlert.show(
       t("chat.deleteForBothTitle"),
       t("chat.deleteForBothDescription", { name: title }),
       [
@@ -105,7 +105,7 @@ export const ConversationRow = ({
       ],
     );
   const confirmLeave = () =>
-    Alert.alert(t("chat.leaveGroupTitle"), t("chat.leaveGroupDescription"), [
+    UIAlert.show(t("chat.leaveGroupTitle"), t("chat.leaveGroupDescription"), [
       { text: t("postComposer.cancel"), style: "cancel" },
       {
         text: t("chat.leaveGroup"),
@@ -131,8 +131,15 @@ export const ConversationRow = ({
           attributes: { destructive: true },
         },
   ];
-  const toggleMute = () => updateMyConversation({ muted: !muted });
-  const togglePin = () => updateMyConversation({ pinned: !pinned });
+  // the row's icon is easy to miss, so a toast says what changed; a failed request shows its error instead
+  const toggleMute = () => {
+    updateMyConversation({ muted: !muted });
+    toast.success(t(muted ? "chat.unmutedToast" : "chat.mutedToast"));
+  };
+  const togglePin = () => {
+    updateMyConversation({ pinned: !pinned });
+    toast.success(t(pinned ? "chat.unpinnedToast" : "chat.pinnedToast"));
+  };
   const handlePinPress = () => {
     swipeRef.current?.close();
     togglePin();

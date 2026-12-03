@@ -13,7 +13,7 @@ import type { FlashListRef } from "@shopify/flash-list";
 import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, LayoutChangeEvent, Platform, View } from "react-native";
+import { LayoutChangeEvent, Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFeatureFlag } from "posthog-react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -55,7 +55,7 @@ import {
   useUpdateMyProfile,
   useMyNotifications,
 } from "@/hooks";
-import { Icon, UIBlur, UIIconButton, UIPage, UISubTabs } from "@/ui";
+import { Icon, UIBlur, UIIconButton, UIPage, UISubTabs, UIAlert } from "@/ui";
 import { ApiRequestError } from "@/api";
 
 export default function ProfileScreen() {
@@ -251,7 +251,7 @@ export default function ProfileScreen() {
     }
   };
   const handleDeleteProfilePress = () =>
-    Alert.alert(
+    UIAlert.show(
       t("auth.deleteAccountTitle"),
       t("auth.deleteAccountDescription"),
       [

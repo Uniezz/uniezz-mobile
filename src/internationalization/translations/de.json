@@ -269,7 +269,11 @@
     "openInMaps": "In Karten öffnen",
     "pollNoVoters": "Noch keine Stimmen",
     "photoShared": "Foto geteilt",
-    "draft": "Entwurf:"
+    "draft": "Entwurf:",
+    "pinnedToast": "Chat angeheftet",
+    "unpinnedToast": "Chat gelöst",
+    "mutedToast": "Mitteilungen stumm",
+    "unmutedToast": "Mitteilungen an"
   },
   "connections": {
     "subtitle": "Studierende Lubliner Hochschulen",
@@ -596,7 +600,8 @@
     "programmeFromCatalogue": "Wähle diesen Studiengang aus der Liste deiner Hochschule, um Änderungen zu speichern.",
     "takePhoto": "Foto aufnehmen",
     "photoLibrary": "Mediathek",
-    "cameraDenied": "Erlaube den Kamerazugriff in den Einstellungen, um ein Foto aufzunehmen."
+    "cameraDenied": "Erlaube den Kamerazugriff in den Einstellungen, um ein Foto aufzunehmen.",
+    "ok": "OK"
   },
   "postComposer": {
     "duplicatePhoto": "Foto schon hinzugefügt.",

@@ -9,7 +9,7 @@ import { usePostHog } from "posthog-react-native";
 import type { Ref } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { Course, CourseFormValues } from "@/@types";
@@ -35,6 +35,7 @@ import {
   UISpinner,
   UIText,
   UIUniversityLogo,
+  UIAlert,
 } from "@/ui";
 import {
   canUploadCourseMaterial,
@@ -96,7 +97,7 @@ export const CourseFormSheet = ({
   // the faculty's courses named like the new one come first; the student creates theirs only on purpose
   const confirmNewCourse = (similar: Course[]) =>
     new Promise<boolean>((resolve) =>
-      Alert.alert(
+      UIAlert.show(
         t("study.similarCoursesTitle"),
         similar.map(({ name }) => name).join("\n"),
         [
@@ -202,7 +203,7 @@ export const CourseFormSheet = ({
     }
   };
   const handleDeletePress = () =>
-    Alert.alert(
+    UIAlert.show(
       t("study.deleteCourseTitle"),
       t("study.deleteCourseDescription"),
       [

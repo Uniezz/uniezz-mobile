@@ -38,3 +38,4 @@ export * from "./spinner";
 export * from "./push";
 export * from "./moveItem";
 export * from "./queryPersist";
+export * from "./alert";

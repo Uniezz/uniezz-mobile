@@ -4,7 +4,6 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Alert,
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -39,6 +38,7 @@ import {
   UIPage,
   UIQueryError,
   UISkeletonText,
+  UIAlert,
 } from "@/ui";
 import { HEADER_COMPACT_OFFSET } from "@/utils";
 
@@ -101,7 +101,7 @@ export default function ProfessorScreen() {
         toast.error(t("apiState.error"));
       }
     };
-    Alert.alert(
+    UIAlert.show(
       t("study.deleteReviewTitle"),
       t("study.deleteReviewDescription"),
       [

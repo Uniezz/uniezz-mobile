@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Alert, LayoutChangeEvent, View } from "react-native";
+import { LayoutChangeEvent, View } from "react-native";
 import { KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
@@ -30,6 +30,7 @@ import {
   UIQueryError,
   UIText,
   UISkeletonRow,
+  UIAlert,
 } from "@/ui";
 import { apiErrorKey } from "@/utils";
 
@@ -92,7 +93,7 @@ export default function GroupScreen() {
         toast.error(t(apiErrorKey(error)));
       }
     };
-    Alert.alert(t("chat.removeMemberTitle", { name }), undefined, [
+    UIAlert.show(t("chat.removeMemberTitle", { name }), undefined, [
       { text: t("postComposer.cancel"), style: "cancel" },
       { text: t("app.remove"), style: "destructive", onPress: confirmRemove },
     ]);
@@ -108,7 +109,7 @@ export default function GroupScreen() {
         toast.error(t(apiErrorKey(error)));
       }
     };
-    Alert.alert(t("chat.leaveGroupTitle"), t("chat.leaveGroupDescription"), [
+    UIAlert.show(t("chat.leaveGroupTitle"), t("chat.leaveGroupDescription"), [
       { text: t("postComposer.cancel"), style: "cancel" },
       {
         text: t("chat.leaveGroup"),

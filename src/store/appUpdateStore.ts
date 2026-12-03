@@ -1,7 +1,8 @@
 import * as InAppUpdates from "expo-in-app-updates";
-import { Alert, Platform } from "react-native";
+import { Platform } from "react-native";
 import { createMMKV } from "react-native-mmkv";
 import i18n from "@/internationalization";
+import { UIAlert } from "@/ui/UIAlert";
 
 const storage = createMMKV({ id: "app-update" });
 
@@ -20,7 +21,7 @@ export async function promptAppUpdate() {
     if (!updateAvailable || !storeVersion) return;
     if (storage.getString("asked-version") === storeVersion) return;
     storage.set("asked-version", storeVersion);
-    Alert.alert(i18n.t("app.updateTitle"), i18n.t("app.updateMessage"), [
+    UIAlert.show(i18n.t("app.updateTitle"), i18n.t("app.updateMessage"), [
       { text: i18n.t("app.notNow"), style: "cancel" },
       {
         text: i18n.t("app.update"),

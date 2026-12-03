@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { FeedComment } from "@/@types";
@@ -12,6 +12,7 @@ import {
   UISpinner,
   UIText,
   UIUniversityLogo,
+  UIAlert,
 } from "@/ui";
 import { authorName, postDate, profileHref } from "@/utils";
 import { LikeButton } from "./LikeButton";
@@ -63,7 +64,7 @@ export const CommentItem = ({
   };
 
   const handleDeletePress = () =>
-    Alert.alert(
+    UIAlert.show(
       t("apiState.deleteCommentTitle"),
       t("apiState.deleteCommentDescription"),
       [

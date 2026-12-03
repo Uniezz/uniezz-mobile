@@ -11,3 +11,4 @@ export * from "./rewards";
 export * from "./study";
 export * from "./universities";
 export * from "./push";
+export * from "./alert";

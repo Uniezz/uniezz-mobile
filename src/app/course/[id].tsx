@@ -8,7 +8,6 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   Keyboard,
-  Alert,
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -57,6 +56,7 @@ import {
   UIQueryError,
   UIText,
   UISkeletonText,
+  UIAlert,
 } from "@/ui";
 import {
   FILE_TYPES,
@@ -205,7 +205,7 @@ export default function CourseScreen() {
     if (isDeletingComment) return;
     const confirmDelete = () =>
       deleteComment(comment.id).catch(() => toast.error(t("apiState.error")));
-    Alert.alert(t("study.deleteCommentTitle"), undefined, [
+    UIAlert.show(t("study.deleteCommentTitle"), undefined, [
       { text: t("postComposer.cancel"), style: "cancel" },
       { text: t("app.remove"), style: "destructive", onPress: confirmDelete },
     ]);

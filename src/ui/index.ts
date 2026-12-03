@@ -39,3 +39,4 @@ export * from "./UISkeletonRow";
 export * from "./UIPhotoSourceMenu";
 export * from "./UISpinner";
 export * from "./UIStaffBadge";
+export * from "./UIAlert";

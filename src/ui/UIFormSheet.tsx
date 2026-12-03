@@ -7,13 +7,14 @@ import {
 } from "@gorhom/bottom-sheet";
 import type { ComponentProps, ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { UIBottomSheet } from "./UIBottomSheet";
 import { UIButton } from "./UIButton";
 import { SHEET_FOOTER_FADE } from "@/utils";
 import { UIText } from "./UIText";
 import { Icon } from "./icons";
+import { UIAlert } from "./UIAlert";
 
 // the device inset, not the screen's: inside a tab, useSafeAreaInsets() also counts the tab bar the sheet covers
 const ThemedFooter = withUnistyles(BottomSheetFooter, (_theme, rt) => ({
@@ -71,7 +72,7 @@ export const UIFormSheet = ({
   const { dismiss } = useBottomSheetModal();
   // leaving with unsaved edits, by closing or going back, asks first
   const confirmDiscard = (onDiscard: () => void) =>
-    Alert.alert(
+    UIAlert.show(
       t("app.unsavedChangesTitle"),
       t("app.discardChangesDescription"),
       [

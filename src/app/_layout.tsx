@@ -3,13 +3,14 @@ import { env } from "@/schemas/env";
 import "@/internationalization";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Toaster } from "sonner-native";
+import { UIAlert } from "@/ui";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { QueryProvider, SessionProvider, useSession } from "@/contexts";
 import { Stack, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import * as SystemUI from "expo-system-ui";
 import { dismissAllNotificationsAsync } from "expo-notifications";
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
 import { useEffect } from "react";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StyleSheet } from "react-native-unistyles";
@@ -116,6 +117,8 @@ export default function RootLayout() {
             <SessionProvider>
               <BottomSheetModalProvider>
                 <RootNavigator />
+                {/* iOS shows the system alert, so only Android needs UIAlert */}
+                {Platform.OS === "android" ? <UIAlert /> : null}
                 <Toaster
                   theme="dark"
                   allowFontScaling={false}

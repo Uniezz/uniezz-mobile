@@ -273,7 +273,11 @@
     "openInMaps": "Open in Maps",
     "pollNoVoters": "No votes yet",
     "photoShared": "Shared a photo",
-    "draft": "Draft:"
+    "draft": "Draft:",
+    "pinnedToast": "Chat pinned",
+    "unpinnedToast": "Chat unpinned",
+    "mutedToast": "Notifications muted",
+    "unmutedToast": "Notifications on"
   },
   "connections": {
     "subtitle": "Meet students from Lublin universities",
@@ -605,7 +609,8 @@
     "programmeFromCatalogue": "Pick this programme from your university's list to save changes.",
     "takePhoto": "Take photo",
     "photoLibrary": "Photo library",
-    "cameraDenied": "Allow camera access in Settings to take a photo."
+    "cameraDenied": "Allow camera access in Settings to take a photo.",
+    "ok": "OK"
   },
   "postComposer": {
     "audience": "Who can see it",

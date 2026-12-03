@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Alert, Keyboard, LayoutChangeEvent, View } from "react-native";
+import { Keyboard, LayoutChangeEvent, View } from "react-native";
 import {
   KeyboardAvoidingView,
   KeyboardController,
@@ -74,6 +74,7 @@ import {
   UISearchOverlay,
   UISkeleton,
   UIText,
+  UIAlert,
 } from "@/ui";
 
 export default function ConversationScreen() {
@@ -356,7 +357,7 @@ export default function ConversationScreen() {
         toast.error(t(apiErrorKey(error)));
       }
     };
-    Alert.alert(
+    UIAlert.show(
       t("chat.deleteMessageTitle"),
       t("chat.deleteMessageDescription"),
       [

@@ -1,13 +1,12 @@
 import { useTranslation } from "react-i18next";
 import {
-  Alert,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from "react-native";
 import type { CourseFile } from "@/@types";
 import { toast } from "sonner-native";
 import { useDeleteStudyFile, useOpenStudyFile, useStudyFiles } from "@/hooks";
-import { Icon, UIIconButton } from "@/ui";
+import { Icon, UIIconButton, UIAlert } from "@/ui";
 import { FILE_TYPES } from "@/utils";
 import { StudyList } from "./StudyList";
 import { StudyRow } from "./StudyRow";
@@ -67,7 +66,7 @@ export function FilesPage({
           toast.error(t("apiState.error"));
         }
       };
-      Alert.alert(
+      UIAlert.show(
         t("study.deleteFileTitle"),
         t("study.deleteFileDescription"),
         [

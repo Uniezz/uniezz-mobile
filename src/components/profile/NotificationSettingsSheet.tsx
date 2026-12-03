@@ -2,7 +2,7 @@ import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Linking, View } from "react-native";
+import { Linking, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import {
@@ -11,7 +11,7 @@ import {
   useRequestNotificationPermission,
   useUpdateMyPushSettings,
 } from "@/hooks";
-import { UIBottomSheet, UISwitch, UIText } from "@/ui";
+import { UIBottomSheet, UISwitch, UIText, UIAlert } from "@/ui";
 import { PUSH_CATEGORIES, apiErrorKey } from "@/utils";
 
 type NotificationSettingsSheetProps = {
@@ -50,7 +50,7 @@ export const NotificationSettingsSheet = ({
   const handleAllChange = async () => {
     if (!areNotificationsEnabled) {
       if (!canAskNotifications) return Linking.openSettings();
-      return Alert.alert(
+      return UIAlert.show(
         t("app.notificationsPromptTitle"),
         t("app.notificationsPromptMessage"),
         [

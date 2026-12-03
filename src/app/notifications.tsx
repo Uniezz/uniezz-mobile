@@ -3,7 +3,6 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Alert,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -19,6 +18,7 @@ import {
   UIPage,
   UIQueryError,
   UISkeletonRow,
+  UIAlert,
 } from "@/ui";
 import { HEADER_COMPACT_OFFSET, NOTIFICATION_EVENTS } from "@/utils";
 
@@ -47,7 +47,7 @@ export default function NotificationsScreen() {
 
   // clearing every entry sits in the header, red, as the one destructive action, after a confirm
   const handleClearPress = () =>
-    Alert.alert(t("notifications.clearAllTitle"), undefined, [
+    UIAlert.show(t("notifications.clearAllTitle"), undefined, [
       { text: t("postComposer.cancel"), style: "cancel" },
       {
         text: t("notifications.clearAll"),

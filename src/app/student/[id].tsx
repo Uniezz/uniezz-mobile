@@ -10,7 +10,6 @@ import { useFeatureFlag } from "posthog-react-native";
 import { useTranslation } from "react-i18next";
 import { FlashList } from "@shopify/flash-list";
 import {
-  Alert,
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -44,6 +43,7 @@ import {
   UIPage,
   UIQueryError,
   UIText,
+  UIAlert,
 } from "@/ui";
 import { authorName, HEADER_COMPACT_OFFSET, GENDER_LABELS } from "@/utils";
 
@@ -98,7 +98,7 @@ export default function PublicProfileScreen() {
     }
   };
   const handleBlockPress = () =>
-    Alert.alert(t("students.blockTitle"), t("students.blockDescription"), [
+    UIAlert.show(t("students.blockTitle"), t("students.blockDescription"), [
       { text: t("postComposer.cancel"), style: "cancel" },
       {
         text: t("students.block"),

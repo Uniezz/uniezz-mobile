@@ -285,7 +285,11 @@
     "openInMaps": "Otwórz w Mapach",
     "pollNoVoters": "Nikt jeszcze nie głosował",
     "photoShared": "Udostępniono zdjęcie",
-    "draft": "Szkic:"
+    "draft": "Szkic:",
+    "pinnedToast": "Czat przypięty",
+    "unpinnedToast": "Czat odpięty",
+    "mutedToast": "Powiadomienia wyciszone",
+    "unmutedToast": "Powiadomienia włączone"
   },
   "connections": {
     "subtitle": "Poznawaj studentów lubelskich uczelni",
@@ -619,7 +623,8 @@
     "programmeFromCatalogue": "Wybierz ten kierunek z listy swojej uczelni, aby zapisać zmiany.",
     "takePhoto": "Zrób zdjęcie",
     "photoLibrary": "Galeria",
-    "cameraDenied": "Zezwól na dostęp do aparatu w Ustawieniach, aby zrobić zdjęcie."
+    "cameraDenied": "Zezwól na dostęp do aparatu w Ustawieniach, aby zrobić zdjęcie.",
+    "ok": "OK"
   },
   "postComposer": {
     "audience": "Kto to zobaczy",

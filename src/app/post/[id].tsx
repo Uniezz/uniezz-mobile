@@ -9,7 +9,6 @@ import { useTranslation } from "react-i18next";
 import {
   Keyboard,
   AccessibilityActionEvent,
-  Alert,
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -37,7 +36,7 @@ import {
 } from "@/hooks";
 import { commentSchema } from "@/schemas";
 import { captureAction, authorName, apiErrorKey } from "@/utils";
-import { Icon, UIIconButton, UIPage, UIText } from "@/ui";
+import { Icon, UIIconButton, UIPage, UIText, UIAlert } from "@/ui";
 
 export default function PostScreen() {
   const { id, ...filters } = useLocalSearchParams<
@@ -199,7 +198,7 @@ export default function PostScreen() {
     }
   };
   const handleDeletePress = () =>
-    Alert.alert(
+    UIAlert.show(
       t("apiState.deletePostTitle"),
       t("apiState.deletePostDescription"),
       [
