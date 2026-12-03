@@ -19,7 +19,7 @@ import {
   updateFeedPost,
 } from "@/api";
 import type { FeedFilters, FeedPostsPageParam } from "@/@types";
-import { patchFeedItem, removeFromLists } from "@/utils";
+import { findCachedPost, patchFeedItem, removeFromLists } from "@/utils";
 import { invalidateRewards } from "./useRewards";
 
 export function useUpdateFeedPost() {
@@ -156,11 +156,14 @@ export function useFeaturedFeedPosts() {
 
 // `enabled: false` skips it, e.g. to prefetch a neighbour only once its id is known
 export function useFeedPost(id: string, enabled = true) {
+  const queryClient = useQueryClient();
   return useQuery({
     staleTime: 60_000,
     gcTime: 10 * 60_000,
     queryKey: ["feed", "post", id],
     queryFn: () => getFeedPost(id),
+    // opened from a list, the post shows at once while its own request runs
+    placeholderData: () => findCachedPost(queryClient, id),
     enabled,
   });
 }

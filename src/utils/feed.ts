@@ -1,4 +1,5 @@
-import type { FeedFilterValues } from "@/@types";
+import type { InfiniteData, QueryClient } from "@tanstack/react-query";
+import type { ApiFeedPost, FeedFilterValues } from "@/@types";
 
 export const FEED_TYPES = ["all", "announcement", "question", "event"] as const;
 export const FEED_MAX_CACHED_PAGES = 5;
@@ -61,3 +62,16 @@ export const datePresetFrom = (days: number | null) => {
 
 // tags may be stored with or without their "#"; shown with exactly one
 export const formatTag = (tag: string) => `#${tag.replace(/^#+/, "")}`;
+
+// the post screen: the post from a loaded list (the feed, a student's posts, liked or saved), shown while it loads
+export const findCachedPost = (queryClient: QueryClient, id: string) =>
+  queryClient
+    .getQueriesData<InfiniteData<{ items: ApiFeedPost[] | null }>>({
+      predicate: ({ queryKey: [scope, list] }) =>
+        scope === "feed" &&
+        (list === "posts" || list === "liked" || list === "saved"),
+    })
+    .flatMap(
+      ([, data]) => data?.pages.flatMap((page) => page.items ?? []) ?? [],
+    )
+    .find((post) => post.id === id);

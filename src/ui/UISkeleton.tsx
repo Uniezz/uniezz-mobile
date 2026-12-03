@@ -1,6 +1,6 @@
 import { Skeleton, type SkeletonProps } from "react-native-ease-skeleton";
-import { AccessibilityInfo, View } from "react-native";
-import { useEffect, useState } from "react";
+import { View } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { s, vs } from "@/theme/scale";
 
@@ -21,21 +21,8 @@ export function UISkeleton({
   const width = scaled(rawWidth, s);
   const height = scaled(rawHeight, vs);
   const borderRadius = scaled(rawBorderRadius, vs);
-  const [reduceMotion, setReduceMotion] = useState(true);
-  useEffect(() => {
-    let mounted = true;
-    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
-      if (mounted) setReduceMotion(enabled);
-    });
-    const subscription = AccessibilityInfo.addEventListener(
-      "reduceMotionChanged",
-      setReduceMotion,
-    );
-    return () => {
-      mounted = false;
-      subscription.remove();
-    };
-  }, []);
+  // read synchronously: an async check drew one static (brighter) frame before every shimmer
+  const reduceMotion = useReducedMotion();
   if (reduceMotion)
     return (
       <View

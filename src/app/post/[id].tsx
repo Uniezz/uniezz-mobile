@@ -25,7 +25,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { CommentFormValues, FeedComment, FeedFilters } from "@/@types";
 import { ShareToChatSheet } from "@/components/chat";
-import { CommentComposer, PostPage } from "@/components/feed";
+import { CommentComposer, PostPage, PostPageSkeleton } from "@/components/feed";
 import { ReportSheet } from "@/components/report";
 import {
   useDeleteFeedPost,
@@ -258,6 +258,11 @@ export default function PostScreen() {
           ) : null}
         </View>
         <View style={styles.grow} onLayout={handlePagerLayout}>
+          {/* under the pager: FlashList keeps its pages transparent until it has measured them, so this shows
+              through on those frames, and the opaque page covers it once drawn */}
+          <View style={styles.loading}>
+            <PostPageSkeleton />
+          </View>
           {/* waits for the list, so the pager opens on this post's page */}
           {pagerHeight && !isFeedPending ? (
             <FlashList
@@ -361,6 +366,14 @@ const styles = StyleSheet.create((theme) => ({
   },
   grow: {
     flex: 1,
+  },
+  // under the pager, with PostPage's side padding, so the skeleton doesn't shift when the page appears
+  loading: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: theme.s(16),
   },
   composer: {
     position: "absolute",

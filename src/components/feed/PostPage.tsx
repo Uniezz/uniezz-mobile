@@ -21,13 +21,14 @@ import { HEADER_TRANSITION } from "@/utils";
 import { CommentItem } from "./CommentItem";
 import { PostCard } from "./PostCard";
 import { PostSummary } from "./PostSummary";
-import { PostCardSkeleton } from "./PostCardSkeleton";
+import { PostPageSkeleton } from "./PostPageSkeleton";
 
 // lifts the visible comments with the keyboard, so the one being read stays in view;
 // the list ends above the home indicator (UIPage pads it), which the keyboard already covers.
 // `freeze` (passed through FlashList) keeps the off-screen pages from reacting to the keyboard, and
 // `blankSpace`, the free space under a short post, takes the keyboard in, so a post that fits stays put
-// instead of going under the header.
+// instead of going under the header. `blankSpace` is a shared value, so it skips FlashList's props:
+// they go through React Native's Animated, which reads every prop while rendering.
 const CommentsScrollView = (
   props: ScrollViewProps & {
     freeze?: boolean;
@@ -112,7 +113,7 @@ export const PostPage = ({
   };
 
   const listHeader = isPending ? (
-    <PostCardSkeleton />
+    <PostPageSkeleton />
   ) : isGone ? (
     <UIEmpty message={t("apiState.unavailable")} />
   ) : isError || !post ? (
@@ -137,13 +138,17 @@ export const PostPage = ({
     </View>
   );
 
+  const renderScrollComponent = (props: ScrollViewProps) => (
+    <CommentsScrollView {...props} blankSpace={blankSpace} />
+  );
+
   return (
     <View style={styles.page(width, height)}>
       <FlashList
         ref={listRef}
-        renderScrollComponent={CommentsScrollView}
+        renderScrollComponent={renderScrollComponent}
         // FlashList forwards these to its scroll component; a typed prop for it doesn't exist
-        overrideProps={{ freeze: !isCurrent, blankSpace }}
+        overrideProps={{ freeze: !isCurrent }}
         data={post ? comments : []}
         keyExtractor={(comment) => comment.id}
         onScroll={handleScroll}
@@ -198,9 +203,11 @@ export const PostPage = ({
 };
 
 const styles = StyleSheet.create((theme) => ({
+  // opaque, so it hides the route's skeleton underneath
   page: (width: number, height: number) => ({
     width,
     height,
+    backgroundColor: theme.colors.ink,
   }),
   // its own height, not the page's, which the blank space is measured from
   list: (composerHeight: number) => ({
