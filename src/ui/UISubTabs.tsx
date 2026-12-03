@@ -7,12 +7,15 @@ type UISubTabsProps = {
   items: string[];
   selectedItemIndex: number;
   onPress: (selectedIndex: number) => void;
+  /** a count in a blue pill beside a tab's label, by the tab's index, e.g. new message requests */
+  badges?: (string | undefined)[];
 };
 
 export const UISubTabs = ({
   items,
   selectedItemIndex,
   onPress,
+  badges,
 }: UISubTabsProps) => (
   <View accessibilityRole="tablist" style={styles.container}>
     <View style={styles.tabs}>
@@ -36,6 +39,13 @@ export const UISubTabs = ({
             >
               {item}
             </UIText>
+            {badges?.[index] ? (
+              <View style={styles.badge}>
+                <UIText size="xs" weight="semibold">
+                  {badges[index]}
+                </UIText>
+              </View>
+            ) : null}
           </UIPressable>
         );
       })}
@@ -51,6 +61,8 @@ const styles = StyleSheet.create((theme) => ({
   tabs: { flexDirection: "row" },
   tab: (isSelected: boolean) => ({
     flex: 1,
+    flexDirection: "row",
+    gap: theme.s(6),
     alignItems: "center",
     justifyContent: "center",
     borderBottomWidth: theme.vs(2),
@@ -58,4 +70,11 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.s(4),
     paddingBottom: theme.vs(12),
   }),
+  // as the chat row's unread count
+  badge: {
+    paddingVertical: theme.vs(1),
+    paddingHorizontal: theme.s(7),
+    borderRadius: theme.vs(999),
+    backgroundColor: theme.colors.blue,
+  },
 }));

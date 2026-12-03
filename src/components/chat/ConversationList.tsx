@@ -7,7 +7,7 @@ import { Keyboard, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiConversation, ChatRowSwipe } from "@/@types";
 import { useChatRequests } from "@/hooks";
-import { conversationTitle } from "@/utils";
+import { conversationTitle, formatCompactCount } from "@/utils";
 import { ChatSettingsSheet } from "./ChatSettingsSheet";
 import { ConnectionAvatarList } from "./ConnectionAvatarList";
 import { ConversationRow } from "./ConversationRow";
@@ -100,9 +100,9 @@ export function ConversationList({
     if (hasMoreRequests && !isFetchingRequests) return fetchNextRequests();
   };
   // counts the loaded pages only; the API has no request total
-  const requestsLabel = requests.length
-    ? `${t("chat.requestsTab")} (${requests.length}${hasMoreRequests ? "+" : ""})`
-    : t("chat.requestsTab");
+  const requestsBadge = requests.length
+    ? `${formatCompactCount(requests.length)}${hasMoreRequests ? "+" : ""}`
+    : undefined;
   const listPending = isRequests ? areRequestsPending : isPending;
   const listError = isRequests ? isRequestsError : isError;
   // shortcut: search filters only the loaded pages; the API has no conversation search yet
@@ -147,8 +147,9 @@ export function ConversationList({
         </View>
         <View style={styles.filters}>
           <UISubTabs
-            items={FILTERS.map(([value, label]) =>
-              value === "requests" ? requestsLabel : t(label),
+            items={FILTERS.map(([, label]) => t(label))}
+            badges={FILTERS.map(([value]) =>
+              value === "requests" ? requestsBadge : undefined,
             )}
             selectedItemIndex={FILTERS.findIndex(([value]) => value === filter)}
             onPress={handleFilterPress}
