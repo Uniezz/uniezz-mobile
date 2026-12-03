@@ -123,7 +123,11 @@ export const PollCard = ({
         color="soft"
         accessibilityLabel={
           poll.totalVoters
-            ? t("chat.pollVoters", { count: poll.totalVoters })
+            ? // the exact count, as the text shows it compact
+              t("chat.pollVoters", {
+                count: poll.totalVoters,
+                formatted: String(poll.totalVoters),
+              })
             : undefined
         }
       >

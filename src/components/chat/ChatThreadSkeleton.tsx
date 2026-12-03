@@ -31,7 +31,7 @@ const styles = StyleSheet.create((theme) => ({
     justifyContent: "flex-end",
     // Message's 6pt gap under each bubble
     gap: theme.vs(6),
-    paddingBottom: composerHeight + theme.vs(8),
+    paddingBottom: (composerHeight || theme.vs(44 + 12)) + theme.vs(8),
   }),
   bubble: (isMine: boolean) => ({
     alignSelf: isMine ? "flex-end" : "flex-start",
