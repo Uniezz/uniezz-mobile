@@ -5,7 +5,10 @@
   },
   "common": {
     "tryAgain": "Spróbuj ponownie.",
-    "appName": "uniezz"
+    "appName": "uniezz",
+    "staff": "Zespół uniezz",
+    "roleAdmin": "Admin",
+    "roleModerator": "Moderator"
   },
   "auth": {
     "signIn": "Zaloguj się",
@@ -150,6 +153,16 @@
     "systemMemberLeft": "{{name}} opuścił(a) grupę",
     "systemOwnerChanged": "{{target}} jest teraz właścicielem grupy",
     "systemOther": "Grupa zaktualizowana",
+    "systemConnected": "Teraz się znacie",
+    "pinLimit": "Możesz przypiąć maksymalnie 3 czaty.",
+    "pin": "Przypnij",
+    "unpin": "Odepnij",
+    "mute": "Wycisz",
+    "unmute": "Wyłącz wyciszenie",
+    "muteShort": "Wycisz",
+    "unmuteShort": "Odcisz",
+    "muted": "Wyciszony",
+    "pinned": "Przypięty",
     "members_one": "{{count}} członek",
     "members_few": "{{count}} członków",
     "members_many": "{{count}} członków",
@@ -880,6 +893,7 @@
     "unfollow": "Nie obserwuj"
   },
   "notifications": {
+    "quietChannel": "Wiadomości (bez dźwięku)",
     "empty": "Brak nowych powiadomień",
     "andOthers_one": "{{name}} i {{others}} inna osoba",
     "andOthers_few": "{{name}} i {{others}} inne osoby",

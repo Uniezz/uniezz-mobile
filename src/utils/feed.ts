@@ -22,6 +22,15 @@ export const authorName = (author?: {
   lastName: string | null;
 }) => [author?.firstName, author?.lastName].filter(Boolean).join(" ");
 
+// the first name and the last name's initial, e.g. "Jan K.", where the whole name does not fit
+export const shortAuthorName = (author: {
+  firstName: string | null;
+  lastName: string | null;
+}) =>
+  [author.firstName, author.lastName && `${author.lastName.charAt(0)}.`]
+    .filter(Boolean)
+    .join(" ");
+
 export const postDate = (
   post: { eventDate: string | null; createdAt: string },
   locale: string,

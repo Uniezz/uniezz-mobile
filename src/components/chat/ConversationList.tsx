@@ -183,12 +183,16 @@ export function ConversationList({
                 }
                 ListEmptyComponent={
                   (isTabRequests ? areRequestsPending : isPending) ? (
-                    <UISkeletonRow avatarSize="lg" count={8} />
+                    <View style={styles.inset}>
+                      <UISkeletonRow avatarSize="lg" count={8} />
+                    </View>
                   ) : (isTabRequests ? isRequestsError : isError) ? (
-                    <UIQueryError
-                      message={t("apiState.error")}
-                      onRetry={isTabRequests ? refetchRequests : onRetry}
-                    />
+                    <View style={styles.inset}>
+                      <UIQueryError
+                        message={t("apiState.error")}
+                        onRetry={isTabRequests ? refetchRequests : onRetry}
+                      />
+                    </View>
                   ) : null
                 }
                 renderItem={({ item }) => (
@@ -251,8 +255,14 @@ const styles = StyleSheet.create((theme) => ({
     marginHorizontal: -theme.s(16),
     marginTop: -theme.vs(4),
   },
+  // edge to edge, so a row's swipe blocks reach the screen's edge; each row pads itself
   lists: {
     flex: 1,
+    marginHorizontal: -theme.s(16),
+  },
+  // the page's side padding, for what the list shows without rows
+  inset: {
+    paddingHorizontal: theme.s(16),
   },
   // the other tabs' lists stay laid out underneath, hidden and untouchable
   list: (isActive: boolean) => ({

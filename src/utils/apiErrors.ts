@@ -5,6 +5,7 @@ import {
   CONNECTION_PREFERENCES_ERRORS,
 } from "./connections";
 import {
+  CHAT_CONVERSATION_ME_CODES,
   CHAT_DIRECT_ERRORS,
   CHAT_REQUEST_ERRORS,
   CHAT_SEARCH_CODES,
@@ -39,6 +40,10 @@ export const ENDPOINT_ERRORS: Partial<Record<string, EndpointErrors>> = {
   "/reports": { statuses: REPORT_ERRORS },
   "/chat/conversations/direct": { statuses: CHAT_DIRECT_ERRORS },
   "/chat/requests": { statuses: CHAT_REQUEST_ERRORS, codes: CHAT_SEND_CODES },
+  "/chat/conversations/{id}/me": {
+    statuses: {},
+    codes: CHAT_CONVERSATION_ME_CODES,
+  },
   "/chat/conversations/{id}/messages": { statuses: {}, codes: CHAT_SEND_CODES },
   "/chat/conversations/{id}/messages/search": {
     statuses: CHAT_SEARCH_ERRORS,

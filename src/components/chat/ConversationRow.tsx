@@ -15,6 +15,7 @@ import {
   useDeleteChatConversation,
   useLeaveChatGroup,
   useMyProfile,
+  useUpdateMyChatConversation,
 } from "@/hooks";
 import { useChatDraftStore, useChatTyping } from "@/store";
 import { useHapticsStore } from "@/store/hapticsStore";
@@ -26,12 +27,12 @@ import {
   conversationTitle,
   isChatPhotoMessage,
 } from "@/utils";
-import { ConversationDeleteAction } from "./ConversationDeleteAction";
+import { ConversationSwipeActions } from "./ConversationSwipeActions";
 
 type ConversationRowProps = {
   conversation: ApiConversation;
   onOpen: (id: string) => void;
-  /** a swipe to the left shows Delete; off for message requests, which have Decline */
+  /** a swipe to the left shows Pin, Mute and Delete; off for message requests, which have Decline */
   canDelete?: boolean;
   /** some row shows Delete: a tap on any row only closes it */
   isSwipeShown: boolean;
@@ -43,8 +44,8 @@ type ConversationRowProps = {
 };
 
 // one conversation in the chat list: who, when, the last message and the unread count.
-// A swipe to the left shows Delete, whose tap asks how: for me or for both in a direct chat, for me
-// or leave in a group (the API does not delete a group for everyone)
+// A swipe to the left shows Pin, Mute and Delete, whose tap asks how: for me or for both in a direct
+// chat, for me or leave in a group (the API does not delete a group for everyone)
 export const ConversationRow = ({
   conversation,
   onOpen,
@@ -60,7 +61,8 @@ export const ConversationRow = ({
   useRecyclingState(null, [conversation.id], () => swipeRef.current?.reset());
   const { deleteChat } = useDeleteChatConversation();
   const { leave, isPending: isLeaving } = useLeaveChatGroup(conversation.id);
-  const { lastMessage, unreadCount } = conversation;
+  const { updateMyConversation } = useUpdateMyChatConversation(conversation.id);
+  const { lastMessage, unreadCount, muted, pinned } = conversation;
   const { data: profile } = useMyProfile();
   // someone typing replaces the last message, as in Telegram
   const isTyping = useChatTyping(conversation.id).some(
@@ -129,37 +131,64 @@ export const ConversationRow = ({
           attributes: { destructive: true },
         },
   ];
-  const runDeleteAction = (id: string) => {
+  const toggleMute = () => updateMyConversation({ muted: !muted });
+  const togglePin = () => updateMyConversation({ pinned: !pinned });
+  const handlePinPress = () => {
     swipeRef.current?.close();
+    togglePin();
+  };
+  const handleMutePress = () => {
+    swipeRef.current?.close();
+    toggleMute();
+  };
+  const runRowAction = (id: string) => {
+    swipeRef.current?.close();
+    if (id === "pin") return togglePin();
+    if (id === "mute") return toggleMute();
     if (id === "forMe") return deleteFor(false);
     if (id === "forBoth") return confirmDeleteForBoth();
     if (id === "leave") return confirmLeave();
   };
   const handleDeleteAction = ({ nativeEvent }: NativeActionEvent) =>
-    runDeleteAction(nativeEvent.event);
+    runRowAction(nativeEvent.event);
   // a screen reader cannot swipe, so the row offers the same choices as actions
   const handleAccessibilityAction = ({
     nativeEvent,
-  }: AccessibilityActionEvent) => runDeleteAction(nativeEvent.actionName);
-  const renderDeleteAction = (
+  }: AccessibilityActionEvent) => runRowAction(nativeEvent.actionName);
+  const rowActions = [
+    { id: "pin", title: t(pinned ? "chat.unpin" : "chat.pin") },
+    { id: "mute", title: t(muted ? "chat.unmute" : "chat.mute") },
+    ...deleteActions,
+  ];
+  const renderSwipeActions = (
     _progress: SharedValue<number>,
     translation: SharedValue<number>,
   ) => (
-    <ConversationDeleteAction
+    <ConversationSwipeActions
       translation={translation}
-      actions={deleteActions}
-      onPressAction={handleDeleteAction}
+      isPinned={pinned}
+      onPinPress={handlePinPress}
+      isMuted={muted}
+      onMutePress={handleMutePress}
+      deleteActions={deleteActions}
+      onDeleteAction={handleDeleteAction}
     />
   );
 
   const row = (
     <UIPressable
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={[
+        title,
+        muted && t("chat.muted"),
+        pinned && t("chat.pinned"),
+      ]
+        .filter(Boolean)
+        .join(", ")}
       accessibilityState={{ busy: isLeaving }}
       accessibilityActions={
         canDelete
-          ? deleteActions.map(({ id, title: label }) => ({
+          ? rowActions.map(({ id, title: label }) => ({
               name: id ?? "",
               label,
             }))
@@ -189,6 +218,13 @@ export const ConversationRow = ({
             >
               {title}
             </UIText>
+            {muted ? (
+              <Icon
+                name="bell-off"
+                size={14}
+                uniProps={(theme) => ({ color: theme.colors.white40 })}
+              />
+            ) : null}
             <UIText size="sm" color="secondary">
               {chatTime(
                 Date.parse(lastMessage?.createdAt ?? conversation.createdAt),
@@ -242,11 +278,17 @@ export const ConversationRow = ({
               </UIText>
             </View>
             {unreadCount > 0 ? (
-              <View style={styles.badge}>
+              <View style={styles.badge(muted)}>
                 <UIText size="xs" weight="semibold">
                   {unreadCount}
                 </UIText>
               </View>
+            ) : pinned ? (
+              <Icon
+                name="pin"
+                size={14}
+                uniProps={(theme) => ({ color: theme.colors.white40 })}
+              />
             ) : null}
           </View>
         </View>
@@ -261,7 +303,7 @@ export const ConversationRow = ({
       ref={swipeRef}
       onSwipeableWillOpen={handleSwipeOpen}
       onSwipeableWillClose={handleSwipeClose}
-      renderRightActions={renderDeleteAction}
+      renderRightActions={renderSwipeActions}
       rightThreshold={40}
       friction={2}
       overshootRight={false}
@@ -277,8 +319,10 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(12),
-    // lines up with the filters; the page already pads the sides
+    // the list runs edge to edge, so the row pads itself: the swipe's blocks then reach the screen's
+    // edge and keep this gap from the time
     paddingVertical: theme.vs(10),
+    paddingHorizontal: theme.s(16),
   },
   text: {
     flex: 1,
@@ -314,10 +358,11 @@ const styles = StyleSheet.create((theme) => ({
     borderColor: theme.colors.ink,
     backgroundColor: theme.colors.green,
   },
-  badge: {
+  // a muted chat's count is grey, as in Telegram: it still counts, but nothing rings
+  badge: (isMuted: boolean) => ({
     paddingVertical: theme.vs(1),
     paddingHorizontal: theme.s(7),
     borderRadius: theme.vs(999),
-    backgroundColor: theme.colors.blue,
-  },
+    backgroundColor: isMuted ? theme.colors.white20 : theme.colors.blue,
+  }),
 }));

@@ -20,6 +20,9 @@ const colors = {
   white0: "rgba(255, 255, 255, 0)",
   // white at 50% over the ink page, opaque: a disabled white button that content scrolls under
   whiteDisabled: "rgb(134, 134, 137)",
+  // blue20 and amber10 over the ink page, opaque: swipe blocks that slide over one another
+  blueOnInk: "rgb(28, 35, 67)",
+  amberOnInk: "rgb(36, 31, 26)",
   ink: "rgb(12, 13, 20)",
   ink90: "rgba(12, 13, 20, 0.9)",
   ink70: "rgba(12, 13, 20, 0.7)",

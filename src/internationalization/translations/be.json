@@ -1,6 +1,9 @@
 {
   "common": {
     "appName": "uniezz",
+    "staff": "Каманда uniezz",
+    "roleAdmin": "Адмін",
+    "roleModerator": "Мадэратар",
     "tryAgain": "Паспрабуйце яшчэ раз."
   },
   "auth": {
@@ -146,6 +149,16 @@
     "systemMemberLeft": "{{name}} выходзіць з групы",
     "systemOwnerChanged": "{{target}} цяпер уладальнік групы",
     "systemOther": "Групу абноўлена",
+    "systemConnected": "Цяпер вы знаёмыя",
+    "pinLimit": "Можна замацаваць да 3 чатаў.",
+    "pin": "Замацаваць",
+    "unpin": "Адмацаваць",
+    "mute": "Выключыць гук",
+    "unmute": "Уключыць гук",
+    "muteShort": "Без гуку",
+    "unmuteShort": "З гукам",
+    "muted": "Гук выключаны",
+    "pinned": "Замацавана",
     "members_one": "{{count}} удзельнік",
     "members_few": "{{count}} удзельнікі",
     "members_many": "{{count}} удзельнікаў",
@@ -881,6 +894,7 @@
     "unfollow": "Адпісацца"
   },
   "notifications": {
+    "quietChannel": "Паведамленні (без гуку)",
     "empty": "Новых апавяшчэнняў няма",
     "andOthers_one": "{{name}} і яшчэ {{others}}",
     "andOthers_few": "{{name}} і яшчэ {{others}}",

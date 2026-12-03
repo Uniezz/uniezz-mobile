@@ -1,14 +1,18 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Constants from "expo-constants";
 import {
+  AndroidImportance,
   clearLastNotificationResponse,
   DEFAULT_ACTION_IDENTIFIER,
   getExpoPushTokenAsync,
   getPermissionsAsync,
+  setNotificationChannelAsync,
   useLastNotificationResponse,
 } from "expo-notifications";
 import { router, useSegments } from "expo-router";
 import { useEffect } from "react";
+import { Platform } from "react-native";
+import i18n from "@/internationalization";
 import { $api, registerMyPushToken } from "@/api";
 import {
   notificationKeys,
@@ -106,14 +110,26 @@ export const useDeleteMyPushToken = () =>
   });
 
 // the device's Expo token reaches the API after sign-in, on every start with a stored session and
-// once notifications are allowed; registering on each start also covers a token Expo replaced.
+// once notifications are allowed; registering on each start also covers a token Expo replaced, and
+// creates the quiet Android channel for those already allowed.
 // Without permission (or on a simulator, which has no token) it does nothing
 export function useRegisterPushToken() {
   return useMutation({
     meta: { analyticsAction: "push_token_register" },
     mutationFn: async () => {
       const { granted } = await getPermissionsAsync();
-      if (!granted || !projectId) return;
+      if (!granted) return;
+      // a chat's follow-up messages come here quietly until it is read; Android takes the sound from
+      // the channel, not the push, and iOS needs nothing
+      if (Platform.OS === "android") {
+        await setNotificationChannelAsync("quiet", {
+          name: i18n.t("notifications.quietChannel"),
+          importance: AndroidImportance.LOW,
+          sound: null,
+          enableVibrate: false,
+        });
+      }
+      if (!projectId) return;
       const { data: token } = await getExpoPushTokenAsync({ projectId });
       await registerMyPushToken(token);
     },

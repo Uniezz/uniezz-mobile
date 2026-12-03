@@ -5,7 +5,10 @@
   },
   "common": {
     "tryAgain": "Try again.",
-    "appName": "uniezz"
+    "appName": "uniezz",
+    "staff": "uniezz team",
+    "roleAdmin": "Admin",
+    "roleModerator": "Moderator"
   },
   "auth": {
     "signIn": "Sign in",
@@ -146,6 +149,16 @@
     "systemMemberLeft": "{{name}} left the group",
     "systemOwnerChanged": "{{target}} is now the group owner",
     "systemOther": "The group was updated",
+    "systemConnected": "You're now connected",
+    "pinLimit": "You can pin up to 3 chats.",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "muteShort": "Mute",
+    "unmuteShort": "Unmute",
+    "muted": "Muted",
+    "pinned": "Pinned",
     "members_one": "{{count}} member",
     "members_other": "{{count}} members",
     "latestMessages": "Latest messages",
@@ -866,6 +879,7 @@
     "unfollow": "Unfollow"
   },
   "notifications": {
+    "quietChannel": "Messages (quiet)",
     "empty": "No new notifications",
     "andOthers_one": "{{name}} and {{others}} other",
     "andOthers_other": "{{name}} and {{others}} others",

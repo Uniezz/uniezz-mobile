@@ -25,3 +25,8 @@ export const CHAT_SEARCH_CODES: Record<string, string> = {
 export const CHAT_SEARCH_ERRORS: Record<number, string> = {
   429: "chat.searchLimit",
 };
+
+// at most 3 pinned chats
+export const CHAT_CONVERSATION_ME_CODES: Record<string, string> = {
+  pin_limit_reached: "chat.pinLimit",
+};

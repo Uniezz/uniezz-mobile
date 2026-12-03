@@ -10,6 +10,7 @@ import {
   UIIconButton,
   UIImage,
   UIPressable,
+  UIStaffBadge,
   UIText,
 } from "@/ui";
 import { discoverCardFacts } from "@/utils";
@@ -39,9 +40,17 @@ export function DiscoverCard({
     <View style={styles.top}>
       {/* lets a tap on the name over the photo still flip it */}
       <View style={styles.facts} pointerEvents="none">
-        <UIText size="lg" weight="bold" numberOfLines={1}>
-          {card.student.firstName ?? t("apiState.student")}
-        </UIText>
+        <View style={styles.name}>
+          <UIText
+            size="lg"
+            weight="bold"
+            numberOfLines={1}
+            style={styles.shrink}
+          >
+            {card.student.firstName ?? t("apiState.student")}
+          </UIText>
+          <UIStaffBadge roles={card.student.roles} />
+        </View>
         <UIText size="body" weight="medium" color="soft">
           {discoverCardFacts(card, t)}
         </UIText>
@@ -151,6 +160,15 @@ export function DiscoverCard({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  // the name, with the staff role beside it when there is one
+  name: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(4),
+  },
+  shrink: {
+    flexShrink: 1,
+  },
   card: {
     // fills the space between the modes and the actions, so the screen fits without scrolling
     flex: 1,

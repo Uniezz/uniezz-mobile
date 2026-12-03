@@ -177,6 +177,7 @@ export default function PublicProfileScreen() {
                   avatar={profile.avatarUrl}
                   bannerUrl={profile.bannerUrl}
                   name={authorName(profile) || t("apiState.student")}
+                  roles={profile.roles}
                   subtitle={profile.email}
                   universityId={profile.universityId}
                   songUrl={profile.songUrl}

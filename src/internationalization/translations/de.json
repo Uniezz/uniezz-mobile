@@ -1,6 +1,9 @@
 {
   "common": {
     "appName": "uniezz",
+    "staff": "uniezz-Team",
+    "roleAdmin": "Admin",
+    "roleModerator": "Moderator",
     "tryAgain": "Versuch es noch mal."
   },
   "auth": {
@@ -142,6 +145,16 @@
     "systemMemberLeft": "{{name}} hat die Gruppe verlassen",
     "systemOwnerChanged": "{{target}} leitet jetzt die Gruppe",
     "systemOther": "Gruppe aktualisiert",
+    "systemConnected": "Ihr seid jetzt verbunden",
+    "pinLimit": "Du kannst bis zu 3 Chats anheften.",
+    "pin": "Anheften",
+    "unpin": "Lösen",
+    "mute": "Stummschalten",
+    "unmute": "Ton an",
+    "muteShort": "Stumm",
+    "unmuteShort": "Ton an",
+    "muted": "Stummgeschaltet",
+    "pinned": "Angeheftet",
     "members_one": "{{count}} Mitglied",
     "members_other": "{{count}} Mitglieder",
     "latestMessages": "Neueste Nachrichten",
@@ -866,6 +879,7 @@
     "unfollow": "Entfolgen"
   },
   "notifications": {
+    "quietChannel": "Nachrichten (lautlos)",
     "empty": "Keine neuen Mitteilungen",
     "andOthers_one": "{{name}} und {{others}} weitere Person",
     "andOthers_other": "{{name}} und {{others}} weitere",

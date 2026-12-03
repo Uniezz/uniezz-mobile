@@ -40,8 +40,8 @@ export const chatTime = (
   ).format(date);
 };
 
-// ConversationRow: the width of the Delete button a swipe on a chat reveals, in design points
-export const CONVERSATION_DELETE_WIDTH = 72;
+// ConversationRow: the width of each block (Pin, Mute, Delete) a swipe on a chat reveals, in design points
+export const CONVERSATION_SWIPE_ACTION_WIDTH = 72;
 
 export const isSameDay = (a: number, b: number) =>
   new Date(a).toDateString() === new Date(b).toDateString();
@@ -292,6 +292,8 @@ export const chatMessageText = (
       });
     case "member_left":
       return t("chat.systemMemberLeft", { name });
+    case "connected":
+      return t("chat.systemConnected");
     case "owner_changed":
       return t("chat.systemOwnerChanged", { target: nameOf(params?.userId) });
     default:
@@ -322,8 +324,7 @@ export const chatKeys = {
   ],
   unread: ["get", "/chat/unread"],
   requests: ["get", "/chat/requests"],
-  // the other student's read position in a direct chat; the API has no field for it, so it lives
-  // only in this cache, filled by read.updated events while the app runs
+  // the others' read position, filled by read.updated events while the app runs
   peerRead: (id: string) => ["chat-peer-read", id],
   // the pages around a search match, outside the thread's key so new messages never land in them
   around: (id: string, aroundId: string) => ["chat", "around", id, aroundId],

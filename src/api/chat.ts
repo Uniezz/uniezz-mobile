@@ -3,6 +3,7 @@ import type {
   ChatEventAnswer,
   ChatReactionEmoji,
   SendChatMessageInput,
+  UpdateMyChatConversationInput,
 } from "@/@types";
 import { api } from "./client";
 
@@ -43,6 +44,19 @@ export async function sendChatMessage(
 ) {
   const { data } = await api.POST("/chat/conversations/{id}/messages", {
     params: { path: { id }, header: { "Idempotency-Key": key } },
+    body,
+  });
+
+  return data!;
+}
+
+// pins or mutes a conversation for the caller only
+export async function updateMyChatConversation(
+  id: string,
+  body: UpdateMyChatConversationInput,
+) {
+  const { data } = await api.PATCH("/chat/conversations/{id}/me", {
+    params: { path: { id } },
     body,
   });
 

@@ -1,11 +1,29 @@
+import { useRecyclingState } from "@shopify/flash-list";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import {
+  type NativeSyntheticEvent,
+  type TextLayoutEventData,
+  View,
+} from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ProfileSummary } from "@/@types";
 import { useMyProfile } from "@/hooks";
-import { UIPressable, Icon, UIAvatar, UIText, UIUniversityLogo } from "@/ui";
-import { authorName, profileHref, UNIVERSITY_SHORT_NAMES } from "@/utils";
+import {
+  UIPressable,
+  Icon,
+  UIAvatar,
+  UIStaffBadge,
+  UIText,
+  UIUniversityLogo,
+} from "@/ui";
+import {
+  authorName,
+  profileHref,
+  shortAuthorName,
+  staffRoleKey,
+  UNIVERSITY_SHORT_NAMES,
+} from "@/utils";
 
 // a student in the directory; opens their profile, or your own
 export const StudentRow = ({ student }: { student: ProfileSummary }) => {
@@ -16,20 +34,42 @@ export const StudentRow = ({ student }: { student: ProfileSummary }) => {
     UNIVERSITY_SHORT_NAMES[student.universityId] ??
     student.universityId.toUpperCase();
   const { data: me } = useMyProfile();
+  const isStaff = Boolean(student.roles?.length);
+  // a name too long to share its line with the role badge drops its last name to an initial; it is
+  // first laid out unbounded, so a second line tells it does not fit
+  const [isShortName, setIsShortName] = useRecyclingState(false, [student.id]);
+  const handleNameLayout = ({
+    nativeEvent,
+  }: NativeSyntheticEvent<TextLayoutEventData>) => {
+    if (nativeEvent.lines.length > 1) setIsShortName(true);
+  };
+  const isMeasuringName = isStaff && !isShortName;
   const handlePress = () => router.push(profileHref(student.id, me?.id));
 
   return (
     <UIPressable
       accessibilityRole="button"
-      accessibilityLabel={name}
+      accessibilityLabel={
+        student.roles?.length
+          ? `${name}, ${t(staffRoleKey(student.roles))}`
+          : name
+      }
       onPress={handlePress}
       style={styles.row}
     >
       <UIAvatar imageSrc={student.avatarUrl} style={styles.avatar} />
       <View style={styles.text}>
-        <UIText weight="semibold" numberOfLines={1}>
-          {name}
-        </UIText>
+        <View style={styles.name}>
+          <UIText
+            weight="semibold"
+            numberOfLines={isMeasuringName ? undefined : 1}
+            onTextLayout={isMeasuringName ? handleNameLayout : undefined}
+            style={styles.shrink}
+          >
+            {isShortName ? shortAuthorName(student) || name : name}
+          </UIText>
+          <UIStaffBadge roles={student.roles} />
+        </View>
         <View style={styles.university}>
           <UIUniversityLogo id={student.universityId} size="xxs" />
           <UIText
@@ -63,6 +103,14 @@ const styles = StyleSheet.create((theme) => ({
   text: {
     flex: 1,
     gap: theme.vs(4),
+  },
+  name: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(4),
+  },
+  shrink: {
+    flexShrink: 1,
   },
   university: {
     flexDirection: "row",

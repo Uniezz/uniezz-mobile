@@ -125,3 +125,15 @@ export const discoverCardFacts = (card: DiscoverCard, t: TFunction) => {
     .filter(Boolean)
     .join(" · ");
 };
+
+// UIStaffBadge: the app's logo before the role
+export const STAFF_BADGE_LOGO = require("../../assets/images/staff-logo.png");
+
+// UIStaffBadge: the translation key of a student's staff role, the highest first; a role the app does
+// not know yet reads as the uniezz team
+export const staffRoleKey = (roles: string[]) =>
+  roles.includes("admin")
+    ? "common.roleAdmin"
+    : roles.includes("moderator")
+      ? "common.roleModerator"
+      : "common.staff";

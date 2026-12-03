@@ -274,6 +274,26 @@ export interface paths {
     patch: operations["updateChatConversation"];
     trace?: never;
   };
+  "/chat/conversations/{id}/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Pin or mute a direct or group conversation for the caller
+     * @description Changes only the caller's own view: other members see nothing. Pinning a 4th conversation answers 409 pin_limit_reached; sending the current value again changes nothing.
+     */
+    patch: operations["updateMyChatConversation"];
+    trace?: never;
+  };
   "/chat/conversations/{id}/members": {
     parameters: {
       query?: never;
@@ -289,7 +309,7 @@ export interface paths {
     put?: never;
     /**
      * Add students to a group conversation
-     * @description Any member may add their own Connections. A group holds at most 50 members.
+     * @description Any member may add their own Connections, and students they follow who follow them back and whose whoCanMessage setting lets the member message them. A group holds at most 50 members.
      */
     post: operations["addChatMembers"];
     delete?: never;
@@ -1399,6 +1419,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/moderation/messages/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Remove any student's chat message
+     * @description Leaves an empty tombstone in place of the message, as a sender delete does, and marks its pending reports reviewed. Removing a message that is already deleted succeeds. Moderators and admins only.
+     */
+    delete: operations["removeChatMessage"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/moderation/moderators": {
     parameters: {
       query?: never;
@@ -1547,7 +1587,7 @@ export interface paths {
     post?: never;
     /**
      * Lift a student's ban
-     * @description The student can sign in again, and sessions from before the ban work again until they expire. Unbanning a student who is not banned succeeds.
+     * @description The student can sign in again, sessions from before the ban work again until they expire, and the student is told by email. Unbanning a student who is not banned succeeds and tells nobody.
      */
     delete: operations["unbanUser"];
     options?: never;
@@ -2457,6 +2497,10 @@ export interface components {
       createdAt: string;
       /** Format: uuid */
       id: string;
+      /** @description The explanation given to the student; null when there was none */
+      note: string | null;
+      /** @description The ground given for a removal or ban; null for other actions and for ones taken before grounds were recorded */
+      reason: string | null;
       /** Format: uuid */
       targetId: string;
       /** @description Reports are the target of review_report and dismiss_report, students of grant_moderator, revoke_moderator, ban and unban, and the named content of the remove actions */
@@ -2484,7 +2528,7 @@ export interface components {
       lastName: string | null;
     };
     AddChatMembersInputBody: {
-      /** @description Students to add, each one of your own Connections you have not blocked; members already in the group are skipped */
+      /** @description Students to add, each one of your own Connections or students you and they follow whose whoCanMessage lets you message them, not blocked; members already in the group are skipped */
       userIds: string[] | null;
     };
     AddChatMembersOutputBody: {
@@ -2745,6 +2789,13 @@ export interface components {
        * @description Null for direct conversations
        */
       memberCount: number | null;
+      /** @description The caller muted the conversation: its messages send the caller no push, but still count as unread */
+      muted: boolean;
+      /**
+       * Format: date-time
+       * @description When the caller's mute ends; null when not muted or muted until unmuted
+       */
+      mutedUntil: string | null;
       /**
        * @description Null for direct conversations
        * @enum {string|null}
@@ -2759,6 +2810,13 @@ export interface components {
       origin: "match" | "request" | null;
       /** @description The other student of a direct conversation; omitted for groups */
       peer?: components["schemas"]["Student"];
+      /**
+       * Format: int64
+       * @description Newest position the other student of a direct conversation has read; read.updated events keep it current. Null for groups and when the other student deleted their account
+       */
+      peerLastReadSeq: number | null;
+      /** @description The caller pinned the conversation; pinned conversations come first in the caller's list */
+      pinned: boolean;
       /** @description Whether the other student of a direct conversation is online; omitted for groups. presence.updated events on the stream keep it current */
       presence?: components["schemas"]["Presence"];
       /**
@@ -3303,7 +3361,7 @@ export interface components {
       unreadConversations: number;
     };
     GroupRequest: {
-      /** @description Students to add, each one of your Connections you have not blocked */
+      /** @description Students to add, each one of your Connections or students you and they follow whose whoCanMessage lets you message them, not blocked */
       memberIds: string[] | null;
       /**
        * @description 1–80 characters after HTML is stripped
@@ -3632,7 +3690,7 @@ export interface components {
       createdAt: string;
       /**
        * Format: date-time
-       * @description Set when the sender deleted the message; body, payload and attachments are then empty
+       * @description Set when the sender or a moderator deleted the message; body, payload and attachments are then empty
        */
       deletedAt: string | null;
       /**
@@ -3652,7 +3710,7 @@ export interface components {
       linkPreview?: components["schemas"]["LinkPreview"];
       /** @description Set when kind is location and the message is not deleted */
       location?: components["schemas"]["Location"];
-      /** @description System messages: {event, actorId, params}; empty for others. Clients translate the event code */
+      /** @description System messages: {event, actorId, params}; empty for others. Clients translate the event code: group_created, renamed, member_added, member_removed, member_left, owner_changed, or connected when the two students of a direct conversation became a Connection */
       payload: {
         [key: string]: unknown;
       };
@@ -4095,6 +4153,8 @@ export interface components {
       id: string;
       /** @example Kowalski */
       lastName: string | null;
+      /** @description Staff roles of the student; empty for students without one. Set by Uniezz, never by the student */
+      roles: string[] | null;
       /** @example umcs */
       universityId: string;
     };
@@ -4195,6 +4255,8 @@ export interface components {
       photos: string[] | null;
       /** @description Primary first */
       programmes: components["schemas"]["PublicProgramme"][] | null;
+      /** @description Staff roles of the student; empty for students without one. Set by Uniezz, never by the student */
+      roles: string[] | null;
       /** @description Link to the song the student associates with themselves. Null when unset. Always visible, with no privacy toggle. */
       songUrl: string | null;
       /** @example umcs */
@@ -4780,6 +4842,17 @@ export interface components {
       songUrl: string | null;
       /** @example umcs */
       universityId: string;
+    };
+    UpdateMyChatConversationInputBody: {
+      /** @description true stops pushes for its messages, false turns them back on */
+      muted?: boolean;
+      /**
+       * Format: date-time
+       * @description With muted true, the time pushes come back by themselves; must be in the future. Left out, the mute lasts until unmuted
+       */
+      mutedUntil?: string;
+      /** @description true pins the conversation at the top of the caller's list, at most 3 at a time; false unpins it */
+      pinned?: boolean;
     };
     UpdateMyChatSettingsInputBody: {
       /** @description false hides the online status and last seen time from every chat partner */
@@ -5899,6 +5972,86 @@ export interface operations {
       };
       /** @description Not Found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  updateMyChatConversation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateMyChatConversationInputBody"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Conversation"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Conflict */
+      409: {
         headers: {
           [name: string]: unknown;
         };
@@ -10532,7 +10685,21 @@ export interface operations {
   };
   removeComment: {
     parameters: {
-      query?: never;
+      query: {
+        /** @description The ground of the decision, named in the statement of reasons the author gets */
+        reason:
+          | "spam"
+          | "harassment"
+          | "hate_speech"
+          | "sexual_content"
+          | "csae"
+          | "illegal_content"
+          | "impersonation"
+          | "intellectual_property"
+          | "other";
+        /** @description Optional explanation for the author; up to 500 characters after HTML is stripped. It travels in the URL, so leave out names and other personal data */
+        note?: string;
+      };
       header?: never;
       path: {
         id: string;
@@ -10547,6 +10714,15 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
       };
       /** @description Unauthorized */
       401: {
@@ -10588,7 +10764,21 @@ export interface operations {
   };
   removeCourseComment: {
     parameters: {
-      query?: never;
+      query: {
+        /** @description The ground of the decision, named in the statement of reasons the author gets */
+        reason:
+          | "spam"
+          | "harassment"
+          | "hate_speech"
+          | "sexual_content"
+          | "csae"
+          | "illegal_content"
+          | "impersonation"
+          | "intellectual_property"
+          | "other";
+        /** @description Optional explanation for the author; up to 500 characters after HTML is stripped. It travels in the URL, so leave out names and other personal data */
+        note?: string;
+      };
       header?: never;
       path: {
         id: string;
@@ -10603,6 +10793,15 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
       };
       /** @description Unauthorized */
       401: {
@@ -10644,7 +10843,21 @@ export interface operations {
   };
   removeCourse: {
     parameters: {
-      query?: never;
+      query: {
+        /** @description The ground of the decision, named in the statement of reasons the author gets */
+        reason:
+          | "spam"
+          | "harassment"
+          | "hate_speech"
+          | "sexual_content"
+          | "csae"
+          | "illegal_content"
+          | "impersonation"
+          | "intellectual_property"
+          | "other";
+        /** @description Optional explanation for the author; up to 500 characters after HTML is stripped. It travels in the URL, so leave out names and other personal data */
+        note?: string;
+      };
       header?: never;
       path: {
         id: string;
@@ -10659,6 +10872,15 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
       };
       /** @description Unauthorized */
       401: {
@@ -10700,7 +10922,21 @@ export interface operations {
   };
   removeCourseFile: {
     parameters: {
-      query?: never;
+      query: {
+        /** @description The ground of the decision, named in the statement of reasons the author gets */
+        reason:
+          | "spam"
+          | "harassment"
+          | "hate_speech"
+          | "sexual_content"
+          | "csae"
+          | "illegal_content"
+          | "impersonation"
+          | "intellectual_property"
+          | "other";
+        /** @description Optional explanation for the author; up to 500 characters after HTML is stripped. It travels in the URL, so leave out names and other personal data */
+        note?: string;
+      };
       header?: never;
       path: {
         id: string;
@@ -10715,6 +10951,94 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  removeChatMessage: {
+    parameters: {
+      query: {
+        /** @description The ground of the decision, named in the statement of reasons the author gets */
+        reason:
+          | "spam"
+          | "harassment"
+          | "hate_speech"
+          | "sexual_content"
+          | "csae"
+          | "illegal_content"
+          | "impersonation"
+          | "intellectual_property"
+          | "other";
+        /** @description Optional explanation for the author; up to 500 characters after HTML is stripped. It travels in the URL, so leave out names and other personal data */
+        note?: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
       };
       /** @description Unauthorized */
       401: {
@@ -10947,7 +11271,21 @@ export interface operations {
   };
   removePost: {
     parameters: {
-      query?: never;
+      query: {
+        /** @description The ground of the decision, named in the statement of reasons the author gets */
+        reason:
+          | "spam"
+          | "harassment"
+          | "hate_speech"
+          | "sexual_content"
+          | "csae"
+          | "illegal_content"
+          | "impersonation"
+          | "intellectual_property"
+          | "other";
+        /** @description Optional explanation for the author; up to 500 characters after HTML is stripped. It travels in the URL, so leave out names and other personal data */
+        note?: string;
+      };
       header?: never;
       path: {
         id: string;
@@ -10962,6 +11300,15 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
       };
       /** @description Unauthorized */
       401: {
@@ -11003,7 +11350,21 @@ export interface operations {
   };
   removeProfessorReview: {
     parameters: {
-      query?: never;
+      query: {
+        /** @description The ground of the decision, named in the statement of reasons the author gets */
+        reason:
+          | "spam"
+          | "harassment"
+          | "hate_speech"
+          | "sexual_content"
+          | "csae"
+          | "illegal_content"
+          | "impersonation"
+          | "intellectual_property"
+          | "other";
+        /** @description Optional explanation for the author; up to 500 characters after HTML is stripped. It travels in the URL, so leave out names and other personal data */
+        note?: string;
+      };
       header?: never;
       path: {
         id: string;
@@ -11018,6 +11379,15 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
       };
       /** @description Unauthorized */
       401: {
@@ -11343,7 +11713,21 @@ export interface operations {
   };
   banUser: {
     parameters: {
-      query?: never;
+      query: {
+        /** @description The ground of the ban, named in the statement of reasons the student gets */
+        reason:
+          | "spam"
+          | "harassment"
+          | "hate_speech"
+          | "sexual_content"
+          | "csae"
+          | "illegal_content"
+          | "impersonation"
+          | "intellectual_property"
+          | "other";
+        /** @description Optional explanation for the student; up to 500 characters after HTML is stripped. It travels in the URL, so leave out names and other personal data */
+        note?: string;
+      };
       header?: never;
       path: {
         id: string;
@@ -11358,6 +11742,15 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
       };
       /** @description Unauthorized */
       401: {

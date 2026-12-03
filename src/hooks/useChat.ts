@@ -21,6 +21,7 @@ import type {
   CreateChatGroupInput,
   PickedImage,
   Profile,
+  UpdateMyChatConversationInput,
 } from "@/@types";
 import {
   $api,
@@ -29,6 +30,7 @@ import {
   getChatMessagesAround,
   reactToChatMessage,
   sendChatMessage,
+  updateMyChatConversation,
   voteChatPoll,
   uploadImage,
 } from "@/api";
@@ -37,6 +39,7 @@ import {
   DRAFT_CHAT_ID,
   answeredEvent,
   apiErrorKey,
+  applyMyChatConversation,
   applyMyChatRead,
   captureAction,
   catchUpChatThread,
@@ -468,8 +471,8 @@ export const useChatMembers = (id: string, isEnabled = true) =>
     { enabled: isEnabled, staleTime: 60_000, gcTime: 10 * 60_000 },
   );
 
-// the other student's read position in a direct chat. The API has no field for it, so it is only what
-// read.updated events reported while the app ran; the query never fetches
+// what read.updated events reported while the app ran: a direct chat's Conversation also carries
+// peerLastReadSeq, which a group's lacks; the query never fetches
 export const useChatPeerRead = (id: string) =>
   useQuery({
     queryKey: chatKeys.peerRead(id),
@@ -649,6 +652,30 @@ export function useRemoveChatMember(id: string) {
     // the member being removed, for a spinner on their row
     removingUserId: isPending ? variables?.params.path.userId : undefined,
   };
+}
+
+// pin and mute work like a follow: the row changes at once, taps queue one request each (scope), and
+// only the last one refetches the list, which also puts an unpinned row back in its place
+export function useUpdateMyChatConversation(id: string) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const mutationKey = ["chat", "conversation-me", id];
+  const { mutate } = useMutation({
+    meta: { analyticsAction: "chat_conversation_me_update" },
+    mutationKey,
+    scope: { id: `chat-conversation-me-${id}` },
+    mutationFn: (body: UpdateMyChatConversationInput) =>
+      updateMyChatConversation(id, body),
+    onMutate: async (body) => {
+      await queryClient.cancelQueries({ queryKey: chatKeys.conversations });
+      applyMyChatConversation(queryClient, id, body);
+    },
+    onError: (error) => toast.error(t(apiErrorKey(error))),
+    onSettled: () =>
+      queryClient.isMutating({ mutationKey }) === 1 &&
+      queryClient.invalidateQueries({ queryKey: chatKeys.conversations }),
+  });
+  return { updateMyConversation: mutate };
 }
 
 // the group leaves the list with its cached detail, messages and members

@@ -11,6 +11,7 @@ import {
   UIGlass,
   UIImage,
   UISpinner,
+  UIStaffBadge,
   UIText,
 } from "@/ui";
 import { previewImages } from "@/utils";
@@ -19,6 +20,8 @@ import { UniversityCard } from "./UniversityCard";
 type ProfileHeroProps = {
   avatar?: string | null;
   name: string;
+  /** the student's staff roles, for the tick beside the name */
+  roles?: string[] | null;
   subtitle?: string | null;
   universityId: string;
   /** cover image above the identity, e.g. the student's banner */
@@ -39,6 +42,7 @@ type ProfileHeroProps = {
 export const ProfileHero = ({
   avatar,
   name,
+  roles,
   subtitle,
   universityId,
   bannerUrl,
@@ -78,6 +82,10 @@ export const ProfileHero = ({
           </View>
         ) : null}
         <View style={styles.identity}>
+          {/* in the card's corner, so a long name keeps the whole centred line */}
+          <View style={styles.staff}>
+            <UIStaffBadge roles={roles} size="lg" />
+          </View>
           {onAvatarPress ? (
             <UIPressable
               accessibilityRole="button"
@@ -168,6 +176,12 @@ export const ProfileHero = ({
 };
 
 const styles = StyleSheet.create((theme) => ({
+  staff: {
+    position: "absolute",
+    top: theme.vs(12),
+    left: theme.s(12),
+    zIndex: 1,
+  },
   hero: {
     gap: theme.vs(20),
   },

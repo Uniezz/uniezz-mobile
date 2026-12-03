@@ -1,5 +1,10 @@
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
-import type { ApiChatMessage, ApiChatUnread, ApiConversation } from "@/@types";
+import type {
+  ApiChatMessage,
+  ApiChatUnread,
+  ApiConversation,
+  UpdateMyChatConversationInput,
+} from "@/@types";
 import { $api } from "@/api/client";
 import { getChatMessage } from "@/api/chat";
 import {
@@ -52,7 +57,15 @@ const patchConversation = (
             };
           }
           const rest = items.filter((item) => item.id !== id);
-          return { ...page, items: index === 0 ? [patched, ...rest] : rest };
+          if (index !== 0) return { ...page, items: rest };
+          // pinned chats stay above the rest, as the server lists them
+          const at = patched.pinned
+            ? 0
+            : rest.filter((item) => item.pinned).length;
+          return {
+            ...page,
+            items: [...rest.slice(0, at), patched, ...rest.slice(at)],
+          };
         }),
       };
     },
@@ -172,6 +185,26 @@ export const applyMyChatRead = (
   );
   return true;
 };
+
+// the caller's pin or mute shows at once; a pinned row moves to the top, an unpinned one stays until
+// the list refetches into the server's order
+export const applyMyChatConversation = (
+  queryClient: QueryClient,
+  id: string,
+  { muted, mutedUntil, pinned }: UpdateMyChatConversationInput,
+) =>
+  patchConversation(
+    queryClient,
+    id,
+    (conversation) => ({
+      ...conversation,
+      pinned: pinned ?? conversation.pinned,
+      muted: muted ?? conversation.muted,
+      mutedUntil:
+        muted === undefined ? conversation.mutedUntil : (mutedUntil ?? null),
+    }),
+    pinned === true,
+  );
 
 export const refreshChatConversation = async (
   queryClient: QueryClient,

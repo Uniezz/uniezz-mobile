@@ -150,7 +150,12 @@ export default function ConversationScreen() {
   const typingIds = useChatTyping(id).filter(
     (typingId) => typingId !== profile?.id,
   );
-  const { data: peerReadSeq } = useChatPeerRead(id);
+  const { data: streamPeerReadSeq = 0 } = useChatPeerRead(id);
+  // the saved position covers a direct chat from launch; the stream's moves it on, and is a group's only one
+  const peerReadSeq = Math.max(
+    conversation?.peerLastReadSeq ?? 0,
+    streamPeerReadSeq,
+  );
   // a group's system messages name its members by id
   const isGroup = conversation?.kind === "group";
   const { data: memberPage } = useChatMembers(id, isGroup);

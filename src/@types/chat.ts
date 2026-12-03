@@ -50,6 +50,9 @@ export type ChatContentInput = Pick<
   "card" | "poll" | "event" | "location" | "forwardOfId"
 >;
 export type ApiChatMember = components["schemas"]["Member"];
+// the caller's own pin and mute of a conversation
+export type UpdateMyChatConversationInput =
+  components["schemas"]["UpdateMyChatConversationInputBody"];
 export type ApiChatStudent = components["schemas"]["Student"];
 export type CreateChatGroupInput = components["schemas"]["GroupRequest"];
 export type ChatSettings = components["schemas"]["Settings"];
