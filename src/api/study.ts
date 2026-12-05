@@ -1,5 +1,6 @@
 import type {
   AddCourseFileInput,
+  CatalogueProgramme,
   CourseFilters,
   CreateCourseInput,
   StudyFileFilters,
@@ -19,11 +20,12 @@ export async function getCourses(filters: CourseFilters, cursor?: string) {
 export async function getCatalogueProgrammes(
   universityId: string,
   q: string | undefined,
+  level: CatalogueProgramme["level"] | undefined,
   cursor?: string,
 ) {
   const { data } = await api.GET("/study/programmes", {
-    // the first 3 matches by name: the picker narrows the search instead of paging
-    params: { query: { universityId, q, cursor, limit: 3 } },
+    // the first 10 matches by name: one name runs at several levels and faculties, so 3 hid some
+    params: { query: { universityId, q, level, cursor, limit: 10 } },
   });
 
   return data!;

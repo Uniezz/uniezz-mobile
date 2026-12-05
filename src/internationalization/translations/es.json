@@ -599,6 +599,7 @@
     "update": "Actualizar",
     "searchProgrammes": "Buscar titulaciones",
     "noProgrammes": "No se encontraron titulaciones.",
+    "refineProgrammes": "Se muestran los 10 primeros. Escribe más del nombre o elige un nivel.",
     "programmeFromCatalogue": "Elige esta titulación de la lista de tu universidad para guardar los cambios.",
     "takePhoto": "Hacer foto",
     "photoLibrary": "Galería",

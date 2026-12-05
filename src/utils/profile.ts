@@ -18,6 +18,13 @@ export const FOLLOW_LISTS: FollowList[] = ["followers", "following"];
 // labels for UISegmented; index + 1 is the year
 export const STUDY_YEARS = ["1", "2", "3", "4", "5", "6"];
 
+// the levels the programme catalogue runs (STUDY_LEVELS without doctoral studies), offered as filter chips
+export const CATALOGUE_LEVELS = [
+  ["first_cycle", "app.studyLevelFirstCycle"],
+  ["second_cycle", "app.studyLevelSecondCycle"],
+  ["long_cycle", "app.studyLevelLongCycle"],
+] as const;
+
 export const STUDY_LEVELS = [
   ["first_cycle", "app.studyLevelFirstCycle"],
   ["second_cycle", "app.studyLevelSecondCycle"],

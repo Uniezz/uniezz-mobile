@@ -42,7 +42,12 @@ export default function StudyScreen() {
   const [isSearching, setIsSearching] = useState(false);
   // the selected page; the chips and a swipe both change it
   const [tabIndex, setTabIndex] = useState(0);
-  const [universityId, setUniversityId] = useState<string>();
+  // undefined until the student picks one, so their own university shows first; null means all universities
+  const [chosenUniversityId, setChosenUniversityId] = useState<string | null>();
+  const universityId =
+    chosenUniversityId === undefined
+      ? profile?.universityId
+      : (chosenUniversityId ?? undefined);
   const searchPlaceholder =
     [
       t("app.searchCourses"),
@@ -79,7 +84,7 @@ export default function StudyScreen() {
   };
   const handleTabPress = (index: number) => pagerRef.current?.setPage(index);
   const handleUniversityChange = (value: string | undefined) =>
-    setUniversityId(value);
+    setChosenUniversityId(value ?? null);
   // the search field only exists while the keyboard is up; blurring it closes it, the query stays
   const handleSearchPress = () => setIsSearching(true);
   const handleSearchClose = () => setIsSearching(false);

@@ -608,6 +608,7 @@
     "update": "Update",
     "searchProgrammes": "Search programmes",
     "noProgrammes": "No programmes found.",
+    "refineProgrammes": "Showing the first 10. Type more of the name or pick a level.",
     "programmeFromCatalogue": "Pick this programme from your university's list to save changes.",
     "takePhoto": "Take photo",
     "photoLibrary": "Photo library",

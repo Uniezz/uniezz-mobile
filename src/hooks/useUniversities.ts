@@ -1,3 +1,4 @@
+import type { CatalogueProgramme } from "@/@types";
 import { PERSISTED_QUERY_MAX_AGE } from "@/utils";
 import { getCatalogueProgrammes, getUniversities } from "@/api";
 import {
@@ -20,16 +21,17 @@ export function useUniversities() {
 export function useCatalogueProgrammes(
   universityId: string,
   q: string | undefined,
+  level: CatalogueProgramme["level"] | undefined,
 ) {
   return useInfiniteQuery({
     enabled: Boolean(universityId),
     staleTime: 60 * 60_000,
     gcTime: 2 * 60 * 60_000,
-    queryKey: ["catalogue-programmes", universityId, q],
+    queryKey: ["catalogue-programmes", universityId, q, level],
     // searched as the student types: the last matches stay on screen until the new ones arrive
     placeholderData: keepPreviousData,
     queryFn: ({ pageParam }) =>
-      getCatalogueProgrammes(universityId, q, pageParam),
+      getCatalogueProgrammes(universityId, q, level, pageParam),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });

@@ -599,6 +599,7 @@
     "update": "Aktualisieren",
     "searchProgrammes": "Studiengänge suchen",
     "noProgrammes": "Keine Studiengänge gefunden.",
+    "refineProgrammes": "Die ersten 10 werden angezeigt. Gib mehr vom Namen ein oder wähle eine Stufe.",
     "programmeFromCatalogue": "Wähle diesen Studiengang aus der Liste deiner Hochschule, um Änderungen zu speichern.",
     "takePhoto": "Foto aufnehmen",
     "photoLibrary": "Mediathek",

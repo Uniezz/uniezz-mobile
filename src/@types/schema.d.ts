@@ -15577,6 +15577,8 @@ export interface operations {
         universityId: string;
         /** @description Only programmes of this faculty; omitted for every faculty */
         facultyId?: string;
+        /** @description Only programmes of this level; omitted for every level */
+        level?: "first_cycle" | "second_cycle" | "long_cycle";
         /** @description Up to 5 words of at least 3 characters, matched against the programme name */
         q?: string;
       };
