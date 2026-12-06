@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { FlashList } from "@shopify/flash-list";
 import { router } from "expo-router";
 import { useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   Keyboard,
@@ -14,16 +14,17 @@ import {
 } from "react-native";
 import { EaseView } from "react-native-ease";
 import { StyleSheet } from "react-native-unistyles";
+import { toast } from "sonner-native";
 import {
   FeaturedPosts,
   FeedFilters,
   FeedPostCard,
   PostCardSkeleton,
 } from "@/components/feed";
-import type { FeedFilterValues } from "@/@types";
+import type { FeedFilterValues, SearchFormValues } from "@/@types";
 import { useFeedPosts } from "@/hooks";
 import { ProfileButton } from "@/components/profile";
-import { feedFiltersSchema } from "@/schemas";
+import { feedFiltersSchema, listSearchSchema } from "@/schemas";
 import {
   Icon,
   UICollapsingHeader,
@@ -46,8 +47,12 @@ import {
 
 export default function FeedScreen() {
   const { t } = useTranslation();
-  const [search, setSearch] = useState("");
-  // the feed filters by `query`, applied only on submit; `search` is the text being typed
+  const { control: searchControl, handleSubmit: handleSearchFormSubmit } =
+    useForm<SearchFormValues>({
+      resolver: zodResolver(listSearchSchema),
+      defaultValues: { search: "" },
+    });
+  // the feed filters by `query`, applied only on submit; the search form holds the text being typed
   const [query, setQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   // the sheet edits the form; the feed uses `filters`, copied across when the sheet closes
@@ -69,10 +74,16 @@ export default function FeedScreen() {
   const handleHeaderLayout = (event: LayoutChangeEvent) => {
     setHeaderHeight(event.nativeEvent.layout.height);
   };
-  const handleSearchSubmit = () => {
-    setQuery(search);
-    Keyboard.dismiss();
-  };
+  const handleSearchSubmit = handleSearchFormSubmit(
+    ({ search }) => {
+      setQuery(search);
+      Keyboard.dismiss();
+    },
+    // the API matches only words of 3+ letters; the overlay stays open to fix the text
+    ({ search: field }) => {
+      if (field?.message) toast.error(t(field.message));
+    },
+  );
   // the search field only exists while the keyboard is up; blurring it closes it, the query stays
   const handleSearchPress = () => setIsSearching(true);
   const handleSearchBlur = () => setIsSearching(false);
@@ -211,14 +222,20 @@ export default function FeedScreen() {
       {!isPending && !isError && posts.length === 0 ? (
         <UIEmpty isScreenCentred message={t("app.empty")} />
       ) : null}
-      <UISearchOverlay
-        isOpen={isSearching}
-        value={search}
-        onChangeText={setSearch}
-        onSubmit={handleSearchSubmit}
-        onClose={handleSearchBlur}
-        placeholder={t("feed.search")}
-        submitLabel={t("topbar.search")}
+      <Controller
+        control={searchControl}
+        name="search"
+        render={({ field: { value, onChange } }) => (
+          <UISearchOverlay
+            isOpen={isSearching}
+            value={value}
+            onChangeText={onChange}
+            onSubmit={handleSearchSubmit}
+            onClose={handleSearchBlur}
+            placeholder={t("feed.search")}
+            submitLabel={t("topbar.search")}
+          />
+        )}
       />
     </UIPage>
   );

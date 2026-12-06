@@ -16,15 +16,13 @@ type FaqListProps = {
   isFetchingNextPage: boolean;
   onRefresh: () => Promise<unknown>;
   onEndReached: () => void;
-  /** the student's own proposals show their status */
-  hasStatus?: boolean;
   emptyMessage: string;
   /** the floating screen header's height, so the list starts below it */
   headerHeight: number;
   onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 };
 
-// one FAQ page: the published questions or the student's own proposals, each with its own scroll
+// the FAQ list: published questions and the student's own pending ones
 export function FaqList({
   entries,
   isPending,
@@ -32,7 +30,6 @@ export function FaqList({
   isFetchingNextPage,
   onRefresh,
   onEndReached,
-  hasStatus,
   emptyMessage,
   headerHeight,
   onScroll,
@@ -74,7 +71,7 @@ export function FaqList({
         ListFooterComponent={isFetchingNextPage ? <FaqItemSkeleton /> : null}
         renderItem={({ item }) => (
           <View style={styles.cell}>
-            <FaqItem entry={item} hasStatus={hasStatus} />
+            <FaqItem entry={item} />
           </View>
         )}
       />

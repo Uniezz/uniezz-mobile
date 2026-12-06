@@ -360,11 +360,8 @@
     "proposalSent": "Dzięki! Pytanie pojawi się po akceptacji moderatora.",
     "proposalInvalid": "Sprawdź pytanie i odpowiedź.",
     "proposalFailed": "Nie udało się wysłać pytania. Spróbuj jeszcze raz.",
-    "allQuestions": "Wszystkie",
-    "myProposals": "Moje",
-    "noProposals": "Nie masz jeszcze propozycji.",
     "statusProposed": "Oczekuje",
-    "statusPublished": "Opublikowano",
+    "mine": "Moje",
     "statusRejected": "Odrzucono"
   },
   "landing": {

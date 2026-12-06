@@ -1,13 +1,17 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useRef, useState } from "react";
 import { ProfileButton } from "@/components/profile";
+import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FlashList } from "@shopify/flash-list";
 import { Keyboard, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { ApiConversation, ChatRowSwipe } from "@/@types";
-import { useChatRequests } from "@/hooks";
-import { conversationTitle, formatCompactCount } from "@/utils";
+import { toast } from "sonner-native";
+import type { ApiConversation, ChatRowSwipe, SearchFormValues } from "@/@types";
+import { useChatConversations, useChatRequests } from "@/hooks";
+import { listSearchSchema } from "@/schemas";
+import { formatCompactCount, toSearchQuery } from "@/utils";
 import { ChatSettingsSheet } from "./ChatSettingsSheet";
 import { ConnectionAvatarList } from "./ConnectionAvatarList";
 import { ConversationRow } from "./ConversationRow";
@@ -62,13 +66,23 @@ export function ConversationList({
   const handleSwipeClose = (id: string) =>
     setSwipe((current) => (current?.id === id ? undefined : current));
   const handleSwipeDismiss = () => swipe?.close();
-  const [search, setSearch] = useState("");
-  // the list filters by `query`, applied only on submit as in the feed; `search` is the text being typed
+  const { control: searchControl, handleSubmit: handleSearchFormSubmit } =
+    useForm<SearchFormValues>({
+      resolver: zodResolver(listSearchSchema),
+      defaultValues: { search: "" },
+    });
+  // the list filters by `query`, applied only on submit as in the feed; the search form holds the text being typed
   const [query, setQuery] = useState("");
-  const handleSearchSubmit = () => {
-    setQuery(search);
-    Keyboard.dismiss();
-  };
+  const handleSearchSubmit = handleSearchFormSubmit(
+    ({ search }) => {
+      setQuery(search);
+      Keyboard.dismiss();
+    },
+    // the API matches only words of 3+ letters; the overlay stays open to fix the text
+    ({ search: field }) => {
+      if (field?.message) toast.error(t(field.message));
+    },
+  );
   // the search field only exists while the keyboard is up; blurring it closes it, the filter stays
   const [isSearching, setIsSearching] = useState(false);
   const handleSearchPress = () => setIsSearching(true);
@@ -78,7 +92,33 @@ export function ConversationList({
   const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>("all");
   const handleFilterPress = (index: number) =>
     setFilter(FILTERS[index]?.[0] ?? "all");
-  // message requests stay out of the chat list; their tab reads them from their own endpoint
+  // a search runs on the server; without one these share the caches of the whole lists
+  const isSearch = Boolean(toSearchQuery(query));
+  const {
+    data: searchPages,
+    isPending: isSearchPending,
+    isError: isSearchError,
+    refetch: refetchSearch,
+    fetchNextPage: fetchMoreFound,
+    hasNextPage: hasMoreFound,
+    isFetchingNextPage: isFetchingFound,
+  } = useChatConversations(query);
+  const shownConversations = isSearch
+    ? (searchPages?.pages.flatMap((page) => page.items ?? []) ?? [])
+    : conversations;
+  const areConversationsPending = isSearch ? isSearchPending : isPending;
+  const isConversationsError = isSearch ? isSearchError : isError;
+  const handleConversationsRetry = isSearch ? refetchSearch : onRetry;
+  const handleConversationsEndReached = () => {
+    if (!isSearch) return onEndReached();
+    if (hasMoreFound && !isFetchingFound) return fetchMoreFound();
+  };
+  // message requests stay out of the chat list; their tab reads them from their own endpoint.
+  // The badge counts every request, the list only those the search finds
+  const { data: allRequestPages, hasNextPage: hasMoreAllRequests } =
+    useChatRequests();
+  const allRequests =
+    allRequestPages?.pages.flatMap((page) => page.items ?? []) ?? [];
   const {
     data: requestPages,
     isPending: areRequestsPending,
@@ -87,7 +127,7 @@ export function ConversationList({
     fetchNextPage: fetchNextRequests,
     hasNextPage: hasMoreRequests,
     isFetchingNextPage: isFetchingRequests,
-  } = useChatRequests();
+  } = useChatRequests(query);
   const requests =
     requestPages?.pages.flatMap((page) => page.items ?? []) ?? [];
   const isRequests = filter === "requests";
@@ -100,20 +140,17 @@ export function ConversationList({
     if (hasMoreRequests && !isFetchingRequests) return fetchNextRequests();
   };
   // counts the loaded pages only; the API has no request total
-  const requestsBadge = requests.length
-    ? `${formatCompactCount(requests.length)}${hasMoreRequests ? "+" : ""}`
+  const requestsBadge = allRequests.length
+    ? `${formatCompactCount(allRequests.length)}${hasMoreAllRequests ? "+" : ""}`
     : undefined;
-  const listPending = isRequests ? areRequestsPending : isPending;
-  const listError = isRequests ? isRequestsError : isError;
-  // shortcut: search filters only the loaded pages; the API has no conversation search yet
+  const listPending = isRequests ? areRequestsPending : areConversationsPending;
+  const listError = isRequests ? isRequestsError : isConversationsError;
   const tabItems = (tab: (typeof FILTERS)[number][0]) =>
-    (tab === "requests" ? requests : conversations).filter(
-      (item) =>
-        conversationTitle(item, t)
-          .toLowerCase()
-          .includes(query.toLowerCase()) &&
-        (tab !== "groups" || item.kind === "group"),
-    );
+    tab === "requests"
+      ? requests
+      : shownConversations.filter(
+          (item) => tab !== "groups" || item.kind === "group",
+        );
   const isEmpty = tabItems(filter).length === 0;
   return (
     <>
@@ -180,18 +217,28 @@ export function ConversationList({
                 refreshing={isTabRequests ? areRequestsRefreshing : refreshing}
                 onRefresh={isTabRequests ? handleRequestsRefresh : onRefresh}
                 onEndReached={
-                  isTabRequests ? handleRequestsEndReached : onEndReached
+                  isTabRequests
+                    ? handleRequestsEndReached
+                    : handleConversationsEndReached
                 }
                 ListEmptyComponent={
-                  (isTabRequests ? areRequestsPending : isPending) ? (
+                  (
+                    isTabRequests ? areRequestsPending : areConversationsPending
+                  ) ? (
                     <View style={styles.inset}>
                       <UISkeletonRow avatarSize="lg" count={8} />
                     </View>
-                  ) : (isTabRequests ? isRequestsError : isError) ? (
+                  ) : (
+                      isTabRequests ? isRequestsError : isConversationsError
+                    ) ? (
                     <View style={styles.inset}>
                       <UIQueryError
                         message={t("apiState.error")}
-                        onRetry={isTabRequests ? refetchRequests : onRetry}
+                        onRetry={
+                          isTabRequests
+                            ? refetchRequests
+                            : handleConversationsRetry
+                        }
                       />
                     </View>
                   ) : null
@@ -220,14 +267,20 @@ export function ConversationList({
         />
       ) : null}
       <ChatSettingsSheet ref={settingsRef} />
-      <UISearchOverlay
-        isOpen={isSearching}
-        value={search}
-        onChangeText={setSearch}
-        onSubmit={handleSearchSubmit}
-        onClose={handleSearchClose}
-        placeholder={t("app.searchConversations")}
-        submitLabel={t("topbar.search")}
+      <Controller
+        control={searchControl}
+        name="search"
+        render={({ field: { value, onChange } }) => (
+          <UISearchOverlay
+            isOpen={isSearching}
+            value={value}
+            onChangeText={onChange}
+            onSubmit={handleSearchSubmit}
+            onClose={handleSearchClose}
+            placeholder={t("app.searchConversations")}
+            submitLabel={t("topbar.search")}
+          />
+        )}
       />
     </>
   );

@@ -18,8 +18,8 @@ import { toast } from "sonner-native";
 import type {
   ApiChatMessage,
   ChatReactionEmoji,
-  ChatSearchFormValues,
   MessageFormValues,
+  SearchFormValues,
 } from "@/@types";
 import {
   ChatRequestBar,
@@ -102,7 +102,7 @@ export default function ConversationScreen() {
     control: searchControl,
     handleSubmit: handleSearchFormSubmit,
     reset: resetSearch,
-  } = useForm<ChatSearchFormValues>({
+  } = useForm<SearchFormValues>({
     resolver: zodResolver(chatSearchSchema),
     defaultValues: { search: "" },
   });

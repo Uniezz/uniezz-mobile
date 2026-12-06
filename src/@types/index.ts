@@ -7,6 +7,7 @@ export * from "./feed";
 export * from "./media";
 export * from "./profile";
 export * from "./report";
+export * from "./search";
 export * from "./rewards";
 export * from "./study";
 export * from "./universities";

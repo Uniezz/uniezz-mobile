@@ -346,11 +346,8 @@
     "proposalSent": "Thanks! Your question will show up once a moderator approves it.",
     "proposalInvalid": "Check the question and answer, then try again.",
     "proposalFailed": "Couldn't send your question. Try again.",
-    "allQuestions": "All questions",
-    "myProposals": "My proposals",
-    "noProposals": "You haven't suggested any questions yet.",
     "statusProposed": "Pending",
-    "statusPublished": "Published",
+    "mine": "Mine",
     "statusRejected": "Rejected"
   },
   "landing": {

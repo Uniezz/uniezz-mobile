@@ -5,6 +5,7 @@ export * from "./profile";
 export * from "./chat";
 export * from "./study";
 export * from "./report";
+export * from "./search";
 export * from "./faq";
 export * from "./connections";
 export * from "./rewards";

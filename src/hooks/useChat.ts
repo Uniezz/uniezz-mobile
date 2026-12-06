@@ -43,6 +43,7 @@ import {
   applyMyChatRead,
   captureAction,
   catchUpChatThread,
+  toSearchQuery,
   chatChoiceKeys,
   chatReplyPreview,
   chatKeys,
@@ -68,11 +69,12 @@ import {
 // undefined one would send 0
 
 // newest activity first
-export const useChatConversations = () =>
+// `q` searches on the server; blank (or only short words) shares the cache of the whole list
+export const useChatConversations = (q?: string) =>
   $api.useInfiniteQuery(
     "get",
     "/chat/conversations",
-    { params: { query: { limit: 20 } } },
+    { params: { query: { limit: 20, q: toSearchQuery(q ?? "") } } },
     {
       staleTime: 15_000,
       gcTime: 10 * 60_000,
@@ -110,11 +112,11 @@ export function useUpdateMyChatSettings() {
 }
 
 // message requests sent to you, newest first; they stay out of the chat list until you accept or reply
-export const useChatRequests = () =>
+export const useChatRequests = (q?: string) =>
   $api.useInfiniteQuery(
     "get",
     "/chat/requests",
-    { params: { query: { limit: 20 } } },
+    { params: { query: { limit: 20, q: toSearchQuery(q ?? "") } } },
     {
       staleTime: 15_000,
       gcTime: 10 * 60_000,

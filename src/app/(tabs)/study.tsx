@@ -1,5 +1,7 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useRef, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   Keyboard,
@@ -13,6 +15,7 @@ import PagerView, {
 } from "react-native-pager-view";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
+import type { SearchFormValues } from "@/@types";
 import { FaqPage, FaqProposalSheet } from "@/components/faq";
 import {
   CoursesPage,
@@ -21,6 +24,7 @@ import {
   StudyFilters,
 } from "@/components/study";
 import { useMyProfile } from "@/hooks";
+import { listSearchSchema } from "@/schemas";
 import { ProfileButton } from "@/components/profile";
 import {
   Icon,
@@ -35,19 +39,21 @@ import { HEADER_COMPACT_OFFSET, MATERIAL_TABS } from "@/utils";
 export default function StudyScreen() {
   const { t } = useTranslation();
   const { data: profile } = useMyProfile();
-  // `search` is the text being typed; `query` is applied on submit and searches past papers
-  const [search, setSearch] = useState("");
+  // the form holds the text being typed; each page applies its own query on submit
+  const {
+    control: searchControl,
+    handleSubmit: handleSearchFormSubmit,
+    reset: resetSearch,
+  } = useForm<SearchFormValues>({
+    resolver: zodResolver(listSearchSchema),
+    defaultValues: { search: "" },
+  });
   const [query, setQuery] = useState("");
   const [professorQuery, setProfessorQuery] = useState("");
   const [faqQuery, setFaqQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   // the selected page; the chips and a swipe both change it
   const [tabIndex, setTabIndex] = useState(0);
-  // on the FAQ page, its own tabs: 0 published questions, 1 the student's proposals
-  const [faqTabIndex, setFaqTabIndex] = useState(0);
-  // the FAQ tabs are always laid out under the header (shown only on FAQ), so this is known before
-  // the page opens and its list never jumps
-  const [faqTabsHeight, setFaqTabsHeight] = useState(0);
   const isProfessors = tabIndex === 1;
   const isFaq = tabIndex === 2;
   // undefined until the student picks one, so their own university shows first; null means all universities
@@ -82,9 +88,6 @@ export default function StudyScreen() {
   const handleHeaderLayout = (event: LayoutChangeEvent) => {
     setHeaderHeight(event.nativeEvent.layout.height);
   };
-  const handleFaqTabsLayout = (event: LayoutChangeEvent) => {
-    setFaqTabsHeight(event.nativeEvent.layout.height);
-  };
   const handlePageSelected = (event: PagerViewOnPageSelectedEvent) => {
     const index = event.nativeEvent.position;
     setTabIndex(index);
@@ -96,18 +99,30 @@ export default function StudyScreen() {
   const handleUniversityChange = (value: string | undefined) =>
     setChosenUniversityId(value ?? null);
   // the search field only exists while the keyboard is up; blurring it closes it, the query stays
-  const handleSearchPress = () => setIsSearching(true);
-  const handleSearchClose = () => setIsSearching(false);
-  const handleSearchSubmit = () => {
-    if (isProfessors) {
-      setProfessorQuery(search.trim());
-    } else if (isFaq) {
-      setFaqQuery(search.trim());
-    } else {
-      setQuery(search.trim());
-    }
-    Keyboard.dismiss();
+  // the field opens with this page's own query, not the text typed on another page
+  const handleSearchPress = () => {
+    resetSearch({
+      search: isProfessors ? professorQuery : isFaq ? faqQuery : query,
+    });
+    setIsSearching(true);
   };
+  const handleSearchClose = () => setIsSearching(false);
+  const handleSearchSubmit = handleSearchFormSubmit(
+    ({ search }) => {
+      if (isProfessors) {
+        setProfessorQuery(search.trim());
+      } else if (isFaq) {
+        setFaqQuery(search.trim());
+      } else {
+        setQuery(search.trim());
+      }
+      Keyboard.dismiss();
+    },
+    // the API matches only words of 3+ letters; the overlay stays open to fix the text
+    ({ search: field }) => {
+      if (field?.message) toast.error(t(field.message));
+    },
+  );
   // a course lives in the student's study programme, so without one the sheet can't be filled in
   // "+" adds a course, or on the FAQ page proposes a question
   const handleAddPress = () => {
@@ -161,16 +176,6 @@ export default function StudyScreen() {
         isCompact={isHeaderCompact}
         actions={headerActions}
         onLayout={handleHeaderLayout}
-        isAccessoryShown={isFaq}
-        accessory={
-          <View style={styles.faqTabs} onLayout={handleFaqTabsLayout}>
-            <UISubTabs
-              items={[t("faq.allQuestions"), t("faq.myProposals")]}
-              selectedItemIndex={faqTabIndex}
-              onPress={setFaqTabIndex}
-            />
-          </View>
-        }
       >
         <UISubTabs
           items={MATERIAL_TABS.map(([, label]) => t(label))}
@@ -203,21 +208,26 @@ export default function StudyScreen() {
         </View>
         <View key="faq" style={styles.pager}>
           <FaqPage
-            tabIndex={faqTabIndex}
             query={faqQuery}
-            headerHeight={headerHeight + faqTabsHeight}
+            headerHeight={headerHeight}
             onScroll={handleFaqScroll}
           />
         </View>
       </PagerView>
-      <UISearchOverlay
-        isOpen={isSearching}
-        value={search}
-        onChangeText={setSearch}
-        onSubmit={handleSearchSubmit}
-        onClose={handleSearchClose}
-        placeholder={searchPlaceholder}
-        submitLabel={t("topbar.search")}
+      <Controller
+        control={searchControl}
+        name="search"
+        render={({ field: { value, onChange } }) => (
+          <UISearchOverlay
+            isOpen={isSearching}
+            value={value}
+            onChangeText={onChange}
+            onSubmit={handleSearchSubmit}
+            onClose={handleSearchClose}
+            placeholder={searchPlaceholder}
+            submitLabel={t("topbar.search")}
+          />
+        )}
       />
       {profile ? <CourseFormSheet ref={createCourseRef} /> : null}
       <FaqProposalSheet ref={proposalRef} />
@@ -225,8 +235,6 @@ export default function StudyScreen() {
   );
 }
 
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create({
   pager: { flex: 1 },
-  // apart from the study tabs above, so the two underlines don't read as one row
-  faqTabs: { paddingTop: theme.vs(14) },
-}));
+});

@@ -7,7 +7,7 @@ export const FAQ_PROPOSAL_ERRORS: Record<number, string> = {
 
 export const FAQ_STATUS_LABELS = {
   proposed: "faq.statusProposed",
-  published: "faq.statusPublished",
+  published: "faq.mine",
   rejected: "faq.statusRejected",
 } as const satisfies Record<FaqEntry["status"], string>;
 

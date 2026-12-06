@@ -2,17 +2,13 @@ import type { FaqProposalInput } from "@/@types";
 import type { Language } from "@/store/languageStore";
 import { api } from "./client";
 
-export async function getFaqEntries(lang: Language, cursor?: string) {
+export async function getFaqEntries(
+  lang: Language,
+  q: string | undefined,
+  cursor?: string,
+) {
   const { data } = await api.GET("/faq", {
-    params: { query: { cursor, limit: 20, lang } },
-  });
-
-  return data!;
-}
-
-export async function getMyFaqProposals(cursor?: string) {
-  const { data } = await api.GET("/faq/proposals", {
-    params: { query: { cursor, limit: 20 } },
+    params: { query: { cursor, limit: 20, lang, q } },
   });
 
   return data!;

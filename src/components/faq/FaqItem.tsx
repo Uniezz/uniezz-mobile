@@ -12,11 +12,9 @@ import {
 
 type FaqItemProps = {
   entry: FaqEntry;
-  /** for the student's own proposals: pending, published or rejected */
-  hasStatus?: boolean;
 };
 
-export function FaqItem({ entry, hasStatus }: FaqItemProps) {
+export function FaqItem({ entry }: FaqItemProps) {
   const { t } = useTranslation();
   // FlashList reuses rows for other entries; this resets the open state when the entry changes
   const [isOpen, setIsOpen] = useRecyclingState(false, [entry.id]);
@@ -39,20 +37,21 @@ export function FaqItem({ entry, hasStatus }: FaqItemProps) {
       onPress={handlePress}
     >
       <UIGlass radius={16} style={styles.card}>
+        {/* the student's own question: "waiting" until a moderator publishes it, then "mine" */}
+        {entry.isMine ? (
+          <UIText
+            size="xs"
+            weight="semibold"
+            color="secondary"
+            style={styles.status}
+          >
+            {t(FAQ_STATUS_LABELS[entry.status])}
+          </UIText>
+        ) : null}
         <View style={styles.question}>
           <UIText weight="semibold" style={styles.text}>
             {entry.question}
           </UIText>
-          {hasStatus ? (
-            <UIText
-              size="xs"
-              weight="semibold"
-              color="secondary"
-              style={styles.status}
-            >
-              {t(FAQ_STATUS_LABELS[entry.status])}
-            </UIText>
-          ) : null}
           <Icon name={isOpen ? "chevron-up" : "chevron-down"} size={18} />
         </View>
         {isOpen ? (
@@ -75,6 +74,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   text: { flex: 1 },
   status: {
+    alignSelf: "flex-start",
     paddingHorizontal: theme.s(8),
     paddingVertical: theme.vs(3),
     borderRadius: theme.vs(12),

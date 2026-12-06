@@ -14,8 +14,10 @@ import {
   rateProfessor,
   reviewProfessor,
 } from "@/api";
+import { toSearchQuery } from "@/utils";
 
-export function useProfessors(universityId?: string, query?: string) {
+export function useProfessors(universityId?: string, search = "") {
+  const query = toSearchQuery(search);
   return useInfiniteQuery({
     staleTime: 10 * 60_000,
     gcTime: 30 * 60_000,

@@ -1,6 +1,8 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { FlashList } from "@shopify/flash-list";
 import { router } from "expo-router";
 import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   Keyboard,
@@ -9,8 +11,11 @@ import {
   NativeSyntheticEvent,
 } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import { toast } from "sonner-native";
+import type { SearchFormValues } from "@/@types";
 import { StudentRow } from "@/components/meet";
 import { useProfileSearch } from "@/hooks";
+import { listSearchSchema } from "@/schemas";
 import {
   Icon,
   UICollapsingHeader,
@@ -25,8 +30,12 @@ import { HEADER_COMPACT_OFFSET } from "@/utils";
 
 export default function StudentsScreen() {
   const { t } = useTranslation();
-  // the list filters by `query`, applied only on submit; `search` is the text being typed
-  const [search, setSearch] = useState("");
+  // the list filters by `query`, applied only on submit; the search form holds the text being typed
+  const { control: searchControl, handleSubmit: handleSearchFormSubmit } =
+    useForm<SearchFormValues>({
+      resolver: zodResolver(listSearchSchema),
+      defaultValues: { search: "" },
+    });
   const [query, setQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   // the header floats over the list; the list starts below it and turns the header compact once scrolled
@@ -56,10 +65,16 @@ export default function StudentsScreen() {
   // the field only exists while the keyboard is up; blurring it closes it, the query stays
   const handleSearchPress = () => setIsSearching(true);
   const handleSearchClose = () => setIsSearching(false);
-  const handleSearchSubmit = () => {
-    setQuery(search);
-    Keyboard.dismiss();
-  };
+  const handleSearchSubmit = handleSearchFormSubmit(
+    ({ search }) => {
+      setQuery(search);
+      Keyboard.dismiss();
+    },
+    // the API matches only words of 3+ letters; the overlay stays open to fix the text
+    ({ search: field }) => {
+      if (field?.message) toast.error(t(field.message));
+    },
+  );
   const handleEndReached = () => {
     if (hasNextPage && !isFetchingNextPage) return fetchNextPage();
   };
@@ -116,14 +131,20 @@ export default function StudentsScreen() {
       {!isPending && !isError && students.length === 0 ? (
         <UIEmpty isScreenCentred message={t("students.noResults")} />
       ) : null}
-      <UISearchOverlay
-        isOpen={isSearching}
-        value={search}
-        onChangeText={setSearch}
-        onSubmit={handleSearchSubmit}
-        onClose={handleSearchClose}
-        placeholder={t("students.search")}
-        submitLabel={t("topbar.search")}
+      <Controller
+        control={searchControl}
+        name="search"
+        render={({ field: { value, onChange } }) => (
+          <UISearchOverlay
+            isOpen={isSearching}
+            value={value}
+            onChangeText={onChange}
+            onSubmit={handleSearchSubmit}
+            onClose={handleSearchClose}
+            placeholder={t("students.search")}
+            submitLabel={t("topbar.search")}
+          />
+        )}
       />
     </UIPage>
   );

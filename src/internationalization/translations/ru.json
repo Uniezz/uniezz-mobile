@@ -360,11 +360,8 @@
     "proposalSent": "Спасибо! Вопрос появится после проверки.",
     "proposalInvalid": "Проверьте вопрос и ответ.",
     "proposalFailed": "Не удалось отправить вопрос. Попробуйте ещё раз.",
-    "allQuestions": "Все вопросы",
-    "myProposals": "Мои предложения",
-    "noProposals": "Вы пока не предлагали вопросов.",
     "statusProposed": "На проверке",
-    "statusPublished": "Опубликовано",
+    "mine": "Моё",
     "statusRejected": "Отклонено"
   },
   "landing": {

@@ -10,14 +10,18 @@ import { KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
-import type { CreateGroupFormValues } from "@/@types";
+import type { CreateGroupFormValues, SearchFormValues } from "@/@types";
 import { RowPickerItem } from "@/components";
 import {
   useAddChatMembers,
   useChatMemberCandidates,
   useCreateChatGroup,
 } from "@/hooks";
-import { addGroupMembersSchema, createGroupSchema } from "@/schemas";
+import {
+  addGroupMembersSchema,
+  createGroupSchema,
+  listSearchSchema,
+} from "@/schemas";
 import {
   Icon,
   UIAvatar,
@@ -52,7 +56,11 @@ export default function NewGroupScreen() {
   const { addMembers, isPending: isAddingMembers } = useAddChatMembers(
     groupId ?? "",
   );
-  const [search, setSearch] = useState("");
+  const { control: searchControl, handleSubmit: handleSearchFormSubmit } =
+    useForm<SearchFormValues>({
+      resolver: zodResolver(listSearchSchema),
+      defaultValues: { search: "" },
+    });
   const [query, setQuery] = useState("");
   // the header floats over the page; the pinned name field and heading start below it, so it keeps its size
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -86,15 +94,16 @@ export default function NewGroupScreen() {
   const [isSearching, setIsSearching] = useState(false);
   const handleSearchPress = () => setIsSearching(true);
   const handleSearchClose = () => setIsSearching(false);
-  const handleSearchSubmit = () => {
-    // the API matches only words of 3+ letters; with none, the search would quietly list everyone
-    if (search.trim() && !toSearchQuery(search)) {
-      toast.error(t("chat.searchMinLength"));
-      return;
-    }
-    setQuery(search);
-    Keyboard.dismiss();
-  };
+  const handleSearchSubmit = handleSearchFormSubmit(
+    ({ search }) => {
+      setQuery(search);
+      Keyboard.dismiss();
+    },
+    // the API matches only words of 3+ letters; the overlay stays open to fix the text
+    ({ search: field }) => {
+      if (field?.message) toast.error(t(field.message));
+    },
+  );
   const handleHeaderLayout = (event: LayoutChangeEvent) => {
     setHeaderHeight(event.nativeEvent.layout.height);
   };
@@ -275,14 +284,20 @@ export default function NewGroupScreen() {
           </UIText>
         </UIButton>
       </KeyboardStickyView>
-      <UISearchOverlay
-        isOpen={isSearching}
-        value={search}
-        onChangeText={setSearch}
-        onSubmit={handleSearchSubmit}
-        onClose={handleSearchClose}
-        placeholder={t("app.searchStudents")}
-        submitLabel={t("topbar.search")}
+      <Controller
+        control={searchControl}
+        name="search"
+        render={({ field: { value, onChange } }) => (
+          <UISearchOverlay
+            isOpen={isSearching}
+            value={value}
+            onChangeText={onChange}
+            onSubmit={handleSearchSubmit}
+            onClose={handleSearchClose}
+            placeholder={t("app.searchStudents")}
+            submitLabel={t("topbar.search")}
+          />
+        )}
       />
     </UIPage>
   );

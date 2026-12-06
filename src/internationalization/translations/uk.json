@@ -360,11 +360,8 @@
     "proposalSent": "Дякуємо! Питання з’явиться після перевірки.",
     "proposalInvalid": "Перевір питання й відповідь.",
     "proposalFailed": "Не вдалося надіслати питання. Спробуй ще раз.",
-    "allQuestions": "Усі питання",
-    "myProposals": "Мої пропозиції",
-    "noProposals": "Ти ще нічого не пропонував.",
     "statusProposed": "Очікує",
-    "statusPublished": "Опубліковано",
+    "mine": "Моє",
     "statusRejected": "Відхилено"
   },
   "landing": {

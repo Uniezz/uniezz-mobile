@@ -174,7 +174,7 @@ export async function getProfessors(
 ) {
   const { data } = await api.GET("/study/professors", {
     params: {
-      query: { universityId, cursor, limit: 20, q: query || undefined },
+      query: { universityId, cursor, limit: 20, q: query },
     },
   });
 

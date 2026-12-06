@@ -30,6 +30,8 @@ export function UISearch({ onSubmit, submitLabel, ...props }: UISearchProps) {
         {...props}
         accessibilityRole="search"
         autoCorrect={false}
+        // the caller closes the keyboard once the search is valid; a rejected one keeps the field open
+        submitBehavior="submit"
         onSubmitEditing={onSubmit}
         style={styles.input}
       />

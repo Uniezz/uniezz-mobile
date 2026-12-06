@@ -907,8 +907,8 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * List published FAQ entries
-     * @description Published entries only, newest first, in the lang query language or else the caller's profile language (an entry published before translations existed comes in its original language). A proposal or a rejected entry is never returned. An empty FAQ is an empty list.
+     * List published FAQ entries and the caller's pending proposals
+     * @description Published entries and the caller's own proposals still waiting for a moderator, newest first, in the lang query language or else the caller's profile language (an entry published before translations existed comes in its original language). Other students' proposals and every rejected entry are never returned. An empty FAQ is an empty list.
      */
     get: operations["listFaqEntries"];
     put?: never;
@@ -1856,6 +1856,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/profiles/count": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Count the students who finished onboarding
+     * @description Public, no session needed. The number may lag by up to five minutes because responses are cached.
+     */
+    get: operations["countProfiles"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/profiles/{id}": {
     parameters: {
       query?: never;
@@ -2653,7 +2673,7 @@ export interface components {
       /** Format: uuid */
       itemId: string;
       /** @enum {string} */
-      itemType: "post" | "course" | "notes";
+      itemType: "post" | "course" | "notes" | "profile";
     };
     CatalogueProgramme: {
       /**
@@ -2848,6 +2868,14 @@ export interface components {
       status: "pending" | "approved" | null;
       /** Format: int64 */
       unreadCount: number;
+    };
+    CountProfilesOutputBody: {
+      /**
+       * Format: int64
+       * @description Students who finished onboarding, without deleted and banned accounts
+       * @example 40
+       */
+      count: number;
     };
     Course: {
       /** @example Limits, derivatives and integrals of one variable. */
@@ -3205,6 +3233,8 @@ export interface components {
       createdAt: string;
       /** Format: uuid */
       id: string;
+      /** @description Whether the caller wrote it */
+      isMine: boolean;
       /**
        * @description Language of question and answer
        * @enum {string}
@@ -3699,7 +3729,7 @@ export interface components {
       attachments: components["schemas"]["Attachment"][] | null;
       /** @description Null for system messages, image-only messages and deleted messages */
       body: string | null;
-      /** @description Set when kind is post and the message is not deleted: a live link to a post, course or notes */
+      /** @description Set when kind is post and the message is not deleted: a live link to a post, course, notes or student profile */
       card?: components["schemas"]["SharedCard"];
       /**
        * Format: int64
@@ -4514,7 +4544,7 @@ export interface components {
       attachmentIds?: string[] | null;
       /** @description Up to 4000 characters after HTML is stripped; may be empty only with attachments */
       body?: string;
-      /** @description Share a post, course or notes the sender can see (404 otherwise); body and attachmentIds must then be empty */
+      /** @description Share a post, course, notes or student profile the sender can see (404 otherwise); body and attachmentIds must then be empty */
       card?: components["schemas"]["CardRequest"];
       /** @description Send an event that members answer with going, maybe or no; groups only, and body and attachmentIds must then be empty */
       event?: components["schemas"]["EventRequest"];
@@ -4547,13 +4577,13 @@ export interface components {
     SharedCard: {
       /** @description False when the item was deleted or the viewer may not see it, and in stream events; fetch the message to resolve it */
       available: boolean;
-      /** @description First image of a post; null otherwise */
+      /** @description First image of a post or the avatar of a student; null otherwise */
       imageUrl: string | null;
       /** Format: uuid */
       itemId: string;
       /** @description More types may be added; show an unknown one as the message body */
       itemType: string;
-      /** @description The post author, the faculty of the course or the course of the notes; null when not available */
+      /** @description The post author, the faculty of the course, the course of the notes or the primary programme of the student; null when not available or unknown */
       subtitle: string | null;
       /** @description Null when the card is not available */
       title: string | null;
@@ -5626,6 +5656,8 @@ export interface operations {
         cursor?: string;
         /** @description Maximum number of items in the page */
         limit?: number;
+        /** @description Up to 5 words of at least 3 characters; every word must appear in the group's name or the other student's name, case and accents ignored; blank means no search */
+        q?: string;
       };
       header?: never;
       path?: never;
@@ -7807,6 +7839,8 @@ export interface operations {
         cursor?: string;
         /** @description Maximum number of items in the page */
         limit?: number;
+        /** @description Up to 5 words of at least 3 characters; every word must appear in the sender's name, case and accents ignored; blank means no search */
+        q?: string;
       };
       header?: never;
       path?: never;
@@ -8770,6 +8804,8 @@ export interface operations {
         limit?: number;
         /** @description Language to read the entries in; defaults to the caller's profile language */
         lang?: "en" | "pl" | "uk" | "ru" | "be" | "de" | "es";
+        /** @description Up to 5 words of at least 3 characters; every word must appear in the question or answer, case and accents ignored, in the language the entries are read in; blank means no search */
+        q?: string;
       };
       header?: never;
       path?: never;
@@ -12849,6 +12885,36 @@ export interface operations {
       };
       /** @description Internal Server Error */
       500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  countProfiles: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          "Cache-Control"?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CountProfilesOutputBody"];
+        };
+      };
+      /** @description Error */
+      default: {
         headers: {
           [name: string]: unknown;
         };

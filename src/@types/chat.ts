@@ -6,7 +6,6 @@ export type MessageFormValues = { text: string; photos: PickedImage[] };
 export type ChatDraft = MessageFormValues & { replyTo?: ApiChatMessage };
 export type CreateGroupFormValues = { groupName: string; members: string[] };
 export type RenameGroupFormValues = { groupName: string };
-export type ChatSearchFormValues = { search: string };
 // "Send to chat": the chat picked to receive the card
 export type ShareToChatFormValues = { conversationId: string };
 // a message body split into plain text and links
