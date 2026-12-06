@@ -438,10 +438,10 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingTop: theme.vs(PHOTO_GLOW_BLUR + PHOTO_GLOW_SPREAD),
     paddingBottom: theme.vs(24),
   },
-  // the blue glow around the photo, as on web
+  // the purple glow around the photo, as on web
   photo: {
     borderRadius: theme.vs(999),
-    boxShadow: `0 0 ${theme.vs(PHOTO_GLOW_BLUR)}px ${theme.vs(PHOTO_GLOW_SPREAD)}px ${theme.colors.blue20}`,
+    boxShadow: `0 0 ${theme.vs(PHOTO_GLOW_BLUR)}px ${theme.vs(PHOTO_GLOW_SPREAD)}px ${theme.colors.purple20}`,
   },
   photoBadge: {
     position: "absolute",

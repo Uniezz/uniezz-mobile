@@ -28,7 +28,7 @@ export const SaveButton = ({ id, saved }: SaveButtonProps) => {
         name={saved ? "bookmark-filled" : "bookmark"}
         size={16}
         uniProps={(theme) => ({
-          color: saved ? theme.colors.sky : theme.colors.white60,
+          color: saved ? theme.colors.lavender : theme.colors.white60,
         })}
       />
     </UIPressable>

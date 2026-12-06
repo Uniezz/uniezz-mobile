@@ -17,7 +17,7 @@ const styles = StyleSheet.create((theme) => ({
     minWidth: theme.s(20),
     height: theme.vs(20),
     borderRadius: theme.vs(10),
-    backgroundColor: theme.colors.blue,
+    backgroundColor: theme.colors.purple,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: theme.s(4),

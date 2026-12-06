@@ -2,7 +2,7 @@ import { Switch, SwitchProps } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 
 const ThemedSwitch = withUnistyles(Switch, (theme) => ({
-  trackColor: { false: theme.colors.white20, true: theme.colors.blue },
+  trackColor: { false: theme.colors.white20, true: theme.colors.purple },
   thumbColor: theme.colors.white,
 }));
 

@@ -169,7 +169,7 @@ const styles = StyleSheet.create((theme) => ({
     lineHeight: theme.vs(58),
     fontSize: theme.vs(26),
     borderWidth: isFocused ? 1.5 : 1,
-    borderColor: isFocused ? theme.colors.sky : theme.colors.white12,
+    borderColor: isFocused ? theme.colors.lavender : theme.colors.white12,
     textAlign: "center",
     color: theme.colors.white,
     borderRadius: theme.vs(12),

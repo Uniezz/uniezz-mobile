@@ -5,7 +5,7 @@ import { UIText } from "./UIText";
 
 type UILinkTextProps = Omit<ComponentProps<typeof UIText>, "children"> & {
   children: string;
-  /** white on the student's own blue chat bubble; blue elsewhere */
+  /** white on the student's own purple chat bubble; purple elsewhere */
   linkTone?: ComponentProps<typeof UILink>["tone"];
 };
 

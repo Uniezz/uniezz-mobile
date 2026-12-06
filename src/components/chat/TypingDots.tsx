@@ -39,6 +39,6 @@ const styles = StyleSheet.create((theme) => ({
     width: theme.s(4),
     height: theme.s(4),
     borderRadius: theme.s(2),
-    backgroundColor: theme.colors.sky,
+    backgroundColor: theme.colors.lavender,
   },
 }));

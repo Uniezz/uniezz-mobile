@@ -644,7 +644,7 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.vs(16),
     borderWidth: mine ? 0 : 1,
     borderColor: theme.colors.white10,
-    backgroundColor: mine ? theme.colors.blue : theme.colors.surface,
+    backgroundColor: mine ? theme.colors.purple : theme.colors.surface,
     opacity: isPending ? 0.6 : 1,
   }),
   // the same insets as a text bubble, the time under the card

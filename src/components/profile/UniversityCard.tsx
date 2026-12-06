@@ -40,8 +40,8 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.s(12),
     borderRadius: theme.vs(16),
     borderWidth: 1,
-    borderColor: theme.colors.sky15,
-    backgroundColor: theme.colors.sky5,
+    borderColor: theme.colors.lavender15,
+    backgroundColor: theme.colors.lavender5,
   },
   text: {
     flex: 1,

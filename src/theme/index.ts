@@ -4,7 +4,7 @@ export const fonts = {
   Geist: "Geist",
 };
 
-// the web's #0f0612 palette: ink #0f0612, surface #1b1120, blue #a855f7, sky #d8b4fe; name + opacity step (white10 = white at 10%)
+// the web's #0f0612 palette: ink #0f0612, surface #1b1120, purple #a855f7, lavender #d8b4fe; name + opacity step (white10 = white at 10%)
 const colors = {
   white: "rgb(255, 255, 255)",
   white80: "rgba(255, 255, 255, 0.8)",
@@ -20,8 +20,8 @@ const colors = {
   white0: "rgba(255, 255, 255, 0)",
   // white at 50% over the ink page, opaque: a disabled white button that content scrolls under
   whiteDisabled: "rgb(135, 131, 137)",
-  // blue20 and amber10 over the ink page, opaque: swipe blocks that slide over one another
-  blueOnInk: "rgb(46, 22, 64)",
+  // purple20 and amber10 over the ink page, opaque: swipe blocks that slide over one another
+  purpleOnInk: "rgb(46, 22, 64)",
   amberOnInk: "rgb(39, 25, 24)",
   ink: "rgb(15, 6, 18)",
   ink90: "rgba(15, 6, 18, 0.9)",
@@ -34,19 +34,17 @@ const colors = {
   surface60: "rgba(27, 17, 32, 0.6)",
   surface0: "rgba(27, 17, 32, 0)",
   black50: "rgba(0, 0, 0, 0.5)",
-  blue: "rgb(168, 85, 247)",
+  purple: "rgb(168, 85, 247)",
   // the web's pink, for the female sign beside a gender
   pink: "rgb(255, 111, 174)",
-  blue40: "rgba(168, 85, 247, 0.4)",
-  blue20: "rgba(168, 85, 247, 0.2)",
-  blue0: "rgba(168, 85, 247, 0)",
-  sky: "rgb(216, 180, 254)",
-  sky15: "rgba(216, 180, 254, 0.15)",
-  sky5: "rgba(216, 180, 254, 0.05)",
+  purple40: "rgba(168, 85, 247, 0.4)",
+  purple20: "rgba(168, 85, 247, 0.2)",
+  purple0: "rgba(168, 85, 247, 0)",
+  lavender: "rgb(216, 180, 254)",
+  lavender15: "rgba(216, 180, 254, 0.15)",
+  lavender5: "rgba(216, 180, 254, 0.05)",
   iconMuted: "#A8AEBE",
   violetDark: "rgb(76, 29, 149)",
-  violet20: "rgba(139, 92, 246, 0.2)",
-  violet0: "rgba(139, 92, 246, 0)",
   amber: "rgb(255, 194, 77)",
   amber30: "rgba(255, 194, 77, 0.3)",
   amber10: "rgba(255, 194, 77, 0.1)",
@@ -54,10 +52,6 @@ const colors = {
   green15: "rgba(61, 214, 140, 0.15)",
   green30: "rgba(61, 214, 140, 0.3)",
   red: "rgb(229, 72, 77)",
-  accent: "rgb(109, 91, 245)",
-  brand: "rgb(45, 65, 149)",
-  ember: "rgb(240, 112, 58)",
-  teal: "rgb(18, 165, 148)",
 };
 
 export const darkTheme = {

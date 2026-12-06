@@ -122,14 +122,14 @@ const styles = StyleSheet.create((theme) => {
   });
   const insetRadio = (isItemSelected: boolean) => ({
     borderWidth: 1.5,
-    borderColor: isItemSelected ? theme.colors.sky : theme.colors.white20,
+    borderColor: isItemSelected ? theme.colors.lavender : theme.colors.white20,
     backgroundColor: "transparent",
   });
   const insetRadioDot = {
     width: theme.vs(10),
     height: theme.vs(10),
     borderRadius: theme.vs(5),
-    backgroundColor: theme.colors.sky,
+    backgroundColor: theme.colors.lavender,
   };
   return {
     group: {
@@ -166,7 +166,7 @@ const styles = StyleSheet.create((theme) => {
       gap: theme.s(12),
       paddingVertical: theme.vs(13),
       paddingHorizontal: theme.s(16),
-      backgroundColor: isItemSelected ? theme.colors.blue20 : "transparent",
+      backgroundColor: isItemSelected ? theme.colors.purple20 : "transparent",
       borderBottomWidth: isLast ? 0 : 1,
       borderBottomColor: theme.colors.white5,
       variants: {

@@ -16,7 +16,7 @@ import {
 type PollCardProps = {
   message: ApiChatMessage;
   poll: NonNullable<ApiChatMessage["poll"]>;
-  /** on the student's own blue bubble the bars are white */
+  /** on the student's own purple bubble the bars are white */
   isMine: boolean;
   /** claims taps on the options, so the bubble's double tap reacts only elsewhere on the card */
   optionsGesture: TapGesture;
@@ -183,6 +183,6 @@ const styles = StyleSheet.create((theme) => ({
   bar: (isMine: boolean) => ({
     width: "100%",
     height: "100%",
-    backgroundColor: isMine ? theme.colors.white : theme.colors.blue,
+    backgroundColor: isMine ? theme.colors.white : theme.colors.purple,
   }),
 }));

@@ -34,7 +34,7 @@ const styles = StyleSheet.create((theme) => ({
     justifyContent: "center",
     borderRadius: theme.vs(8),
     padding: hasImage ? theme.vs(4) : 0,
-    backgroundColor: hasImage ? theme.colors.white : theme.colors.blue20,
+    backgroundColor: hasImage ? theme.colors.white : theme.colors.purple20,
     variants: {
       size: {
         xxs: {

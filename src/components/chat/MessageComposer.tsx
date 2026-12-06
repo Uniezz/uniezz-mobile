@@ -162,7 +162,7 @@ export const MessageComposer = ({
                 <Icon
                   name={banner.icon}
                   size={20}
-                  uniProps={(theme) => ({ color: theme.colors.sky })}
+                  uniProps={(theme) => ({ color: theme.colors.lavender })}
                 />
                 <View style={styles.replyText}>
                   <UIText

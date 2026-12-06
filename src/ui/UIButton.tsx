@@ -71,7 +71,7 @@ const styles = StyleSheet.create((theme) => ({
           borderColor: theme.colors.white10,
         },
         brand: {
-          backgroundColor: theme.colors.blue,
+          backgroundColor: theme.colors.purple,
         },
         // coins to earn, e.g. applying an invite code
         coin: {

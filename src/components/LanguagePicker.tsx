@@ -69,7 +69,7 @@ export const LanguagePicker = () => {
                   <Icon
                     name="check"
                     size={18}
-                    uniProps={(theme) => ({ color: theme.colors.sky })}
+                    uniProps={(theme) => ({ color: theme.colors.lavender })}
                   />
                 ) : null}
               </UIPressable>
@@ -136,7 +136,7 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.s(9),
     paddingHorizontal: theme.s(8),
     borderRadius: theme.vs(9),
-    backgroundColor: isSelected ? theme.colors.blue20 : "transparent",
+    backgroundColor: isSelected ? theme.colors.purple20 : "transparent",
   }),
   optionLabel: {
     flex: 1,

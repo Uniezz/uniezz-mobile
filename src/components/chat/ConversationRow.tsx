@@ -380,6 +380,6 @@ const styles = StyleSheet.create((theme) => ({
     paddingVertical: theme.vs(1),
     paddingHorizontal: theme.s(7),
     borderRadius: theme.vs(999),
-    backgroundColor: isMuted ? theme.colors.white20 : theme.colors.blue,
+    backgroundColor: isMuted ? theme.colors.white20 : theme.colors.purple,
   }),
 }));

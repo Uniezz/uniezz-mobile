@@ -56,7 +56,7 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.vs(6),
     borderWidth: 2,
     borderColor: theme.colors.ink,
-    backgroundColor: theme.colors.blue,
+    backgroundColor: theme.colors.purple,
   },
   coins: {
     position: "absolute",

@@ -5,7 +5,7 @@ import { formatCompactCount } from "@/utils";
 
 type MessageReactionProps = {
   reaction: ApiChatReactionCount;
-  /** on the viewer's own blue bubble, where the chips are tints of white */
+  /** on the viewer's own purple bubble, where the chips are tints of white */
   isOnMine: boolean;
   /** a tap takes the viewer's own emoji back, or reacts with this one */
   onPress: (emoji: ChatReactionEmoji | null) => void;
@@ -35,7 +35,7 @@ export const MessageReaction = ({
       <UIText
         size="xs"
         weight="semibold"
-        color={mine && isOnMine ? "blue" : "white"}
+        color={mine && isOnMine ? "purple" : "white"}
         style={styles.line}
       >
         {formatCompactCount(count)}
@@ -45,7 +45,7 @@ export const MessageReaction = ({
 };
 
 const styles = StyleSheet.create((theme) => ({
-  // no border in any state, so a tap only changes the fill: white on your own blue bubble, blue on
+  // no border in any state, so a tap only changes the fill: white on your own purple bubble, purple on
   // someone else's
   chip: (mine: boolean, isOnMine: boolean) => ({
     flexDirection: "row",
@@ -57,7 +57,7 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: mine
       ? isOnMine
         ? theme.colors.white
-        : theme.colors.blue
+        : theme.colors.purple
       : isOnMine
         ? theme.colors.white20
         : theme.colors.white10,

@@ -31,13 +31,13 @@ export const UIStaffBadge = ({ roles, size = "md" }: UIStaffBadgeProps) => {
 };
 
 const styles = StyleSheet.create((theme) => ({
-  // a pill in the light blue of links, so it never reads as a button
+  // a pill in the light purple of links, so it never reads as a button
   badge: {
     flexDirection: "row",
     alignItems: "center",
     flexShrink: 0,
     borderRadius: theme.vs(999),
-    backgroundColor: theme.colors.sky15,
+    backgroundColor: theme.colors.lavender15,
     variants: {
       size: {
         sm: {

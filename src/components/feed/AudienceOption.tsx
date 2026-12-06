@@ -57,7 +57,7 @@ const styles = StyleSheet.create((theme) => ({
     height: theme.vs(22),
     borderRadius: theme.vs(11),
     borderWidth: 1.5,
-    borderColor: selected ? theme.colors.sky : theme.colors.white40,
+    borderColor: selected ? theme.colors.lavender : theme.colors.white40,
     alignItems: "center",
     justifyContent: "center",
   }),
@@ -65,6 +65,6 @@ const styles = StyleSheet.create((theme) => ({
     width: theme.vs(10),
     height: theme.vs(10),
     borderRadius: theme.vs(5),
-    backgroundColor: theme.colors.sky,
+    backgroundColor: theme.colors.lavender,
   },
 }));

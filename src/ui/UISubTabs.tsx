@@ -7,7 +7,7 @@ type UISubTabsProps = {
   items: string[];
   selectedItemIndex: number;
   onPress: (selectedIndex: number) => void;
-  /** a count in a blue pill beside a tab's label, by the tab's index, e.g. new message requests */
+  /** a count in a purple pill beside a tab's label, by the tab's index, e.g. new message requests */
   badges?: (string | undefined)[];
 };
 
@@ -75,6 +75,6 @@ const styles = StyleSheet.create((theme) => ({
     paddingVertical: theme.vs(1),
     paddingHorizontal: theme.s(7),
     borderRadius: theme.vs(999),
-    backgroundColor: theme.colors.blue,
+    backgroundColor: theme.colors.purple,
   },
 }));

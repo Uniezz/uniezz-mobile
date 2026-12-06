@@ -8,7 +8,7 @@ import { UIImage, UIPressable, UIText } from "@/ui";
 
 type LinkPreviewCardProps = {
   preview: ApiLinkPreview;
-  /** on the student's own blue bubble the accent line is white */
+  /** on the student's own purple bubble the accent line is white */
   isMine: boolean;
 };
 
@@ -72,7 +72,7 @@ const styles = StyleSheet.create((theme) => ({
     marginTop: theme.vs(6),
     paddingLeft: theme.s(8),
     borderLeftWidth: 2,
-    borderLeftColor: isMine ? theme.colors.white : theme.colors.blue,
+    borderLeftColor: isMine ? theme.colors.white : theme.colors.purple,
   }),
   // the 1.91:1 of Open Graph images, at the card's width less its accent line
   image: {

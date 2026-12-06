@@ -4,6 +4,7 @@ import { NativeTabs } from "expo-router/unstable-native-tabs";
 import { useFeatureFlag } from "posthog-react-native";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { withUnistyles } from "react-native-unistyles";
 import { BirthDateSheet } from "@/components/meet";
 import {
   useChatStream,
@@ -13,6 +14,11 @@ import {
 import type { ConnectionPreferences } from "@/@types";
 import { tabsHostNativeProps, unreadBadge } from "@/utils";
 import { router } from "expo-router";
+
+// the selected tab is the palette's lavender, not the system blue; ink read as disabled on the glass
+const ThemedNativeTabs = withUnistyles(NativeTabs, (theme) => ({
+  tintColor: theme.colors.lavender,
+}));
 
 export default function TabLayout() {
   const { t } = useTranslation();
@@ -44,7 +50,7 @@ export default function TabLayout() {
 
   return (
     <>
-      <NativeTabs
+      <ThemedNativeTabs
         backBehavior="history"
         unstable_nativeProps={tabsHostNativeProps}
       >
@@ -84,7 +90,7 @@ export default function TabLayout() {
           />
           <NativeTabs.Trigger.Label>{t("tabs.exams")}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
-      </NativeTabs>
+      </ThemedNativeTabs>
       <BirthDateSheet ref={birthDateRef} onDismiss={handleBirthDateDismiss} />
     </>
   );

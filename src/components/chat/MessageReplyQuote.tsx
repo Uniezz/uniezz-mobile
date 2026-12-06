@@ -69,7 +69,7 @@ const styles = StyleSheet.create((theme) => ({
   bar: (isMine: boolean) => ({
     width: theme.s(3),
     borderRadius: theme.s(2),
-    backgroundColor: isMine ? theme.colors.white : theme.colors.sky,
+    backgroundColor: isMine ? theme.colors.white : theme.colors.lavender,
   }),
   // shrinks, not flex: 1, so the name and line widen a short message's bubble before they truncate
   text: {

@@ -63,7 +63,7 @@ export const ConversationSwipeActions = ({
           <Icon
             name="pin"
             size={22}
-            uniProps={(theme) => ({ color: theme.colors.sky })}
+            uniProps={(theme) => ({ color: theme.colors.lavender })}
           />
           <UIText
             size="xxs"
@@ -141,7 +141,7 @@ const styles = StyleSheet.create((theme) => ({
     borderBottomRightRadius: kind === "delete" ? theme.vs(12) : 0,
     backgroundColor:
       kind === "pin"
-        ? theme.colors.blueOnInk
+        ? theme.colors.purpleOnInk
         : kind === "mute"
           ? theme.colors.amberOnInk
           : theme.colors.red,
@@ -149,7 +149,7 @@ const styles = StyleSheet.create((theme) => ({
   label: (kind: "pin" | "mute" | "delete") => ({
     color:
       kind === "pin"
-        ? theme.colors.sky
+        ? theme.colors.lavender
         : kind === "mute"
           ? theme.colors.amber
           : theme.colors.white,

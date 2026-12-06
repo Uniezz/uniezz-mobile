@@ -48,8 +48,8 @@ const styles = StyleSheet.create((theme) => ({
       isSelected: {
         true: {
           borderWidth: 1.5,
-          backgroundColor: theme.colors.blue20,
-          borderColor: theme.colors.blue40,
+          backgroundColor: theme.colors.purple20,
+          borderColor: theme.colors.purple40,
         },
         false: {
           backgroundColor: theme.colors.white5,

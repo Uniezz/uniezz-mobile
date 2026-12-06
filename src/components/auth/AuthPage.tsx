@@ -94,7 +94,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingBottom: theme.vs(20),
   },
   label: {
-    color: theme.colors.sky,
+    color: theme.colors.lavender,
     letterSpacing: 1.5,
     textTransform: "uppercase",
   },

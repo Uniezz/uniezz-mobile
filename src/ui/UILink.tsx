@@ -39,8 +39,8 @@ const styles = StyleSheet.create((theme) => ({
     textDecorationLine: "underline",
     variants: {
       tone: {
-        link: { color: theme.colors.sky },
-        // on the student's own blue chat bubble
+        link: { color: theme.colors.lavender },
+        // on the student's own purple chat bubble
         inverse: { color: theme.colors.white },
       },
     },
