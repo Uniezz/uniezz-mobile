@@ -357,7 +357,7 @@ export default function ProfileScreen() {
         }
         onPress={handleNotificationsPress}
       >
-        <Icon name="bell" size={18} />
+        <Icon name="bell" size={20} />
         {hasNotifications ? <View style={styles.newDot} /> : null}
       </UIIconButton>
       <MenuView actions={menuActions} onPressAction={handleMenuAction}>
@@ -367,7 +367,7 @@ export default function ProfileScreen() {
             accessibilityRole="button"
             accessibilityLabel={t("sidebar.settings")}
           >
-            <Icon name="settings" size={18} />
+            <Icon name="settings" size={20} />
           </UIIconButton>
         </View>
       </MenuView>

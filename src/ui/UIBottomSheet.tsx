@@ -66,7 +66,7 @@ export const UIBottomSheet = ({
               onPress={onBackPress}
               hitSlop={12}
             >
-              <Icon name="chevron-left" size={22} />
+              <Icon name="chevron-left" size={24} />
             </UIPressable>
           ) : null}
           <UIText size="lg" weight="semibold">

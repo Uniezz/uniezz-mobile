@@ -112,7 +112,7 @@ export const BirthDateSheet = ({ ref, onDismiss }: BirthDateSheetProps) => {
                   </UIText>
                   <Icon
                     name="calendar"
-                    size={18}
+                    size={20}
                     uniProps={(theme) => ({ color: theme.colors.white60 })}
                   />
                 </UIPressable>

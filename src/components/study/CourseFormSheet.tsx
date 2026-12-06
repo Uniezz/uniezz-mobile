@@ -287,7 +287,7 @@ export const CourseFormSheet = ({
                           hitSlop={12}
                           onPress={handleRemovePress}
                         >
-                          <Icon name="x" size={18} />
+                          <Icon name="x" size={20} />
                         </UIPressable>
                       )}
                     </View>
@@ -301,7 +301,7 @@ export const CourseFormSheet = ({
                       onPress={handlePickPress}
                       style={styles.pick}
                     >
-                      <Icon name="upload" size={18} />
+                      <Icon name="upload" size={20} />
                       <UIText weight="semibold">
                         {t("study.chooseFiles")}
                       </UIText>
@@ -313,7 +313,7 @@ export const CourseFormSheet = ({
                       onPress={handleCameraPress}
                       style={styles.camera}
                     >
-                      <Icon name="camera" size={18} />
+                      <Icon name="camera" size={20} />
                     </UIButton>
                   </View>
                 ) : null}

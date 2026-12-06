@@ -53,7 +53,7 @@ export function FaqItem({ entry, hasStatus }: FaqItemProps) {
               {t(FAQ_STATUS_LABELS[entry.status])}
             </UIText>
           ) : null}
-          <Icon name={isOpen ? "chevron-up" : "chevron-down"} size={16} />
+          <Icon name={isOpen ? "chevron-up" : "chevron-down"} size={18} />
         </View>
         {isOpen ? (
           <UILinkText color="secondary">{entry.answer}</UILinkText>

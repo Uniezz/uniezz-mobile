@@ -41,7 +41,7 @@ export const UIFilters = ({
         accessibilityLabel={title}
         onPress={handlePress}
       >
-        <Icon name="sliders-horizontal" size={18} />
+        <Icon name="sliders-horizontal" size={20} />
       </UIIconButton>
       {action ? (
         <UIFormSheet

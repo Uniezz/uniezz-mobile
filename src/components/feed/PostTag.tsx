@@ -34,7 +34,7 @@ export const PostTag = ({ tag, onRemove, removeLabel }: PostTagProps) => {
       {label}
       <Icon
         name="x"
-        size={14}
+        size={16}
         uniProps={(theme) => ({ color: theme.colors.white60 })}
       />
     </UIPressable>

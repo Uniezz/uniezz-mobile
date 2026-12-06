@@ -59,7 +59,7 @@ export const PostEventField = ({
         </UIText>
         <Icon
           name={mode === "date" ? "calendar" : "timer"}
-          size={18}
+          size={20}
           uniProps={(theme) => ({ color: theme.colors.white60 })}
         />
       </UIPressable>

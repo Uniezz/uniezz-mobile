@@ -61,7 +61,7 @@ export const ProfileHeader = ({
           accessibilityLabel={t("app.back")}
           onPress={onBackPress}
         >
-          <Icon name="arrow-left" size={18} />
+          <Icon name="arrow-left" size={20} />
         </UIIconButton>
         <View style={styles.titles}>
           <EaseView

@@ -81,7 +81,7 @@ export const PollCard = ({
               >
                 <View style={styles.optionLine}>
                   <View style={styles.mark(isChosen, poll.multipleChoice)}>
-                    {isChosen ? <Icon name="check" size={12} /> : null}
+                    {isChosen ? <Icon name="check" size={14} /> : null}
                   </View>
                   <UIText size="sm" style={styles.optionText}>
                     {option.text}

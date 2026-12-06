@@ -55,7 +55,7 @@ export const ComposerHeader = ({
         >
           <Icon
             name="x"
-            size={18}
+            size={20}
             uniProps={(theme) => ({ color: theme.colors.white80 })}
           />
         </UIIconButton>

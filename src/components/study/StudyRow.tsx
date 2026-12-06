@@ -8,6 +8,7 @@ import { RatingInput } from "./RatingInput";
 
 const ThemedSymbol = withUnistyles(SymbolView, (theme) => ({
   tintColor: theme.colors.amber,
+  size: theme.vs(16),
 }));
 
 type StudyRowProps = {
@@ -83,7 +84,6 @@ export function StudyRow({
                       android: "local_fire_department",
                       web: "local_fire_department",
                     }}
-                    size={14}
                     style={styles.flame(index < difficulty)}
                   />
                 ))}

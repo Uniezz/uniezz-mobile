@@ -62,7 +62,7 @@ export const ConversationSwipeActions = ({
         >
           <Icon
             name="pin"
-            size={20}
+            size={22}
             uniProps={(theme) => ({ color: theme.colors.sky })}
           />
           <UIText
@@ -85,7 +85,7 @@ export const ConversationSwipeActions = ({
         >
           <Icon
             name={isMuted ? "bell" : "bell-off"}
-            size={20}
+            size={22}
             uniProps={(theme) => ({ color: theme.colors.amber })}
           />
           <UIText
@@ -107,7 +107,7 @@ export const ConversationSwipeActions = ({
             accessibilityLabel={t("chat.delete")}
             style={styles.action("delete")}
           >
-            <Icon name="trash" size={20} />
+            <Icon name="trash" size={22} />
             <UIText
               size="xxs"
               weight="semibold"

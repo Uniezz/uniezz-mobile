@@ -84,16 +84,6 @@ export default function TabLayout() {
           />
           <NativeTabs.Trigger.Label>{t("tabs.exams")}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="faq">
-          <NativeTabs.Trigger.Icon
-            sf={{
-              default: "questionmark.circle",
-              selected: "questionmark.circle.fill",
-            }}
-            md="help"
-          />
-          <NativeTabs.Trigger.Label>{t("tabs.faq")}</NativeTabs.Trigger.Label>
-        </NativeTabs.Trigger>
       </NativeTabs>
       <BirthDateSheet ref={birthDateRef} onDismiss={handleBirthDateDismiss} />
     </>

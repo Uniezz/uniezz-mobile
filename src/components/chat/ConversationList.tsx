@@ -127,21 +127,21 @@ export function ConversationList({
             accessibilityLabel={t("topbar.search")}
             onPress={handleSearchPress}
           >
-            <Icon name="search" size={18} />
+            <Icon name="search" size={20} />
           </UIIconButton>
           <UIIconButton
             accessibilityRole="button"
             accessibilityLabel={t("chat.whoCanMessage")}
             onPress={handleSettingsPress}
           >
-            <Icon name="settings" size={18} />
+            <Icon name="settings" size={20} />
           </UIIconButton>
           <UIIconButton
             accessibilityRole="button"
             accessibilityLabel={t("app.createGroup")}
             onPress={onCreate}
           >
-            <Icon name="square-pen" size={18} />
+            <Icon name="square-pen" size={20} />
           </UIIconButton>
           <ProfileButton />
         </View>

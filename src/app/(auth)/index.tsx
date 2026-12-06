@@ -93,7 +93,7 @@ export default function WelcomeScreen() {
         >
           <Icon
             name="shield-check"
-            size={18}
+            size={20}
             uniProps={(theme) => ({ color: theme.colors.ink })}
           />
           <UIText weight="semibold" size="md" color="black">

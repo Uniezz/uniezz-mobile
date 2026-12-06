@@ -24,7 +24,7 @@ export const FollowButton = ({ profile }: { profile: PublicProfile }) => {
     >
       <Icon
         name={isFollowing ? "user-minus" : "user-plus"}
-        size={16}
+        size={18}
         uniProps={(theme) => ({
           color: isFollowing ? theme.colors.white : theme.colors.ink,
         })}

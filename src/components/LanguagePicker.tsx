@@ -68,7 +68,7 @@ export const LanguagePicker = () => {
                 {isSelected ? (
                   <Icon
                     name="check"
-                    size={16}
+                    size={18}
                     uniProps={(theme) => ({ color: theme.colors.sky })}
                   />
                 ) : null}

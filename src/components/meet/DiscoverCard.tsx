@@ -60,14 +60,14 @@ export function DiscoverCard({
         accessibilityLabel={t("connections.showMore")}
         onPress={onDetailsPress}
       >
-        <Icon name="info" size={18} />
+        <Icon name="info" size={20} />
       </UIIconButton>
       <UIIconButton
         accessibilityRole="button"
         accessibilityLabel={t("report.candidate")}
         onPress={onReportPress}
       >
-        <Icon name="flag" size={18} />
+        <Icon name="flag" size={20} />
       </UIIconButton>
     </View>
   );

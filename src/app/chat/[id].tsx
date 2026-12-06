@@ -496,7 +496,7 @@ export default function ConversationScreen() {
             accessibilityLabel={t("app.back")}
             onPress={handleBackPress}
           >
-            <Icon name="arrow-left" size={18} />
+            <Icon name="arrow-left" size={20} />
           </UIIconButton>
           {conversation || isDraft ? (
             <UIPressable
@@ -549,7 +549,7 @@ export default function ConversationScreen() {
               accessibilityLabel={t("chat.threadSearch")}
               onPress={handleSearchPress}
             >
-              <Icon name="search" size={18} />
+              <Icon name="search" size={20} />
             </UIIconButton>
           ) : null}
         </View>
@@ -627,7 +627,7 @@ export default function ConversationScreen() {
                 <UIGlass radius={22} style={styles.latestGlass}>
                   <Icon
                     name="chevron-down"
-                    size={20}
+                    size={22}
                     uniProps={(theme) => ({ color: theme.colors.white80 })}
                   />
                 </UIGlass>

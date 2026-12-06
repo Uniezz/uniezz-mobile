@@ -199,7 +199,7 @@ export default function MeetScreen() {
             accessibilityLabel={t("app.searchStudents")}
             onPress={handleStudentsPress}
           >
-            <Icon name="search" size={18} />
+            <Icon name="search" size={20} />
           </UIIconButton>
           <UIFilters
             ref={filtersRef}
@@ -257,7 +257,7 @@ export default function MeetScreen() {
                   ) : (
                     <Icon
                       name="x"
-                      size={24}
+                      size={26}
                       uniProps={(theme) => ({ color: theme.colors.red })}
                     />
                   )}
@@ -277,7 +277,7 @@ export default function MeetScreen() {
                   ) : (
                     <Icon
                       name="heart"
-                      size={24}
+                      size={26}
                       uniProps={(theme) => ({ color: theme.colors.ink })}
                     />
                   )}

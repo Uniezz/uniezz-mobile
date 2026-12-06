@@ -41,7 +41,6 @@ export default function TabLayout() {
           listeners={{ tabPress: handleMeetTabPress }}
         />
         <Tabs.Screen name="study" options={{ title: t("tabs.exams") }} />
-        <Tabs.Screen name="faq" options={{ title: t("tabs.faq") }} />
       </Tabs>
       <BirthDateSheet ref={birthDateRef} onDismiss={handleDismiss} />
     </>

@@ -218,7 +218,7 @@ export default function PostScreen() {
             accessibilityLabel={t("app.back")}
             onPress={handleBackPress}
           >
-            <Icon name="arrow-left" size={18} />
+            <Icon name="arrow-left" size={20} />
           </UIIconButton>
           <UIText
             size="md"
@@ -235,7 +235,7 @@ export default function PostScreen() {
               accessibilityLabel={t("apiState.editPost")}
               onPress={handleEditPress}
             >
-              <Icon name="pencil" size={18} />
+              <Icon name="pencil" size={20} />
             </UIIconButton>
           ) : null}
           {isAuthor ? (
@@ -247,7 +247,7 @@ export default function PostScreen() {
             >
               <Icon
                 name="trash"
-                size={18}
+                size={20}
                 uniProps={(theme) => ({ color: theme.colors.red })}
               />
             </UIIconButton>
@@ -258,7 +258,7 @@ export default function PostScreen() {
               accessibilityLabel={t("report.post")}
               onPress={handleReportPress}
             >
-              <Icon name="flag" size={18} />
+              <Icon name="flag" size={20} />
             </UIIconButton>
           ) : null}
         </View>

@@ -56,7 +56,7 @@ export function ChatSearchBar({
           disabled={isStepDisabled}
           onPress={onOlder}
         >
-          <Icon name="chevron-up" size={18} />
+          <Icon name="chevron-up" size={20} />
         </UIIconButton>
         <UIIconButton
           accessibilityRole="button"
@@ -64,14 +64,14 @@ export function ChatSearchBar({
           disabled={isStepDisabled}
           onPress={onNewer}
         >
-          <Icon name="chevron-down" size={18} />
+          <Icon name="chevron-down" size={20} />
         </UIIconButton>
         <UIIconButton
           accessibilityRole="button"
           accessibilityLabel={t("app.close")}
           onPress={onClose}
         >
-          <Icon name="x" size={18} />
+          <Icon name="x" size={20} />
         </UIIconButton>
       </View>
       {errorMessage ? (

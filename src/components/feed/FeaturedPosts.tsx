@@ -29,7 +29,7 @@ export const FeaturedPosts = () => {
         <View style={styles.plus}>
           <Icon
             name="plus"
-            size={18}
+            size={20}
             uniProps={(theme) => ({ color: theme.colors.ink })}
           />
         </View>

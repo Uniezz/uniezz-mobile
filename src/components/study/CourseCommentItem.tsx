@@ -53,8 +53,10 @@ export function CourseCommentItem<T extends AnonymousComment>({
         ) : (
           <Icon
             name={comment.isMine ? "trash" : "flag"}
-            size={16}
-            uniProps={(theme) => ({ color: theme.colors.white40 })}
+            size={18}
+            uniProps={(theme) => ({
+              color: comment.isMine ? theme.colors.red : theme.colors.white40,
+            })}
           />
         )}
       </UIPressable>
@@ -68,8 +70,6 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "flex-start",
     gap: theme.s(8),
     paddingVertical: theme.vs(10),
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.white10,
   },
   text: { flex: 1, gap: theme.vs(4) },
   // level with the text's first line

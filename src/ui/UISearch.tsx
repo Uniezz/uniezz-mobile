@@ -22,7 +22,7 @@ export function UISearch({ onSubmit, submitLabel, ...props }: UISearchProps) {
     <UIGlass radius={999} style={styles.container}>
       <Icon
         name="search"
-        size={17}
+        size={19}
         uniProps={(theme) => ({ color: theme.colors.white60 })}
       />
       <ThemedTextInput
@@ -44,7 +44,7 @@ export function UISearch({ onSubmit, submitLabel, ...props }: UISearchProps) {
           {/* a magnifier, as on the keyboard's search key, so it doesn't read as Send */}
           <Icon
             name="search"
-            size={16}
+            size={18}
             uniProps={(theme) => ({ color: theme.colors.ink })}
           />
         </UIPressable>

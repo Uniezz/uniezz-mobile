@@ -44,7 +44,7 @@ export const DraftPhotos = ({ photos, onRemove }: DraftPhotosProps) => {
             hitSlop={6}
             style={styles.remove}
           >
-            <Icon name="x" size={12} />
+            <Icon name="x" size={14} />
           </UIPressable>
         </UIPressable>
       ))}

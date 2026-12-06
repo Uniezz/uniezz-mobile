@@ -34,7 +34,7 @@ export const EventCard = ({ message, event }: EventCardProps) => {
   return (
     <View style={styles.event}>
       <View style={styles.line}>
-        <Icon name="calendar" size={16} />
+        <Icon name="calendar" size={18} />
         <UIText weight="semibold" style={styles.grow}>
           {event.title}
         </UIText>
@@ -44,7 +44,7 @@ export const EventCard = ({ message, event }: EventCardProps) => {
       </UIText>
       {event.place ? (
         <View style={styles.line}>
-          <Icon name="map-pin" size={14} />
+          <Icon name="map-pin" size={16} />
           <UILinkText size="sm" color="soft" style={styles.grow}>
             {event.place}
           </UILinkText>

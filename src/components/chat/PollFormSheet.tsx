@@ -127,7 +127,7 @@ export const PollFormSheet = ({
                   onPress={handleRemovePress}
                   style={styles.removeOption}
                 >
-                  <Icon name="x" size={18} />
+                  <Icon name="x" size={20} />
                 </UIIconButton>
               ) : null}
             </View>
@@ -139,7 +139,7 @@ export const PollFormSheet = ({
             onPress={handleAddOptionPress}
             style={styles.addOption}
           >
-            <Icon name="plus" size={18} />
+            <Icon name="plus" size={20} />
             <UIText weight="semibold">{t("chat.addPollOption")}</UIText>
           </UIButton>
         ) : null}

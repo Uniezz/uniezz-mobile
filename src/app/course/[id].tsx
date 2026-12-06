@@ -43,6 +43,8 @@ import {
   useCourse,
   useRateCourse,
   useCourseFiles,
+  useDeleteStudyFile,
+  useMyProfile,
   useOpenStudyFile,
 } from "@/hooks";
 import { commentSchema } from "@/schemas";
@@ -67,6 +69,7 @@ import {
 
 const ThemedSymbol = withUnistyles(SymbolView, (theme) => ({
   tintColor: theme.colors.amber,
+  size: theme.vs(18),
 }));
 
 // as on the post page: the keyboard pads the list instead of pushing it off screen, so all of it stays scrollable
@@ -86,6 +89,12 @@ export default function CourseScreen() {
   const isGone = error instanceof ApiRequestError && error.status === 404;
   const { data: filePages } = useCourseFiles(id);
   const { openFile, openingId } = useOpenStudyFile();
+  const { data: profile } = useMyProfile();
+  const {
+    mutateAsync: deleteFile,
+    isPending: isDeletingFile,
+    variables: deletingFileId,
+  } = useDeleteStudyFile();
   const {
     data: commentPages,
     isPending: areCommentsPending,
@@ -219,7 +228,7 @@ export default function CourseScreen() {
           accessibilityLabel={t("study.editCourse")}
           onPress={handleEditPress}
         >
-          <Icon name="pencil" size={18} />
+          <Icon name="pencil" size={20} />
         </UIIconButton>
       ) : null}
       {isChatEnabled ? (
@@ -228,7 +237,7 @@ export default function CourseScreen() {
           accessibilityLabel={t("chat.sendToChat")}
           onPress={handleSharePress}
         >
-          <Icon name="send" size={18} />
+          <Icon name="send" size={20} />
         </UIIconButton>
       ) : null}
       <UIIconButton
@@ -236,7 +245,7 @@ export default function CourseScreen() {
         accessibilityLabel={t("report.course")}
         onPress={handleReportPress}
       >
-        <Icon name="flag" size={18} />
+        <Icon name="flag" size={20} />
       </UIIconButton>
     </>
   ) : null;
@@ -301,7 +310,6 @@ export default function CourseScreen() {
                             android: "local_fire_department",
                             web: "local_fire_department",
                           }}
-                          size={16}
                           style={styles.flame(index < course.difficulty)}
                         />
                       ))}
@@ -349,6 +357,30 @@ export default function CourseScreen() {
                     const handlePress = () => openFile(file.id);
                     const handleFileSharePress = () =>
                       shareCard({ itemType: "notes", itemId: file.id });
+                    const handleFileDeletePress = () => {
+                      // one at a time: the file being deleted spins
+                      if (isDeletingFile) return;
+                      const confirmDelete = async () => {
+                        try {
+                          await deleteFile(file.id);
+                          toast.success(t("study.fileDeleted"));
+                        } catch {
+                          toast.error(t("apiState.error"));
+                        }
+                      };
+                      UIAlert.show(
+                        t("study.deleteFileTitle"),
+                        t("study.deleteFileDescription"),
+                        [
+                          { text: t("postComposer.cancel"), style: "cancel" },
+                          {
+                            text: t("app.remove"),
+                            style: "destructive",
+                            onPress: confirmDelete,
+                          },
+                        ],
+                      );
+                    };
                     return (
                       <StudyRow
                         key={file.id}
@@ -357,15 +389,35 @@ export default function CourseScreen() {
                         onPress={handlePress}
                         isLoading={openingId === file.id}
                         action={
-                          isChatEnabled ? (
-                            <UIIconButton
-                              accessibilityRole="button"
-                              accessibilityLabel={t("chat.sendToChat")}
-                              onPress={handleFileSharePress}
-                            >
-                              <Icon name="send" size={18} />
-                            </UIIconButton>
-                          ) : undefined
+                          <View style={styles.fileActions}>
+                            {file.authorId === profile?.id ? (
+                              <UIIconButton
+                                accessibilityRole="button"
+                                accessibilityLabel={t("study.deleteFile")}
+                                loading={
+                                  isDeletingFile && deletingFileId === file.id
+                                }
+                                onPress={handleFileDeletePress}
+                              >
+                                <Icon
+                                  name="trash"
+                                  size={20}
+                                  uniProps={(theme) => ({
+                                    color: theme.colors.red,
+                                  })}
+                                />
+                              </UIIconButton>
+                            ) : null}
+                            {isChatEnabled ? (
+                              <UIIconButton
+                                accessibilityRole="button"
+                                accessibilityLabel={t("chat.sendToChat")}
+                                onPress={handleFileSharePress}
+                              >
+                                <Icon name="send" size={20} />
+                              </UIIconButton>
+                            ) : null}
+                          </View>
                         }
                       />
                     );
@@ -472,6 +524,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     borderTopColor: theme.colors.white10,
   },
   section: { gap: theme.vs(4) },
+  fileActions: { flexDirection: "row", gap: theme.s(8) },
   composer: {
     position: "absolute",
     left: 0,

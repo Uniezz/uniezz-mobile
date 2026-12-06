@@ -74,7 +74,7 @@ export default function StudentsScreen() {
       accessibilityLabel={t("topbar.search")}
       onPress={handleSearchPress}
     >
-      <Icon name="search" size={18} />
+      <Icon name="search" size={20} />
     </UIIconButton>
   );
 

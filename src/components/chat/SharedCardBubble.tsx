@@ -61,7 +61,7 @@ export const SharedCardBubble = ({ card }: SharedCardBubbleProps) => {
                   ? "book-open"
                   : "notebook-pen"
             }
-            size={14}
+            size={16}
           />
           <UIText weight="semibold" numberOfLines={2} style={styles.title}>
             {card.title}

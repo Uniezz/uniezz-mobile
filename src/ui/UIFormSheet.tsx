@@ -114,7 +114,7 @@ export const UIFormSheet = ({
           {actionIcon ? (
             <Icon
               name={actionIcon}
-              size={18}
+              size={20}
               uniProps={(theme) => ({ color: theme.colors.ink })}
             />
           ) : null}

@@ -26,7 +26,7 @@ export const SaveButton = ({ id, saved }: SaveButtonProps) => {
     >
       <Icon
         name={saved ? "bookmark-filled" : "bookmark"}
-        size={14}
+        size={16}
         uniProps={(theme) => ({
           color: saved ? theme.colors.sky : theme.colors.white60,
         })}

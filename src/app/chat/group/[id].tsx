@@ -129,7 +129,7 @@ export default function GroupScreen() {
         accessibilityLabel={t("app.addPeople")}
         onPress={handleAddPress}
       >
-        <Icon name="plus" size={18} />
+        <Icon name="plus" size={20} />
       </UIIconButton>
     </View>
   );
@@ -144,7 +144,7 @@ export default function GroupScreen() {
     >
       <Icon
         name="log-out"
-        size={18}
+        size={20}
         uniProps={(theme) => ({ color: theme.colors.red })}
       />
     </UIIconButton>

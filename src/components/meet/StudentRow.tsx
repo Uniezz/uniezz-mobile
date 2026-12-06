@@ -59,7 +59,7 @@ export const StudentRow = ({ student }: { student: ProfileSummary }) => {
       </View>
       <Icon
         name="chevron-right"
-        size={16}
+        size={18}
         uniProps={(theme) => ({ color: theme.colors.white40 })}
       />
     </UIPressable>

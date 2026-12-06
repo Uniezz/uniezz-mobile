@@ -141,7 +141,7 @@ export default function FeedScreen() {
             accessibilityLabel={t("app.newPost")}
             onPress={handleNewPostPress}
           >
-            <Icon name="plus" size={18} />
+            <Icon name="plus" size={20} />
           </UIIconButton>
         </EaseView>
         <UIIconButton
@@ -149,7 +149,7 @@ export default function FeedScreen() {
           accessibilityLabel={t("topbar.search")}
           onPress={handleSearchPress}
         >
-          <Icon name="search" size={18} />
+          <Icon name="search" size={20} />
         </UIIconButton>
         <UIFilters
           ref={filtersRef}

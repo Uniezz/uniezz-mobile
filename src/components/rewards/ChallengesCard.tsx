@@ -35,7 +35,7 @@ export const ChallengesCard = ({ challenges }: ChallengesCardProps) => {
             <View style={styles.row}>
               <Icon
                 name={challenge.completed ? "check" : "timer"}
-                size={16}
+                size={18}
                 uniProps={(theme) => ({
                   color: challenge.completed
                     ? theme.colors.green

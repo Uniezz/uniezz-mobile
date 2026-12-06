@@ -62,7 +62,7 @@ export const RewardsPinnedBar = ({
             >
               <Icon
                 name="copy"
-                size={18}
+                size={20}
                 uniProps={(theme) => ({ color: theme.colors.ink })}
               />
             </UIPressable>

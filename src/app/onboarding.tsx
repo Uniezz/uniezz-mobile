@@ -176,7 +176,7 @@ export default function OnboardingScreen() {
                 {isUploadingPhoto ? (
                   <UISpinner />
                 ) : (
-                  <Icon name="camera" size={18} />
+                  <Icon name="camera" size={20} />
                 )}
               </UIGlass>
             </UIPressable>
@@ -330,7 +330,7 @@ export default function OnboardingScreen() {
               onPress={handleProgrammesPress}
               style={styles.programmesButton}
             >
-              <Icon name={programmes.length ? "pencil" : "plus"} size={18} />
+              <Icon name={programmes.length ? "pencil" : "plus"} size={20} />
               <UIText weight="semibold">
                 {t(programmes.length ? "app.edit" : "app.addProgramme")}
               </UIText>
@@ -352,7 +352,7 @@ export default function OnboardingScreen() {
               disabled={isBusy}
               onPress={handleBackPress}
             >
-              <Icon name="arrow-left" size={18} />
+              <Icon name="arrow-left" size={20} />
             </UIIconButton>
           ) : null}
           {isLast || !canSkip ? null : (
@@ -379,7 +379,7 @@ export default function OnboardingScreen() {
             </UIText>
             <Icon
               name={isLast ? "check" : "chevron-right"}
-              size={18}
+              size={20}
               uniProps={(theme) => ({ color: theme.colors.ink })}
             />
           </UIButton>

@@ -52,7 +52,7 @@ export const LikeButton = ({ id, kind, liked, count }: LikeButtonProps) => {
       <Animated.View style={heartStyle}>
         <Icon
           name={liked ? "heart-filled" : "heart"}
-          size={14}
+          size={16}
           uniProps={(theme) => ({
             color: liked ? theme.colors.red : theme.colors.white60,
           })}

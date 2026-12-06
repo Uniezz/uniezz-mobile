@@ -130,7 +130,7 @@ export default function EditPostScreen() {
             <View style={styles.note}>
               <Icon
                 name="info"
-                size={15}
+                size={17}
                 uniProps={(theme) => ({ color: theme.colors.white60 })}
               />
               <UIText size="sm" color="secondary" style={styles.noteText}>

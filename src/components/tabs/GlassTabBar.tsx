@@ -17,7 +17,6 @@ const TAB_ICONS: Record<string, IconName> = {
   chat: "message-circle",
   meet: "sparkles",
   study: "library-big",
-  faq: "info",
 };
 
 type GlassTabItemProps = {
@@ -62,7 +61,7 @@ const GlassTabItem = ({
       <View>
         <Icon
           name={TAB_ICONS[route.name] ?? "newspaper"}
-          size={20}
+          size={22}
           uniProps={(theme) => ({
             color: isFocused ? theme.colors.white : theme.colors.white60,
           })}

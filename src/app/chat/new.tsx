@@ -166,7 +166,7 @@ export default function NewGroupScreen() {
       accessibilityLabel={t("topbar.search")}
       onPress={handleSearchPress}
     >
-      <Icon name="search" size={18} />
+      <Icon name="search" size={20} />
     </UIIconButton>
   );
 
@@ -267,7 +267,7 @@ export default function NewGroupScreen() {
         >
           <Icon
             name="users"
-            size={18}
+            size={20}
             uniProps={(theme) => ({ color: theme.colors.ink })}
           />
           <UIText size="rg" weight="semibold" color="black">

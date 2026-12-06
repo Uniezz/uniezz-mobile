@@ -39,8 +39,6 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.s(12),
     paddingVertical: theme.vs(10),
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.white8,
   },
   text: { flex: 1, gap: theme.vs(2) },
   amount: { color: theme.colors.amber },

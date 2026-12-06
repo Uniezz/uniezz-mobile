@@ -34,7 +34,7 @@ export const PostAudienceField = ({
           icon={
             <Icon
               name="globe"
-              size={20}
+              size={22}
               uniProps={(theme) => ({ color: theme.colors.white80 })}
             />
           }

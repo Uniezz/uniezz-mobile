@@ -12,7 +12,7 @@ import type {
 // RatingInput: the values a tap can pick, as the API takes them
 export const RATING_SLOTS = [1, 2, 3, 4, 5] as const;
 // RatingInput icon sizes in design points
-export const RATING_ICON_SIZE = { default: 28, compact: 20 } as const;
+export const RATING_ICON_SIZE = { default: 30, compact: 22 } as const;
 // RatingInput: a tap just above or below the row still rates
 export const RATING_HIT_SLOP = { top: 8, bottom: 8 };
 // RatingInput: a filled icon springs in from a smaller one
@@ -27,7 +27,7 @@ export const RATING_FILL_TRANSITION: Transition = {
 export const MATERIAL_TABS: readonly (readonly [MaterialTab, string])[] = [
   ["reviews", "app.courseReviews"],
   ["professors", "app.professorRatings"],
-  ["mine", "app.myUploads"],
+  ["faq", "tabs.faq"],
 ];
 
 export const FILE_TYPES = {

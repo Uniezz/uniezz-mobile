@@ -82,7 +82,7 @@ export const GroupMember = ({
           loading={isRemoving}
           onPress={handleRemovePress}
         >
-          <Icon name="x" size={14} />
+          <Icon name="x" size={16} />
         </UIIconButton>
       ) : null}
     </View>

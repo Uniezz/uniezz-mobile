@@ -115,7 +115,7 @@ export const PostPhotosField = ({
               accessibilityLabel={t("postComposer.addPhoto")}
               style={styles.add}
             >
-              <Icon name="plus" size={20} />
+              <Icon name="plus" size={22} />
             </View>
           </UIPhotoSourceMenu>
         ) : null}
@@ -141,7 +141,7 @@ export const PostPhotosField = ({
               hitSlop={6}
               style={styles.remove}
             >
-              <Icon name="x" size={13} />
+              <Icon name="x" size={15} />
             </UIPressable>
           </UIPressable>
         ))}

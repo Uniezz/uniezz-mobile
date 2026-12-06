@@ -65,7 +65,7 @@ export default function NotificationsScreen() {
       >
         <Icon
           name="trash"
-          size={18}
+          size={20}
           uniProps={(theme) => ({ color: theme.colors.red })}
         />
       </UIIconButton>

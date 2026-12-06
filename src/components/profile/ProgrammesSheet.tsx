@@ -252,7 +252,7 @@ export const ProgrammesSheet = ({
             </UIText>
           ) : null}
         </View>
-        <Icon name="chevron-right" size={16} />
+        <Icon name="chevron-right" size={18} />
       </UIPressable>
     );
   });

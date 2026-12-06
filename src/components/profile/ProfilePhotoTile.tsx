@@ -68,7 +68,7 @@ export const ProfilePhotoTile = ({
           hitSlop={6}
           style={styles.remove}
         >
-          <Icon name="x" size={13} />
+          <Icon name="x" size={15} />
         </UIPressable>
       ) : null}
     </UIPressable>

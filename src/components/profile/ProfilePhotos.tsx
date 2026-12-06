@@ -151,7 +151,7 @@ export const ProfilePhotos = ({
               accessibilityState={{ disabled: isAdding }}
               style={styles.add}
             >
-              <Icon name="plus" size={20} />
+              <Icon name="plus" size={22} />
             </View>
           </UIPhotoSourceMenu>
         ) : null}

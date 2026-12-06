@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { LayoutChangeEvent, View, Platform } from "react-native";
 import { EaseView } from "react-native-ease";
 import { UIBlur } from "./UIBlur";
@@ -28,6 +28,10 @@ type UICollapsingHeaderProps = {
   actions?: ReactNode;
   /** pinned under the title row, e.g. filter chips; full width, so a horizontal scroller reaches the screen edges */
   children?: ReactNode;
+  /** pinned just below the header without counting in its height, e.g. one page's own tabs:
+   * it fades in and out with isAccessoryShown, and the compact blur reaches over it as one */
+  accessory?: ReactNode;
+  isAccessoryShown?: boolean;
   onLayout: (event: LayoutChangeEvent) => void;
 };
 
@@ -40,13 +44,24 @@ export const UICollapsingHeader = ({
   backLabel,
   actions,
   children,
+  accessory,
+  isAccessoryShown = true,
   onLayout,
 }: UICollapsingHeaderProps) => {
+  const [accessoryHeight, setAccessoryHeight] = useState(0);
+  const handleAccessoryLayout = (event: LayoutChangeEvent) => {
+    setAccessoryHeight(event.nativeEvent.layout.height);
+  };
   // only a subtitle leaves room above the buttons for the row to rise into
   const rowLift = subtitle ? HEADER_ROW_LIFT : 0;
   // with a subtitle the title sits on the buttons' bottom edge and lifts to their centre when compact;
   // without one it is centred on them from the start
   const titleLift = subtitle ? HEADER_TITLE_LIFT : 0;
+  // the compact backdrop slides up by this much
+  const backdropLift = HEADER_COLLAPSE_HEIGHT - HEADER_ROW_LIFT + rowLift;
+  // one blur down to the accessory's bottom, also once slid up: two blurs would show a seam
+  const backdropExtension =
+    accessory && isAccessoryShown ? accessoryHeight + backdropLift : 0;
 
   return (
     <View style={styles.header(Boolean(children))} onLayout={onLayout}>
@@ -54,12 +69,10 @@ export const UICollapsingHeader = ({
       <EaseView
         animate={{
           opacity: isCompact ? 1 : 0,
-          translateY: isCompact
-            ? -(HEADER_COLLAPSE_HEIGHT - HEADER_ROW_LIFT + rowLift)
-            : 0,
+          translateY: isCompact ? -backdropLift : 0,
         }}
         transition={HEADER_TRANSITION}
-        style={styles.backdrop}
+        style={styles.backdrop(backdropExtension)}
       >
         <UIBlur intensity={50} tint="dark" style={styles.blur} />
       </EaseView>
@@ -74,7 +87,7 @@ export const UICollapsingHeader = ({
             accessibilityLabel={backLabel}
             onPress={onBackPress}
           >
-            <Icon name="arrow-left" size={18} />
+            <Icon name="arrow-left" size={20} />
           </UIIconButton>
         ) : null}
         <View style={styles.title}>
@@ -107,6 +120,19 @@ export const UICollapsingHeader = ({
         {actions}
       </EaseView>
       {children ? <View style={styles.below}>{children}</View> : null}
+      {accessory ? (
+        <View style={styles.accessorySlot} pointerEvents="box-none">
+          <EaseView
+            animate={{ opacity: isAccessoryShown ? 1 : 0 }}
+            transition={HEADER_TRANSITION}
+            pointerEvents={isAccessoryShown ? "box-none" : "none"}
+            style={styles.accessory}
+            onLayout={handleAccessoryLayout}
+          >
+            {accessory}
+          </EaseView>
+        </View>
+      ) : null}
     </View>
   );
 };
@@ -134,8 +160,21 @@ const styles = StyleSheet.create((theme, rt) => ({
     marginTop: theme.vs(12),
     marginHorizontal: -theme.s(16),
   },
-  backdrop: {
+  backdrop: (extension: number) => ({
     ...StyleSheet.absoluteFillObject,
+    bottom: -extension,
+  }),
+  // a zero-height line at the header's bottom, edge to edge: the accessory hangs from it, so the
+  // header's height (and every list's padding) stays the same
+  accessorySlot: {
+    height: 0,
+    marginHorizontal: -theme.s(16),
+  },
+  accessory: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
   },
   // light tint, so content stays visible, blurred, as it passes under the header
   blur: {

@@ -131,7 +131,7 @@ export default function PublicProfileScreen() {
           loading={isOpeningChat}
           onPress={handleMessagePress}
         >
-          <Icon name="send" size={18} />
+          <Icon name="send" size={20} />
         </UIIconButton>
       ) : null}
       <MenuView actions={menuActions} onPressAction={handleMenuAction}>
@@ -142,7 +142,7 @@ export default function PublicProfileScreen() {
             accessibilityRole="button"
             accessibilityLabel={t("students.actions")}
           >
-            <Icon name="ellipsis" size={18} />
+            <Icon name="ellipsis" size={20} />
           </UIIconButton>
         </View>
       </MenuView>

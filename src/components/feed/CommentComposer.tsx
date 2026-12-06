@@ -52,7 +52,7 @@ export const CommentComposer = ({
           >
             <Icon
               name="x"
-              size={16}
+              size={18}
               uniProps={(theme) => ({ color: theme.colors.white60 })}
             />
           </UIPressable>
@@ -91,7 +91,7 @@ export const CommentComposer = ({
           ) : (
             <Icon
               name="arrow-up"
-              size={18}
+              size={20}
               uniProps={(theme) => ({ color: theme.colors.ink })}
             />
           )}

@@ -68,7 +68,7 @@ export const PostTagsField = ({ value, onChange }: PostTagsFieldProps) => {
         >
           <Icon
             name="plus"
-            size={18}
+            size={20}
             uniProps={(theme) => ({ color: theme.colors.ink })}
           />
         </UIPressable>

@@ -161,7 +161,7 @@ export const MessageComposer = ({
               <UIBlur intensity={50} tint="dark" style={styles.reply}>
                 <Icon
                   name={banner.icon}
-                  size={18}
+                  size={20}
                   uniProps={(theme) => ({ color: theme.colors.sky })}
                 />
                 <View style={styles.replyText}>
@@ -185,7 +185,7 @@ export const MessageComposer = ({
                 >
                   <Icon
                     name="x"
-                    size={16}
+                    size={18}
                     uniProps={(theme) => ({ color: theme.colors.white60 })}
                   />
                 </UIPressable>
@@ -212,7 +212,7 @@ export const MessageComposer = ({
                     >
                       <Icon
                         name="plus"
-                        size={20}
+                        size={22}
                         uniProps={(theme) => ({ color: theme.colors.white80 })}
                       />
                     </UIIconButton>
@@ -262,7 +262,7 @@ export const MessageComposer = ({
                 ) : (
                   <Icon
                     name="arrow-up"
-                    size={18}
+                    size={20}
                     uniProps={(theme) => ({ color: theme.colors.ink })}
                   />
                 )}

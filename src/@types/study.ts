@@ -34,4 +34,4 @@ export type CourseFormValues = Omit<
   materialType: CourseFileType;
 };
 
-export type MaterialTab = "reviews" | "professors" | "mine";
+export type MaterialTab = "reviews" | "professors" | "faq";

@@ -104,7 +104,7 @@ export const ProfileHero = ({
                 {isAvatarUploading ? (
                   <UISpinner />
                 ) : (
-                  <Icon name="camera" size={15} />
+                  <Icon name="camera" size={17} />
                 )}
               </UIGlass>
             </UIPressable>
@@ -156,7 +156,7 @@ export const ProfileHero = ({
           >
             <Icon
               name="music"
-              size={14}
+              size={16}
               uniProps={(theme) => ({ color: theme.colors.white60 })}
             />
             <UIText

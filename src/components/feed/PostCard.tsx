@@ -48,7 +48,7 @@ export const PostCard = ({
           <View style={[styles.row, styles.inset]}>
             <Icon
               name="calendar"
-              size={14}
+              size={16}
               uniProps={(theme) => ({ color: theme.colors.white60 })}
             />
             <UIText size="sm" color="secondary">
@@ -92,7 +92,7 @@ export const PostCard = ({
           >
             <Icon
               name="send"
-              size={14}
+              size={16}
               uniProps={(theme) => ({ color: theme.colors.white60 })}
             />
           </UIPressable>
@@ -100,7 +100,7 @@ export const PostCard = ({
         <View style={[styles.row, styles.grow]}>
           <Icon
             name="users"
-            size={14}
+            size={16}
             uniProps={(theme) => ({ color: theme.colors.iconMuted })}
           />
           <UIText size="sm" color="soft">

@@ -237,7 +237,7 @@ export const ConversationRow = ({
             {muted ? (
               <Icon
                 name="bell-off"
-                size={14}
+                size={16}
                 uniProps={(theme) => ({ color: theme.colors.white40 })}
               />
             ) : null}
@@ -256,7 +256,7 @@ export const ConversationRow = ({
               isChatPhotoMessage(lastMessage) ? (
                 <Icon
                   name="camera"
-                  size={16}
+                  size={18}
                   uniProps={(theme) => ({
                     color:
                       unreadCount > 0
@@ -302,7 +302,7 @@ export const ConversationRow = ({
             ) : pinned ? (
               <Icon
                 name="pin"
-                size={14}
+                size={16}
                 uniProps={(theme) => ({ color: theme.colors.white40 })}
               />
             ) : null}

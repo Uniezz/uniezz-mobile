@@ -323,7 +323,7 @@ export const Message = memo(function Message({
     <View style={styles.replyAction}>
       <Icon
         name="reply"
-        size={18}
+        size={20}
         uniProps={(theme) => ({ color: theme.colors.white60 })}
       />
     </View>
@@ -335,7 +335,7 @@ export const Message = memo(function Message({
     isMine && !isPending && !message.deletedAt ? (
       <Icon
         name={isRead ? "check-check" : "check"}
-        size={14}
+        size={16}
         accessibilityLabel={t(isRead ? "chat.read" : "chat.sent")}
         uniProps={(theme) => ({ color: theme.colors.white60 })}
       />

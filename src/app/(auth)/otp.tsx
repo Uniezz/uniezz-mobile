@@ -42,7 +42,7 @@ export default function OtpScreen() {
           leftIcon={
             <Icon
               name="mail"
-              size={17}
+              size={19}
               uniProps={(theme) => ({ color: theme.colors.iconMuted })}
             />
           }
@@ -57,7 +57,7 @@ export default function OtpScreen() {
           <UIGlass style={styles.emailPill}>
             <Icon
               name="mail"
-              size={17}
+              size={19}
               uniProps={(theme) => ({ color: theme.colors.iconMuted })}
             />
             <UIText numberOfLines={1} style={styles.grow}>
@@ -115,7 +115,7 @@ export default function OtpScreen() {
         >
           {isEmailStep ? (
             <Icon
-              size={16}
+              size={18}
               uniProps={(theme) => ({ color: theme.colors.ink })}
               name={iconName}
             />
@@ -132,7 +132,7 @@ export default function OtpScreen() {
             type="ghost"
           >
             <Icon
-              size={16}
+              size={18}
               name={"arrow-left"}
               uniProps={(theme) => ({ color: theme.colors.white60 })}
             />

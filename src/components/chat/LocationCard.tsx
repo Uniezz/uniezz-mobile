@@ -46,7 +46,7 @@ export const LocationCard = ({ location }: LocationCardProps) => {
   return (
     <View style={styles.location}>
       <View style={styles.line}>
-        <Icon name="map-pin" size={16} />
+        <Icon name="map-pin" size={18} />
         <UIText weight="semibold" style={styles.grow}>
           {label}
         </UIText>

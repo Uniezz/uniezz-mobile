@@ -31,7 +31,7 @@ export const QuestCard = ({ quests }: QuestCardProps) => {
           <View style={styles.row}>
             <Icon
               name={quest.done ? "check" : "timer"}
-              size={16}
+              size={18}
               uniProps={(theme) => ({
                 color: quest.done ? theme.colors.green : theme.colors.white60,
               })}
