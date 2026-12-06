@@ -16,12 +16,3 @@ export const SPLASH_LAND_MS = 700;
 export const SPLASH_ANDROID_LOGO_SCALE = 256 / 390;
 // must match expo-splash-screen imageWidth in app.json (the png is a 1024 px canvas)
 export const SPLASH_NATIVE_IMAGE_WIDTH = 390;
-const NATIVE_SCALE = SPLASH_NATIVE_IMAGE_WIDTH / 1024;
-// where the native splash draws the U, in pt: its width and its center's offset below screen center
-export const SPLASH_LOGO_WIDTH = SPLASH_LOGO_BOX.width * NATIVE_SCALE;
-export const SPLASH_LOGO_OFFSET_Y =
-  (SPLASH_LOGO_BOX.y + SPLASH_LOGO_BOX.height / 2 - 512) * NATIVE_SCALE;
-
-// where the blurred U sits in UIPage's backdrop, as fractions of screen width
-export const SPLASH_LANDED_WIDTH = 0.484;
-export const SPLASH_LANDED_CENTER_Y = 0.42;

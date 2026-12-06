@@ -1,4 +1,4 @@
-import { AuthWordmark } from "./AuthWordmark";
+import { AuthLogo } from "./AuthLogo";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { UIPage, UIText } from "@/ui";
 import { ReactNode } from "react";
@@ -34,7 +34,7 @@ export const AuthPage = ({
   return (
     <UIPage style={styles.page}>
       <View style={styles.topBar}>
-        <AuthWordmark />
+        <AuthLogo />
         <LanguagePicker />
       </View>
       <KeyboardAvoidingView

@@ -7,7 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "uniezz",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0C0D14",
+    "backgroundColor": "#0F0612",
     "ios": {
       "icon": "./assets/images/icon.png",
       "supportsTablet": false,
@@ -23,7 +23,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#5B7CFF",
+        "backgroundColor": "#0F0612",
         "foregroundImage": "./assets/images/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -69,7 +69,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0C0D14",
+          "backgroundColor": "#0F0612",
           "image": "./assets/images/splash-screen.png",
           "imageWidth": 390,
           "android": {

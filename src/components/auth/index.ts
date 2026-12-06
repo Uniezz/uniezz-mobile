@@ -1,2 +1,2 @@
-export * from "./AuthWordmark";
+export * from "./AuthLogo";
 export * from "./AuthPage";
