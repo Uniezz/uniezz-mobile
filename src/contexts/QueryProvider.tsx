@@ -12,7 +12,7 @@ import {
   shouldPersistQuery,
   toastCoinsEarned,
 } from "@/utils";
-import { countActionForReview, queryPersister } from "@/store";
+import { requestReviewOnce, queryPersister } from "@/store";
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const posthog = usePostHog();
@@ -33,7 +33,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
         toastCoinsEarned(event.action.data);
       }
     });
-    // what a student does on purpose counts toward asking once for a store rating
+    // a first post or chat message is followed once by the store rating sheet
     mutationCache.subscribe((event) => {
       const action = event.mutation?.meta?.analyticsAction;
       if (
@@ -42,7 +42,7 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
         action &&
         REVIEW_ACTIONS.has(action)
       ) {
-        return countActionForReview();
+        return requestReviewOnce();
       }
     });
     return new QueryClient({ mutationCache });
