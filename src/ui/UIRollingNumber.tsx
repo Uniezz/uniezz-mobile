@@ -35,8 +35,16 @@ function RollingDigit({ digit, style, ...textProps }: RollingDigitProps) {
   );
 }
 
-export function UIRollingNumber({ value, ...textProps }: UIRollingNumberProps) {
-  const characters = [...value];
+// a number, or a text with one such as "2 selected": each digit swaps when it changes, the words stay plain
+export function UIRollingNumber({
+  value,
+  accessibilityLabel = value,
+  ...textProps
+}: UIRollingNumberProps) {
+  const parts = value.match(/\d|\D+/g) ?? [];
+  // a digit is keyed by its place among the digits from the right, so a word that changes with the
+  // number ("1 ocena", "2 oceny") does not remount the digits
+  let digitsLeft = parts.filter((part) => /\d/.test(part)).length;
 
   // the number a screen opens with stays still; only a change animates
   return (
@@ -45,22 +53,21 @@ export function UIRollingNumber({ value, ...textProps }: UIRollingNumberProps) {
         style={styles.row}
         accessible
         accessibilityRole="text"
-        accessibilityLabel={value}
+        accessibilityLabel={accessibilityLabel}
       >
-        {characters.map((character, index) => {
-          const place = characters.length - index;
-          return /\d/.test(character) ? (
+        {parts.map((part, index) =>
+          /\d/.test(part) ? (
             <RollingDigit
-              key={place}
-              digit={Number(character)}
+              key={`digit-${digitsLeft--}`}
+              digit={Number(part)}
               {...textProps}
             />
           ) : (
-            <UIText key={place} {...textProps}>
-              {character}
+            <UIText key={`text-${index}`} {...textProps}>
+              {part}
             </UIText>
-          );
-        })}
+          ),
+        )}
       </View>
     </LayoutAnimationConfig>
   );

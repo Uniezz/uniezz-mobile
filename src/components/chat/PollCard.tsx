@@ -5,7 +5,7 @@ import { EaseView } from "react-native-ease";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatMessage } from "@/@types";
 import { useVoteChatPoll } from "@/hooks";
-import { Icon, UIPressable, UIText } from "@/ui";
+import { Icon, UIPressable, UIRollingNumber, UIText } from "@/ui";
 import {
   POLL_BAR_TRANSITION,
   POLL_SHARE_TRANSITION,
@@ -118,7 +118,7 @@ export const PollCard = ({
           })}
         </View>
       </GestureDetector>
-      <UIText
+      <UIRollingNumber
         size="xs"
         color="soft"
         accessibilityLabel={
@@ -130,14 +130,15 @@ export const PollCard = ({
               })
             : undefined
         }
-      >
-        {poll.totalVoters
-          ? t("chat.pollVoters", {
-              count: poll.totalVoters,
-              formatted: formatCompactCount(poll.totalVoters),
-            })
-          : t("chat.pollNoVoters")}
-      </UIText>
+        value={
+          poll.totalVoters
+            ? t("chat.pollVoters", {
+                count: poll.totalVoters,
+                formatted: formatCompactCount(poll.totalVoters),
+              })
+            : t("chat.pollNoVoters")
+        }
+      />
     </View>
   );
 };

@@ -36,6 +36,7 @@ import {
   UIText,
   UIUniversityLogo,
   UISkeletonRow,
+  UIRollingNumber,
 } from "@/ui";
 import {
   apiErrorKey,
@@ -161,9 +162,12 @@ export default function NewGroupScreen() {
           {isAdding ? "" : t("app.addPeople")}
         </UIText>
         {members.length > 0 ? (
-          <UIText size="sm" weight="medium" color="link">
-            {t("chat.selected", { count: members.length })}
-          </UIText>
+          <UIRollingNumber
+            value={t("chat.selected", { count: members.length })}
+            size="sm"
+            weight="medium"
+            color="link"
+          />
         ) : null}
       </View>
     </View>

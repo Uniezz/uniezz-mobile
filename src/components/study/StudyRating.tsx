@@ -65,12 +65,14 @@ export function StudyRating({
                 style={styles.value(isRatedByMe)}
               />
             </View>
-            <UIText size="xs" color="secondary">
-              {t("study.ratingsCount", {
+            <UIRollingNumber
+              value={t("study.ratingsCount", {
                 count: ratingCount,
                 value: formatCompactCount(ratingCount),
               })}
-            </UIText>
+              size="xs"
+              color="secondary"
+            />
           </Animated.View>
         ) : (
           <Animated.View

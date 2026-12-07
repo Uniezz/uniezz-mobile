@@ -31,6 +31,7 @@ import {
   UIText,
   UISkeletonRow,
   UIAlert,
+  UIRollingNumber,
 } from "@/ui";
 import { apiErrorKey } from "@/utils";
 
@@ -121,9 +122,13 @@ export default function GroupScreen() {
 
   const membersHeading = (
     <View style={styles.membersHeading}>
-      <UIText size="md" weight="semibold" style={styles.grow}>
-        {t("chat.members", { count: members.length })}
-      </UIText>
+      <View style={styles.grow}>
+        <UIRollingNumber
+          value={t("chat.members", { count: members.length })}
+          size="md"
+          weight="semibold"
+        />
+      </View>
       <UIIconButton
         accessibilityRole="button"
         accessibilityLabel={t("app.addPeople")}
