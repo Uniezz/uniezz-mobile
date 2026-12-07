@@ -30,11 +30,11 @@ import { CommentComposer } from "@/components/feed";
 import { ReportSheet } from "@/components/report";
 import {
   CourseCommentItem,
+  CourseFileTile,
   CourseFormSheet,
   RatingInput,
   StudyDifficulty,
   StudyRating,
-  StudyRow,
   StudyUniversity,
   StudyRowSkeleton,
 } from "@/components/study";
@@ -63,7 +63,6 @@ import {
   UIAlert,
 } from "@/ui";
 import {
-  FILE_TYPES,
   HEADER_COMPACT_OFFSET,
   captureAction,
   apiErrorKey,
@@ -267,6 +266,7 @@ export default function CourseScreen() {
         renderScrollComponent={CommentsScrollView}
         // FlashList forwards these to its scroll component; a typed prop for it doesn't exist
         overrideProps={{ freeze: isSheetOpen }}
+        keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         data={course ? comments : []}
         keyExtractor={(comment) => comment.id}
@@ -323,76 +323,80 @@ export default function CourseScreen() {
                   <UIText size="md" weight="semibold">
                     {t("study.files")}
                   </UIText>
-                  {files.map((file) => {
-                    const label = FILE_TYPES[file.type];
-                    const handlePress = () => openFile(file.id);
-                    const handleFileSharePress = () =>
-                      shareCard({ itemType: "notes", itemId: file.id });
-                    const handleFileDeletePress = () => {
-                      // one at a time: the file being deleted spins
-                      if (isDeletingFile) return;
-                      const confirmDelete = async () => {
-                        try {
-                          await deleteFile(file.id);
-                          toast.success(t("study.fileDeleted"));
-                        } catch {
-                          toast.error(t("apiState.error"));
-                        }
+                  <View style={styles.fileGrid}>
+                    {files.map((file) => {
+                      const handlePress = () => openFile(file.id);
+                      const handleFileSharePress = () =>
+                        shareCard({ itemType: "notes", itemId: file.id });
+                      const handleFileDeletePress = () => {
+                        // one at a time: the file being deleted spins
+                        if (isDeletingFile) return;
+                        const confirmDelete = async () => {
+                          try {
+                            await deleteFile(file.id);
+                            toast.success(t("study.fileDeleted"));
+                          } catch {
+                            toast.error(t("apiState.error"));
+                          }
+                        };
+                        UIAlert.show(
+                          t("study.deleteFileTitle"),
+                          t("study.deleteFileDescription"),
+                          [
+                            { text: t("postComposer.cancel"), style: "cancel" },
+                            {
+                              text: t("app.remove"),
+                              style: "destructive",
+                              onPress: confirmDelete,
+                            },
+                          ],
+                        );
                       };
-                      UIAlert.show(
-                        t("study.deleteFileTitle"),
-                        t("study.deleteFileDescription"),
-                        [
-                          { text: t("postComposer.cancel"), style: "cancel" },
-                          {
-                            text: t("app.remove"),
-                            style: "destructive",
-                            onPress: confirmDelete,
-                          },
-                        ],
+                      return (
+                        <CourseFileTile
+                          key={file.id}
+                          file={file}
+                          onPress={handlePress}
+                          isLoading={openingId === file.id}
+                          actions={
+                            <>
+                              {file.authorId === profile?.id ? (
+                                <UIIconButton
+                                  accessibilityRole="button"
+                                  accessibilityLabel={t("study.deleteFile")}
+                                  size="sm"
+                                  glass
+                                  loading={
+                                    isDeletingFile && deletingFileId === file.id
+                                  }
+                                  onPress={handleFileDeletePress}
+                                >
+                                  <Icon
+                                    name="trash"
+                                    size={16}
+                                    uniProps={(theme) => ({
+                                      color: theme.colors.red,
+                                    })}
+                                  />
+                                </UIIconButton>
+                              ) : null}
+                              {isChatEnabled ? (
+                                <UIIconButton
+                                  accessibilityRole="button"
+                                  accessibilityLabel={t("chat.sendToChat")}
+                                  size="sm"
+                                  glass
+                                  onPress={handleFileSharePress}
+                                >
+                                  <Icon name="share" size={16} />
+                                </UIIconButton>
+                              ) : null}
+                            </>
+                          }
+                        />
                       );
-                    };
-                    return (
-                      <StudyRow
-                        key={file.id}
-                        title={file.title}
-                        subtitle={t(label)}
-                        onPress={handlePress}
-                        isLoading={openingId === file.id}
-                        action={
-                          <View style={styles.fileActions}>
-                            {file.authorId === profile?.id ? (
-                              <UIIconButton
-                                accessibilityRole="button"
-                                accessibilityLabel={t("study.deleteFile")}
-                                loading={
-                                  isDeletingFile && deletingFileId === file.id
-                                }
-                                onPress={handleFileDeletePress}
-                              >
-                                <Icon
-                                  name="trash"
-                                  size={20}
-                                  uniProps={(theme) => ({
-                                    color: theme.colors.red,
-                                  })}
-                                />
-                              </UIIconButton>
-                            ) : null}
-                            {isChatEnabled ? (
-                              <UIIconButton
-                                accessibilityRole="button"
-                                accessibilityLabel={t("chat.sendToChat")}
-                                onPress={handleFileSharePress}
-                              >
-                                <Icon name="share" size={20} />
-                              </UIIconButton>
-                            ) : null}
-                          </View>
-                        }
-                      />
-                    );
-                  })}
+                    })}
+                  </View>
                 </View>
               ) : null}
               <UIText size="md" weight="semibold">
@@ -481,7 +485,13 @@ const styles = StyleSheet.create((theme, rt) => ({
     justifyContent: "space-between",
   },
   section: { gap: theme.vs(4) },
-  fileActions: { flexDirection: "row", gap: theme.s(8) },
+  // two tiles a row, each 48% wide, the rest between them
+  fileGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    rowGap: theme.vs(14),
+  },
   composer: {
     position: "absolute",
     left: 0,
