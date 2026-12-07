@@ -4,8 +4,8 @@ export const UNIVERSITY_SHORT_NAMES: Record<string, string> = {
   umcs: "UMCS",
   umlub: "UM",
   kul: "KUL",
-  up: "Przyrodniczy",
-  pollub: "Politechnika Lubelska",
+  up: "UP",
+  pollub: "POLLUB",
   wspa: "WSPA",
   wsei: "WSEI",
 };

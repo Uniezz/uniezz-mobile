@@ -5,12 +5,14 @@ import { toast } from "sonner-native";
 import type { Professor } from "@/@types";
 import { useRateProfessor } from "@/hooks";
 import { UIGlass, UIPressable, UIText } from "@/ui";
-import { UNIVERSITY_SHORT_NAMES, apiErrorKey } from "@/utils";
+import { apiErrorKey, projectRating } from "@/utils";
 import { RatingInput } from "./RatingInput";
+import { StudyRating } from "./StudyRating";
+import { StudyUniversity } from "./StudyUniversity";
 
 type ProfessorRowProps = {
   professor: Professor;
-  /** a tap on the card, e.g. to open the professor's page; left out on that page. The stars rate in place */
+  /** a tap on the card opens the professor's page; left out on that page, where the card shows the stars to rate */
   onPress?: (professor: Professor) => void;
 };
 
@@ -19,6 +21,10 @@ export function ProfessorRow({ professor, onPress }: ProfessorRowProps) {
   const { mutateAsync: rate, isPending, variables } = useRateProfessor();
   // the picked stars show while the rating saves, then the API's
   const myRating = (isPending ? variables.rating : professor.myRating) ?? 0;
+  // the average and count follow the tap too, not the API's answer a moment later
+  const { ratingAverage, ratingCount } = isPending
+    ? projectRating(professor, variables.rating)
+    : professor;
 
   const handlePress = () => onPress?.(professor);
   const handleRatingChange = async (rating: number) => {
@@ -38,45 +44,29 @@ export function ProfessorRow({ professor, onPress }: ProfessorRowProps) {
       style={styles.cell}
     >
       <UIGlass radius={16} style={styles.card}>
-        <View style={styles.text}>
-          <UIText weight="semibold" numberOfLines={1}>
-            {professor.name}
-          </UIText>
-          <UIText size="xs" color="secondary" numberOfLines={1}>
-            {[
-              professor.degree,
-              UNIVERSITY_SHORT_NAMES[professor.universityId] ??
-                professor.universityId,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </UIText>
-        </View>
-        <View style={styles.ratingRow}>
-          <View style={styles.ratingSummary}>
-            <UIText size="xs" color="secondary">
-              {t("study.averageRating")}
+        <View style={styles.header}>
+          <StudyUniversity universityId={professor.universityId} />
+          <View style={styles.text}>
+            <UIText weight="semibold" numberOfLines={2}>
+              {professor.name}
             </UIText>
-            {professor.ratingAverage > 0 ? (
-              <View style={styles.average}>
-                <UIText size="xs" style={styles.star}>
-                  ★
-                </UIText>
-                <UIText size="xs" color="secondary">
-                  {t("study.ratingSummary", {
-                    rating: professor.ratingAverage.toFixed(1),
-                    votes: professor.ratingCount,
-                  })}
-                </UIText>
-              </View>
-            ) : (
-              <UIText size="xs" color="secondary">
-                {t("study.noRatings")}
+            {professor.degree ? (
+              <UIText size="xs" color="secondary" numberOfLines={1}>
+                {professor.degree}
               </UIText>
-            )}
+            ) : null}
           </View>
+          <StudyRating
+            key={professor.id}
+            rating={ratingAverage}
+            ratingCount={ratingCount}
+            isRatedByMe={myRating > 0}
+          />
+        </View>
+        {/* in the list a tap opens the professor; the stars to rate are on their page */}
+        {onPress ? null : (
           <View style={styles.myRating}>
-            <UIText size="xs" color="secondary">
+            <UIText size="sm" color="secondary">
               {t("study.yourRating")}
             </UIText>
             <RatingInput
@@ -87,7 +77,7 @@ export function ProfessorRow({ professor, onPress }: ProfessorRowProps) {
               size="compact"
             />
           </View>
-        </View>
+        )}
       </UIGlass>
     </UIPressable>
   );
@@ -95,16 +85,14 @@ export function ProfessorRow({ professor, onPress }: ProfessorRowProps) {
 
 const styles = StyleSheet.create((theme) => ({
   cell: { paddingBottom: theme.vs(8) },
-  card: { padding: theme.s(12), gap: theme.vs(10) },
+  card: { padding: theme.s(14), gap: theme.vs(12) },
+  // the name starts level with the logo; a short name no longer floats beside the logo and its code
+  header: { flexDirection: "row", alignItems: "flex-start", gap: theme.s(12) },
   text: { flex: 1, gap: theme.vs(3) },
-  star: { color: theme.colors.amber },
-  ratingRow: {
+  myRating: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     justifyContent: "space-between",
     gap: theme.s(8),
   },
-  ratingSummary: { gap: theme.vs(2) },
-  average: { flexDirection: "row", alignItems: "center", gap: theme.s(4) },
-  myRating: { alignItems: "flex-end", gap: theme.vs(2) },
 }));

@@ -26,8 +26,14 @@ export const UISearchOverlay = ({
   onClose,
   placeholder,
   submitLabel,
-}: UISearchOverlayProps) =>
-  isOpen ? (
+}: UISearchOverlayProps) => {
+  // a field cleared and left without submitting still clears the search, as Search would
+  const handleBlur = () => {
+    if (!value.trim()) onSubmit();
+    onClose();
+  };
+
+  return isOpen ? (
     <>
       {/* touching the blurred screen (tap or scroll) dismisses the keyboard, which closes the overlay */}
       <Animated.View
@@ -47,11 +53,12 @@ export const UISearchOverlay = ({
           onChangeText={onChangeText}
           onSubmit={onSubmit}
           submitLabel={submitLabel}
-          onBlur={onClose}
+          onBlur={handleBlur}
         />
       </KeyboardStickyView>
     </>
   ) : null;
+};
 
 const styles = StyleSheet.create((theme) => ({
   // above a pinned header (zIndex 1), so search blurs the whole screen

@@ -11,8 +11,14 @@ import type {
 
 // RatingInput: the values a tap can pick, as the API takes them
 export const RATING_SLOTS = [1, 2, 3, 4, 5] as const;
-// RatingInput icon sizes in design points
-export const RATING_ICON_SIZE = { default: 30, compact: 22 } as const;
+// StudyRow: a course's difficulty from 1 to 5, one bar segment each
+export const DIFFICULTY_LEVELS = [1, 2, 3, 4, 5] as const;
+// star sizes in design points: RatingInput's two sizes, and the star beside an average in StudyRating
+export const RATING_ICON_SIZE = {
+  default: 30,
+  compact: 22,
+  average: 16,
+} as const;
 // RatingInput: a tap just above or below the row still rates
 export const RATING_HIT_SLOP = { top: 8, bottom: 8 };
 // RatingInput: a filled icon springs in from a smaller one
@@ -84,3 +90,20 @@ export const canUploadCourseMaterial = (
   profile: Profile | undefined,
   universityId: string,
 ) => !!profile && profile.universityId === universityId;
+
+// a course's or professor's average and count with the student's rating swapped for nextRating (0 takes
+// it back), shown the moment they tap while the API saves it
+export function projectRating(
+  item: {
+    ratingAverage: number;
+    ratingCount: number;
+    myRating?: number | null;
+  },
+  nextRating: number,
+) {
+  const previous = item.myRating ?? 0;
+  const ratingCount =
+    item.ratingCount - (previous > 0 ? 1 : 0) + (nextRating > 0 ? 1 : 0);
+  const total = item.ratingAverage * item.ratingCount - previous + nextRating;
+  return { ratingCount, ratingAverage: ratingCount ? total / ratingCount : 0 };
+}

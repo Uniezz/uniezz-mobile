@@ -52,6 +52,8 @@ const colors = {
   green15: "rgba(61, 214, 140, 0.15)",
   green30: "rgba(61, 214, 140, 0.3)",
   red: "rgb(229, 72, 77)",
+  // a course's difficulty bar: warm, apart from the amber of ratings
+  ember: "rgb(240, 112, 58)",
 };
 
 export const darkTheme = {

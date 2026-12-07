@@ -10,3 +10,6 @@ export { StudyFilters } from "./StudyFilters";
 export { ProfessorReviewItem } from "./ProfessorReviewItem";
 export { ProfessorReviewForm } from "./ProfessorReviewForm";
 export { StudyRowSkeleton } from "./StudyRowSkeleton";
+export { StudyDifficulty } from "./StudyDifficulty";
+export { StudyRating } from "./StudyRating";
+export { StudyUniversity } from "./StudyUniversity";

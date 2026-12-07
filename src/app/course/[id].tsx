@@ -21,8 +21,7 @@ import {
   useKeyboardState,
 } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { SymbolView } from "expo-symbols";
-import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { ChatCardInput, CommentFormValues, CourseComment } from "@/@types";
 import { ApiRequestError } from "@/api";
@@ -33,7 +32,10 @@ import {
   CourseCommentItem,
   CourseFormSheet,
   RatingInput,
+  StudyDifficulty,
+  StudyRating,
   StudyRow,
+  StudyUniversity,
   StudyRowSkeleton,
 } from "@/components/study";
 import {
@@ -65,12 +67,8 @@ import {
   HEADER_COMPACT_OFFSET,
   captureAction,
   apiErrorKey,
+  projectRating,
 } from "@/utils";
-
-const ThemedSymbol = withUnistyles(SymbolView, (theme) => ({
-  tintColor: theme.colors.amber,
-  size: theme.vs(18),
-}));
 
 // as on the post page: the keyboard pads the list instead of pushing it off screen, so all of it stays scrollable
 const CommentsScrollView = (props: ScrollViewProps & { freeze?: boolean }) => {
@@ -125,6 +123,11 @@ export default function CourseScreen() {
   const editRef = useRef<BottomSheetModal>(null);
   // the picked stars show while the rating saves, then the API's
   const myRating = (isRating ? rating?.rating : course?.myRating) ?? 0;
+  // the average and count follow the tap too, not the API's answer a moment later
+  const shownRating =
+    isRating && rating && course
+      ? projectRating(course, rating.rating)
+      : course;
   // while a sheet is open its own field owns the keyboard, so the list and the field behind stay put
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const handleSheetDismiss = () => setIsSheetOpen(false);
@@ -282,58 +285,26 @@ export default function CourseScreen() {
           ) : (
             <View style={styles.page}>
               <UIGlass radius={16} style={styles.card}>
-                <View style={styles.meta}>
-                  <UIText weight="semibold">{course.faculty}</UIText>
+                <View style={styles.header}>
+                  <StudyUniversity universityId={course.universityId} />
+                  <View style={styles.meta}>
+                    <UIText weight="semibold" numberOfLines={2}>
+                      {course.faculty}
+                    </UIText>
+                    <StudyDifficulty difficulty={course.difficulty} />
+                  </View>
+                  <StudyRating
+                    key={course.id}
+                    rating={shownRating?.ratingAverage ?? 0}
+                    ratingCount={shownRating?.ratingCount ?? 0}
+                    isRatedByMe={myRating > 0}
+                  />
                 </View>
                 {course.description ? (
                   <UIText color="soft" style={styles.description}>
                     {course.description}
                   </UIText>
                 ) : null}
-                <View style={styles.stats}>
-                  <View
-                    accessible
-                    accessibilityLabel={t("study.difficultyValue", {
-                      difficulty: course.difficulty,
-                    })}
-                    style={styles.stat}
-                  >
-                    <UIText size="xs" color="secondary">
-                      {t("study.difficulty")}
-                    </UIText>
-                    <View style={styles.flames}>
-                      {Array.from({ length: 5 }, (_, index) => (
-                        <ThemedSymbol
-                          key={index}
-                          name={{
-                            ios: "flame.fill",
-                            android: "local_fire_department",
-                            web: "local_fire_department",
-                          }}
-                          style={styles.flame(index < course.difficulty)}
-                        />
-                      ))}
-                    </View>
-                  </View>
-                  <View style={styles.stat}>
-                    <UIText size="xs" color="secondary">
-                      {t("study.averageRating")}
-                    </UIText>
-                    <UIText weight="semibold">
-                      {course.ratingAverage > 0 ? (
-                        <>
-                          <UIText style={styles.star}>★ </UIText>
-                          {t("study.ratingSummary", {
-                            rating: course.ratingAverage.toFixed(1),
-                            votes: course.ratingCount,
-                          })}
-                        </>
-                      ) : (
-                        t("study.noRatings")
-                      )}
-                    </UIText>
-                  </View>
-                </View>
                 <View style={styles.myRating}>
                   <UIText size="sm" color="secondary">
                     {t("study.yourRating")}
@@ -501,27 +472,13 @@ const styles = StyleSheet.create((theme, rt) => ({
     padding: theme.s(16),
     gap: theme.vs(14),
   },
-  meta: { gap: theme.vs(2) },
+  header: { flexDirection: "row", alignItems: "center", gap: theme.s(12) },
+  meta: { flex: 1, gap: theme.vs(3) },
   description: { lineHeight: theme.vs(22) },
-  // difficulty and rating side by side, set off from the text by a hairline
-  stats: {
-    flexDirection: "row",
-    gap: theme.s(16),
-    paddingTop: theme.vs(14),
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: theme.colors.white10,
-  },
-  stat: { flex: 1, gap: theme.vs(4) },
-  flames: { flexDirection: "row", gap: theme.s(2) },
-  flame: (filled: boolean) => ({ opacity: filled ? 1 : 0.25 }),
-  star: { color: theme.colors.amber },
   myRating: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingTop: theme.vs(14),
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: theme.colors.white10,
   },
   section: { gap: theme.vs(4) },
   fileActions: { flexDirection: "row", gap: theme.s(8) },

@@ -1,10 +1,8 @@
 import { router } from "expo-router";
-import { useTranslation } from "react-i18next";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
-import { toast } from "sonner-native";
 import type { Course } from "@/@types";
-import { useCourses, useRateCourse, useUniversities } from "@/hooks";
-import { apiErrorKey, toSearchQuery } from "@/utils";
+import { useCourses } from "@/hooks";
+import { toSearchQuery } from "@/utils";
 import { StudyList } from "./StudyList";
 import { StudyRow } from "./StudyRow";
 
@@ -21,13 +19,6 @@ export function CoursesPage({
   headerHeight,
   onScroll,
 }: CoursesPageProps) {
-  const { t } = useTranslation();
-  const { data: universities = [] } = useUniversities();
-  const {
-    mutateAsync: rateCourse,
-    isPending: isRating,
-    variables: rating,
-  } = useRateCourse();
   const {
     data,
     isPending,
@@ -46,36 +37,18 @@ export function CoursesPage({
     if (hasNextPage && !isFetchingNextPage) return fetchNextPage();
   };
   const handleRefresh = () => refetch();
-  const handleCourseRating = async (id: string, rating: number) => {
-    try {
-      await rateCourse({ id, rating });
-    } catch (error) {
-      toast.error(t(apiErrorKey(error)));
-    }
-  };
   const renderCourse = (course: Course) => {
     const handlePress = () => router.push(`/course/${course.id}`);
-    const handleRatingChange = (rating: number) =>
-      handleCourseRating(course.id, rating);
     return (
       <StudyRow
+        id={course.id}
         title={course.name}
         subtitle={course.faculty}
-        university={
-          universities.find(({ id }) => id === course.universityId)?.name ??
-          course.universityId
-        }
+        universityId={course.universityId}
         difficulty={course.difficulty}
         rating={course.ratingAverage}
         ratingCount={course.ratingCount}
-        // the picked stars show while the rating saves, then the API's
-        myRating={
-          (isRating && rating?.id === course.id
-            ? rating.rating
-            : course.myRating) ?? 0
-        }
-        onRate={handleRatingChange}
-        isRating={isRating}
+        myRating={course.myRating ?? 0}
         onPress={handlePress}
       />
     );

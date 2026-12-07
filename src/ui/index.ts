@@ -41,3 +41,4 @@ export * from "./UIStaffBadge";
 export * from "./UIStaffName";
 export * from "./UILinkText";
 export * from "./UIAlert";
+export * from "./UIRollingNumber";
