@@ -1,4 +1,3 @@
-import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { UIPressable, Icon, UIText } from "@/ui";
 import { formatTag } from "@/utils";
@@ -10,18 +9,16 @@ type PostTagProps = {
   removeLabel?: string;
 };
 
-// a post hashtag chip, matching uniezz-web's .app-hashtag
+// a post hashtag; a removable chip in the composer
 export const PostTag = ({ tag, onRemove, removeLabel }: PostTagProps) => {
   const label = (
-    <UIText size="sm" weight="medium" color="soft">
-      <UIText size="sm" weight="semibold" color="gray">
-        #
-      </UIText>
-      {formatTag(tag).slice(1)}
+    <UIText size="sm" weight="semibold" color="link">
+      {formatTag(tag)}
     </UIText>
   );
 
-  if (!onRemove) return <View style={styles.tag(false)}>{label}</View>;
+  // on a post: plain coloured text, as on Instagram
+  if (!onRemove) return label;
 
   return (
     <UIPressable
@@ -29,29 +26,28 @@ export const PostTag = ({ tag, onRemove, removeLabel }: PostTagProps) => {
       accessibilityRole="button"
       accessibilityLabel={removeLabel}
       onPress={onRemove}
-      style={styles.tag(true)}
+      style={styles.tag}
     >
       {label}
       <Icon
         name="x"
-        size={16}
-        uniProps={(theme) => ({ color: theme.colors.white60 })}
+        size={14}
+        uniProps={(theme) => ({ color: theme.colors.lavender })}
       />
     </UIPressable>
   );
 };
 
 const styles = StyleSheet.create((theme) => ({
-  tag: (removable: boolean) => ({
+  // the same lavender text on a soft pill, so it reads as one tag to remove
+  tag: {
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.s(6),
-    paddingVertical: theme.vs(4),
-    paddingLeft: theme.s(8),
-    paddingRight: theme.s(removable ? 6 : 8),
-    borderRadius: theme.vs(8),
-    borderWidth: 1,
-    borderColor: theme.colors.white10,
-    backgroundColor: theme.colors.white5,
-  }),
+    gap: theme.s(4),
+    paddingVertical: theme.vs(5),
+    paddingLeft: theme.s(10),
+    paddingRight: theme.s(7),
+    borderRadius: theme.vs(999),
+    backgroundColor: theme.colors.lavender15,
+  },
 }));

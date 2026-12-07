@@ -106,6 +106,8 @@
     "exams": "Вучоба"
   },
   "feed": {
+    "less": "менш",
+    "more": "яшчэ",
     "allStudents": "Усе студэнты",
     "filtersTitle": "Фільтры",
     "filters": {

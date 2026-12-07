@@ -106,6 +106,8 @@
     "exams": "Estudio"
   },
   "feed": {
+    "less": "menos",
+    "more": "más",
     "allStudents": "Todos",
     "filtersTitle": "Filtros",
     "filters": {

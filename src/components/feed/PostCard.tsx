@@ -1,9 +1,16 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiFeedPost } from "@/@types";
 import { Icon, UILinkText, UIPressable, UIText } from "@/ui";
-import { formatCompactCount, postDate } from "@/utils";
+import {
+  formatCompactCount,
+  postDate,
+  POST_CAPTION_CHARS,
+  POST_CAPTION_LINES,
+  POST_COVER_TITLE_LINES,
+} from "@/utils";
 import { LikeButton } from "./LikeButton";
 import { PostMedia } from "./PostMedia";
 import { PostTag } from "./PostTag";
@@ -24,7 +31,14 @@ export const PostCard = ({ post, onSharePress }: PostCardProps) => {
     post.type === "event" && post.eventDate
       ? postDate(post, i18n.resolvedLanguage ?? "en")
       : "";
+  const [isExpanded, setIsExpanded] = useState(false);
+  // shortcut: guessed from length and line breaks, not measured; can miss on very narrow or wide screens
+  const isLong =
+    (post.content?.length ?? 0) > POST_CAPTION_CHARS ||
+    (post.content?.split("\n").length ?? 0) > POST_CAPTION_LINES;
   const hasMedia = Boolean(post.mediaUrls?.length);
+
+  const handleTogglePress = () => setIsExpanded((expanded) => !expanded);
   const tags = post.tags?.length ? (
     <View style={styles.tags}>
       {post.tags.map((tag) => (
@@ -38,16 +52,17 @@ export const PostCard = ({ post, onSharePress }: PostCardProps) => {
       {post.mediaUrls?.length ? (
         <PostMedia urls={post.mediaUrls} />
       ) : (
-        // grows past a square when the text is long, so nothing is cut
+        // the same square as photos; a long title shrinks to fit
         <View style={styles.textCover}>
-          <UIText weight="bold" style={styles.coverTitle}>
+          <UIText
+            weight="bold"
+            numberOfLines={POST_COVER_TITLE_LINES}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}
+            style={styles.coverTitle}
+          >
             {post.title}
           </UIText>
-          {post.content ? (
-            <UILinkText size="rg" color="soft" style={styles.body}>
-              {post.content}
-            </UILinkText>
-          ) : null}
         </View>
       )}
       <View style={styles.actions}>
@@ -73,6 +88,8 @@ export const PostCard = ({ post, onSharePress }: PostCardProps) => {
             {formatCompactCount(post.commentsCount)}
           </UIText>
         </View>
+        <SaveButton id={post.id} saved={post.savedByMe} />
+        <View style={styles.grow} />
         {onSharePress ? (
           <UIPressable
             accessibilityRole="button"
@@ -88,8 +105,6 @@ export const PostCard = ({ post, onSharePress }: PostCardProps) => {
             />
           </UIPressable>
         ) : null}
-        <View style={styles.grow} />
-        <SaveButton id={post.id} saved={post.savedByMe} />
       </View>
       <View style={styles.caption}>
         {hasMedia ? (
@@ -109,10 +124,29 @@ export const PostCard = ({ post, onSharePress }: PostCardProps) => {
             </UIText>
           </View>
         ) : null}
-        {hasMedia && post.content ? (
-          <UILinkText size="rg" color="soft" style={styles.body}>
-            {post.content}
-          </UILinkText>
+        {post.content ? (
+          <View>
+            <UILinkText
+              size="rg"
+              color="soft"
+              numberOfLines={isExpanded ? undefined : POST_CAPTION_LINES}
+              onPress={isLong ? handleTogglePress : undefined}
+              style={styles.body}
+            >
+              {post.content}
+            </UILinkText>
+            {isLong ? (
+              <UIPressable
+                accessibilityRole="button"
+                hitSlop={8}
+                onPress={handleTogglePress}
+              >
+                <UIText size="rg" weight="semibold" color="link">
+                  {t(isExpanded ? "feed.less" : "feed.more")}
+                </UIText>
+              </UIPressable>
+            ) : null}
+          </View>
         ) : null}
         {tags}
         <View style={styles.row}>
@@ -136,14 +170,13 @@ const styles = StyleSheet.create((theme, rt) => ({
   post: {
     gap: theme.vs(12),
   },
-  // the photo square's place for a post without photos: across the screen, at least as tall as wide
+  // the photo square's place for a post without photos: across the screen, as tall as wide
   textCover: {
-    minHeight: rt.screen.width,
+    height: rt.screen.width,
     marginHorizontal: -theme.s(16),
     paddingHorizontal: theme.s(26),
     paddingVertical: theme.vs(28),
     justifyContent: "center",
-    gap: theme.vs(14),
     backgroundColor: theme.colors.purpleOnInk,
   },
   coverTitle: {

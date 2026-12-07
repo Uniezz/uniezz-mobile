@@ -86,3 +86,12 @@ export const findCachedPost = (queryClient: QueryClient, id: string) =>
       ([, data]) => data?.pages.flatMap((page) => page.items ?? []) ?? [],
     )
     .find((post) => post.id === id);
+
+// lines of a post's text shown on its screen before "more", as on Instagram
+export const POST_CAPTION_LINES = 3;
+
+// characters that fit in those lines on a phone; longer text gets "more"
+export const POST_CAPTION_CHARS = 120;
+
+// most lines the title fills on the square cover of a post without photos; it shrinks to fit
+export const POST_COVER_TITLE_LINES = 8;

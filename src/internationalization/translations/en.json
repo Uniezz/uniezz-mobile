@@ -110,6 +110,8 @@
     "faq": "FAQ"
   },
   "feed": {
+    "less": "less",
+    "more": "more",
     "allStudents": "All students",
     "commentsCount_one": "{{count}} comment",
     "commentsCount_other": "{{count}} comments",

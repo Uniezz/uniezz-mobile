@@ -55,6 +55,8 @@ export const PostMedia = ({ urls }: PostMediaProps) => {
       <ScrollView
         horizontal
         pagingEnabled
+        bounces={false}
+        overScrollMode="never"
         nestedScrollEnabled
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={handleScrollEnd}

@@ -110,6 +110,8 @@
     "faq": "FAQ"
   },
   "feed": {
+    "less": "менше",
+    "more": "ще",
     "allStudents": "Усі студенти",
     "commentsCount_one": "{{count}} коментар",
     "commentsCount_few": "{{count}} коментарі",

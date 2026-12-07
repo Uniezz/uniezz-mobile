@@ -106,6 +106,8 @@
     "exams": "Lernen"
   },
   "feed": {
+    "less": "weniger",
+    "more": "mehr",
     "allStudents": "Alle Studierenden",
     "filtersTitle": "Filter",
     "filters": {
