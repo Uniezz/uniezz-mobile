@@ -26,6 +26,8 @@ export const PostCardSkeleton = ({ count = 1 }: PostCardSkeletonProps) => (
           <View style={styles.actions}>
             <UISkeleton width={36} height={16} borderRadius={8} />
             <UISkeleton width={36} height={16} borderRadius={8} />
+            <View style={styles.grow} />
+            <UISkeleton width={16} height={16} borderRadius={8} />
           </View>
         </View>
       </View>
@@ -62,4 +64,5 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.s(18),
     paddingTop: theme.vs(4),
   },
+  grow: { flex: 1 },
 }));

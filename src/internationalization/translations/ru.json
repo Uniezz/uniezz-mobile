@@ -766,6 +766,7 @@
     "movePhotoRight": "Сдвинуть вправо"
   },
   "study": {
+    "allFaculties": "Все факультеты",
     "filters": "Фильтры",
     "typeExam": "Экзамен",
     "typeColloquium": "Коллоквиум",

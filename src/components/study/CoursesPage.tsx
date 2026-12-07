@@ -9,6 +9,7 @@ import { StudyRow } from "./StudyRow";
 type CoursesPageProps = {
   query: string;
   universityId?: string;
+  facultyId?: string;
   headerHeight: number;
   onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 };
@@ -16,6 +17,7 @@ type CoursesPageProps = {
 export function CoursesPage({
   query,
   universityId,
+  facultyId,
   headerHeight,
   onScroll,
 }: CoursesPageProps) {
@@ -29,6 +31,7 @@ export function CoursesPage({
     refetch,
   } = useCourses({
     universityId,
+    facultyId,
     q: toSearchQuery(query),
   });
   const courses = data?.pages.flatMap((page) => page.items ?? []) ?? [];

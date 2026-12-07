@@ -15,7 +15,7 @@ import PagerView, {
 } from "react-native-pager-view";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
-import type { SearchFormValues } from "@/@types";
+import type { SearchFormValues, StudyFilterValues } from "@/@types";
 import { FaqPage, FaqProposalSheet } from "@/components/faq";
 import {
   CoursesPage,
@@ -62,6 +62,13 @@ export default function StudyScreen() {
     chosenUniversityId === undefined
       ? profile?.universityId
       : (chosenUniversityId ?? undefined);
+  const [facultyId, setFacultyId] = useState<string>();
+  // the sheet edits a copy; the lists refetch only once it closes
+  const {
+    control: filtersControl,
+    reset: resetFilters,
+    handleSubmit: handleFiltersSubmit,
+  } = useForm<StudyFilterValues>();
   const searchPlaceholder =
     [t("app.searchCourses"), t("app.searchProfessors"), t("faq.search")][
       tabIndex
@@ -96,8 +103,11 @@ export default function StudyScreen() {
     );
   };
   const handleTabPress = (index: number) => pagerRef.current?.setPage(index);
-  const handleUniversityChange = (value: string | undefined) =>
-    setChosenUniversityId(value ?? null);
+  const handleFiltersOpen = () => resetFilters({ universityId, facultyId });
+  const handleFiltersClose = handleFiltersSubmit((values) => {
+    setChosenUniversityId(values.universityId ?? null);
+    setFacultyId(values.facultyId);
+  });
   // the search field only exists while the keyboard is up; blurring it closes it, the query stays
   // the field opens with this page's own query, not the text typed on another page
   const handleSearchPress = () => {
@@ -161,8 +171,10 @@ export default function StudyScreen() {
       </UIIconButton>
       {isFaq ? null : (
         <StudyFilters
-          universityId={universityId}
-          onUniversityChange={handleUniversityChange}
+          control={filtersControl}
+          onOpen={handleFiltersOpen}
+          onClose={handleFiltersClose}
+          hasFaculty={!isProfessors}
         />
       )}
       <ProfileButton />
@@ -194,6 +206,7 @@ export default function StudyScreen() {
           <CoursesPage
             query={query}
             universityId={universityId}
+            facultyId={facultyId}
             headerHeight={headerHeight}
             onScroll={handleCoursesScroll}
           />

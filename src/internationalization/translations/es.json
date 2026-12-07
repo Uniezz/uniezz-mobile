@@ -743,6 +743,7 @@
     "movePhotoRight": "Mover a la derecha"
   },
   "study": {
+    "allFaculties": "Todas",
     "filters": "Filtros",
     "typeExam": "Examen",
     "typeColloquium": "Parcial",

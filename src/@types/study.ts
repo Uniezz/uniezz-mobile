@@ -35,3 +35,9 @@ export type CourseFormValues = Omit<
 };
 
 export type MaterialTab = "reviews" | "professors" | "faq";
+
+// the study filters sheet's form: no university means every university, no faculty every faculty
+export type StudyFilterValues = {
+  universityId?: string;
+  facultyId?: string;
+};

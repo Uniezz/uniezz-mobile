@@ -743,6 +743,7 @@
     "movePhotoRight": "Nach rechts"
   },
   "study": {
+    "allFaculties": "Alle Fakultäten",
     "filters": "Filter",
     "typeExam": "Prüfung",
     "typeColloquium": "Kolloquium",

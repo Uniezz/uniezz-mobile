@@ -41,7 +41,7 @@ import {
 } from "@/hooks";
 import { commentSchema } from "@/schemas";
 import { captureAction, authorName, apiErrorKey, postDate } from "@/utils";
-import { Icon, UIIconButton, UIPage, UIText, UIAlert } from "@/ui";
+import { Icon, UIAlert, UIIconButton, UIPage, UISkeleton, UIText } from "@/ui";
 
 export default function PostScreen() {
   const { id, ...filters } = useLocalSearchParams<
@@ -50,7 +50,7 @@ export default function PostScreen() {
   const { t, i18n } = useTranslation();
   const posthog = usePostHog();
   const { width } = useWindowDimensions();
-  const { data: post } = useFeedPost(id);
+  const { data: post, isPending: isPostPending } = useFeedPost(id);
   const { data: profile } = useMyProfile();
   // the pager pages through the list the post was opened from (its filters come along in the params),
   // already cached by that screen; a post outside it (e.g. a featured event) gets a single page
@@ -225,8 +225,16 @@ export default function PostScreen() {
           >
             <Icon name="arrow-left" size={20} />
           </UIIconButton>
-          {/* the current post's author beside Back; "Post" while it loads */}
-          {post ? (
+          {/* the current post's author beside Back, a placeholder while it loads, "Post" if it fails */}
+          {isPostPending ? (
+            <View style={[styles.grow, styles.authorSkeleton]}>
+              <UISkeleton width={32} height={32} borderRadius={16} />
+              <View style={styles.authorSkeletonText}>
+                <UISkeleton width="50%" height={12} borderRadius={6} />
+                <UISkeleton width="30%" height={10} borderRadius={5} />
+              </View>
+            </View>
+          ) : post ? (
             <AuthorRow
               author={post.author}
               meta={postDate(
@@ -392,6 +400,16 @@ const styles = StyleSheet.create((theme) => ({
     marginTop: theme.vs(8),
     marginBottom: theme.vs(12),
     paddingHorizontal: theme.s(16),
+  },
+  // AuthorRow's avatar and two lines, while the post loads
+  authorSkeleton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(8),
+  },
+  authorSkeletonText: {
+    flex: 1,
+    gap: theme.vs(6),
   },
   grow: {
     flex: 1,

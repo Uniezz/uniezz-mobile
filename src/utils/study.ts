@@ -107,3 +107,6 @@ export function projectRating(
   const total = item.ratingAverage * item.ratingCount - previous + nextRating;
   return { ratingCount, ratingAverage: ratingCount ? total / ratingCount : 0 };
 }
+
+// a study file's URL that is a photo, told by its extension: the file has no content type of its own
+export const STUDY_IMAGE_URL = /\.(jpe?g|png|webp)(\?|#|$)/i;

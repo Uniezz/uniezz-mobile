@@ -11,7 +11,7 @@ import {
   getStudyFile,
   searchStudyFiles,
 } from "@/api";
-import { removeFromLists } from "@/utils";
+import { previewImages, removeFromLists, STUDY_IMAGE_URL } from "@/utils";
 import ExpoQuickLook from "@magrinj/expo-quick-look";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner-native";
@@ -71,6 +71,8 @@ export function useOpenStudyFile() {
     meta: { analyticsAction: "study_file_open" },
     mutationFn: async (id: string) => {
       const { url } = await getStudyFile(id);
+      // photos open in the app's photo viewer; a PDF (or anything else) in the system preview
+      if (STUDY_IMAGE_URL.test(url)) return previewImages([url]);
       await ExpoQuickLook.previewFile({ uri: url, editingMode: "disabled" });
     },
     onError: () => toast.error(t("apiState.error")),

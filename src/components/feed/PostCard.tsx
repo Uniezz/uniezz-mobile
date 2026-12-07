@@ -237,6 +237,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     justifyContent: "center",
   },
   coverTitle: {
+    textAlign: "center",
     fontSize: theme.vs(30),
     lineHeight: theme.vs(30 * 1.2),
     letterSpacing: -0.6,
