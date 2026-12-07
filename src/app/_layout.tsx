@@ -15,7 +15,11 @@ import { useEffect } from "react";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StyleSheet } from "react-native-unistyles";
 import { PostHogProvider, useFeatureFlag } from "posthog-react-native";
-import { useNotificationTaps, useScreenTracking } from "@/hooks";
+import {
+  useForegroundNotifications,
+  useNotificationTaps,
+  useScreenTracking,
+} from "@/hooks";
 import { promptAppUpdate } from "@/store";
 import { darkTheme } from "@/theme";
 import {
@@ -46,6 +50,7 @@ function RootNavigator(): React.JSX.Element {
   const segments = useSegments();
   useScreenTracking();
   useNotificationTaps(session?.token);
+  useForegroundNotifications();
 
   // a cold start on any other route (USOS callback, deep link) never mounts the splash route
   useEffect(() => {

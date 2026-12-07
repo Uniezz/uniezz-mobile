@@ -6,10 +6,11 @@ import {
   DEFAULT_ACTION_IDENTIFIER,
   getExpoPushTokenAsync,
   getPermissionsAsync,
+  setNotificationHandler,
   setNotificationChannelAsync,
   useLastNotificationResponse,
 } from "expo-notifications";
-import { router, useSegments } from "expo-router";
+import { router, usePathname, useSegments } from "expo-router";
 import { useEffect } from "react";
 import { Platform } from "react-native";
 import i18n from "@/internationalization";
@@ -138,8 +139,6 @@ export function useRegisterPushToken() {
 
 // a tap on a push opens what it is about, also when it started the app: the chat, the post, the course,
 // or the profile of whoever did it; one that is also in the notification list leaves it.
-// With no notification handler set, pushes show only outside the app, where the open app already
-// gets everything through the chat stream
 export function useNotificationTaps(sessionToken: string | undefined) {
   const response = useLastNotificationResponse();
   // no segments: the splash route, which replaces itself with the feed when its intro ends and
@@ -169,4 +168,24 @@ export function useNotificationTaps(sessionToken: string | undefined) {
       router.push({ pathname: "/student/[id]", params: { id: userId } });
     }
   }, [sessionToken, isPastSplash, response, deleteNotification]);
+}
+
+// pushes show in the open app too, as a banner, except a message to the chat on screen
+export function useForegroundNotifications() {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    setNotificationHandler({
+      handleNotification: async ({ request }) => {
+        const { conversationId } = request.content.data ?? {};
+        const show = pathname !== `/chat/${String(conversationId)}`;
+        return {
+          shouldShowBanner: show,
+          shouldShowList: show,
+          shouldPlaySound: show,
+          shouldSetBadge: false,
+        };
+      },
+    });
+  }, [pathname]);
 }

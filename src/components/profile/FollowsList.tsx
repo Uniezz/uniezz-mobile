@@ -46,6 +46,9 @@ export function FollowsList({
     <FlashList
       data={students}
       keyExtractor={(student) => student.id}
+      // on by default: a student followed elsewhere lands on top, and the list kept the old first row in
+      // place, scrolling the new one under the pinned tabs
+      maintainVisibleContentPosition={{ disabled: true }}
       onScroll={onScroll}
       scrollEventThrottle={16}
       showsVerticalScrollIndicator={false}
