@@ -12,12 +12,19 @@ import {
   useConnectionPreferences,
 } from "@/hooks";
 import type { ConnectionPreferences } from "@/@types";
-import { FEED_TAB_ICON, tabsHostNativeProps, unreadBadge } from "@/utils";
+import { TAB_ICONS, tabsHostNativeProps, unreadBadge } from "@/utils";
 import { router } from "expo-router";
 
 // the selected tab is the palette's lavender, not the system blue; ink read as disabled on the glass
+// the labels in the app's Geist instead of the system font
 const ThemedNativeTabs = withUnistyles(NativeTabs, (theme) => ({
   tintColor: theme.colors.lavender,
+  labelStyle: {
+    fontFamily: theme.fonts.Geist,
+    // the Android tab bar's size (UIText xxs)
+    fontSize: theme.vs(11),
+    fontWeight: "500" as const,
+  },
 }));
 
 export default function TabLayout() {
@@ -56,15 +63,15 @@ export default function TabLayout() {
       >
         <NativeTabs.Trigger name="feed">
           <NativeTabs.Trigger.Icon
-            src={FEED_TAB_ICON}
+            src={TAB_ICONS.feed}
             renderingMode="template"
           />
           <NativeTabs.Trigger.Label>{t("tabs.feed")}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="chat" hidden={!chatEnabled}>
           <NativeTabs.Trigger.Icon
-            sf={{ default: "message", selected: "message.fill" }}
-            md={{ default: "chat_bubble_outline", selected: "chat_bubble" }}
+            src={TAB_ICONS.chat}
+            renderingMode="template"
           />
           <NativeTabs.Trigger.Label>{t("tabs.chat")}</NativeTabs.Trigger.Label>
           {/* expo-router shows any text even when hidden, and a red dot for no text unless hidden:
@@ -78,15 +85,18 @@ export default function TabLayout() {
           disabled={isPending || isBirthDateMissing}
           listeners={{ tabPress: handleMeetTabPress }}
         >
-          <NativeTabs.Trigger.Icon sf="sparkles" md="auto_awesome" />
+          <NativeTabs.Trigger.Icon
+            src={TAB_ICONS.meet}
+            renderingMode="template"
+          />
           <NativeTabs.Trigger.Label>
             {t("tabs.connections")}
           </NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="study">
           <NativeTabs.Trigger.Icon
-            sf={{ default: "books.vertical", selected: "books.vertical.fill" }}
-            md="local_library"
+            src={TAB_ICONS.study}
+            renderingMode="template"
           />
           <NativeTabs.Trigger.Label>{t("tabs.exams")}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>

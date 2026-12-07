@@ -15,5 +15,22 @@ export const tabsHostNativeProps = {
   nativeContainerStyle: { backgroundColor: darkTheme.colors.ink },
 } as const;
 
-// the feed tab's icon: the Uniezz "U", white on transparent so iOS tints it like the other tabs
-export const FEED_TAB_ICON = require("../../assets/images/tab-logo.png");
+// each tab's icon, outline and filled when selected: white on transparent so iOS tints them;
+// the feed shows the Uniezz "U" in both states. The new icons ship only @3x: Metro picks the
+// nearest scale and the system scales it down on @2x screens
+const FEED_TAB_ICON = require("../../assets/images/tab-logo.png");
+export const TAB_ICONS = {
+  feed: { default: FEED_TAB_ICON, selected: FEED_TAB_ICON },
+  chat: {
+    default: require("../../assets/images/tab-chat.png"),
+    selected: require("../../assets/images/tab-chat-selected.png"),
+  },
+  meet: {
+    default: require("../../assets/images/tab-meet.png"),
+    selected: require("../../assets/images/tab-meet-selected.png"),
+  },
+  study: {
+    default: require("../../assets/images/tab-study.png"),
+    selected: require("../../assets/images/tab-study-selected.png"),
+  },
+};
