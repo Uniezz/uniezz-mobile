@@ -637,7 +637,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     maxWidth: hasPhotos ? undefined : rt.screen.width * 0.8,
     padding: hasPhotos ? theme.s(3) : 0,
     borderRadius: theme.vs(16),
-    backgroundColor: mine ? theme.colors.purple : theme.colors.surface,
+    backgroundColor: mine ? theme.colors.purpleDeep : theme.colors.surface,
     opacity: isPending ? 0.6 : 1,
   }),
   // the same insets as a text bubble, the time under the card

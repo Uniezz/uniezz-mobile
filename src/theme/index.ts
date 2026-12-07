@@ -35,6 +35,8 @@ const colors = {
   surface0: "rgba(27, 17, 32, 0)",
   black50: "rgba(0, 0, 0, 0.5)",
   purple: "rgb(168, 85, 247)",
+  // the student's own chat bubble: white text on purple reads at about 4:1, on this at about 7:1
+  purpleDeep: "rgb(126, 34, 206)",
   // the web's pink, for the female sign beside a gender
   pink: "rgb(255, 111, 174)",
   purple40: "rgba(168, 85, 247, 0.4)",
