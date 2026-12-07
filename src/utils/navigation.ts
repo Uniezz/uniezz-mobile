@@ -14,3 +14,6 @@ export const stackHostNativeProps = {
 export const tabsHostNativeProps = {
   nativeContainerStyle: { backgroundColor: darkTheme.colors.ink },
 } as const;
+
+// the feed tab's icon: the Uniezz "U", white on transparent so iOS tints it like the other tabs
+export const FEED_TAB_ICON = require("../../assets/images/tab-logo.png");

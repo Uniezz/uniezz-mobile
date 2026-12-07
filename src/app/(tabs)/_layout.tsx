@@ -12,7 +12,7 @@ import {
   useConnectionPreferences,
 } from "@/hooks";
 import type { ConnectionPreferences } from "@/@types";
-import { tabsHostNativeProps, unreadBadge } from "@/utils";
+import { FEED_TAB_ICON, tabsHostNativeProps, unreadBadge } from "@/utils";
 import { router } from "expo-router";
 
 // the selected tab is the palette's lavender, not the system blue; ink read as disabled on the glass
@@ -56,8 +56,8 @@ export default function TabLayout() {
       >
         <NativeTabs.Trigger name="feed">
           <NativeTabs.Trigger.Icon
-            sf={{ default: "newspaper", selected: "newspaper.fill" }}
-            md="newspaper"
+            src={FEED_TAB_ICON}
+            renderingMode="template"
           />
           <NativeTabs.Trigger.Label>{t("tabs.feed")}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>

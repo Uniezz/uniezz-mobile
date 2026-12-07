@@ -375,11 +375,15 @@ export const Message = memo(function Message({
   const textContent = (
     <>
       {message.body && !message.deletedAt ? (
-        <UILinkText color="white" linkTone={isMine ? "inverse" : "link"}>
+        <UILinkText
+          size="rg"
+          color="white"
+          linkTone={isMine ? "inverse" : "link"}
+        >
           {message.body}
         </UILinkText>
       ) : (
-        <UIText color={message.deletedAt ? "secondary" : "white"}>
+        <UIText size="rg" color={message.deletedAt ? "secondary" : "white"}>
           {text}
         </UIText>
       )}
@@ -396,12 +400,7 @@ export const Message = memo(function Message({
       transition={MESSAGE_BUMP_TRANSITION}
       onTransitionEnd={handleBumpEnd}
       onStartShouldSetResponder={handleClaimTouch}
-      style={styles.bubble(
-        isMine,
-        hasPhotos,
-        isPending,
-        hasContent || Boolean(message.linkPreview && !message.deletedAt),
-      )}
+      style={styles.bubble(isMine, hasPhotos, isPending)}
     >
       {/* a lighter layer under the content; from hidden on mount too, so a match whose cell appears
           with the scroll still lights up */}
@@ -565,7 +564,7 @@ export const Message = memo(function Message({
   );
 });
 
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create((theme, rt) => ({
   replyAction: {
     justifyContent: "center",
     paddingHorizontal: theme.s(16),
@@ -632,18 +631,12 @@ const styles = StyleSheet.create((theme) => ({
     alignSelf: mine ? "flex-end" : "flex-start",
   }),
   // a bubble with photos only frames them thinly; its text, if any, keeps its own padding
-  bubble: (
-    mine: boolean,
-    hasPhotos: boolean,
-    isPending: boolean,
-    hasCard: boolean,
-  ) => ({
+  bubble: (mine: boolean, hasPhotos: boolean, isPending: boolean) => ({
     alignSelf: mine ? "flex-end" : "flex-start",
-    maxWidth: hasPhotos ? undefined : theme.s(hasCard ? 260 : 220),
+    // up to 80% of the screen, as Telegram lets a bubble grow
+    maxWidth: hasPhotos ? undefined : rt.screen.width * 0.8,
     padding: hasPhotos ? theme.s(3) : 0,
     borderRadius: theme.vs(16),
-    borderWidth: mine ? 0 : 1,
-    borderColor: theme.colors.white10,
     backgroundColor: mine ? theme.colors.purple : theme.colors.surface,
     opacity: isPending ? 0.6 : 1,
   }),
@@ -663,9 +656,10 @@ const styles = StyleSheet.create((theme) => ({
   // under an album the text is as wide as the album and wraps there
   text: (underPhotos: boolean) => ({
     maxWidth: underPhotos ? theme.s(252) : undefined,
-    paddingTop: theme.vs(underPhotos ? 6 : 10),
-    paddingBottom: theme.vs(8),
-    paddingHorizontal: theme.s(underPhotos ? 11 : 14),
+    // Telegram's tight insets around 16pt text
+    paddingTop: theme.vs(underPhotos ? 6 : 7),
+    paddingBottom: theme.vs(6),
+    paddingHorizontal: theme.s(11),
     gap: theme.vs(2),
   }),
   // the time and the ticks, pushed to the end of the line; lifted back over the footer's negative

@@ -1,8 +1,9 @@
 import type { Tabs } from "expo-router";
 import type { ComponentProps } from "react";
-import { View } from "react-native";
+import { Image, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { UIPressable, Icon, UIBadge, UIGlass, UIText } from "@/ui";
+import { FEED_TAB_ICON } from "@/utils";
 
 type IconName = ComponentProps<typeof Icon>["name"];
 
@@ -11,9 +12,8 @@ type TabBarProps = Parameters<
   NonNullable<ComponentProps<typeof Tabs>["tabBar"]>
 >[0];
 
-// the shadow of the iOS 26 tab bar: one glyph per tab, whatever the platform set calls them
+// the shadow of the iOS 26 tab bar: one glyph per tab, whatever the platform set calls them; feed shows the logo
 const TAB_ICONS: Record<string, IconName> = {
-  feed: "newspaper",
   chat: "message-circle",
   meet: "sparkles",
   study: "library-big",
@@ -59,13 +59,18 @@ const GlassTabItem = ({
       style={[styles.item, isFocused && styles.selected]}
     >
       <View>
-        <Icon
-          name={TAB_ICONS[route.name] ?? "newspaper"}
-          size={22}
-          uniProps={(theme) => ({
-            color: isFocused ? theme.colors.white : theme.colors.white60,
-          })}
-        />
+        {route.name === "feed" ? (
+          // the Uniezz "U", tinted like the glyphs beside it
+          <Image source={FEED_TAB_ICON} style={styles.logo(isFocused)} />
+        ) : (
+          <Icon
+            name={TAB_ICONS[route.name] ?? "newspaper"}
+            size={22}
+            uniProps={(theme) => ({
+              color: isFocused ? theme.colors.white : theme.colors.white60,
+            })}
+          />
+        )}
         {typeof badge === "number" ? (
           <View style={styles.badge}>
             <UIBadge count={badge} />
@@ -130,6 +135,12 @@ const styles = StyleSheet.create((theme, rt) => ({
   selected: {
     backgroundColor: theme.colors.white10,
   },
+  // the same 22pt box and colours as the Icon glyphs
+  logo: (isFocused: boolean) => ({
+    width: 22,
+    height: 22,
+    tintColor: isFocused ? theme.colors.white : theme.colors.white60,
+  }),
   // over the icon's top right corner, as the system tab bar draws it
   badge: {
     position: "absolute",
