@@ -7,15 +7,18 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { StyleSheet } from "react-native-unistyles";
-import { UIPressable, UIImage } from "@/ui";
+import { UIImage } from "@/ui";
 import { previewImages } from "@/utils";
 
 type PostMediaProps = {
   urls: string[];
+  /** a double tap likes the post, as on Instagram; a single tap opens the photos */
+  onDoubleTap: () => void;
 };
 
-export const PostMedia = ({ urls }: PostMediaProps) => {
+export const PostMedia = ({ urls, onDoubleTap }: PostMediaProps) => {
   const { t } = useTranslation();
   const [width, setWidth] = useState(0);
   const [page, setPage] = useState(0);
@@ -28,62 +31,51 @@ export const PostMedia = ({ urls }: PostMediaProps) => {
     if (width) setPage(Math.round(event.nativeEvent.contentOffset.x / width));
   };
 
-  const handleImagePress = (index: number) => previewImages(urls, index);
-
-  if (urls.length <= 1) {
-    const url = urls[0];
-    if (!url) return null;
-    return (
-      <UIPressable
-        accessibilityRole="imagebutton"
-        accessibilityLabel={t("app.openImage")}
-        onPress={() => handleImagePress(0)}
-        style={styles.container}
-      >
-        <UIImage
-          source={{ uri: url }}
-          fallback={undefined}
-          contentFit="cover"
-          style={StyleSheet.absoluteFill}
-        />
-      </UIPressable>
-    );
-  }
+  const handleOpen = () => previewImages(urls, page);
+  // the single tap waits out a possible second one, so a double tap never opens the photos
+  const taps = Gesture.Exclusive(
+    Gesture.Tap().numberOfTaps(2).runOnJS(true).onEnd(onDoubleTap),
+    Gesture.Tap().runOnJS(true).onEnd(handleOpen),
+  );
 
   return (
-    <View style={styles.container} onLayout={handleLayout}>
-      <ScrollView
-        horizontal
-        pagingEnabled
-        bounces={false}
-        overScrollMode="never"
-        nestedScrollEnabled
-        showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={handleScrollEnd}
+    <GestureDetector gesture={taps}>
+      <View
+        accessible
+        accessibilityRole="imagebutton"
+        accessibilityLabel={t("app.openImage")}
+        onAccessibilityTap={handleOpen}
+        style={styles.container}
+        onLayout={handleLayout}
       >
-        {urls.map((url, index) => (
-          <UIPressable
-            key={url}
-            accessibilityRole="imagebutton"
-            accessibilityLabel={t("app.openImage")}
-            onPress={() => handleImagePress(index)}
-            style={styles.image(width)}
-          >
+        <ScrollView
+          horizontal
+          pagingEnabled
+          bounces={false}
+          overScrollMode="never"
+          nestedScrollEnabled
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={handleScrollEnd}
+        >
+          {urls.map((url) => (
             <UIImage
+              key={url}
               source={{ uri: url }}
               fallback={undefined}
               contentFit="cover"
-              style={StyleSheet.absoluteFill}
+              style={styles.image(width)}
             />
-          </UIPressable>
-        ))}
-      </ScrollView>
-      <View style={styles.dots}>
-        {urls.map((url, index) => (
-          <View key={url} style={styles.dot(index === page)} />
-        ))}
+          ))}
+        </ScrollView>
+        {urls.length > 1 ? (
+          <View style={styles.dots}>
+            {urls.map((url, index) => (
+              <View key={url} style={styles.dot(index === page)} />
+            ))}
+          </View>
+        ) : null}
       </View>
-    </View>
+    </GestureDetector>
   );
 };
 

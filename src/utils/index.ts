@@ -27,7 +27,7 @@ export * from "./removeFromLists";
 export * from "./formatCompactCount";
 export * from "./rewards";
 export * from "./invites";
-export * from "./quickLook";
+export * from "./photoViewer";
 export * from "./camera";
 export * from "./navigation";
 export * from "./links";

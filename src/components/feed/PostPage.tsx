@@ -1,14 +1,7 @@
-import { FlashList, type FlashListRef } from "@shopify/flash-list";
-import { useRef, useState } from "react";
+import { FlashList } from "@shopify/flash-list";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  LayoutChangeEvent,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  ScrollViewProps,
-  View,
-} from "react-native";
-import { EaseView } from "react-native-ease";
+import { ScrollViewProps, View } from "react-native";
 import { KeyboardChatScrollView } from "react-native-keyboard-controller";
 import { type SharedValue, useDerivedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,10 +16,9 @@ import {
   UIText,
   UISkeletonRow,
 } from "@/ui";
-import { HEADER_TRANSITION, formatCompactCount } from "@/utils";
+import { formatCompactCount } from "@/utils";
 import { CommentItem } from "./CommentItem";
 import { PostCard } from "./PostCard";
-import { PostSummary } from "./PostSummary";
 import { PostPageSkeleton } from "./PostPageSkeleton";
 
 // lifts the visible comments with the keyboard, so the one being read stays in view;
@@ -88,14 +80,6 @@ export const PostPage = ({
   } = useFeedComments(id);
   const comments =
     commentPages?.pages.flatMap((page) => page.items ?? []) ?? [];
-  const listRef = useRef<FlashListRef<FeedComment>>(null);
-  // once the full card has scrolled away, a compact summary of the post is pinned at the top
-  const [cardHeight, setCardHeight] = useState(0);
-  const [isSummaryShown, setIsSummaryShown] = useState(false);
-
-  const handleCardLayout = (event: LayoutChangeEvent) => {
-    setCardHeight(event.nativeEvent.layout.height);
-  };
   // plain numbers in, so nothing reads a shared value while rendering
   const [contentHeight, setContentHeight] = useState(0);
   const blankSpace = useDerivedValue(
@@ -104,13 +88,6 @@ export const PostPage = ({
   );
   const handleContentSizeChange = (_width: number, contentSize: number) =>
     setContentHeight(contentSize);
-  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    setIsSummaryShown(
-      cardHeight > 0 && event.nativeEvent.contentOffset.y > cardHeight,
-    );
-  };
-  const handleSummaryPress = () =>
-    listRef.current?.scrollToOffset({ offset: 0, animated: true });
   const handleEndReached = () => {
     if (hasNextPage && !isFetchingNextPage) return fetchNextPage();
   };
@@ -123,9 +100,7 @@ export const PostPage = ({
     <UIQueryError message={t("apiState.error")} onRetry={refetch} />
   ) : (
     <View style={styles.listHeader}>
-      <View onLayout={handleCardLayout}>
-        <PostCard post={post} onSharePress={onSharePress} />
-      </View>
+      <PostCard post={post} onSharePress={onSharePress} />
       <View style={styles.commentsHeading}>
         <UIText size="title3" weight="semibold">
           {t("app.comments")}
@@ -146,14 +121,11 @@ export const PostPage = ({
   return (
     <View style={styles.page(width, height)}>
       <FlashList
-        ref={listRef}
         renderScrollComponent={renderScrollComponent}
         // FlashList forwards these to its scroll component; a typed prop for it doesn't exist
         overrideProps={{ freeze: !isCurrent }}
         data={post ? comments : []}
         keyExtractor={(comment) => comment.id}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
@@ -186,19 +158,6 @@ export const PostPage = ({
           />
         )}
       />
-      {post ? (
-        <EaseView
-          animate={{
-            opacity: isSummaryShown ? 1 : 0,
-            translateY: isSummaryShown ? 0 : -8,
-          }}
-          transition={HEADER_TRANSITION}
-          pointerEvents={isSummaryShown ? "auto" : "none"}
-          style={styles.summary}
-        >
-          <PostSummary post={post} onPress={handleSummaryPress} />
-        </EaseView>
-      ) : null}
     </View>
   );
 };
@@ -222,11 +181,5 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "baseline",
     gap: theme.s(8),
-  },
-  summary: {
-    position: "absolute",
-    top: 0,
-    left: theme.s(16),
-    right: theme.s(16),
   },
 }));

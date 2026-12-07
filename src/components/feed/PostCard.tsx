@@ -1,11 +1,22 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiFeedPost } from "@/@types";
+import { useFeedLike } from "@/hooks";
 import { Icon, UILinkText, UIPressable, UIText } from "@/ui";
 import {
   formatCompactCount,
+  LIKE_BURST_HOLD_MS,
+  LIKE_BURST_SIZE,
   postDate,
   POST_CAPTION_CHARS,
   POST_CAPTION_LINES,
@@ -38,6 +49,36 @@ export const PostCard = ({ post, onSharePress }: PostCardProps) => {
     (post.content?.split("\n").length ?? 0) > POST_CAPTION_LINES;
   const hasMedia = Boolean(post.mediaUrls?.length);
 
+  const { mutate: setLike } = useFeedLike(post.id);
+  const burst = useSharedValue(0);
+  const burstStyle = useAnimatedStyle(() => ({
+    opacity: Math.min(burst.get(), 1),
+    transform: [{ scale: burst.get() }],
+  }));
+
+  // a double tap on the cover or photos does what the like button does; a like pops a big heart over it
+  const handleDoubleTap = () => {
+    if (!post.likedByMe) {
+      burst.set(
+        withSequence(
+          // timings, not a spring: a spring's settling tail kept the heart up for a second
+          withTiming(1.2, { duration: 110 }),
+          withTiming(1, { duration: 70 }),
+          withDelay(LIKE_BURST_HOLD_MS, withTiming(0, { duration: 120 })),
+        ),
+      );
+    }
+    setLike({
+      kind: "post",
+      liked: !post.likedByMe,
+      likesCount: post.likesCount,
+    });
+  };
+  const coverDoubleTap = Gesture.Tap()
+    .numberOfTaps(2)
+    .runOnJS(true)
+    .onEnd(handleDoubleTap);
+
   const handleTogglePress = () => setIsExpanded((expanded) => !expanded);
   const tags = post.tags?.length ? (
     <View style={styles.tags}>
@@ -49,22 +90,33 @@ export const PostCard = ({ post, onSharePress }: PostCardProps) => {
 
   return (
     <View style={styles.post}>
-      {post.mediaUrls?.length ? (
-        <PostMedia urls={post.mediaUrls} />
-      ) : (
-        // the same square as photos; a long title shrinks to fit
-        <View style={styles.textCover}>
-          <UIText
-            weight="bold"
-            numberOfLines={POST_COVER_TITLE_LINES}
-            adjustsFontSizeToFit
-            minimumFontScale={0.5}
-            style={styles.coverTitle}
-          >
-            {post.title}
-          </UIText>
-        </View>
-      )}
+      <View>
+        {post.mediaUrls?.length ? (
+          <PostMedia urls={post.mediaUrls} onDoubleTap={handleDoubleTap} />
+        ) : (
+          // the same square as photos; a long title shrinks to fit
+          <GestureDetector gesture={coverDoubleTap}>
+            <View style={styles.textCover}>
+              <UIText
+                weight="bold"
+                numberOfLines={POST_COVER_TITLE_LINES}
+                adjustsFontSizeToFit
+                minimumFontScale={0.5}
+                style={styles.coverTitle}
+              >
+                {post.title}
+              </UIText>
+            </View>
+          </GestureDetector>
+        )}
+        <Animated.View pointerEvents="none" style={[styles.burst, burstStyle]}>
+          <Icon
+            name="heart-filled"
+            size={LIKE_BURST_SIZE}
+            uniProps={(theme) => ({ color: theme.colors.red })}
+          />
+        </Animated.View>
+      </View>
       <View style={styles.actions}>
         <LikeButton
           id={post.id}
@@ -178,6 +230,11 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingVertical: theme.vs(28),
     justifyContent: "center",
     backgroundColor: theme.colors.purpleOnInk,
+  },
+  burst: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
   },
   coverTitle: {
     fontSize: theme.vs(30),

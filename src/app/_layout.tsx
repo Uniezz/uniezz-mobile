@@ -3,7 +3,7 @@ import { env } from "@/schemas/env";
 import "@/internationalization";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Toaster } from "sonner-native";
-import { UIAlert } from "@/ui";
+import { UIAlert, UIPhotoViewer } from "@/ui";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { QueryProvider, SessionProvider, useSession } from "@/contexts";
 import { Stack, useSegments } from "expo-router";
@@ -119,6 +119,7 @@ export default function RootLayout() {
                 <RootNavigator />
                 {/* iOS shows the system alert, so only Android needs UIAlert */}
                 {Platform.OS === "android" ? <UIAlert /> : null}
+                <UIPhotoViewer />
                 <Toaster
                   theme="dark"
                   allowFontScaling={false}

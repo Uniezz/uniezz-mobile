@@ -42,3 +42,4 @@ export * from "./UIStaffName";
 export * from "./UILinkText";
 export * from "./UIAlert";
 export * from "./UIRollingNumber";
+export * from "./UIPhotoViewer";

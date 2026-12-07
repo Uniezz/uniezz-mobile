@@ -95,3 +95,7 @@ export const POST_CAPTION_CHARS = 120;
 
 // most lines the title fills on the square cover of a post without photos; it shrinks to fit
 export const POST_COVER_TITLE_LINES = 8;
+
+// the big heart that pops over a post's cover on a double tap, as on Instagram
+export const LIKE_BURST_SIZE = 96;
+export const LIKE_BURST_HOLD_MS = 100;
