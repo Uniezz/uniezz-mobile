@@ -240,7 +240,7 @@ export default function CourseScreen() {
           accessibilityLabel={t("chat.sendToChat")}
           onPress={handleSharePress}
         >
-          <Icon name="send" size={20} />
+          <Icon name="share" size={20} />
         </UIIconButton>
       ) : null}
       <UIIconButton
@@ -385,7 +385,7 @@ export default function CourseScreen() {
                                 accessibilityLabel={t("chat.sendToChat")}
                                 onPress={handleFileSharePress}
                               >
-                                <Icon name="send" size={20} />
+                                <Icon name="share" size={20} />
                               </UIIconButton>
                             ) : null}
                           </View>

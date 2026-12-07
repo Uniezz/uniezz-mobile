@@ -86,9 +86,10 @@ export const PostMedia = ({ urls }: PostMediaProps) => {
 };
 
 const styles = StyleSheet.create((theme) => ({
+  // a square across the screen, past the page's 16pt padding
   container: {
-    height: theme.vs(190),
-    borderRadius: theme.vs(16),
+    aspectRatio: 1,
+    marginHorizontal: -theme.s(16),
     overflow: "hidden",
     backgroundColor: theme.colors.surface60,
   },

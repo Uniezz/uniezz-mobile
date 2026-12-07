@@ -3,8 +3,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiFeedPost } from "@/@types";
 import { Icon, UILinkText, UIPressable, UIText } from "@/ui";
-import { postDate } from "@/utils";
-import { AuthorRow } from "./AuthorRow";
+import { formatCompactCount, postDate } from "@/utils";
 import { LikeButton } from "./LikeButton";
 import { PostMedia } from "./PostMedia";
 import { PostTag } from "./PostTag";
@@ -12,40 +11,94 @@ import { SaveButton } from "./SaveButton";
 
 type PostCardProps = {
   post: ApiFeedPost;
-  isAuthorDisabled?: boolean;
   /** Send to chat, beside Save; left out while chat is off */
   onSharePress?: () => void;
 };
 
-// the full post on its own screen: author, title, body, media, tags, likes and audience
-// (the comment count is in the "Comments" heading below it)
-export const PostCard = ({
-  post,
-  isAuthorDisabled,
-  onSharePress,
-}: PostCardProps) => {
+// the full post on its own screen, as on Instagram: the photos in a square across the screen (or the
+// title on a square of colour when there are none), the actions, then the text. The author is in the
+// screen's header
+export const PostCard = ({ post, onSharePress }: PostCardProps) => {
   const { t, i18n } = useTranslation();
-  const locale = i18n.resolvedLanguage ?? "en";
-  const createdAt = postDate(
-    { eventDate: null, createdAt: post.createdAt },
-    locale,
-  );
-  const eventDate = post.eventDate ? postDate(post, locale) : "";
+  const eventDate =
+    post.type === "event" && post.eventDate
+      ? postDate(post, i18n.resolvedLanguage ?? "en")
+      : "";
+  const hasMedia = Boolean(post.mediaUrls?.length);
+  const tags = post.tags?.length ? (
+    <View style={styles.tags}>
+      {post.tags.map((tag) => (
+        <PostTag key={tag} tag={tag} />
+      ))}
+    </View>
+  ) : null;
 
   return (
-    <View style={styles.card}>
-      <AuthorRow
-        author={post.author}
-        meta={createdAt}
-        disabled={isAuthorDisabled}
-        style={styles.inset}
-      />
-      <View style={styles.text}>
-        <UIText weight="semibold" style={[styles.title, styles.inset]}>
-          {post.title}
-        </UIText>
-        {post.type === "event" && eventDate ? (
-          <View style={[styles.row, styles.inset]}>
+    <View style={styles.post}>
+      {post.mediaUrls?.length ? (
+        <PostMedia urls={post.mediaUrls} />
+      ) : (
+        // grows past a square when the text is long, so nothing is cut
+        <View style={styles.textCover}>
+          <UIText weight="bold" style={styles.coverTitle}>
+            {post.title}
+          </UIText>
+          {post.content ? (
+            <UILinkText size="rg" color="soft" style={styles.body}>
+              {post.content}
+            </UILinkText>
+          ) : null}
+        </View>
+      )}
+      <View style={styles.actions}>
+        <LikeButton
+          id={post.id}
+          kind="post"
+          liked={post.likedByMe}
+          count={post.likesCount}
+        />
+        <View
+          accessible
+          accessibilityLabel={t("feed.commentsCount", {
+            count: post.commentsCount,
+          })}
+          style={styles.row}
+        >
+          <Icon
+            name="message-circle"
+            size={16}
+            uniProps={(theme) => ({ color: theme.colors.white60 })}
+          />
+          <UIText size="sm" weight="semibold" color="secondary">
+            {formatCompactCount(post.commentsCount)}
+          </UIText>
+        </View>
+        {onSharePress ? (
+          <UIPressable
+            accessibilityRole="button"
+            accessibilityLabel={t("chat.sendToChat")}
+            hitSlop={8}
+            onPress={onSharePress}
+            style={styles.row}
+          >
+            <Icon
+              name="share"
+              size={16}
+              uniProps={(theme) => ({ color: theme.colors.white60 })}
+            />
+          </UIPressable>
+        ) : null}
+        <View style={styles.grow} />
+        <SaveButton id={post.id} saved={post.savedByMe} />
+      </View>
+      <View style={styles.caption}>
+        {hasMedia ? (
+          <UIText weight="bold" style={styles.title}>
+            {post.title}
+          </UIText>
+        ) : null}
+        {eventDate ? (
+          <View style={styles.row}>
             <Icon
               name="calendar"
               size={16}
@@ -56,54 +109,19 @@ export const PostCard = ({
             </UIText>
           </View>
         ) : null}
-        {post.content ? (
-          <UILinkText
-            size="rg"
-            color="soft"
-            style={[styles.body, styles.inset]}
-          >
+        {hasMedia && post.content ? (
+          <UILinkText size="rg" color="soft" style={styles.body}>
             {post.content}
           </UILinkText>
         ) : null}
-      </View>
-      {post.mediaUrls?.length ? <PostMedia urls={post.mediaUrls} /> : null}
-      {post.tags?.length ? (
-        <View style={[styles.tags, styles.inset]}>
-          {post.tags.map((tag) => (
-            <PostTag key={tag} tag={tag} />
-          ))}
-        </View>
-      ) : null}
-      <View style={[styles.stats, styles.inset]}>
-        <LikeButton
-          id={post.id}
-          kind="post"
-          liked={post.likedByMe}
-          count={post.likesCount}
-        />
-        <SaveButton id={post.id} saved={post.savedByMe} />
-        {onSharePress ? (
-          <UIPressable
-            accessibilityRole="button"
-            accessibilityLabel={t("chat.sendToChat")}
-            hitSlop={8}
-            onPress={onSharePress}
-            style={styles.row}
-          >
-            <Icon
-              name="send"
-              size={16}
-              uniProps={(theme) => ({ color: theme.colors.white60 })}
-            />
-          </UIPressable>
-        ) : null}
-        <View style={[styles.row, styles.grow]}>
+        {tags}
+        <View style={styles.row}>
           <Icon
             name="users"
-            size={16}
+            size={14}
             uniProps={(theme) => ({ color: theme.colors.iconMuted })}
           />
-          <UIText size="sm" color="soft">
+          <UIText size="xs" color="secondary">
             {post.university === "all"
               ? t("feed.allStudents")
               : post.university.toUpperCase()}
@@ -114,31 +132,37 @@ export const PostCard = ({
   );
 };
 
-const styles = StyleSheet.create((theme) => ({
-  // same surface as the feed cards: faint fill, top highlight, 24pt corners
-  card: {
-    gap: theme.vs(16),
-    paddingHorizontal: theme.s(6),
-    paddingVertical: theme.vs(10),
-    borderRadius: theme.vs(24),
-    borderWidth: 1,
-    borderColor: theme.colors.white14,
-    backgroundColor: theme.colors.white3,
-    experimental_backgroundImage: `linear-gradient(to bottom, ${theme.colors.white5}, ${theme.colors.white0} 65%)`,
-    overflow: "hidden",
+const styles = StyleSheet.create((theme, rt) => ({
+  post: {
+    gap: theme.vs(12),
   },
-  // text sits 10pt in from the card; media runs closer to its edge
-  inset: {
-    paddingHorizontal: theme.s(4),
+  // the photo square's place for a post without photos: across the screen, at least as tall as wide
+  textCover: {
+    minHeight: rt.screen.width,
+    marginHorizontal: -theme.s(16),
+    paddingHorizontal: theme.s(26),
+    paddingVertical: theme.vs(28),
+    justifyContent: "center",
+    gap: theme.vs(14),
+    backgroundColor: theme.colors.purpleOnInk,
   },
-  // title, event date and body read as one block
-  text: {
+  coverTitle: {
+    fontSize: theme.vs(30),
+    lineHeight: theme.vs(30 * 1.2),
+    letterSpacing: -0.6,
+  },
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(18),
+  },
+  caption: {
     gap: theme.vs(8),
   },
   title: {
-    fontSize: theme.vs(26),
-    lineHeight: theme.vs(26 * 1.25),
-    letterSpacing: -0.6,
+    fontSize: theme.vs(20),
+    lineHeight: theme.vs(20 * 1.3),
+    letterSpacing: -0.3,
   },
   body: {
     lineHeight: theme.vs(16 * 1.55),
@@ -155,13 +179,5 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: theme.s(8),
-  },
-  stats: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.s(14),
-    paddingTop: theme.vs(12),
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.white8,
   },
 }));

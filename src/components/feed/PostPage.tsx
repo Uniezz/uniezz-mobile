@@ -56,8 +56,6 @@ type PostPageProps = {
   onReply: (comment: FeedComment) => void;
   onEdit: (comment: FeedComment) => void;
   onReport: (comment: FeedComment) => void;
-  /** opened from the author's profile, which is the screen behind */
-  isAuthorDisabled?: boolean;
   /** Send to chat from the post's card; left out while chat is off */
   onSharePress?: () => void;
 };
@@ -72,7 +70,6 @@ export const PostPage = ({
   onReply,
   onEdit,
   onReport,
-  isAuthorDisabled,
   onSharePress,
 }: PostPageProps) => {
   const { t } = useTranslation();
@@ -127,11 +124,7 @@ export const PostPage = ({
   ) : (
     <View style={styles.listHeader}>
       <View onLayout={handleCardLayout}>
-        <PostCard
-          post={post}
-          isAuthorDisabled={isAuthorDisabled}
-          onSharePress={onSharePress}
-        />
+        <PostCard post={post} onSharePress={onSharePress} />
       </View>
       <View style={styles.commentsHeading}>
         <UIText size="title3" weight="semibold">

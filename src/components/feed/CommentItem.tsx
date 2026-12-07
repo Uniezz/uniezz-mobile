@@ -11,7 +11,7 @@ import {
   UIAvatar,
   UISpinner,
   UILinkText,
-  UIStaffName,
+  UIStaffBadge,
   UIText,
   UIUniversityLogo,
   UIAlert,
@@ -104,18 +104,21 @@ export const CommentItem = ({
             onPress={handleAuthorPress}
             style={styles.top}
           >
-            <UIStaffName
-              name={name}
-              roles={comment.author?.roles}
-              size="body"
-              weight="semibold"
-              style={styles.name}
-            />
-            {comment.author ? (
-              <UIUniversityLogo id={comment.author.universityId} size="xxs" />
-            ) : null}
+            <View style={styles.nameLine}>
+              <UIText
+                size="body"
+                weight="semibold"
+                numberOfLines={1}
+                style={styles.name}
+              >
+                {name}
+              </UIText>
+              {comment.author ? (
+                <UIUniversityLogo id={comment.author.universityId} size="xxs" />
+              ) : null}
+              <UIStaffBadge roles={comment.author?.roles} size="sm" />
+            </View>
             <UIText size="xs" color="secondary">
-              ·{" "}
               {postDate(
                 { eventDate: null, createdAt: comment.createdAt },
                 i18n.resolvedLanguage ?? "en",
@@ -238,7 +241,11 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
     gap: theme.vs(6),
   },
+  // the date under the name, as in the post's author row
   top: {
+    gap: theme.vs(1),
+  },
+  nameLine: {
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(6),

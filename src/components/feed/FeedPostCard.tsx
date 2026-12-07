@@ -3,9 +3,11 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiFeedPost, FeedFilters } from "@/@types";
-import { UIPressable, UIGlass, UIImage, UILinkText, UIText } from "@/ui";
-import { postDate } from "@/utils";
+import { Icon, UIGlass, UIImage, UILinkText, UIPressable, UIText } from "@/ui";
+import { formatCompactCount, postDate } from "@/utils";
 import { AuthorRow } from "./AuthorRow";
+import { LikeButton } from "./LikeButton";
+import { SaveButton } from "./SaveButton";
 
 type FeedPostCardProps = {
   post: ApiFeedPost;
@@ -13,6 +15,8 @@ type FeedPostCardProps = {
   filters?: FeedFilters;
 };
 
+// a post with a photo shows it across the whole card, the title, a teaser and the actions over its dark
+// lower part; a post without one is the same text on the glass card
 export const FeedPostCard = ({ post, filters }: FeedPostCardProps) => {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en";
@@ -36,29 +40,8 @@ export const FeedPostCard = ({ post, filters }: FeedPostCardProps) => {
       onPress={handlePress}
     >
       <UIGlass radius={24} style={styles.card(hasCover)}>
-        <AuthorRow
-          author={post.author}
-          meta={createdAt}
-          // an author-scoped list sits on that author's profile
-          disabled={Boolean(filters?.authorId)}
-          style={styles.author}
-        />
-        <View style={styles.body}>
-          <UIText weight="semibold" style={styles.title}>
-            {post.title}
-          </UIText>
-          {hasCover ? null : (
-            <UILinkText
-              color="secondary"
-              numberOfLines={4}
-              style={styles.preview}
-            >
-              {post.content}
-            </UILinkText>
-          )}
-        </View>
         {cover ? (
-          <View style={styles.cover}>
+          <>
             <UIImage
               source={{ uri: cover }}
               recyclingKey={cover}
@@ -66,53 +49,115 @@ export const FeedPostCard = ({ post, filters }: FeedPostCardProps) => {
               contentFit="cover"
               style={StyleSheet.absoluteFill}
             />
-            {eventDate ? (
-              <View style={styles.chip}>
-                <UIText size="xs" weight="semibold">
-                  {eventDate}
-                </UIText>
-              </View>
-            ) : null}
-          </View>
+            <View pointerEvents="none" style={styles.shade} />
+          </>
         ) : null}
+        <View style={styles.top}>
+          <AuthorRow
+            author={post.author}
+            meta={createdAt}
+            // an author-scoped list sits on that author's profile
+            disabled={Boolean(filters?.authorId)}
+          />
+          {eventDate ? (
+            <View style={styles.chip}>
+              <UIText size="xs" weight="semibold">
+                {eventDate}
+              </UIText>
+            </View>
+          ) : null}
+        </View>
+        <View style={styles.bottom}>
+          <UIText weight="bold" style={styles.title(hasCover)}>
+            {post.title}
+          </UIText>
+          {post.content ? (
+            <UILinkText
+              color={hasCover ? "soft" : "secondary"}
+              numberOfLines={hasCover ? 2 : 4}
+              style={styles.preview}
+            >
+              {post.content}
+            </UILinkText>
+          ) : null}
+          <View style={styles.actions}>
+            <LikeButton
+              id={post.id}
+              kind="post"
+              liked={post.likedByMe}
+              count={post.likesCount}
+            />
+            <View
+              accessible
+              accessibilityLabel={t("feed.commentsCount", {
+                count: post.commentsCount,
+              })}
+              style={styles.comments}
+            >
+              <Icon
+                name="message-circle"
+                size={16}
+                uniProps={(theme) => ({ color: theme.colors.white60 })}
+              />
+              <UIText size="sm" weight="semibold" color="secondary">
+                {formatCompactCount(post.commentsCount)}
+              </UIText>
+            </View>
+            <View style={styles.grow} />
+            <SaveButton id={post.id} saved={post.savedByMe} />
+          </View>
+        </View>
       </UIGlass>
     </UIPressable>
   );
 };
 
 const styles = StyleSheet.create((theme) => ({
-  // the cover sits 6pt from the card edge; text is indented 10pt more, so every card's text lines up at 16pt
+  // with a photo the card is the photo's height and its text sits at the bottom
   card: (hasCover: boolean) => ({
+    minHeight: hasCover ? theme.vs(360) : undefined,
+    justifyContent: "space-between",
     gap: theme.vs(16),
-    paddingTop: theme.vs(16),
-    paddingBottom: hasCover ? theme.s(6) : theme.vs(16),
-    paddingHorizontal: theme.s(6),
+    padding: theme.s(16),
+    overflow: "hidden",
     borderColor: theme.colors.white14,
     backgroundColor: theme.colors.white3,
-    experimental_backgroundImage: `linear-gradient(to bottom, ${theme.colors.white5}, ${theme.colors.white0} 70%)`,
+    experimental_backgroundImage: hasCover
+      ? undefined
+      : `linear-gradient(to bottom, ${theme.colors.white5}, ${theme.colors.white0} 70%)`,
   }),
-  author: {
-    paddingHorizontal: theme.s(10),
+  // dark at the top under the author and solid under the text, so a busy photo never fights the title
+  shade: {
+    ...StyleSheet.absoluteFillObject,
+    experimental_backgroundImage: `linear-gradient(to bottom, ${theme.colors.ink90} 0%, ${theme.colors.ink50} 14%, ${theme.colors.ink0} 30%, ${theme.colors.ink0} 35%, ${theme.colors.ink90} 72%, ${theme.colors.ink} 100%)`,
   },
-  body: {
+  top: {
     gap: theme.vs(10),
-    paddingHorizontal: theme.s(10),
+    alignItems: "flex-start",
   },
-  title: {
-    fontSize: theme.vs(19),
-    lineHeight: theme.vs(19 * 1.35),
+  bottom: {
+    gap: theme.vs(8),
+  },
+  title: (hasCover: boolean) => ({
+    fontSize: theme.vs(hasCover ? 22 : 19),
+    lineHeight: theme.vs((hasCover ? 22 : 19) * 1.3),
     letterSpacing: -0.2,
-  },
+  }),
   preview: {
     lineHeight: theme.vs(15 * 1.5),
   },
-  cover: {
-    height: theme.vs(208),
-    padding: theme.s(10),
-    alignItems: "flex-start",
-    borderRadius: theme.vs(12),
-    overflow: "hidden",
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(18),
+    paddingTop: theme.vs(4),
   },
+  comments: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(5),
+  },
+  grow: { flex: 1 },
   chip: {
     paddingVertical: theme.vs(4),
     paddingHorizontal: theme.s(9),

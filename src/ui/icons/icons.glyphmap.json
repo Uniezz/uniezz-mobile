@@ -1,10 +1,10 @@
 {
   "m": {
-    "f": "icons-8580c8b4",
+    "f": "icons-60df54a3",
     "u": 1024,
     "z": 1020,
     "s": 59648,
-    "h": "8580c8b491f007dd0f7eeece67d1458bd79a7e43644f44316a101fe682ddfca0"
+    "h": "60df54a3ce07f551152f8759e800e0f1fcb1b0fa0ad17a370f8075fcc9790cce"
   },
   "i": {
     "arrow-left": [1024, [[59648, "currentColor"]]],
@@ -57,20 +57,21 @@
     "search": [1024, [[59695, "currentColor"]]],
     "send": [1024, [[59696, "currentColor"]]],
     "settings": [1024, [[59697, "currentColor"]]],
-    "shield-check": [1024, [[59698, "currentColor"]]],
-    "sliders-horizontal": [1024, [[59699, "currentColor"]]],
-    "sparkles": [1024, [[59700, "currentColor"]]],
-    "square-pen": [1024, [[59701, "currentColor"]]],
-    "star-filled": [1024, [[59702, "currentColor"]]],
-    "star": [1024, [[59703, "currentColor"]]],
-    "thumbs-up": [1024, [[59704, "currentColor"]]],
-    "timer": [1024, [[59705, "currentColor"]]],
-    "trash": [1024, [[59706, "currentColor"]]],
-    "upload": [1024, [[59707, "currentColor"]]],
-    "user-minus": [1024, [[59708, "currentColor"]]],
-    "user-plus": [1024, [[59709, "currentColor"]]],
-    "users": [1024, [[59710, "currentColor"]]],
-    "venus": [1024, [[59711, "currentColor"]]],
-    "x": [1024, [[59712, "currentColor"]]]
+    "share": [1024, [[59698, "currentColor"]]],
+    "shield-check": [1024, [[59699, "currentColor"]]],
+    "sliders-horizontal": [1024, [[59700, "currentColor"]]],
+    "sparkles": [1024, [[59701, "currentColor"]]],
+    "square-pen": [1024, [[59702, "currentColor"]]],
+    "star-filled": [1024, [[59703, "currentColor"]]],
+    "star": [1024, [[59704, "currentColor"]]],
+    "thumbs-up": [1024, [[59705, "currentColor"]]],
+    "timer": [1024, [[59706, "currentColor"]]],
+    "trash": [1024, [[59707, "currentColor"]]],
+    "upload": [1024, [[59708, "currentColor"]]],
+    "user-minus": [1024, [[59709, "currentColor"]]],
+    "user-plus": [1024, [[59710, "currentColor"]]],
+    "users": [1024, [[59711, "currentColor"]]],
+    "venus": [1024, [[59712, "currentColor"]]],
+    "x": [1024, [[59713, "currentColor"]]]
   }
 }

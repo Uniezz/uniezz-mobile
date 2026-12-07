@@ -1,13 +1,14 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { StyleProp, ViewStyle } from "react-native";
+import { StyleProp, View, ViewStyle } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { Author } from "@/@types";
 import { useMyProfile } from "@/hooks";
 import {
   UIPressable,
+  type UIPressableProps,
   UIAvatar,
-  UIStaffName,
+  UIStaffBadge,
   UIText,
   UIUniversityLogo,
 } from "@/ui";
@@ -20,15 +21,16 @@ type AuthorRowProps = {
   /** e.g. inside the author's own posts, where their profile is the screen behind */
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
-};
+} & Pick<UIPressableProps, "accessibilityActions" | "onAccessibilityAction">;
 
-// avatar, name with a staff member's role badge, university and meta; the whole row opens the
+// avatar, name, university and a staff member's role badge, the meta under them; the whole row opens the
 // author's profile
 export const AuthorRow = ({
   author,
   meta,
   disabled,
   style,
+  ...accessibilityProps
 }: AuthorRowProps) => {
   const { t } = useTranslation();
   const { data: me } = useMyProfile();
@@ -43,26 +45,28 @@ export const AuthorRow = ({
       disabled={disabled}
       hitSlop={6}
       style={[styles.row, style]}
+      {...accessibilityProps}
     >
       <UIAvatar size="sm" imageSrc={author.avatarUrl} />
-      <UIStaffName
-        name={name}
-        roles={author.roles}
-        size="sm"
-        weight="medium"
-        style={styles.name}
-      />
-      <UIUniversityLogo id={author.universityId} size="xxs" />
-      {meta ? (
-        <UIText
-          size="sm"
-          color="secondary"
-          numberOfLines={1}
-          style={styles.meta}
-        >
-          · {meta}
-        </UIText>
-      ) : null}
+      <View style={styles.text}>
+        <View style={styles.nameLine}>
+          <UIText
+            size="sm"
+            weight="medium"
+            numberOfLines={1}
+            style={styles.name}
+          >
+            {name}
+          </UIText>
+          <UIUniversityLogo id={author.universityId} size="xxs" />
+          <UIStaffBadge roles={author.roles} size="sm" />
+        </View>
+        {meta ? (
+          <UIText size="xs" color="secondary" numberOfLines={1}>
+            {meta}
+          </UIText>
+        ) : null}
+      </View>
     </UIPressable>
   );
 };
@@ -73,11 +77,18 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.s(8),
   },
-  // the name gives way first, so the university and date stay visible
+  // the date under the name, so a long name with a staff badge keeps the university in view
+  text: {
+    flexShrink: 1,
+    gap: theme.vs(1),
+  },
+  nameLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(6),
+  },
+  // the name gives way first, so the university stays visible
   name: {
     flexShrink: 1,
-  },
-  meta: {
-    flexShrink: 0,
   },
 }));

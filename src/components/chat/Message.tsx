@@ -330,9 +330,9 @@ export const Message = memo(function Message({
   );
 
   // the student's own sent message, as in Telegram: one tick once sent, two once the other student read
-  // it. A group has no read position, so it keeps one
+  // it. A group has no read position, so it shows none
   const ticks =
-    isMine && !isPending && !message.deletedAt ? (
+    isMine && !isGroup && !isPending && !message.deletedAt ? (
       <Icon
         name={isRead ? "check-check" : "check"}
         size={16}

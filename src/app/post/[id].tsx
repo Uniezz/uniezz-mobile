@@ -24,7 +24,12 @@ import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { CommentFormValues, FeedComment, FeedFilters } from "@/@types";
 import { ShareToChatSheet } from "@/components/chat";
-import { CommentComposer, PostPage, PostPageSkeleton } from "@/components/feed";
+import {
+  AuthorRow,
+  CommentComposer,
+  PostPage,
+  PostPageSkeleton,
+} from "@/components/feed";
 import { ReportSheet } from "@/components/report";
 import {
   useDeleteFeedPost,
@@ -35,14 +40,14 @@ import {
   useMyProfile,
 } from "@/hooks";
 import { commentSchema } from "@/schemas";
-import { captureAction, authorName, apiErrorKey } from "@/utils";
+import { captureAction, authorName, apiErrorKey, postDate } from "@/utils";
 import { Icon, UIIconButton, UIPage, UIText, UIAlert } from "@/ui";
 
 export default function PostScreen() {
   const { id, ...filters } = useLocalSearchParams<
     Omit<FeedFilters, "limit"> & { id: string }
   >();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const posthog = usePostHog();
   const { width } = useWindowDimensions();
   const { data: post } = useFeedPost(id);
@@ -220,15 +225,30 @@ export default function PostScreen() {
           >
             <Icon name="arrow-left" size={20} />
           </UIIconButton>
-          <UIText
-            size="md"
-            weight="semibold"
-            style={styles.grow}
-            accessibilityActions={navigationActions}
-            onAccessibilityAction={handleNavigationAction}
-          >
-            {t("postComposer.post")}
-          </UIText>
+          {/* the current post's author beside Back; "Post" while it loads */}
+          {post ? (
+            <AuthorRow
+              author={post.author}
+              meta={postDate(
+                { eventDate: null, createdAt: post.createdAt },
+                i18n.resolvedLanguage ?? "en",
+              )}
+              disabled={Boolean(filters.authorId)}
+              style={styles.grow}
+              accessibilityActions={navigationActions}
+              onAccessibilityAction={handleNavigationAction}
+            />
+          ) : (
+            <UIText
+              size="md"
+              weight="semibold"
+              style={styles.grow}
+              accessibilityActions={navigationActions}
+              onAccessibilityAction={handleNavigationAction}
+            >
+              {t("postComposer.post")}
+            </UIText>
+          )}
           {isAuthor ? (
             <UIIconButton
               accessibilityRole="button"
@@ -304,7 +324,6 @@ export default function PostScreen() {
                   onReply={handleReply}
                   onEdit={handleEdit}
                   onReport={handleCommentReport}
-                  isAuthorDisabled={Boolean(filters.authorId)}
                   onSharePress={isChatEnabled ? handleSharePress : undefined}
                 />
               )}
