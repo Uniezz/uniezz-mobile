@@ -16,8 +16,14 @@ import { StyleSheet } from "react-native-unistyles";
 import type { FeedComment } from "@/@types";
 import { ApiRequestError } from "@/api";
 import { useFeedPost, useFeedComments, useMyProfile } from "@/hooks";
-import { UIEmpty, UIQueryError, UIText, UISkeletonRow } from "@/ui";
-import { HEADER_TRANSITION } from "@/utils";
+import {
+  UIEmpty,
+  UIQueryError,
+  UIRollingNumber,
+  UIText,
+  UISkeletonRow,
+} from "@/ui";
+import { HEADER_TRANSITION, formatCompactCount } from "@/utils";
 import { CommentItem } from "./CommentItem";
 import { PostCard } from "./PostCard";
 import { PostSummary } from "./PostSummary";
@@ -131,9 +137,11 @@ export const PostPage = ({
         <UIText size="title3" weight="semibold">
           {t("app.comments")}
         </UIText>
-        <UIText size="sm" color="secondary">
-          {post.commentsCount}
-        </UIText>
+        <UIRollingNumber
+          value={formatCompactCount(post.commentsCount)}
+          size="sm"
+          color="secondary"
+        />
       </View>
     </View>
   );

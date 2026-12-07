@@ -302,7 +302,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   title: {
     flex: 1,
-    lineHeight: theme.vs(30),
+    lineHeight: theme.vs(36),
   },
   // the tabs run edge to edge, 12pt under the title row, as in UICollapsingHeader
   filters: {

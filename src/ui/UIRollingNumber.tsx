@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { View } from "react-native";
-import Animated from "react-native-reanimated";
+import Animated, { LayoutAnimationConfig } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
 import { DIGIT_ENTER, DIGIT_EXIT } from "@/utils";
 import { UIText } from "./UIText";
@@ -38,24 +38,31 @@ function RollingDigit({ digit, style, ...textProps }: RollingDigitProps) {
 export function UIRollingNumber({ value, ...textProps }: UIRollingNumberProps) {
   const characters = [...value];
 
+  // the number a screen opens with stays still; only a change animates
   return (
-    <View
-      style={styles.row}
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel={value}
-    >
-      {characters.map((character, index) => {
-        const place = characters.length - index;
-        return /\d/.test(character) ? (
-          <RollingDigit key={place} digit={Number(character)} {...textProps} />
-        ) : (
-          <UIText key={place} {...textProps}>
-            {character}
-          </UIText>
-        );
-      })}
-    </View>
+    <LayoutAnimationConfig skipEntering>
+      <View
+        style={styles.row}
+        accessible
+        accessibilityRole="text"
+        accessibilityLabel={value}
+      >
+        {characters.map((character, index) => {
+          const place = characters.length - index;
+          return /\d/.test(character) ? (
+            <RollingDigit
+              key={place}
+              digit={Number(character)}
+              {...textProps}
+            />
+          ) : (
+            <UIText key={place} {...textProps}>
+              {character}
+            </UIText>
+          );
+        })}
+      </View>
+    </LayoutAnimationConfig>
   );
 }
 

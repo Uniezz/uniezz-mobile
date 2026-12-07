@@ -4,7 +4,7 @@ import { useFeatureFlag } from "posthog-react-native";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useMyNotifications, useMyProfile } from "@/hooks";
-import { UIPressable, UIAvatar, UICoin, UIText } from "@/ui";
+import { UIPressable, UIAvatar, UICoin, UIRollingNumber } from "@/ui";
 import { formatCompactCount } from "@/utils";
 
 // the avatar in every tab's header: opens the profile, with the coin balance pinned under it
@@ -37,9 +37,12 @@ export const ProfileButton = () => {
         // overlaps the avatar's bottom edge, so the header keeps its height
         <View style={styles.coins}>
           <UICoin size="xs" />
-          <UIText size="xs" weight="semibold" style={styles.count}>
-            {formatCompactCount(profile.coins)}
-          </UIText>
+          <UIRollingNumber
+            value={formatCompactCount(profile.coins)}
+            size="xs"
+            weight="semibold"
+            style={styles.count}
+          />
         </View>
       ) : null}
     </UIPressable>

@@ -149,7 +149,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     gap: theme.vs(4),
   },
   h1: {
-    // match Meet/Chat tab titles (xl / 30pt)
-    lineHeight: theme.vs(30),
+    // match Meet/Chat tab titles: xl 30pt on a 36pt line, so Geist's tall glyphs are not clipped
+    lineHeight: theme.vs(36),
   },
 }));

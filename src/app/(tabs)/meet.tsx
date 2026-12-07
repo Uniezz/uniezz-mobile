@@ -320,7 +320,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   title: {
     flex: 1,
-    lineHeight: theme.vs(30),
+    lineHeight: theme.vs(36),
   },
   // cancel page inset so subtabs span the screen like on FAQ and Study
   modeTabs: {

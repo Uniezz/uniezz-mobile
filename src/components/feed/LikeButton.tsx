@@ -9,7 +9,7 @@ import Animated, {
 import { StyleSheet } from "react-native-unistyles";
 import { useFeedLike } from "@/hooks";
 import { formatCompactCount } from "@/utils";
-import { UIPressable, Icon, UIText } from "@/ui";
+import { UIPressable, Icon, UIRollingNumber } from "@/ui";
 
 type LikeButtonProps = {
   id: string;
@@ -58,9 +58,14 @@ export const LikeButton = ({ id, kind, liked, count }: LikeButtonProps) => {
           })}
         />
       </Animated.View>
-      <UIText size="sm" weight="semibold" color={liked ? "error" : "secondary"}>
-        {formatCompactCount(count)}
-      </UIText>
+      {/* keyed by the post: a recycled feed row shows its new count without rolling to it */}
+      <UIRollingNumber
+        key={id}
+        value={formatCompactCount(count)}
+        size="sm"
+        weight="semibold"
+        color={liked ? "error" : "secondary"}
+      />
     </UIPressable>
   );
 };

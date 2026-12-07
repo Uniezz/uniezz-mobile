@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { StyleSheet } from "react-native-unistyles";
 import { View } from "react-native";
-import { UIPressable, UICoin, UIText } from "@/ui";
+import { UIPressable, UICoin, UIRollingNumber } from "@/ui";
 import { formatCompactCount } from "@/utils";
 
 type CoinBalanceProps = {
@@ -30,7 +30,7 @@ export const CoinBalance = ({
     >
       <View style={styles.button}>
         <UICoin size="sm" />
-        <UIText weight="semibold">{formatCompactCount(coins)}</UIText>
+        <UIRollingNumber value={formatCompactCount(coins)} weight="semibold" />
       </View>
     </UIPressable>
   );
