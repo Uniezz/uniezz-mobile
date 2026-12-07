@@ -18,6 +18,8 @@ type StudyListProps<T extends { id: string }> = {
   /** the floating screen header's height, so the list starts below it */
   headerHeight: number;
   onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  /** the placeholder rows' shape while it loads */
+  skeleton?: "course" | "professor";
 };
 
 // one paged Study list: files, courses or professors
@@ -31,6 +33,7 @@ export function StudyList<T extends { id: string }>({
   onEndReached,
   headerHeight,
   onScroll,
+  skeleton = "course",
 }: StudyListProps<T>) {
   const { t } = useTranslation();
   const [refreshing, setRefreshing] = useState(false);
@@ -57,7 +60,7 @@ export function StudyList<T extends { id: string }>({
         onEndReached={onEndReached}
         ListEmptyComponent={
           isPending ? (
-            <StudyRowSkeleton count={6} />
+            <StudyRowSkeleton count={10} kind={skeleton} />
           ) : isError ? (
             <UIQueryError
               message={t("apiState.error")}
@@ -65,7 +68,9 @@ export function StudyList<T extends { id: string }>({
             />
           ) : null
         }
-        ListFooterComponent={isFetchingNextPage ? <StudyRowSkeleton /> : null}
+        ListFooterComponent={
+          isFetchingNextPage ? <StudyRowSkeleton kind={skeleton} /> : null
+        }
       />
       {/* beside the list, not inside it: centred on the screen like the other tabs' cat, not under the chips */}
       {!isPending && !isError && items.length === 0 ? (

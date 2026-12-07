@@ -103,10 +103,14 @@ export default function StudyScreen() {
     );
   };
   const handleTabPress = (index: number) => pagerRef.current?.setPage(index);
-  const handleFiltersOpen = () => resetFilters({ universityId, facultyId });
+  const handleFiltersOpen = () =>
+    resetFilters({
+      universityId: universityId ?? null,
+      facultyId: facultyId ?? null,
+    });
   const handleFiltersClose = handleFiltersSubmit((values) => {
-    setChosenUniversityId(values.universityId ?? null);
-    setFacultyId(values.facultyId);
+    setChosenUniversityId(values.universityId);
+    setFacultyId(values.facultyId ?? undefined);
   });
   // the search field only exists while the keyboard is up; blurring it closes it, the query stays
   // the field opens with this page's own query, not the text typed on another page

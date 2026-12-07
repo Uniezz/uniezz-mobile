@@ -146,7 +146,7 @@ export default function ProfessorScreen() {
         onEndReached={handleEndReached}
         ListHeaderComponent={
           isPending ? (
-            <StudyRowSkeleton />
+            <StudyRowSkeleton kind="professor" />
           ) : isError ? (
             <UIQueryError message={t("apiState.error")} onRetry={refetch} />
           ) : (

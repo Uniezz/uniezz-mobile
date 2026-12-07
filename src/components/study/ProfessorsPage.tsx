@@ -45,6 +45,7 @@ export function ProfessorsPage({
   return (
     <StudyList
       items={professors}
+      skeleton="professor"
       renderItem={renderProfessor}
       isPending={isPending}
       isError={isError}

@@ -25,8 +25,6 @@ export type UIBottomSheetProps = {
   backLabel?: string;
   /** when set, swiping down is off and a backdrop tap calls this instead of closing, e.g. to confirm discarding a form */
   onDismissAttempt?: () => void;
-  /** rows pinned under the title, e.g. filters above a long list that scrolls on its own */
-  header?: ReactNode;
   children: ReactNode;
 } & Omit<BottomSheetModalProps, "children">;
 
@@ -40,7 +38,6 @@ export const UIBottomSheet = ({
   onBackPress,
   backLabel,
   onDismissAttempt,
-  header,
   children,
   ...props
 }: UIBottomSheetProps) => {
@@ -57,7 +54,7 @@ export const UIBottomSheet = ({
       onPress={onDismissAttempt}
     />
   );
-  // the title and header live in the handle so dynamic sizing measures them
+  // the title lives in the handle so dynamic sizing measures it
   const renderHandle = (handleProps: BottomSheetHandleProps) => (
     <BottomSheetHandle {...handleProps} indicatorStyle={styles.indicator}>
       {title ? (
@@ -77,7 +74,6 @@ export const UIBottomSheet = ({
           </UIText>
         </View>
       ) : null}
-      {header ? <View style={styles.header}>{header}</View> : null}
     </BottomSheetHandle>
   );
 
@@ -121,11 +117,6 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.s(6),
     paddingHorizontal: theme.s(8),
-    paddingTop: theme.vs(12),
-  },
-  // with the handle's own 10pt, the 16pt sides of the content below
-  header: {
-    paddingHorizontal: theme.s(6),
     paddingTop: theme.vs(12),
   },
 }));

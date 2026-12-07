@@ -16,8 +16,6 @@ type UIFiltersProps = {
   onClose?: () => void;
   /** a button pinned above the keyboard, for sheets that also hold inputs */
   action?: { label: string; isDisabled: boolean; onPress: () => void };
-  /** rows pinned under the title, e.g. above a long list, so only the children scroll */
-  pinned?: ReactNode;
   /** the filter rows, usually UIFilterRow */
   children: ReactNode;
 };
@@ -29,7 +27,6 @@ export const UIFilters = ({
   onOpen,
   onClose,
   action,
-  pinned,
   children,
 }: UIFiltersProps) => {
   const handlePress = () => {
@@ -58,12 +55,7 @@ export const UIFilters = ({
           {children}
         </UIFormSheet>
       ) : (
-        <UIBottomSheet
-          ref={ref}
-          title={title}
-          header={pinned}
-          onDismiss={onClose}
-        >
+        <UIBottomSheet ref={ref} title={title} onDismiss={onClose}>
           <BottomSheetScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.content}

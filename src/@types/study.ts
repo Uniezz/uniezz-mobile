@@ -36,8 +36,9 @@ export type CourseFormValues = Omit<
 
 export type MaterialTab = "reviews" | "professors" | "faq";
 
-// the study filters sheet's form: no university means every university, no faculty every faculty
+// the study filters sheet's form: null means every university or faculty. Not undefined: React Hook
+// Form shows a field's default in place of undefined, so "all" would show the previous pick
 export type StudyFilterValues = {
-  universityId?: string;
-  facultyId?: string;
+  universityId: string | null;
+  facultyId: string | null;
 };

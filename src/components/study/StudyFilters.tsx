@@ -39,13 +39,13 @@ export function StudyFilters({
 
   // faculties belong to one university, so picking another clears it
   const handleUniversityChange = (id: string | undefined) => {
-    university.onChange(id);
-    faculty.onChange(undefined);
+    university.onChange(id ?? null);
+    faculty.onChange(null);
   };
   const handleAllUniversitiesPress = () => handleUniversityChange(undefined);
   // the first row is every faculty
   const handleFacultyPress = (index: number) =>
-    faculty.onChange(faculties[index - 1]?.id);
+    faculty.onChange(faculties[index - 1]?.id ?? null);
 
   return (
     <UIFilters
@@ -53,24 +53,22 @@ export function StudyFilters({
       title={t("study.filters")}
       onOpen={onOpen}
       onClose={onClose}
-      pinned={
-        <View style={styles.pinned}>
-          <UIUniversityFilterRow
-            universities={universities}
-            selectedIds={university.value ? [university.value] : []}
-            allLabel={t("app.allUniversities")}
-            isAllSelected={university.value === undefined}
-            onAllPress={handleAllUniversitiesPress}
-            onUniversityPress={handleUniversityChange}
-          />
-          {showsFaculties ? (
-            <UIText size="xs" weight="semibold" color="secondary">
-              {t("study.faculty")}
-            </UIText>
-          ) : null}
-        </View>
-      }
     >
+      <View style={styles.universities}>
+        <UIUniversityFilterRow
+          universities={universities}
+          selectedIds={university.value ? [university.value] : []}
+          allLabel={t("app.allUniversities")}
+          isAllSelected={university.value === null}
+          onAllPress={handleAllUniversitiesPress}
+          onUniversityPress={handleUniversityChange}
+        />
+        {showsFaculties ? (
+          <UIText size="xs" weight="semibold" color="secondary">
+            {t("study.faculty")}
+          </UIText>
+        ) : null}
+      </View>
       {showsFaculties ? (
         <RowPicker
           items={[
@@ -90,7 +88,7 @@ export function StudyFilters({
 
 const styles = StyleSheet.create((theme) => ({
   // the faculty heading sits right above the list
-  pinned: {
+  universities: {
     gap: theme.vs(12),
     paddingBottom: theme.vs(6),
   },
