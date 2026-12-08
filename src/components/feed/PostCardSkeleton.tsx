@@ -36,7 +36,8 @@ export const PostCardSkeleton = ({ count = 1 }: PostCardSkeletonProps) => (
 );
 
 const styles = StyleSheet.create((theme) => ({
-  list: { gap: theme.vs(12) },
+  // the same 16pt as between the posts
+  list: { gap: theme.vs(16) },
   // FeedPostCard's surface and its height with a photo
   card: {
     minHeight: theme.vs(360),

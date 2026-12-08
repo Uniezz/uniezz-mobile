@@ -474,8 +474,9 @@ const styles = StyleSheet.create((theme) => ({
   loading: (headerOffset: number) => ({
     paddingTop: headerOffset,
   }),
+  // cards sit 4pt from the screen edges, like the feed
   overview: {
-    paddingHorizontal: theme.s(20),
+    paddingHorizontal: theme.s(4),
   },
   tabBar: {
     borderBottomWidth: theme.vs(1),

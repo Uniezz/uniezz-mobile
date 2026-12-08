@@ -170,7 +170,7 @@ export const ProfileHero = ({
           </UIPressable>
         ) : null}
       </UIGlass>
-      {children}
+      {children ? <View style={styles.details}>{children}</View> : null}
     </View>
   );
 };
@@ -184,6 +184,11 @@ const styles = StyleSheet.create((theme) => ({
   },
   hero: {
     gap: theme.vs(20),
+  },
+  // text under the card stays 16pt from the screen edges while the card sits at the page's 4pt
+  details: {
+    gap: theme.vs(20),
+    paddingHorizontal: theme.s(12),
   },
   card: {
     padding: theme.s(6),

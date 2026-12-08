@@ -232,7 +232,9 @@ export default function RewardsScreen() {
                 ) : challenges.length ? (
                   <ChallengesCard challenges={challenges} />
                 ) : null}
-                <UIText weight="semibold">{t("rewards.historyTitle")}</UIText>
+                <UIText weight="semibold" style={styles.inset}>
+                  {t("rewards.historyTitle")}
+                </UIText>
               </>
             ) : null}
           </View>
@@ -241,7 +243,9 @@ export default function RewardsScreen() {
           !isEarn ? (
             <ShopPreview />
           ) : isPending ? (
-            <UISkeletonText count={5} />
+            <View style={styles.inset}>
+              <UISkeletonText count={5} />
+            </View>
           ) : isError ? (
             <UIQueryError message={t("apiState.error")} onRetry={refetch} />
           ) : (
@@ -250,9 +254,17 @@ export default function RewardsScreen() {
           )
         }
         ListFooterComponent={
-          isEarn && isFetchingNextPage ? <UISkeletonText /> : null
+          isEarn && isFetchingNextPage ? (
+            <View style={styles.inset}>
+              <UISkeletonText />
+            </View>
+          ) : null
         }
-        renderItem={({ item }) => <GrantRow grant={item} />}
+        renderItem={({ item }) => (
+          <View style={styles.inset}>
+            <GrantRow grant={item} />
+          </View>
+        )}
       />
     );
   };
@@ -310,16 +322,20 @@ const styles = StyleSheet.create((theme, rt) => ({
   pinned: (headerHeight: number) => ({
     position: "absolute",
     top: headerHeight + theme.vs(8),
-    left: theme.s(16),
-    right: theme.s(16),
+    left: theme.s(4),
+    right: theme.s(4),
     zIndex: 1,
     pointerEvents: "box-none",
   }),
   list: (headerHeight: number) => ({
     paddingTop: Math.max(headerHeight - rt.insets.top, 0) + theme.vs(8),
-    paddingHorizontal: theme.s(16),
+    // cards sit 4pt from the screen edges, like the feed
+    paddingHorizontal: theme.s(4),
     paddingBottom: theme.vs(40),
   }),
+  // rows, section titles and their skeletons stay 16pt from the screen edges, as plain rows do
+  inset: { paddingHorizontal: theme.s(12) },
+
   // Earn ends on the history title, close to its rows; Spend's shop preview keeps the cards' gap
   header: (isEarn: boolean) => ({
     gap: theme.vs(16),

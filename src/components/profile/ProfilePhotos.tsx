@@ -164,20 +164,22 @@ const styles = StyleSheet.create((theme) => ({
   section: {
     gap: theme.vs(12),
   },
+  // the title and the count stay 16pt from the screen edges, like the text above
   top: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    paddingHorizontal: theme.s(12),
   },
-  // bleeds past the page's side padding, so photos scroll to the screen edge instead of clipping 20pt in,
+  // bleeds past the page's 4pt side padding, so photos scroll to the screen edge instead of clipping,
   // and 8pt up and down, so a photo lifted for dragging (10% larger) is not cut off
   scroller: {
-    marginHorizontal: -theme.s(20),
+    marginHorizontal: -theme.s(4),
     marginVertical: -theme.vs(8),
   },
   row: {
     gap: theme.s(8),
-    paddingHorizontal: theme.s(20),
+    paddingHorizontal: theme.s(4),
     paddingVertical: theme.vs(8),
   },
   thumb: {

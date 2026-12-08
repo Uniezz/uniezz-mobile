@@ -206,12 +206,20 @@ export default function FeedScreen() {
         }
         ListEmptyComponent={
           isPending ? (
-            <PostCardSkeleton count={3} />
+            <View style={styles.cell}>
+              <PostCardSkeleton count={3} />
+            </View>
           ) : isError ? (
             <UIQueryError message={t("apiState.error")} onRetry={refetch} />
           ) : null
         }
-        ListFooterComponent={isFetchingNextPage ? <PostCardSkeleton /> : null}
+        ListFooterComponent={
+          isFetchingNextPage ? (
+            <View style={styles.cell}>
+              <PostCardSkeleton />
+            </View>
+          ) : null
+        }
         renderItem={({ item }) => (
           <View style={styles.cell}>
             <FeedPostCard post={item} filters={feedFilters} />
@@ -262,7 +270,10 @@ const styles = StyleSheet.create((theme, rt) => ({
   header: {
     paddingBottom: theme.vs(20),
   },
+  // posts and their skeletons sit 4pt from the screen edges, like the Meet card, so their rounded
+  // corners are not clipped
   cell: {
     paddingBottom: theme.vs(16),
+    marginHorizontal: -theme.s(12),
   },
 }));

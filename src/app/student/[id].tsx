@@ -216,7 +216,7 @@ export default function PublicProfileScreen() {
                 ) : null}
                 {profile.programmes?.length ? (
                   <View style={styles.section}>
-                    <UIText size="md" weight="semibold">
+                    <UIText size="md" weight="semibold" style={styles.heading}>
                       {t("app.studyProgrammes")}
                     </UIText>
                     {profile.programmes.map((programme) => (
@@ -227,7 +227,7 @@ export default function PublicProfileScreen() {
                     ))}
                   </View>
                 ) : null}
-                <UIText size="md" weight="semibold">
+                <UIText size="md" weight="semibold" style={styles.heading}>
                   {t("students.posts")}
                 </UIText>
               </>
@@ -240,7 +240,9 @@ export default function PublicProfileScreen() {
         onEndReached={handleEndReached}
         ListEmptyComponent={
           !profile ? null : arePostsPending ? (
-            <PostCardSkeleton count={2} />
+            <View style={styles.cell}>
+              <PostCardSkeleton count={2} />
+            </View>
           ) : arePostsError ? (
             <UIQueryError
               message={t("apiState.error")}
@@ -250,7 +252,13 @@ export default function PublicProfileScreen() {
             <UIEmpty message={t("students.noPosts")} />
           )
         }
-        ListFooterComponent={isFetchingNextPage ? <PostCardSkeleton /> : null}
+        ListFooterComponent={
+          isFetchingNextPage ? (
+            <View style={styles.cell}>
+              <PostCardSkeleton />
+            </View>
+          ) : null
+        }
         renderItem={({ item }) => (
           <View style={styles.cell}>
             <FeedPostCard post={item} filters={postFilters} />
@@ -272,7 +280,8 @@ const styles = StyleSheet.create((theme, rt) => ({
   // UIPage already pads the status bar; the rest of the header height is added here
   list: (headerHeight: number) => ({
     paddingTop: Math.max(headerHeight - rt.insets.top, 0),
-    paddingHorizontal: theme.s(20),
+    // cards and posts sit 4pt from the screen edges, like the feed
+    paddingHorizontal: theme.s(4),
     paddingBottom: theme.vs(60),
   }),
   page: {
@@ -281,6 +290,10 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   cell: {
     paddingBottom: theme.vs(16),
+  },
+  // section titles line up with the text inside the cards
+  heading: {
+    paddingHorizontal: theme.s(16),
   },
   // the sign before the gender, as on the web
   gender: {

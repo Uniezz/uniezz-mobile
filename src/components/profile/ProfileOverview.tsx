@@ -114,7 +114,7 @@ export const ProfileOverview = ({
       />
       {profile.programmes?.length ? (
         <View style={styles.section}>
-          <UIText size="md" weight="semibold">
+          <UIText size="md" weight="semibold" style={styles.heading}>
             {t("app.studyProgrammes")}
           </UIText>
           {profile.programmes.map((item) => (
@@ -136,5 +136,9 @@ const styles = StyleSheet.create((theme) => ({
   },
   section: {
     gap: theme.vs(12),
+  },
+  // the section title lines up with the text inside the cards
+  heading: {
+    paddingHorizontal: theme.s(16),
   },
 }));

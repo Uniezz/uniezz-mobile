@@ -228,20 +228,22 @@ export default function MeetScreen() {
           />
         </View>
         {isPending ? (
-          <View style={styles.cardSkeleton}>
+          <View style={styles.deck}>
             <UISkeleton height="100%" />
           </View>
         ) : isError ? (
           <UIQueryError message={t("apiState.error")} onRetry={refetch} />
         ) : card ? (
           <>
-            <DiscoverCard
-              // a new card starts at its first photo
-              key={card.candidateId}
-              card={card}
-              onReportPress={handleReportPress}
-              onDetailsPress={handleDetailsPress}
-            />
+            <View style={styles.deck}>
+              <DiscoverCard
+                // a new card starts at its first photo
+                key={card.candidateId}
+                card={card}
+                onReportPress={handleReportPress}
+                onDetailsPress={handleDetailsPress}
+              />
+            </View>
             <View style={styles.actions}>
               <UIPressable
                 accessibilityRole="button"
@@ -326,8 +328,9 @@ const styles = StyleSheet.create((theme, rt) => ({
   modeTabs: {
     marginHorizontal: -theme.s(16),
   },
-  // fills the card's space while the deck loads
-  cardSkeleton: { flex: 1 },
+  // the card, or its skeleton while the deck loads, fills the space nearly edge to edge; 4pt keeps its
+  // rounded corners off the screen's edge
+  deck: { flex: 1, marginHorizontal: -theme.s(12) },
   actions: {
     flexDirection: "row",
     alignItems: "center",

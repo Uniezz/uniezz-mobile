@@ -320,7 +320,7 @@ export default function CourseScreen() {
               </UIGlass>
               {files.length ? (
                 <View style={styles.section}>
-                  <UIText size="md" weight="semibold">
+                  <UIText size="md" weight="semibold" style={styles.inset}>
                     {t("study.files")}
                   </UIText>
                   <View style={styles.fileGrid}>
@@ -399,24 +399,36 @@ export default function CourseScreen() {
                   </View>
                 </View>
               ) : null}
-              <UIText size="md" weight="semibold">
+              <UIText size="md" weight="semibold" style={styles.inset}>
                 {t("study.comments")}
               </UIText>
-              {areCommentsPending ? <UISkeletonText count={3} /> : null}
+              {areCommentsPending ? (
+                <View style={styles.inset}>
+                  <UISkeletonText count={3} />
+                </View>
+              ) : null}
               {!areCommentsPending && comments.length === 0 ? (
                 <UIEmpty message={t("study.noComments")} />
               ) : null}
             </View>
           )
         }
-        ListFooterComponent={isFetchingNextPage ? <UISkeletonText /> : null}
+        ListFooterComponent={
+          isFetchingNextPage ? (
+            <View style={styles.inset}>
+              <UISkeletonText />
+            </View>
+          ) : null
+        }
         renderItem={({ item }) => (
-          <CourseCommentItem
-            comment={item}
-            onDeletePress={handleDeletePress}
-            onReportPress={handleCommentReportPress}
-            isDeleting={isDeletingComment && deletingCommentId === item.id}
-          />
+          <View style={styles.inset}>
+            <CourseCommentItem
+              comment={item}
+              onDeletePress={handleDeletePress}
+              onReportPress={handleCommentReportPress}
+              isDeleting={isDeletingComment && deletingCommentId === item.id}
+            />
+          </View>
         )}
       />
       {course ? (
@@ -465,9 +477,13 @@ const styles = StyleSheet.create((theme, rt) => ({
   // UIPage already pads the status bar; the rest of the header height is added here
   list: (headerHeight: number, composerHeight: number) => ({
     paddingTop: Math.max(headerHeight - rt.insets.top, 0),
-    paddingHorizontal: theme.s(16),
+    // cards sit 4pt from the screen edges, like the feed
+    paddingHorizontal: theme.s(4),
     paddingBottom: composerHeight + theme.vs(16),
   }),
+  // rows, section titles and their skeletons stay 16pt from the screen edges, as plain rows do
+  inset: { paddingHorizontal: theme.s(12) },
+
   page: {
     paddingBottom: theme.vs(4),
     gap: theme.vs(16),

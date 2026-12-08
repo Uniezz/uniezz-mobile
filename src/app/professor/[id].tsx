@@ -159,7 +159,13 @@ export default function ProfessorScreen() {
             </View>
           )
         }
-        ListFooterComponent={isFetchingNextPage ? <UISkeletonText /> : null}
+        ListFooterComponent={
+          isFetchingNextPage ? (
+            <View style={styles.item}>
+              <UISkeletonText />
+            </View>
+          ) : null
+        }
         renderItem={({ item }) => (
           <View style={styles.item}>
             <ProfessorReviewItem
@@ -202,15 +208,18 @@ const styles = StyleSheet.create((theme, rt) => ({
   // UIPage already pads the status bar; the rest of the header height is added here
   list: (headerHeight: number, formHeight: number) => ({
     paddingTop: Math.max(headerHeight - rt.insets.top, 0),
-    paddingHorizontal: theme.s(16),
+    // the professor card sits 4pt from the screen edges, like the feed
+    paddingHorizontal: theme.s(4),
     paddingBottom: formHeight + theme.vs(16),
   }),
   page: {
     paddingBottom: theme.vs(12),
     gap: theme.vs(16),
   },
+  // reviews and their skeletons stay 16pt from the screen edges, as plain rows do
   item: {
     paddingBottom: theme.vs(18),
+    paddingHorizontal: theme.s(12),
   },
   form: {
     position: "absolute",

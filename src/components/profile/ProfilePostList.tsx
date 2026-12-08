@@ -117,9 +117,10 @@ const styles = StyleSheet.create((theme, rt) => ({
   content: {
     paddingBottom: theme.vs(60),
   },
+  // posts and their skeletons sit 4pt from the screen edges, like the feed
   cell: {
     paddingTop: theme.vs(16),
-    paddingHorizontal: theme.s(20),
+    paddingHorizontal: theme.s(4),
   },
   footer: (coveredHeight: number | null) => ({
     minHeight:
@@ -127,6 +128,6 @@ const styles = StyleSheet.create((theme, rt) => ({
         ? undefined
         : rt.screen.height - rt.insets.top - rt.insets.bottom - coveredHeight,
     paddingTop: theme.vs(16),
-    paddingHorizontal: theme.s(20),
+    paddingHorizontal: theme.s(4),
   }),
 }));
