@@ -25,20 +25,19 @@ export const DraftPhotos = ({ photos, onRemove }: DraftPhotosProps) => {
   // the row opens to its height with the first attachment and folds with the last, so the capsule
   // grows instead of jumping; a draft already holding attachments shows them at once on opening the chat
   const isShown = photos.length > 0;
-  const height = useSharedValue(0);
-  // a draft opened with attachments is unmeasured: its box takes the row's height in the first layout,
-  // so the chat screen measures the composer with them and its thread does not jump a frame later
-  const isMeasured = useSharedValue(!isShown);
-  const boxStyle = useAnimatedStyle(() =>
-    isMeasured.value ? { height: isShown ? height.value : 0 } : {},
-  );
-  // the row reports its height as it mounts with the first attachment; a box closed to 0 clips it,
-  // and a wrapper growing inside it reported nothing
-  const handleRowLayout = (event: LayoutChangeEvent) => {
-    const next = event.nativeEvent.layout.height;
-    height.set(isMeasured.get() ? withTiming(next, CHAT_TRAY_TIMING) : next);
-    isMeasured.set(true);
-  };
+  // the row stays mounted, empty without attachments, so it folds as smoothly as it opens
+  const rowHeight = useSharedValue(0);
+  // before the row is measured, a draft opened with attachments takes its height in the first layout, so
+  // the chat screen measures the composer with them and its thread does not jump a frame later; the
+  // first timing after the measure starts at its target, so nothing animates on opening the chat
+  const boxStyle = useAnimatedStyle(() => {
+    if (!rowHeight.value) return isShown ? {} : { height: 0 };
+    return {
+      height: withTiming(isShown ? rowHeight.value : 0, CHAT_TRAY_TIMING),
+    };
+  });
+  const handleRowLayout = (event: LayoutChangeEvent) =>
+    rowHeight.set(event.nativeEvent.layout.height);
   // the x in a photo's or a file's corner
   const renderRemove = (uri: string, label: string) => (
     <UIPressable
@@ -59,60 +58,58 @@ export const DraftPhotos = ({ photos, onRemove }: DraftPhotosProps) => {
 
   return (
     <Animated.View style={[styles.box, boxStyle]}>
-      {isShown ? (
-        // no fade at its edges: an opaque fade shows as a grey block on the see-through glass, which
-        // clips the row instead
-        <ScrollView
-          horizontal
-          nestedScrollEnabled
-          style={styles.scroll}
-          onLayout={handleRowLayout}
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.row}
-        >
-          {uris.map((uri, index) => (
+      {/* no fade at its edges: an opaque fade shows as a grey block on the see-through glass, which
+          clips the row instead */}
+      <ScrollView
+        horizontal
+        nestedScrollEnabled
+        style={styles.scroll}
+        onLayout={handleRowLayout}
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.row}
+      >
+        {uris.map((uri, index) => (
+          <UIPressable
+            key={uri}
+            accessibilityRole="imagebutton"
+            accessibilityLabel={t("app.openImage")}
+            onPress={() => previewImages(uris, index)}
+            style={styles.thumb}
+          >
+            <UIImage
+              source={{ uri }}
+              fallback={undefined}
+              contentFit="cover"
+              // decoded once when picked: reopening the chat shows it at once, not blank while
+              // the full photo is read from disk again
+              cachePolicy="memory"
+              accessibilityLabel={t("postComposer.photoPreview")}
+              style={StyleSheet.absoluteFill}
+            />
+            {renderRemove(uri, t("postComposer.removePhoto"))}
+          </UIPressable>
+        ))}
+        {photos
+          .filter(({ name }) => name)
+          .map(({ uri, name }) => (
             <UIPressable
               key={uri}
-              accessibilityRole="imagebutton"
-              accessibilityLabel={t("app.openImage")}
-              onPress={() => previewImages(uris, index)}
-              style={styles.thumb}
+              accessibilityRole="button"
+              accessibilityLabel={name}
+              onPress={() => handleFilePress(uri)}
+              style={[styles.thumb, styles.file]}
             >
-              <UIImage
-                source={{ uri }}
-                fallback={undefined}
-                contentFit="cover"
-                // decoded once when picked: reopening the chat shows it at once, not blank while
-                // the full photo is read from disk again
-                cachePolicy="memory"
-                accessibilityLabel={t("postComposer.photoPreview")}
-                style={StyleSheet.absoluteFill}
-              />
-              {renderRemove(uri, t("postComposer.removePhoto"))}
+              <UIText size="xs" weight="bold" style={styles.extension}>
+                {fileExtension(name) || "?"}
+              </UIText>
+              <UIText size="xs" color="soft" numberOfLines={2}>
+                {name}
+              </UIText>
+              {renderRemove(uri, t("app.remove"))}
             </UIPressable>
           ))}
-          {photos
-            .filter(({ name }) => name)
-            .map(({ uri, name }) => (
-              <UIPressable
-                key={uri}
-                accessibilityRole="button"
-                accessibilityLabel={name}
-                onPress={() => handleFilePress(uri)}
-                style={[styles.thumb, styles.file]}
-              >
-                <UIText size="xs" weight="bold" style={styles.extension}>
-                  {fileExtension(name) || "?"}
-                </UIText>
-                <UIText size="xs" color="soft" numberOfLines={2}>
-                  {name}
-                </UIText>
-                {renderRemove(uri, t("app.remove"))}
-              </UIPressable>
-            ))}
-        </ScrollView>
-      ) : null}
+      </ScrollView>
     </Animated.View>
   );
 };
