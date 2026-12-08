@@ -443,14 +443,14 @@ const styles = StyleSheet.create((theme) => ({
     justifyContent: "center",
     backgroundColor: isOpen ? theme.colors.white12 : undefined,
   }),
-  // grows with its text up to a few lines. A multiline TextInput cleared from code (after a send
+  // grows with its text up to about 10 lines. A multiline TextInput cleared from code (after a send
   // resets the form) keeps its old height on iOS, so an empty one is capped at one line. A cap, not a
   // fixed height: the auto height of one line is a point taller, and switching on the first letter
   // moved the composer and the whole thread
   input: (isEmpty: boolean, isAlone: boolean) => ({
     flex: 1,
     // one line and its paddings, plus room for the font's own leading (the one-line auto height)
-    maxHeight: isEmpty ? theme.vs(22) + theme.vs(6) * 2 + 4 : theme.vs(118),
+    maxHeight: isEmpty ? theme.vs(22) + theme.vs(6) * 2 + 4 : theme.vs(236),
     lineHeight: theme.vs(22),
     paddingTop: theme.vs(6),
     paddingBottom: theme.vs(6),
