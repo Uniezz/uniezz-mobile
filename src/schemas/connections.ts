@@ -1,6 +1,7 @@
 import * as z from "zod";
 
 export const connectionFiltersSchema = z.object({
+  mode: z.enum(["friends", "studyBuddy", "dating"]),
   gender: z.enum(["male", "female"]).nullable(),
   universities: z.array(z.string()),
   faculty: z.string().nullable(),

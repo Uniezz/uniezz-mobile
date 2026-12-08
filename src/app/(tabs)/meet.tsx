@@ -13,7 +13,6 @@ import { toast } from "sonner-native";
 import * as Haptics from "expo-haptics";
 import type {
   ConnectionFilterValues,
-  ConnectionMode,
   ConnectionPreferencesFormValues,
 } from "@/@types";
 import {
@@ -35,14 +34,13 @@ import {
   UIPressable,
   Icon,
   UIEmpty,
-  UIFilters,
+  UIFormSheet,
   UIGlass,
   UIIconButton,
   UIPage,
   UIQueryError,
   UISkeleton,
   UISpinner,
-  UISubTabs,
   UIText,
 } from "@/ui";
 import {
@@ -62,7 +60,6 @@ import { useHapticsStore } from "@/store/hapticsStore";
 
 export default function MeetScreen() {
   const { t } = useTranslation();
-  const [mode, setMode] = useState<ConnectionMode>("friends");
   const reportRef = useRef<BottomSheetModal>(null);
   const detailsRef = useRef<BottomSheetModal>(null);
   const filtersRef = useRef<BottomSheetModal>(null);
@@ -71,13 +68,15 @@ export default function MeetScreen() {
   const {
     control,
     reset,
+    getValues,
     handleSubmit,
     formState: { isDirty: isFiltersDirty },
   } = useForm<ConnectionFilterValues>({
     resolver: zodResolver(connectionFiltersSchema),
     defaultValues: INITIAL_CONNECTION_FILTERS,
   });
-  const filters = toDiscoverFilters(mode, filterValues);
+  const { mode } = filterValues;
+  const filters = toDiscoverFilters(filterValues);
   const {
     data: deck,
     isPending,
@@ -119,10 +118,12 @@ export default function MeetScreen() {
   });
   // as on the web: saving the preferences opens the student to this mode, then the sheet closes and applies the filters
   const handleSavePress = handlePreferencesSubmit(async ({ intent }) => {
+    // the mode picked in the sheet, applied when it closes
+    const pickedMode = getValues("mode");
     try {
       await savePreferences({
         intent,
-        openTo: openTo.includes(mode) ? openTo : [...openTo, mode],
+        openTo: openTo.includes(pickedMode) ? openTo : [...openTo, pickedMode],
       });
       toast.success(t("connections.preferencesSaved"));
       dismiss();
@@ -130,13 +131,12 @@ export default function MeetScreen() {
       showError(error);
     }
   });
-  const modeIndex = CONNECTION_MODES.findIndex(([value]) => value === mode);
-
-  const handleModePress = (value: ConnectionMode) => {
-    setMode(value);
-  };
-  const handleModeTabPress = (index: number) => {
-    handleModePress(CONNECTION_MODES[index]?.[0] ?? "friends");
+  const modeLabel =
+    CONNECTION_MODES.find(([value]) => value === mode)?.[1] ?? "app.friends";
+  // the mode is the title and the filters' first row; tapping the title opens the filters
+  const handleModePress = () => {
+    handleFiltersOpen();
+    filtersRef.current?.present();
   };
   const handleAction = async (action: "like" | "pass") => {
     if (!card) return;
@@ -186,14 +186,23 @@ export default function MeetScreen() {
     <UIPage>
       <View style={styles.page}>
         <View style={styles.header}>
-          <UIText
-            size="xl"
-            weight="bold"
-            numberOfLines={1}
-            style={styles.title}
+          <UIPressable
+            accessibilityRole="button"
+            accessibilityLabel={`${t("connections.lookingFor")}: ${t(modeLabel)}`}
+            accessibilityHint={t("connections.filters")}
+            onPress={handleModePress}
+            style={styles.titleButton}
           >
-            {t("connections.title")}
-          </UIText>
+            <UIText
+              size="xl"
+              weight="bold"
+              numberOfLines={1}
+              style={styles.title}
+            >
+              {t(modeLabel)}
+            </UIText>
+            <Icon name="chevron-down" size={20} />
+          </UIPressable>
           <UIIconButton
             accessibilityRole="button"
             accessibilityLabel={t("app.searchStudents")}
@@ -201,31 +210,22 @@ export default function MeetScreen() {
           >
             <Icon name="search" size={20} />
           </UIIconButton>
-          <UIFilters
+          <UIFormSheet
             ref={filtersRef}
             title={t("connections.filters")}
-            onOpen={handleFiltersOpen}
-            onClose={handleFiltersClose}
-            action={{
-              label: t("apiState.save"),
-              // any change in the sheet enables it; Save also opens the student to this mode, so it stays enabled while they're closed to it
-              isDisabled:
-                isSaving ||
-                (!isFiltersDirty && !isPreferencesDirty && !isClosedToMode),
-              onPress: handleSavePress,
-            }}
+            onDismiss={handleFiltersClose}
+            actionLabel={t("apiState.save")}
+            // any change in the sheet enables it; Save also opens the student to this mode, so it stays enabled while they're closed to it
+            isActionDisabled={
+              isSaving ||
+              (!isFiltersDirty && !isPreferencesDirty && !isClosedToMode)
+            }
+            onActionPress={handleSavePress}
           >
-            <ConnectionFilters control={control} mode={mode} />
+            <ConnectionFilters control={control} />
             <ConnectionPreferencesForm control={preferencesControl} />
-          </UIFilters>
+          </UIFormSheet>
           <ProfileButton />
-        </View>
-        <View style={styles.modeTabs}>
-          <UISubTabs
-            items={CONNECTION_MODES.map(([, label]) => t(label))}
-            selectedItemIndex={modeIndex < 0 ? 0 : modeIndex}
-            onPress={handleModeTabPress}
-          />
         </View>
         {isPending ? (
           <View style={styles.deck}>
@@ -312,7 +312,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     // the tab bar floats above this page's bottom (UIPage pads the home indicator); +12 keeps the actions just above it.
     // iOS: the system bar reaches ~40pt; Android: GlassTabBar is 8 offset + 6 + 6 + 20 icon + 2 + ~14 label + 6 + 6 ≈ 68pt
     paddingBottom: theme.vs(Platform.OS === "android" ? 80 : 52),
-    // 12pt below the title row matches UICollapsingHeader → UISubTabs on Study and FAQ
+    // 12pt between the title row, the card and the actions
     gap: theme.vs(12),
   },
   header: {
@@ -320,13 +320,15 @@ const styles = StyleSheet.create((theme, rt) => ({
     alignItems: "center",
     gap: theme.s(8),
   },
-  title: {
+  titleButton: {
     flex: 1,
-    lineHeight: theme.vs(36),
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(4),
   },
-  // cancel page inset so subtabs span the screen like on FAQ and Study
-  modeTabs: {
-    marginHorizontal: -theme.s(16),
+  title: {
+    flexShrink: 1,
+    lineHeight: theme.vs(36),
   },
   // the card, or its skeleton while the deck loads, fills the space nearly edge to edge; 4pt keeps its
   // rounded corners off the screen's edge

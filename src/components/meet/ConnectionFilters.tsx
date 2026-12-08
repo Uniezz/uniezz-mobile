@@ -2,7 +2,7 @@ import { Controller, type Control, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { ConnectionFilterValues, ConnectionMode } from "@/@types";
+import type { ConnectionFilterValues } from "@/@types";
 import { GenderIcon } from "@/components/profile";
 import { useUniversities } from "@/hooks";
 import {
@@ -12,22 +12,24 @@ import {
   UIText,
   UIUniversityFilterRow,
 } from "@/ui";
-import { CONNECTION_GENDERS, STUDY_LEVEL_OPTIONS, toggleValues } from "@/utils";
+import {
+  CONNECTION_GENDERS,
+  CONNECTION_MODES,
+  STUDY_LEVEL_OPTIONS,
+  toggleValues,
+} from "@/utils";
 
 type ConnectionFiltersProps = {
   control: Control<ConnectionFilterValues>;
-  /** faculty and level only narrow the study buddy search */
-  mode: ConnectionMode;
 };
 
-export const ConnectionFilters = ({
-  control,
-  mode,
-}: ConnectionFiltersProps) => {
+export const ConnectionFilters = ({ control }: ConnectionFiltersProps) => {
   const { t } = useTranslation();
   const { data: universities = [] } = useUniversities();
   // the faculty chips follow the picked universities
   const selectedUniversities = useWatch({ control, name: "universities" });
+  // faculty and level only narrow the study buddy search
+  const mode = useWatch({ control, name: "mode" });
   const faculties = universities
     .filter(
       ({ id }) =>
@@ -39,6 +41,22 @@ export const ConnectionFilters = ({
 
   return (
     <View style={styles.container}>
+      <Controller
+        control={control}
+        name="mode"
+        render={({ field }) => (
+          <UIFilterRow label={t("connections.lookingFor")}>
+            {CONNECTION_MODES.map(([value, label]) => (
+              <UIChip
+                key={value}
+                label={t(label)}
+                selected={field.value === value}
+                onPress={() => field.onChange(value)}
+              />
+            ))}
+          </UIFilterRow>
+        )}
+      />
       <Controller
         control={control}
         name="gender"

@@ -40,6 +40,7 @@ export const CONNECTION_PREFERENCES_CODES: Record<string, string> = {
 };
 
 export const INITIAL_CONNECTION_FILTERS: ConnectionFilterValues = {
+  mode: "friends",
   gender: null,
   universities: [],
   faculty: null,
@@ -71,16 +72,14 @@ export const toggleValues = <T>(list: T[], values: readonly T[]) =>
     : [...list, ...values.filter((value) => !list.includes(value))];
 
 // empty filters are left out; faculty and level only narrow the study buddy search
-export const toDiscoverFilters = (
-  mode: ConnectionMode,
-  {
-    gender,
-    universities,
-    faculty,
-    levels,
-    matchInterests,
-  }: ConnectionFilterValues,
-): DiscoverFilters => {
+export const toDiscoverFilters = ({
+  mode,
+  gender,
+  universities,
+  faculty,
+  levels,
+  matchInterests,
+}: ConnectionFilterValues): DiscoverFilters => {
   const isStudyBuddy = mode === "studyBuddy";
   return {
     mode,

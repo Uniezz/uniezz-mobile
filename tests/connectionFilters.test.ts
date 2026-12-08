@@ -9,7 +9,7 @@ import {
 } from "../src/utils/connections";
 
 test("leaves empty filters out of the discover query", () => {
-  assert.deepEqual(toDiscoverFilters("friends", INITIAL_CONNECTION_FILTERS), {
+  assert.deepEqual(toDiscoverFilters(INITIAL_CONNECTION_FILTERS), {
     mode: "friends",
     university: undefined,
     faculty: undefined,
@@ -28,7 +28,7 @@ test("sends faculty and level only for study buddies", () => {
     gender: "female" as const,
     matchInterests: true,
   };
-  assert.deepEqual(toDiscoverFilters("dating", values), {
+  assert.deepEqual(toDiscoverFilters({ ...values, mode: "dating" }), {
     mode: "dating",
     university: ["umcs"],
     faculty: undefined,
@@ -36,7 +36,10 @@ test("sends faculty and level only for study buddies", () => {
     gender: "female",
     sharedInterests: true,
   });
-  const studyBuddy = toDiscoverFilters("studyBuddy", values);
+  const studyBuddy = toDiscoverFilters({
+    ...values,
+    mode: "studyBuddy",
+  });
   assert.equal(studyBuddy.faculty, "Informatyka");
   assert.deepEqual(studyBuddy.level, ["first_cycle"]);
 });
