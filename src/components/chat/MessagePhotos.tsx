@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatMessage } from "@/@types";
 import { UIImage, UIPressable, UISpinner } from "@/ui";
-import { CHAT_ALBUM_ROWS, previewImages } from "@/utils";
+import { CHAT_ALBUM_ROWS, CHAT_BUBBLE_WIDTH, previewImages } from "@/utils";
 
 type MessagePhotosProps = {
   attachments: NonNullable<ApiChatMessage["attachments"]>;
@@ -62,10 +62,11 @@ export const MessagePhotos = ({
   );
 };
 
-const styles = StyleSheet.create((theme) => ({
-  // the album fills the bubble's width, with thin gaps between photos as in Telegram
+const styles = StyleSheet.create((theme, rt) => ({
+  // as wide as the widest text bubble less its 3pt frame on both sides, thin gaps between photos as
+  // in Telegram
   album: {
-    width: theme.s(252),
+    width: rt.screen.width * CHAT_BUBBLE_WIDTH - theme.s(6),
     gap: theme.s(2),
     borderRadius: theme.vs(13),
     overflow: "hidden",

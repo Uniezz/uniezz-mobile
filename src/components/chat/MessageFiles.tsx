@@ -4,7 +4,7 @@ import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatAttachment } from "@/@types";
 import { useOpenChatFile } from "@/hooks";
 import { UIPressable, UISpinner, UIText } from "@/ui";
-import { fileExtension, formatFileSize } from "@/utils";
+import { CHAT_BUBBLE_WIDTH, fileExtension, formatFileSize } from "@/utils";
 
 type MessageFilesProps = {
   messageId: string;
@@ -66,9 +66,10 @@ export const MessageFiles = ({
   );
 };
 
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create((theme, rt) => ({
+  // as wide as an album: the widest bubble less its 3pt frame on both sides
   list: {
-    width: theme.s(252),
+    width: rt.screen.width * CHAT_BUBBLE_WIDTH - theme.s(6),
     gap: theme.vs(10),
     paddingTop: theme.vs(10),
     paddingHorizontal: theme.s(11),

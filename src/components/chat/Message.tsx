@@ -49,6 +49,7 @@ import {
   shownChatCard,
   isChatImage,
   shownChatReactions,
+  CHAT_BUBBLE_WIDTH,
 } from "@/utils";
 import {
   useCancelChatEvent,
@@ -651,8 +652,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   // a bubble with photos only frames them thinly; its text, if any, keeps its own padding
   bubble: (mine: boolean, hasPhotos: boolean, isPending: boolean) => ({
     alignSelf: mine ? "flex-end" : "flex-start",
-    // up to 80% of the screen, as Telegram lets a bubble grow
-    maxWidth: hasPhotos ? undefined : rt.screen.width * 0.8,
+    maxWidth: hasPhotos ? undefined : rt.screen.width * CHAT_BUBBLE_WIDTH,
     padding: hasPhotos ? theme.s(3) : 0,
     borderRadius: theme.vs(16),
     backgroundColor: mine ? theme.colors.purpleDeep : theme.colors.surface,
@@ -679,7 +679,10 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   // under an album the text is as wide as the album and wraps there
   text: (underPhotos: boolean) => ({
-    maxWidth: underPhotos ? theme.s(252) : undefined,
+    // the album's width: the widest bubble less its 3pt frame on both sides
+    maxWidth: underPhotos
+      ? rt.screen.width * CHAT_BUBBLE_WIDTH - theme.s(6)
+      : undefined,
     // Telegram's tight insets around 16pt text
     paddingTop: theme.vs(underPhotos ? 6 : 7),
     paddingBottom: theme.vs(6),

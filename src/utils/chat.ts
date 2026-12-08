@@ -80,6 +80,9 @@ export const chatDay = (
 export const unreadBadge = (count: number) =>
   count > 99 ? "99+" : String(count);
 
+// a bubble grows up to this share of the screen's width, as in Telegram; a photo album fills it
+export const CHAT_BUBBLE_WIDTH = 0.8;
+
 // how many photos each row holds, by count, as Telegram lays out an album; the API gives no
 // image sizes, so the rows are fixed rather than fitted to each photo's shape
 export const CHAT_ALBUM_ROWS: Record<number, number[]> = {
