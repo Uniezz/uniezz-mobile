@@ -17,6 +17,7 @@ import {
   CHAT_FILE_TYPES,
   CHAT_TRAY_TIMING,
   MAX_CHAT_PHOTOS,
+  mergeChatPhotos,
   takePhoto,
 } from "@/utils";
 import { DraftPhotos } from "./DraftPhotos";
@@ -147,14 +148,7 @@ export const MessageComposer = ({
           onDraftChange?.({ photos: next });
         };
         const addPhotos = (picked: PickedImage[]) =>
-          changePhotos(
-            [
-              ...photos,
-              ...picked.filter(
-                ({ uri }) => !photos.some((photo) => photo.uri === uri),
-              ),
-            ].slice(0, MAX_CHAT_PHOTOS),
-          );
+          changePhotos(mergeChatPhotos(photos, picked));
         const handleGalleryPress = async () => {
           const result = await launchImageLibraryAsync({
             mediaTypes: ["images"],

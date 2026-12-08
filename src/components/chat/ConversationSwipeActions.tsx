@@ -51,6 +51,19 @@ export const ConversationSwipeActions = ({
     transform: [{ translateX: (translation.value + width) / 3 }],
   }));
 
+  // the same label under each block's icon
+  const renderLabel = (kind: "pin" | "mute" | "delete", text: string) => (
+    <UIText
+      size="xxs"
+      weight="semibold"
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      style={styles.label(kind)}
+    >
+      {text}
+    </UIText>
+  );
+
   return (
     <View style={styles.actions}>
       <Animated.View style={pinStyle}>
@@ -65,15 +78,7 @@ export const ConversationSwipeActions = ({
             size={22}
             uniProps={(theme) => ({ color: theme.colors.lavender })}
           />
-          <UIText
-            size="xxs"
-            weight="semibold"
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            style={styles.label("pin")}
-          >
-            {t(isPinned ? "chat.unpin" : "chat.pin")}
-          </UIText>
+          {renderLabel("pin", t(isPinned ? "chat.unpin" : "chat.pin"))}
         </UIPressable>
       </Animated.View>
       <Animated.View style={muteStyle}>
@@ -88,15 +93,10 @@ export const ConversationSwipeActions = ({
             size={22}
             uniProps={(theme) => ({ color: theme.colors.amber })}
           />
-          <UIText
-            size="xxs"
-            weight="semibold"
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            style={styles.label("mute")}
-          >
-            {t(isMuted ? "chat.unmuteShort" : "chat.muteShort")}
-          </UIText>
+          {renderLabel(
+            "mute",
+            t(isMuted ? "chat.unmuteShort" : "chat.muteShort"),
+          )}
         </UIPressable>
       </Animated.View>
       <Animated.View style={deleteStyle}>
@@ -108,15 +108,7 @@ export const ConversationSwipeActions = ({
             style={styles.action("delete")}
           >
             <Icon name="trash" size={22} />
-            <UIText
-              size="xxs"
-              weight="semibold"
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              style={styles.label("delete")}
-            >
-              {t("chat.delete")}
-            </UIText>
+            {renderLabel("delete", t("chat.delete"))}
           </View>
         </MenuView>
       </Animated.View>

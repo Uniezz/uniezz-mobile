@@ -140,17 +140,11 @@ export const ConversationRow = ({
       title: t("chat.deleteForMe"),
       attributes: { destructive: true },
     },
-    isGroup
-      ? {
-          id: "leave",
-          title: t("chat.leaveGroup"),
-          attributes: { destructive: true },
-        }
-      : {
-          id: "forBoth",
-          title: t("chat.deleteForBoth"),
-          attributes: { destructive: true },
-        },
+    {
+      id: isGroup ? "leave" : "forBoth",
+      title: t(isGroup ? "chat.leaveGroup" : "chat.deleteForBoth"),
+      attributes: { destructive: true },
+    },
   ];
   // the row's icon is easy to miss, so a toast says what changed; a failed request shows its error instead
   const toggleMute = () => {

@@ -101,17 +101,19 @@ export const CHAT_TRAY_TIMING = { duration: 250 };
 
 // a message that failed to send goes back into the composer without losing what was typed since: its
 // text first, its photos before the new ones (up to the limit), and its quote unless another was picked
+// photos already picked, then new ones not among them, up to the limit
+export const mergeChatPhotos = (first: PickedImage[], second: PickedImage[]) =>
+  [
+    ...first,
+    ...second.filter(({ uri }) => !first.some((photo) => photo.uri === uri)),
+  ].slice(0, MAX_CHAT_PHOTOS);
+
 export const mergeChatDraft = (
   current: ChatDraft,
   failed: ChatDraft,
 ): ChatDraft => ({
   text: [failed.text, current.text].filter(Boolean).join("\n"),
-  photos: [
-    ...failed.photos,
-    ...current.photos.filter(
-      ({ uri }) => !failed.photos.some((photo) => photo.uri === uri),
-    ),
-  ].slice(0, MAX_CHAT_PHOTOS),
+  photos: mergeChatPhotos(failed.photos, current.photos),
   replyTo: current.replyTo ?? failed.replyTo,
 });
 
@@ -392,6 +394,19 @@ type MessagePages = InfiniteData<{
 }>;
 
 // changes one cached message in place, in the thread and in the pages around a search match, e.g. an
+// the loaded messages of a thread, each page's list changed by map
+const mapMessagePages = (
+  data: MessagePages | undefined,
+  map: (items: ApiChatMessage[]) => ApiChatMessage[],
+) =>
+  data && {
+    ...data,
+    pages: data.pages.map((page) => ({
+      ...page,
+      items: page.items && map(page.items),
+    })),
+  };
+
 // optimistic vote. Its changeSeq stays, so the catch-up cursor does not move past others' messages
 export const updateChatMessage = (
   queryClient: QueryClient,
@@ -404,18 +419,11 @@ export const updateChatMessage = (
     ["chat", "around", conversationId],
   ].forEach((queryKey) =>
     queryClient.setQueriesData<MessagePages>({ queryKey }, (data) =>
-      data
-        ? {
-            ...data,
-            pages: data.pages.map((page) => ({
-              ...page,
-              items:
-                page.items?.map((message) =>
-                  message.id === messageId ? update(message) : message,
-                ) ?? null,
-            })),
-          }
-        : data,
+      mapMessagePages(data, (items) =>
+        items.map((message) =>
+          message.id === messageId ? update(message) : message,
+        ),
+      ),
     ),
   );
 
@@ -807,15 +815,9 @@ export const removeChatMessage = (
   queryClient.setQueriesData<MessagePages>(
     { queryKey: chatKeys.messages(id) },
     (data) =>
-      data && {
-        ...data,
-        pages: data.pages.map((page) => ({
-          ...page,
-          items:
-            page.items?.filter((message) => message.id !== messageId) ??
-            page.items,
-        })),
-      },
+      mapMessagePages(data, (items) =>
+        items.filter((message) => message.id !== messageId),
+      ),
   );
 
 // a thread on screen asks only for what changed since its newest change (changedAfter) instead of

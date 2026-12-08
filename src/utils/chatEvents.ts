@@ -10,6 +10,7 @@ import { getChatMessage } from "@/api/chat";
 import {
   chatKeys,
   chatReplyPreview,
+  findCachedConversation,
   findChatMessage,
   mergeChatMessages,
   updateChatMessage,
@@ -20,15 +21,6 @@ type ConversationPages = InfiniteData<{
   items: ApiConversation[] | null;
   nextCursor: string | null;
 }>;
-
-// the conversation as the loaded chat list holds it; undefined when it is not there, e.g. a request
-const listedConversation = (queryClient: QueryClient, id: string) =>
-  queryClient
-    .getQueriesData<ConversationPages>({ queryKey: chatKeys.conversations })
-    .flatMap(
-      ([, data]) => data?.pages.flatMap((page) => page.items ?? []) ?? [],
-    )
-    .find((conversation) => conversation.id === id);
 
 // changes one conversation in the list and in its own cached detail; with toTop, its row moves to the
 // top of the list, as a new message does
@@ -104,7 +96,10 @@ export const applyChatMessageEvent = (
   myId: string | undefined,
 ) => {
   mergeChatMessages(queryClient, conversationId, [message], undefined, true);
-  const listed = listedConversation(queryClient, conversationId);
+  const listed = findCachedConversation(
+    queryClient,
+    ({ id }) => id === conversationId,
+  );
   if (!listed) return false;
   if (!isNew) {
     patchConversation(queryClient, conversationId, (conversation) => ({
@@ -193,7 +188,10 @@ export const applyMyChatRead = (
   lastReadSeq: number,
   unreadCount = 0,
 ) => {
-  const listed = listedConversation(queryClient, conversationId);
+  const listed = findCachedConversation(
+    queryClient,
+    ({ id }) => id === conversationId,
+  );
   if (!listed) return false;
   patchConversation(queryClient, conversationId, (conversation) => ({
     ...conversation,
@@ -238,7 +236,8 @@ export const refreshChatConversation = async (
     }),
     staleTime: 0,
   });
-  if (!listedConversation(queryClient, id)) return false;
+  if (!findCachedConversation(queryClient, (listed) => listed.id === id))
+    return false;
   patchConversation(queryClient, id, () => fresh);
   return true;
 };

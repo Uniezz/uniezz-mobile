@@ -289,14 +289,9 @@ export default function ConversationScreen() {
         onError: (error) => {
           toast.error(t(apiErrorKey(error)));
           const merged = mergeChatDraft(getValues(), { text, photos });
-          setValue("text", merged.text, {
-            shouldValidate: true,
-            shouldDirty: true,
-          });
-          setValue("photos", merged.photos, {
-            shouldValidate: true,
-            shouldDirty: true,
-          });
+          const options = { shouldValidate: true, shouldDirty: true };
+          setValue("text", merged.text, options);
+          setValue("photos", merged.photos, options);
         },
       },
     );

@@ -237,17 +237,11 @@ export const Message = memo(function Message({
     ...(reactions.length > 0
       ? [{ id: "whoReacted", title: t("chat.reactions") }]
       : []),
-    isMine
-      ? {
-          id: "delete",
-          title: t("chat.delete"),
-          attributes: { destructive: true },
-        }
-      : {
-          id: "report",
-          title: t("chat.report"),
-          attributes: { destructive: true },
-        },
+    {
+      id: isMine ? "delete" : "report",
+      title: t(isMine ? "chat.delete" : "chat.report"),
+      attributes: { destructive: true },
+    },
   ];
   // choosing the emoji the viewer already reacted with takes it back
   // your own reaction gives the bubble a short bump, which settles back on its own

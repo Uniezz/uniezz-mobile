@@ -121,6 +121,11 @@ export function ChatThread({
   const trayStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: -(trayHeight?.value ?? 0) }],
   }));
+  const spinner = (
+    <View style={styles.older}>
+      <UISpinner />
+    </View>
+  );
   return (
     // the moved list stays clipped to its own frame, under the header rather than over it
     <View style={styles.thread}>
@@ -139,21 +144,9 @@ export function ChatThread({
             freeze: isKeyboardFrozen,
           }}
           // the inverted list's header is its bottom, under the newest message
-          ListHeaderComponent={
-            isFetchingNewer ? (
-              <View style={styles.older}>
-                <UISpinner />
-              </View>
-            ) : null
-          }
+          ListHeaderComponent={isFetchingNewer ? spinner : null}
           // the inverted list's footer is its top, above the oldest message
-          ListFooterComponent={
-            isFetchingOlder ? (
-              <View style={styles.older}>
-                <UISpinner />
-              </View>
-            ) : null
-          }
+          ListFooterComponent={isFetchingOlder ? spinner : null}
           keyboardDismissMode="interactive"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
