@@ -495,8 +495,9 @@ export default function ConversationScreen() {
             accessibilityRole="button"
             accessibilityLabel={t("app.back")}
             onPress={handleBackPress}
+            style={styles.back}
           >
-            <Icon name="arrow-left" size={20} />
+            <Icon name="chevron-left" size={24} />
           </UIIconButton>
           {conversation || isDraft ? (
             <UIPressable
@@ -803,5 +804,10 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
+  },
+  // the button's empty edge (44pt around a 20pt arrow) pulled into the inset, so the arrow lines up
+  // with the text below
+  back: {
+    marginLeft: -theme.vs(12),
   },
 }));

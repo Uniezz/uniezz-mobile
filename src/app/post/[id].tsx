@@ -223,7 +223,7 @@ export default function PostScreen() {
             accessibilityLabel={t("app.back")}
             onPress={handleBackPress}
           >
-            <Icon name="arrow-left" size={20} />
+            <Icon name="chevron-left" size={24} />
           </UIIconButton>
           {/* the current post's author beside Back, a placeholder while it loads, "Post" if it fails */}
           {isPostPending ? (
@@ -399,7 +399,8 @@ const styles = StyleSheet.create((theme) => ({
     height: theme.vs(44),
     marginTop: theme.vs(8),
     marginBottom: theme.vs(12),
-    paddingHorizontal: theme.s(16),
+    // 6 + the 40pt button's own 10pt edge puts the arrow and the flag 16pt in, in line with the post's text
+    paddingHorizontal: theme.s(6),
   },
   // AuthorRow's avatar and two lines, while the post loads
   authorSkeleton: {

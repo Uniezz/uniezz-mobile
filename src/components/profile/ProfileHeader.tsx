@@ -60,8 +60,9 @@ export const ProfileHeader = ({
           accessibilityRole="button"
           accessibilityLabel={t("app.back")}
           onPress={onBackPress}
+          style={styles.back}
         >
-          <Icon name="arrow-left" size={20} />
+          <Icon name="chevron-left" size={24} />
         </UIIconButton>
         <View style={styles.titles}>
           <EaseView
@@ -166,5 +167,10 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   universityName: {
     flexShrink: 1,
+  },
+  // the button's empty edge (40pt around a 20pt arrow) pulled into the inset, so the arrow lines up
+  // with the text below
+  back: {
+    marginLeft: -theme.vs(10),
   },
 }));

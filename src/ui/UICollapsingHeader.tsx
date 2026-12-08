@@ -73,8 +73,9 @@ export const UICollapsingHeader = ({
             accessibilityRole="button"
             accessibilityLabel={backLabel}
             onPress={onBackPress}
+            style={styles.back}
           >
-            <Icon name="arrow-left" size={20} />
+            <Icon name="chevron-left" size={24} />
           </UIIconButton>
         ) : null}
         <View style={styles.title}>
@@ -151,5 +152,10 @@ const styles = StyleSheet.create((theme, rt) => ({
   h1: {
     // match Meet/Chat tab titles: xl 30pt on a 36pt line, so Geist's tall glyphs are not clipped
     lineHeight: theme.vs(36),
+  },
+  // the button's empty edge (40pt around a 20pt arrow) pulled into the inset, so the arrow lines up
+  // with the text below
+  back: {
+    marginLeft: -theme.vs(10),
   },
 }));
