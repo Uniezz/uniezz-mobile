@@ -428,7 +428,11 @@ export default function ConversationScreen() {
     const lift = KeyboardController.isVisible()
       ? Math.max(0, KeyboardController.state().height - bottomInset)
       : 0;
-    threadRef.current?.scrollToOffset({ offset: -lift, animated: true });
+    // the end lies past the keyboard and past what the composer has grown by (lines, photos, a quote)
+    threadRef.current?.scrollToOffset({
+      offset: -(lift + composerGrowth.get()),
+      animated: true,
+    });
   };
   // the thread leaves room under its newest message for the composer floating over it
   const [composerHeight, setComposerHeight] = useState(0);
