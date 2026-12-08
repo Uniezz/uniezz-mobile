@@ -16,29 +16,27 @@ type PostsQuery = ReturnType<typeof useFeedPosts>;
 
 type ProfilePostListProps = {
   ref?: Ref<FlashListRef<ProfileListItem>>;
-  index: number;
   query: PostsQuery;
   emptyMessage: string;
   filters?: FeedFilters;
   overview: ReactElement;
+  overviewHeight: number;
   renderTabBar: (isPinned: boolean) => ReactElement;
   headerOffset: number;
   tabBarHeight: number;
-  isActive: boolean;
-  onScroll: (index: number, offset: number) => void;
+  onScroll: (offset: number) => void;
 };
 
 export function ProfilePostList({
   ref,
-  index,
   query,
   emptyMessage,
   filters,
   overview,
+  overviewHeight,
   renderTabBar,
   headerOffset,
   tabBarHeight,
-  isActive,
   onScroll,
 }: ProfilePostListProps) {
   const { t } = useTranslation();
@@ -55,7 +53,7 @@ export function ProfilePostList({
   const items: ProfileListItem[] = ["overview", "tabs", ...posts];
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) =>
-    onScroll(index, event.nativeEvent.contentOffset.y);
+    onScroll(event.nativeEvent.contentOffset.y);
   const handleEndReached = () => {
     if (hasNextPage && !isFetchingNextPage) return fetchNextPage();
   };
@@ -81,12 +79,13 @@ export function ProfilePostList({
       renderItem={renderItem}
       stickyHeaderIndices={[1]}
       stickyHeaderConfig={{ offset: headerOffset }}
+      // a tab switch swaps every post; keeping the old anchor moved the list off the offset it was given
+      maintainVisibleContentPosition={{ disabled: true }}
       onScroll={handleScroll}
       scrollEventThrottle={16}
       onEndReached={handleEndReached}
       showsVerticalScrollIndicator={false}
-      style={styles.list(isActive)}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={styles.content(overviewHeight)}
       ListFooterComponent={
         <View
           style={styles.footer(
@@ -107,16 +106,12 @@ export function ProfilePostList({
 }
 
 const styles = StyleSheet.create((theme, rt) => ({
-  // FlashList puts `style` on its outer view and the `pointerEvents` prop on the inner scroll view;
-  // in the style it reaches the outer view, so a hidden list stacked on top no longer swallows the swipe
-  list: (isActive: boolean) => ({
-    ...StyleSheet.absoluteFillObject,
-    opacity: isActive ? 1 : 0,
-    pointerEvents: isActive ? "auto" : "none",
-  }),
-  content: {
+  // a short tab still scrolls past the overview, as on Instagram, so the tabs stay pinned when it opens
+  content: (overviewHeight: number) => ({
+    minHeight:
+      overviewHeight + rt.screen.height - rt.insets.top - rt.insets.bottom,
     paddingBottom: theme.vs(60),
-  },
+  }),
   // posts and their skeletons sit 4pt from the screen edges, like the feed
   cell: {
     paddingTop: theme.vs(16),

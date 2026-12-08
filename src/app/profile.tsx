@@ -111,63 +111,41 @@ export default function ProfileScreen() {
   const [isScrolled, setIsScrolled] = useState(false);
   // signing out spans the push token request and the session clear, which is no mutation
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const tabOffsets = useRef([0, 0, 0]);
-  const overviewHeight = useRef(0);
+  const [overviewHeight, setOverviewHeight] = useState(0);
+  const listOffset = useRef(0);
   const headerOffset = Math.max(headerHeight - topInset, 0);
 
   const ownPostFilters = { authorId: profile?.id };
   const ownPosts = useFeedPosts(ownPostFilters, { enabled: Boolean(profile) });
   const likedPosts = useLikedFeedPosts();
   const savedPosts = useSavedFeedPosts();
-  const ownListRef = useRef<FlashListRef<ProfileListItem>>(null);
-  const likedListRef = useRef<FlashListRef<ProfileListItem>>(null);
-  const savedListRef = useRef<FlashListRef<ProfileListItem>>(null);
-  const listRefs = [ownListRef, likedListRef, savedListRef];
-  const postTabs = [
-    {
-      query: ownPosts,
-      emptyMessage: t("students.noPosts"),
-      filters: ownPostFilters,
-    },
-    { query: likedPosts, emptyMessage: t("students.noLikedPosts") },
-    { query: savedPosts, emptyMessage: t("students.noSavedPosts") },
-  ];
-
-  // where a tab's list must sit to match the shown one: the same offset while the overview shows, at least pinned after
-  const syncedOffset = (current: number, own: number) => {
-    const pinnedAt = overviewHeight.current;
-    return current < pinnedAt - 1 ? current : Math.max(own, pinnedAt);
+  const listRef = useRef<FlashListRef<ProfileListItem>>(null);
+  const ownTab = {
+    query: ownPosts,
+    emptyMessage: t("students.noPosts"),
+    filters: ownPostFilters,
   };
-  const handleListScroll = (index: number, offset: number) => {
-    tabOffsets.current[index] = offset;
-    if (index !== tabIndex) return;
+  const postTab =
+    [
+      ownTab,
+      { query: likedPosts, emptyMessage: t("students.noLikedPosts") },
+      { query: savedPosts, emptyMessage: t("students.noSavedPosts") },
+    ][tabIndex] ?? ownTab;
+
+  const handleListScroll = (offset: number) => {
+    listOffset.current = offset;
     setIsScrolled(offset > HEADER_COMPACT_OFFSET);
-    // Android applies scrollTo a frame late, so a list scrolled and shown in the same tap jerks;
-    // there the hidden lists follow now and a tab switch scrolls nothing. iOS scrolls at once.
-    if (Platform.OS !== "android") return;
-    listRefs.forEach((ref, other) => {
-      if (other === index) return;
-      const own = tabOffsets.current[other] ?? 0;
-      const target = syncedOffset(offset, own);
-      if (target === own) return;
-      tabOffsets.current[other] = target;
-      ref.current?.scrollToOffset({ offset: target, animated: false });
-    });
   };
   const handleOverviewLayout = (event: LayoutChangeEvent) => {
-    overviewHeight.current = event.nativeEvent.layout.height;
+    setOverviewHeight(event.nativeEvent.layout.height);
   };
+  // one list shows every tab; with the tabs pinned, a switch opens the new tab at its first post
   const handleTabPress = (index: number) => {
-    const current = tabOffsets.current[tabIndex] ?? 0;
-    const own = tabOffsets.current[index] ?? 0;
-    const target = syncedOffset(current, own);
-    // on Android the list is already in place after handleListScroll
-    if (target !== own)
-      listRefs[index]?.current?.scrollToOffset({
-        offset: target,
+    if (listOffset.current > overviewHeight)
+      listRef.current?.scrollToOffset({
+        offset: overviewHeight,
         animated: false,
       });
-    setIsScrolled(target > HEADER_COMPACT_OFFSET);
     setTabIndex(index);
   };
   const handleTabBarLayout = (event: LayoutChangeEvent) => {
@@ -422,24 +400,16 @@ export default function ProfileScreen() {
         onBackPress={handleBackPress}
       />
       {profile ? (
-        <View style={styles.lists}>
-          {postTabs.map(({ query, emptyMessage, filters }, index) => (
-            <ProfilePostList
-              key={index}
-              ref={listRefs[index]}
-              index={index}
-              query={query}
-              emptyMessage={emptyMessage}
-              filters={filters}
-              overview={overview}
-              renderTabBar={renderTabBar}
-              headerOffset={headerOffset}
-              tabBarHeight={tabBarHeight}
-              isActive={index === tabIndex}
-              onScroll={handleListScroll}
-            />
-          ))}
-        </View>
+        <ProfilePostList
+          ref={listRef}
+          {...postTab}
+          overview={overview}
+          overviewHeight={overviewHeight}
+          renderTabBar={renderTabBar}
+          headerOffset={headerOffset}
+          tabBarHeight={tabBarHeight}
+          onScroll={handleListScroll}
+        />
       ) : (
         <View style={styles.loading(headerOffset)}>{overview}</View>
       )}
@@ -468,9 +438,6 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  lists: {
-    flex: 1,
-  },
   loading: (headerOffset: number) => ({
     paddingTop: headerOffset,
   }),
