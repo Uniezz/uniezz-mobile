@@ -22,6 +22,7 @@ import { useHapticsStore } from "@/store/hapticsStore";
 import { Icon, UIAvatar, UIPressable, UISpinner, UIText, UIAlert } from "@/ui";
 import {
   apiErrorKey,
+  chatDraftPreview,
   chatMessageText,
   chatTime,
   conversationTitle,
@@ -74,9 +75,9 @@ export const ConversationRow = ({
   const isTyping = useChatTyping(conversation.id).some(
     (userId) => userId !== profile?.id,
   );
-  // an unsent text replaces the last message, in red "Draft:", as in Telegram
-  const draft = useChatDraftStore(
-    ({ drafts }) => drafts[conversation.id]?.text.trim() ?? "",
+  // an unsent draft replaces the last message, in red "Draft:", as in Telegram
+  const draft = useChatDraftStore(({ drafts }) =>
+    chatDraftPreview(drafts[conversation.id], t),
   );
   // typing and a draft replace the last message and its icon
   const previewIcon =

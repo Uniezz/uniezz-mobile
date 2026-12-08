@@ -115,6 +115,12 @@ export const mergeChatDraft = (
   replyTo: current.replyTo ?? failed.replyTo,
 });
 
+// a draft in the chat list: its text, else its first file's name, else "Photo"
+export const chatDraftPreview = (draft: ChatDraft | undefined, t: TFunction) =>
+  draft?.text.trim() ||
+  draft?.photos.find(({ name }) => name)?.name ||
+  (draft?.photos.length ? t("chat.photo") : "");
+
 // "who can message me", narrowest last; it changes only new message requests
 export const WHO_CAN_MESSAGE = [
   ["everyone", "chat.whoEveryone"],
