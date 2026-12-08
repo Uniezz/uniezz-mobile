@@ -31,6 +31,7 @@ export const UISpinner = ({
       initialAnimate={SPINNER_START}
       animate={SPINNER_TURN}
       transition={SPINNER_TRANSITION}
+      style={styles.spinner}
     >
       <Icon
         name="loader-circle"
@@ -51,6 +52,9 @@ export const UISpinner = ({
 };
 
 const styles = StyleSheet.create((theme) => ({
+  spinner: {
+    alignSelf: "center",
+  },
   cover: {
     ...StyleSheet.absoluteFillObject,
     alignItems: "center",
