@@ -144,7 +144,6 @@ export const MessageComposer = ({
       name="photos"
       render={({ field }) => {
         const photos = field.value;
-        const hasPhotos = photos.length > 0;
         const isAttachDisabled = photos.length >= MAX_CHAT_PHOTOS;
         const changePhotos = (next: PickedImage[]) => {
           field.onChange(next);
@@ -323,11 +322,7 @@ export const MessageComposer = ({
                   </UIPressable>
                 </View>
               ) : null}
-              {hasPhotos ? (
-                <View style={styles.photos}>
-                  <DraftPhotos photos={photos} onRemove={handleRemovePhoto} />
-                </View>
-              ) : null}
+              <DraftPhotos photos={photos} onRemove={handleRemovePhoto} />
               <View style={styles.row}>
                 {isAttachHidden ? null : (
                   <UIPressable
@@ -424,9 +419,6 @@ const styles = StyleSheet.create((theme) => ({
   replyText: {
     flex: 1,
     gap: theme.vs(1),
-  },
-  photos: {
-    paddingTop: theme.vs(8),
   },
   // 34pt buttons and 4pt of padding keep the one-line capsule at 44pt
   row: {

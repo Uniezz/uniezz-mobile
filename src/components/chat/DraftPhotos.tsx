@@ -1,81 +1,127 @@
+import ExpoQuickLook from "@magrinj/expo-quick-look";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { LayoutChangeEvent, View } from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
+import { toast } from "sonner-native";
 import type { PickedImage } from "@/@types";
 import { Icon, UIFadeScrollView, UIImage, UIPressable, UIText } from "@/ui";
-import { fileExtension, previewImages } from "@/utils";
+import { CHAT_TRAY_TIMING, fileExtension, previewImages } from "@/utils";
 
 type DraftPhotosProps = {
   photos: PickedImage[];
   onRemove: (uri: string) => void;
 };
 
-// photos and files picked for the next message, in a row above the composer; a tap opens the photos
-// full screen, a file shows its extension and name
+// photos and files picked for the next message, in a row above the composer: the photos first, then
+// the files with their extension and name. A tap opens a photo full screen, a file in the system preview
 export const DraftPhotos = ({ photos, onRemove }: DraftPhotosProps) => {
   const { t } = useTranslation();
   const uris = photos.filter(({ name }) => !name).map(({ uri }) => uri);
+  // the row opens to its height with the first attachment and folds with the last, so the capsule
+  // grows instead of jumping
+  const isShown = photos.length > 0;
+  const contentHeight = useSharedValue(0);
+  const boxStyle = useAnimatedStyle(() => ({
+    height: withTiming(isShown ? contentHeight.value : 0, CHAT_TRAY_TIMING),
+  }));
+  const handleContentLayout = (event: LayoutChangeEvent) => {
+    contentHeight.set(event.nativeEvent.layout.height);
+  };
+  // the picked file is already on the phone: the system preview opens it without an upload
+  const handleFilePress = (uri: string) =>
+    ExpoQuickLook.previewFile({ uri, editingMode: "disabled" }).catch(() =>
+      toast.error(t("apiState.error")),
+    );
 
   return (
-    // fades at an edge while more photos hide past it, as the post photos row
-    <UIFadeScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={styles.row}
-    >
-      {photos
-        .filter(({ name }) => name)
-        .map(({ uri, name }) => (
-          <View key={uri} style={[styles.thumb, styles.file]}>
-            <UIText size="xs" weight="bold">
-              {fileExtension(name) || "?"}
-            </UIText>
-            <UIText size="xs" color="soft" numberOfLines={2}>
-              {name}
-            </UIText>
-            <UIPressable
-              accessibilityRole="button"
-              accessibilityLabel={t("app.remove")}
-              onPress={() => onRemove(uri)}
-              hitSlop={6}
-              style={styles.remove}
-            >
-              <Icon name="x" size={14} />
-            </UIPressable>
-          </View>
-        ))}
-      {uris.map((uri, index) => (
-        <UIPressable
-          key={uri}
-          accessibilityRole="imagebutton"
-          accessibilityLabel={t("app.openImage")}
-          onPress={() => previewImages(uris, index)}
-          style={styles.thumb}
-        >
-          <UIImage
-            source={{ uri }}
-            fallback={undefined}
-            contentFit="cover"
-            accessibilityLabel={t("postComposer.photoPreview")}
-            style={StyleSheet.absoluteFill}
-          />
-          <UIPressable
-            accessibilityRole="button"
-            accessibilityLabel={t("postComposer.removePhoto")}
-            onPress={() => onRemove(uri)}
-            hitSlop={6}
-            style={styles.remove}
+    <Animated.View style={[styles.box, boxStyle]}>
+      <View style={styles.content} onLayout={handleContentLayout}>
+        {isShown ? (
+          // fades at an edge while more photos hide past it, as the post photos row
+          <UIFadeScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.row}
           >
-            <Icon name="x" size={14} />
-          </UIPressable>
-        </UIPressable>
-      ))}
-    </UIFadeScrollView>
+            {uris.map((uri, index) => (
+              <UIPressable
+                key={uri}
+                accessibilityRole="imagebutton"
+                accessibilityLabel={t("app.openImage")}
+                onPress={() => previewImages(uris, index)}
+                style={styles.thumb}
+              >
+                <UIImage
+                  source={{ uri }}
+                  fallback={undefined}
+                  contentFit="cover"
+                  accessibilityLabel={t("postComposer.photoPreview")}
+                  style={StyleSheet.absoluteFill}
+                />
+                <UIPressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t("postComposer.removePhoto")}
+                  onPress={() => onRemove(uri)}
+                  hitSlop={6}
+                  style={styles.remove}
+                >
+                  <Icon name="x" size={14} />
+                </UIPressable>
+              </UIPressable>
+            ))}
+            {photos
+              .filter(({ name }) => name)
+              .map(({ uri, name }) => (
+                <UIPressable
+                  key={uri}
+                  accessibilityRole="button"
+                  accessibilityLabel={name}
+                  onPress={() => handleFilePress(uri)}
+                  style={[styles.thumb, styles.file]}
+                >
+                  <UIText size="xs" weight="bold" style={styles.extension}>
+                    {fileExtension(name) || "?"}
+                  </UIText>
+                  <UIText size="xs" color="soft" numberOfLines={2}>
+                    {name}
+                  </UIText>
+                  <UIPressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t("app.remove")}
+                    onPress={() => onRemove(uri)}
+                    hitSlop={6}
+                    style={styles.remove}
+                  >
+                    <Icon name="x" size={14} />
+                  </UIPressable>
+                </UIPressable>
+              ))}
+          </UIFadeScrollView>
+        ) : null}
+      </View>
+    </Animated.View>
   );
 };
 
 const styles = StyleSheet.create((theme) => ({
+  // clips the row while it opens or folds; the height comes from boxStyle
+  box: {
+    overflow: "hidden",
+  },
+  // its own height, whatever the box's is at the moment
+  content: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    paddingTop: theme.vs(8),
+  },
   // inside the composer's capsule, the first photo in line with its + button
   row: {
     gap: theme.s(8),
@@ -88,11 +134,18 @@ const styles = StyleSheet.create((theme) => ({
     overflow: "hidden",
     backgroundColor: theme.colors.surface60,
   },
+  // a card beside the photos: its extension in red as a course PDF's, the name under it, both from the
+  // top left
   file: {
     width: theme.vs(96),
     padding: theme.s(8),
-    justifyContent: "flex-end",
     gap: theme.vs(2),
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.white8,
+  },
+  extension: {
+    color: theme.colors.red,
   },
   remove: {
     position: "absolute",
