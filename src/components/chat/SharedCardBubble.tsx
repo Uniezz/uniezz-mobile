@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiSharedCard } from "@/@types";
 import { useOpenStudyFile } from "@/hooks";
-import { Icon, UIImage, UIPressable, UISpinner, UIText } from "@/ui";
+import { UIImage, UIPressable, UISpinner, UIText } from "@/ui";
 
 type SharedCardBubbleProps = {
   card: ApiSharedCard;
@@ -53,16 +53,6 @@ export const SharedCardBubble = ({ card }: SharedCardBubbleProps) => {
       ) : null}
       <View style={styles.text}>
         <View style={styles.titleRow}>
-          <Icon
-            name={
-              card.itemType === "post"
-                ? "newspaper"
-                : card.itemType === "course"
-                  ? "book-open"
-                  : "notebook-pen"
-            }
-            size={16}
-          />
           <UIText weight="semibold" numberOfLines={2} style={styles.title}>
             {card.title}
           </UIText>
