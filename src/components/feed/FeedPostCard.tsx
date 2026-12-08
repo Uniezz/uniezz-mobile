@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Platform, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiFeedPost, FeedFilters } from "@/@types";
 import { Icon, UIGlass, UIImage, UILinkText, UIPressable, UIText } from "@/ui";
@@ -53,11 +53,21 @@ export const FeedPostCard = ({ post, filters }: FeedPostCardProps) => {
             />
             <View pointerEvents="none" style={styles.shade} />
           </>
-        ) : null}
+        ) : (
+          <Text
+            accessible={false}
+            importantForAccessibility="no-hide-descendants"
+            pointerEvents="none"
+            style={styles.quote}
+          >
+            {"\u201D"}
+          </Text>
+        )}
         <View style={styles.top}>
           <AuthorRow
             author={post.author}
             meta={createdAt}
+            inline={!hasCover}
             // an author-scoped list sits on that author's profile
             disabled={Boolean(filters?.authorId)}
           />
@@ -76,7 +86,7 @@ export const FeedPostCard = ({ post, filters }: FeedPostCardProps) => {
           {post.content ? (
             <UILinkText
               color={hasCover ? "soft" : "secondary"}
-              numberOfLines={hasCover ? 2 : 4}
+              numberOfLines={hasCover ? 2 : 3}
               style={styles.preview}
             >
               {post.content}
@@ -131,6 +141,17 @@ const styles = StyleSheet.create((theme) => ({
   shade: {
     ...StyleSheet.absoluteFillObject,
     experimental_backgroundImage: `linear-gradient(to bottom, ${theme.colors.ink90} 0%, ${theme.colors.ink50} 14%, ${theme.colors.ink0} 30%, ${theme.colors.ink0} 35%, ${theme.colors.ink90} 72%, ${theme.colors.ink} 100%)`,
+  },
+  // a post without a photo carries a large quote mark in its corner, so it reads as said by its author
+  quote: {
+    position: "absolute",
+    top: 0,
+    right: theme.s(10),
+    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+    fontSize: theme.vs(180),
+    lineHeight: theme.vs(180),
+    fontWeight: "800",
+    color: theme.colors.purple20,
   },
   top: {
     gap: theme.vs(10),

@@ -20,6 +20,8 @@ type AuthorRowProps = {
   meta?: string;
   /** e.g. inside the author's own posts, where their profile is the screen behind */
   disabled?: boolean;
+  /** a smaller avatar and the meta on the name line, e.g. on a post card without a photo */
+  inline?: boolean;
   style?: StyleProp<ViewStyle>;
 } & Pick<UIPressableProps, "accessibilityActions" | "onAccessibilityAction">;
 
@@ -29,6 +31,7 @@ export const AuthorRow = ({
   author,
   meta,
   disabled,
+  inline,
   style,
   ...accessibilityProps
 }: AuthorRowProps) => {
@@ -47,7 +50,7 @@ export const AuthorRow = ({
       style={[styles.row, style]}
       {...accessibilityProps}
     >
-      <UIAvatar size="sm" imageSrc={author.avatarUrl} />
+      <UIAvatar size={inline ? "xs" : "sm"} imageSrc={author.avatarUrl} />
       <View style={styles.text}>
         <View style={styles.nameLine}>
           <UIText
@@ -60,8 +63,13 @@ export const AuthorRow = ({
           </UIText>
           <UIUniversityLogo id={author.universityId} size="xxs" />
           <UIStaffBadge roles={author.roles} size="sm" />
+          {inline && meta ? (
+            <UIText size="xs" color="secondary" numberOfLines={1}>
+              · {meta}
+            </UIText>
+          ) : null}
         </View>
-        {meta ? (
+        {!inline && meta ? (
           <UIText size="xs" color="secondary" numberOfLines={1}>
             {meta}
           </UIText>
