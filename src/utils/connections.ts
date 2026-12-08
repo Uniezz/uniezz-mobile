@@ -7,11 +7,17 @@ import type {
   StudyLevel,
 } from "@/@types";
 
+// each mode with its label, and the icon and theme color its chip shows
 export const CONNECTION_MODES = [
-  ["friends", "app.friends", "face-slightly-smiling"],
-  ["studyBuddy", "app.study", "book-open"],
-  ["dating", "app.dating", "heart"],
-] as const satisfies readonly (readonly [ConnectionMode, string, string])[];
+  ["friends", "app.friends", "face-slightly-smiling", "amber"],
+  ["studyBuddy", "app.study", "book-open", "green"],
+  ["dating", "app.dating", "heart", "red"],
+] as const satisfies readonly (readonly [
+  ConnectionMode,
+  string,
+  string,
+  string,
+])[];
 
 // opened together with the birth date, so the deck has cards without a trip to the filters;
 // dating stays off: the backend needs an adult with a complete profile for it

@@ -6,6 +6,7 @@ import type { ConnectionFilterValues } from "@/@types";
 import { GenderIcon } from "@/components/profile";
 import { useUniversities } from "@/hooks";
 import {
+  Icon,
   UIChip,
   UIFilterRow,
   UISwitch,
@@ -46,10 +47,17 @@ export const ConnectionFilters = ({ control }: ConnectionFiltersProps) => {
         name="mode"
         render={({ field }) => (
           <UIFilterRow label={t("connections.lookingFor")}>
-            {CONNECTION_MODES.map(([value, label]) => (
+            {CONNECTION_MODES.map(([value, label, icon, color]) => (
               <UIChip
                 key={value}
                 label={t(label)}
+                leading={
+                  <Icon
+                    name={icon}
+                    size={16}
+                    uniProps={(theme) => ({ color: theme.colors[color] })}
+                  />
+                }
                 selected={field.value === value}
                 onPress={() => field.onChange(value)}
               />
