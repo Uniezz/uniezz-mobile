@@ -264,9 +264,9 @@ export const Message = memo(function Message({
   const pollOptionsTap = Gesture.Tap()
     .enabled(Boolean(poll))
     .cancelsTouchesInView(false);
-  // off on events, locations and cards, whose buttons and links cover the bubble
+  // off on events and locations, whose buttons and links cover the bubble
   const doubleTap = Gesture.Tap()
-    .enabled(!(event || location || card))
+    .enabled(!(event || location))
     .numberOfTaps(2)
     .requireExternalGestureToFail(chipTap, pollOptionsTap)
     .runOnJS(true)
