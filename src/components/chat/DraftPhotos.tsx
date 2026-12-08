@@ -45,6 +45,7 @@ export const DraftPhotos = ({ photos, onRemove }: DraftPhotosProps) => {
           // fades at an edge while more photos hide past it, as the post photos row
           <UIFadeScrollView
             horizontal
+            fadeColor="surface"
             showsHorizontalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.row}
