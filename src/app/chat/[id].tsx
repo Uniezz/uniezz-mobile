@@ -280,6 +280,8 @@ export default function ConversationScreen() {
     clearComposer();
     // the quote leaves the composer as the message goes out, as in Telegram
     setReplyTo(null);
+    // down to the sent message from wherever the student scrolled, as in Telegram
+    handleLatestPress();
     sendMessage(
       { text, photos, replyTo: replyTo ?? undefined },
       {
@@ -299,7 +301,8 @@ export default function ConversationScreen() {
       },
     );
   };
-  const handleSendPress = handleSubmit(send);
+  // built on press: send scrolls the thread through its ref, which may not be read during render
+  const handleSendPress = () => handleSubmit(send)();
   // an edit and a reply share the bar above the field: starting one drops the other, and an edit's
   // text leaves the field with it
   const handleEditCancel = () => {
