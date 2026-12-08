@@ -2,6 +2,7 @@ import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FlashList } from "@shopify/flash-list";
 import { router } from "expo-router";
+import { useFeatureFlag } from "posthog-react-native";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -23,6 +24,7 @@ import {
 } from "@/components/feed";
 import type { FeedFilterValues, SearchFormValues } from "@/@types";
 import { useFeedPosts } from "@/hooks";
+import { ShareToChatSheet } from "@/components/chat";
 import { ProfileButton } from "@/components/profile";
 import { feedFiltersSchema, listSearchSchema } from "@/schemas";
 import {
@@ -62,6 +64,14 @@ export default function FeedScreen() {
     defaultValues: INITIAL_FILTERS,
   });
   const filtersRef = useRef<BottomSheetModal>(null);
+  const isChatEnabled = useFeatureFlag("chat") === true;
+  const shareRef = useRef<BottomSheetModal>(null);
+  // the post whose share button was pressed; one sheet serves every card
+  const [sharedPostId, setSharedPostId] = useState("");
+  const handleSharePress = (postId: string) => {
+    setSharedPostId(postId);
+    shareRef.current?.present();
+  };
   // the header floats over the list; the list starts below it and turns the header compact once scrolled
   const [headerHeight, setHeaderHeight] = useState(0);
   const [isHeaderCompact, setIsHeaderCompact] = useState(false);
@@ -222,7 +232,11 @@ export default function FeedScreen() {
         }
         renderItem={({ item }) => (
           <View style={styles.cell}>
-            <FeedPostCard post={item} filters={feedFilters} />
+            <FeedPostCard
+              post={item}
+              filters={feedFilters}
+              onSharePress={isChatEnabled ? handleSharePress : undefined}
+            />
           </View>
         )}
       />
@@ -245,6 +259,12 @@ export default function FeedScreen() {
           />
         )}
       />
+      {isChatEnabled ? (
+        <ShareToChatSheet
+          ref={shareRef}
+          content={{ card: { itemType: "post", itemId: sharedPostId } }}
+        />
+      ) : null}
     </UIPage>
   );
 }

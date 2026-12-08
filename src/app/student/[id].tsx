@@ -28,6 +28,7 @@ import {
   ProfileFollows,
   GenderIcon,
 } from "@/components/profile";
+import { ShareToChatSheet } from "@/components/chat";
 import { FeedPostCard, PostCardSkeleton } from "@/components/feed";
 import { ReportSheet } from "@/components/report";
 import {
@@ -57,6 +58,13 @@ export default function PublicProfileScreen() {
   const chatEnabled = useFeatureFlag("chat") === true;
   const { data: profile, isPending, isError, refetch } = usePublicProfile(id);
   const reportRef = useRef<BottomSheetModal>(null);
+  const shareRef = useRef<BottomSheetModal>(null);
+  // the post whose share button was pressed; one sheet serves every card
+  const [sharedPostId, setSharedPostId] = useState("");
+  const handleSharePress = (postId: string) => {
+    setSharedPostId(postId);
+    shareRef.current?.present();
+  };
   const { mutateAsync: block } = useBlockStudent();
   const { openChat, isPending: isOpeningChat } = useOpenDirectChat();
   const postFilters = { authorId: id };
@@ -261,11 +269,21 @@ export default function PublicProfileScreen() {
         }
         renderItem={({ item }) => (
           <View style={styles.cell}>
-            <FeedPostCard post={item} filters={postFilters} />
+            <FeedPostCard
+              post={item}
+              filters={postFilters}
+              onSharePress={chatEnabled ? handleSharePress : undefined}
+            />
           </View>
         )}
       />
       <ReportSheet ref={reportRef} targetId={id} targetType="user" />
+      {chatEnabled ? (
+        <ShareToChatSheet
+          ref={shareRef}
+          content={{ card: { itemType: "post", itemId: sharedPostId } }}
+        />
+      ) : null}
     </UIPage>
   );
 }

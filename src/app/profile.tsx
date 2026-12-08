@@ -37,6 +37,7 @@ import {
   NotificationSettingsSheet,
   ProgrammesSheet,
 } from "@/components/profile";
+import { ShareToChatSheet } from "@/components/chat";
 import { CoinBalance } from "@/components/rewards";
 import {
   useFeedPosts,
@@ -100,6 +101,14 @@ export default function ProfileScreen() {
   const detailsRef = useRef<BottomSheetModal>(null);
   const privacyRef = useRef<BottomSheetModal>(null);
   const notificationSettingsRef = useRef<BottomSheetModal>(null);
+  const isChatEnabled = useFeatureFlag("chat") === true;
+  const shareRef = useRef<BottomSheetModal>(null);
+  // the post whose share button was pressed; one sheet serves every card
+  const [sharedPostId, setSharedPostId] = useState("");
+  const handleSharePress = (postId: string) => {
+    setSharedPostId(postId);
+    shareRef.current?.present();
+  };
   // the dot shows while the notification list holds something new
   const { data: notifications } = useMyNotifications();
   const hasNotifications = Boolean(notifications?.pages[0]?.items?.length);
@@ -409,6 +418,7 @@ export default function ProfileScreen() {
           headerOffset={headerOffset}
           tabBarHeight={tabBarHeight}
           onScroll={handleListScroll}
+          onSharePress={isChatEnabled ? handleSharePress : undefined}
         />
       ) : (
         <View style={styles.loading(headerOffset)}>{overview}</View>
@@ -433,6 +443,12 @@ export default function ProfileScreen() {
         programmes={profile?.programmes ?? []}
         universityId={profile?.universityId ?? ""}
       />
+      {isChatEnabled ? (
+        <ShareToChatSheet
+          ref={shareRef}
+          content={{ card: { itemType: "post", itemId: sharedPostId } }}
+        />
+      ) : null}
     </UIPage>
   );
 }

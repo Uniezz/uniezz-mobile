@@ -25,6 +25,7 @@ type ProfilePostListProps = {
   headerOffset: number;
   tabBarHeight: number;
   onScroll: (offset: number) => void;
+  onSharePress?: (postId: string) => void;
 };
 
 export function ProfilePostList({
@@ -38,6 +39,7 @@ export function ProfilePostList({
   headerOffset,
   tabBarHeight,
   onScroll,
+  onSharePress,
 }: ProfilePostListProps) {
   const { t } = useTranslation();
   const {
@@ -66,7 +68,11 @@ export function ProfilePostList({
       renderTabBar(target === "StickyHeader")
     ) : (
       <View style={styles.cell}>
-        <FeedPostCard post={item} filters={filters} />
+        <FeedPostCard
+          post={item}
+          filters={filters}
+          onSharePress={onSharePress}
+        />
       </View>
     );
 
