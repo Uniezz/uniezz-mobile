@@ -391,8 +391,13 @@ export default function ConversationScreen() {
   // scrolled up the thread, a round button over the composer jumps back to the newest message
   const threadRef = useRef<FlashListRef<ApiChatMessage>>(null);
   // by id, not by an index into messages, so the handler stays the same and Message's memo holds
+  // the search closes without handleSearchClear, which the compiler leaves unmemoized: depending on it
+  // made this handler new on every render, and every message re-rendered while the student typed
   const handleReplyQuotePress = (messageId: string) => {
-    if (searchQuery) handleSearchClear();
+    if (searchQuery) {
+      clearSearch();
+      resetSearch();
+    }
     setQuoteJump(({ count }) => ({ id: messageId, count: count + 1 }));
   };
   const [isLatestVisible, setIsLatestVisible] = useState(true);
