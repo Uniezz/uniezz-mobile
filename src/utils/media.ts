@@ -3,7 +3,7 @@ import {
   type ImageManipulatorContext,
   SaveFormat,
 } from "expo-image-manipulator";
-import type { UploadKind } from "@/@types";
+import type { UploadContentType, UploadKind } from "@/@types";
 
 export const MAX_IMAGE_MB: Record<UploadKind, number> = {
   avatar: 5,
@@ -17,6 +17,39 @@ export const MAX_POST_PHOTOS = 10;
 
 // exam uploads also take PDFs, with a larger limit than images
 export const MAX_EXAM_PDF_MB = 20;
+
+// documents a chat message may carry beside its photos, as the API takes them
+export const CHAT_FILE_TYPES = [
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "text/plain",
+  "text/markdown",
+  "application/zip",
+] as const satisfies readonly UploadContentType[];
+
+export const MAX_CHAT_FILE_MB = 20;
+
+// a file's size as the chat shows it under its name: "482 KB", "3.4 MB"
+export const formatFileSize = (bytes: number, locale: string) => {
+  const isMegabytes = bytes >= 1024 * 1024;
+  return new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit: isMegabytes ? "megabyte" : "kilobyte",
+    unitDisplay: "short",
+    maximumFractionDigits: isMegabytes ? 1 : 0,
+  }).format(Math.max(bytes / (isMegabytes ? 1024 * 1024 : 1024), 1));
+};
+
+// the label a file shows instead of a preview: its extension, as "PDF" or "DOCX"
+export const fileExtension = (name: string | null | undefined) => {
+  const dot = name?.lastIndexOf(".") ?? -1;
+  return name && dot > 0 ? name.slice(dot + 1, dot + 5).toUpperCase() : "";
+};
 
 // the longest side an image starts from before upload; exam photos start at full size so notes stay legible
 export const MAX_IMAGE_EDGE: Record<UploadKind, number | null> = {

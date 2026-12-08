@@ -47,6 +47,7 @@ import {
   isPendingChatMessage,
   myChatReaction,
   shownChatCard,
+  isChatImage,
   shownChatReactions,
 } from "@/utils";
 import {
@@ -59,6 +60,7 @@ import { EventCard } from "./EventCard";
 import { LinkPreviewCard } from "./LinkPreviewCard";
 import { PollCard } from "./PollCard";
 import { SharedCardBubble } from "./SharedCardBubble";
+import { MessageFiles } from "./MessageFiles";
 import { MessagePhotos } from "./MessagePhotos";
 import { MessageReaction } from "./MessageReaction";
 import { MessageReplyQuote } from "./MessageReplyQuote";
@@ -136,7 +138,12 @@ export const Message = memo(function Message({
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en";
   const createdAt = Date.parse(message.createdAt);
-  const hasPhotos = (message.attachments?.length ?? 0) > 0;
+  // photos form the album; files list under it, each opening on its own
+  const attachments = message.deletedAt ? [] : (message.attachments ?? []);
+  const photos = attachments.filter(isChatImage);
+  const files = attachments.filter((item) => !isChatImage(item));
+  const hasPhotos = photos.length > 0;
+  const hasFiles = files.length > 0;
   const text = chatMessageText(message, t, names);
   const sentAt = chatMessageTime(message.createdAt, locale);
   const time =
@@ -471,12 +478,12 @@ export const Message = memo(function Message({
       {hasPhotos ? (
         <View>
           <MessagePhotos
-            attachments={message.attachments ?? []}
+            attachments={photos}
             onError={handlePhotoError}
             isUploading={isPending}
           />
           {/* a photo without text carries its time over the album, as in Telegram */}
-          {hasText ? null : (
+          {hasText || hasFiles ? null : (
             <View style={styles.timeOverPhoto}>
               <UIText size="xs" color="white">
                 {time}
@@ -484,15 +491,26 @@ export const Message = memo(function Message({
               {ticks}
             </View>
           )}
-          {hasText || !reactionChips ? null : (
+          {hasText || hasFiles || !reactionChips ? null : (
             <GestureDetector gesture={chipTap}>
               <View style={styles.photoReactions}>{reactionChips}</View>
             </GestureDetector>
           )}
         </View>
       ) : null}
+      {hasFiles ? (
+        <View>
+          <MessageFiles
+            messageId={message.id}
+            files={files}
+            isMine={isMine}
+            isUploading={isPending}
+          />
+          {hasText ? null : <View style={styles.filesFooter}>{footer}</View>}
+        </View>
+      ) : null}
       {hasText ? (
-        <View style={styles.text(hasPhotos)}>{textContent}</View>
+        <View style={styles.text(hasPhotos || hasFiles)}>{textContent}</View>
       ) : null}
     </EaseView>
   );
@@ -640,6 +658,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     backgroundColor: mine ? theme.colors.purpleDeep : theme.colors.surface,
     opacity: isPending ? 0.6 : 1,
   }),
+  // the time under files without text, at the text's insets
+  filesFooter: {
+    paddingTop: theme.vs(4),
+    paddingBottom: theme.vs(6),
+    paddingHorizontal: theme.s(11),
+  },
   // the same insets as a text bubble, the time under the card
   cardContent: {
     paddingTop: theme.vs(10),

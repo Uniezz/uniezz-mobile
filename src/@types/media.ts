@@ -8,6 +8,8 @@ export type PickedImage = {
   uri: string;
   mimeType?: string | null;
   fileSize?: number | null;
+  /** a document picked for a chat carries its file name; a photo has none */
+  name?: string;
 };
 // a picked document; its name becomes the attached material's title
 export type PickedFile = PickedImage & { name: string };

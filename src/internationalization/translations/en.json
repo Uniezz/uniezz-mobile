@@ -277,6 +277,8 @@
     "openInMaps": "Open in Maps",
     "pollNoVoters": "No votes yet",
     "photoShared": "Shared a photo",
+    "file": "File",
+    "fileError": "Couldn't send the file. Up to 20 MB: PDF, Word, Excel, PowerPoint, text or ZIP.",
     "postShared": "Shared a post",
     "courseShared": "Shared a course",
     "notesShared": "Shared notes",

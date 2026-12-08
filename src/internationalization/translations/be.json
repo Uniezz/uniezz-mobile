@@ -285,6 +285,8 @@
     "openInMaps": "Адкрыць у Картах",
     "pollNoVoters": "Пакуль ніхто не галасаваў",
     "photoShared": "Адпраўлена фота",
+    "file": "Файл",
+    "fileError": "Не ўдалося адправіць файл. Да 20 МБ: PDF, Word, Excel, PowerPoint, тэкст або ZIP.",
     "postShared": "Адпраўлены допіс",
     "courseShared": "Адпраўлены курс",
     "notesShared": "Адпраўлены канспекты",

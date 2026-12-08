@@ -289,6 +289,8 @@
     "openInMaps": "Otwórz w Mapach",
     "pollNoVoters": "Nikt jeszcze nie głosował",
     "photoShared": "Udostępniono zdjęcie",
+    "file": "Plik",
+    "fileError": "Nie udało się wysłać pliku. Do 20 MB: PDF, Word, Excel, PowerPoint, tekst lub ZIP.",
     "postShared": "Udostępniono post",
     "courseShared": "Udostępniono kurs",
     "notesShared": "Udostępniono notatki",

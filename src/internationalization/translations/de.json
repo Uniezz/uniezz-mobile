@@ -273,6 +273,8 @@
     "openInMaps": "In Karten öffnen",
     "pollNoVoters": "Noch keine Stimmen",
     "photoShared": "Foto geteilt",
+    "file": "Datei",
+    "fileError": "Die Datei konnte nicht gesendet werden. Bis 20 MB: PDF, Word, Excel, PowerPoint, Text oder ZIP.",
     "postShared": "Beitrag geteilt",
     "courseShared": "Kurs geteilt",
     "notesShared": "Notizen geteilt",

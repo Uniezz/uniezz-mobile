@@ -27,7 +27,7 @@ export const chatSearchSchema = z.object({
     ),
 });
 
-// a message needs text or at least one photo; the API takes up to 5 images
+// a message needs text or at least one photo or file; the API takes up to 5 of them
 export const messageSchema = z
   .object({
     text: z.string().trim().max(2000),
@@ -37,6 +37,7 @@ export const messageSchema = z
           uri: z.string(),
           mimeType: z.string().nullish(),
           fileSize: z.number().nullish(),
+          name: z.string().optional(),
         }),
       )
       .max(5),

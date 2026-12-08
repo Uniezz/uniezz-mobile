@@ -3,6 +3,7 @@ import {
   MenuView,
   type NativeActionEvent,
 } from "@react-native-menu/menu";
+import { getDocumentAsync } from "expo-document-picker";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { Control, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -18,7 +19,7 @@ import {
   UIText,
   UIBlur,
 } from "@/ui";
-import { MAX_CHAT_PHOTOS, takePhoto } from "@/utils";
+import { CHAT_FILE_TYPES, MAX_CHAT_PHOTOS, takePhoto } from "@/utils";
 import { DraftPhotos } from "./DraftPhotos";
 
 const ThemedTextInput = withUnistyles(TextInput, (theme) => ({
@@ -125,13 +126,30 @@ export const MessageComposer = ({
             })),
           );
         };
+        // a document joins the photos, up to 5 together; its name is shown and kept for the download
+        const handleFilePress = async () => {
+          const result = await getDocumentAsync({
+            type: [...CHAT_FILE_TYPES],
+            multiple: true,
+            copyToCacheDirectory: true,
+          });
+          if (result.canceled) return;
+          addPhotos(
+            result.assets.map(({ uri, name, mimeType, size }) => ({
+              uri,
+              name,
+              mimeType,
+              fileSize: size,
+            })),
+          );
+        };
         const handleCameraPress = async () => {
           const photo = await takePhoto();
           if (photo) addPhotos([photo]);
         };
         const handleRemovePhoto = (uri: string) =>
           changePhotos(photos.filter((photo) => photo.uri !== uri));
-        // the + menu: photos join the message being typed; a poll is a message of its own
+        // the + menu: photos and files join the message being typed; a poll is a message of its own
         const attachActions: MenuAction[] = [
           {
             id: "photo",
@@ -143,6 +161,11 @@ export const MessageComposer = ({
             title: t("app.takePhoto"),
             attributes: { disabled: isAttachDisabled },
           },
+          {
+            id: "file",
+            title: t("chat.file"),
+            attributes: { disabled: isAttachDisabled },
+          },
           { id: "poll", title: t("chat.poll") },
           ...(onEventPress
             ? [{ id: "createEvent", title: t("chat.event") }]
@@ -151,6 +174,7 @@ export const MessageComposer = ({
         const handleAttachAction = ({ nativeEvent }: NativeActionEvent) => {
           if (nativeEvent.event === "photo") return handleAttachPress();
           if (nativeEvent.event === "camera") return handleCameraPress();
+          if (nativeEvent.event === "file") return handleFilePress();
           if (nativeEvent.event === "poll") return onPollPress();
           if (nativeEvent.event === "createEvent") return onEventPress?.();
         };

@@ -248,6 +248,11 @@ export const shownChatCard = (message: ApiChatMessage) =>
     ? message.card
     : undefined;
 
+// an attachment the album shows; anything else is a file, drawn as a row and opened in the system preview.
+// One without a type is an image: a backend before chat files, and messages cached from it, send none
+export const isChatImage = ({ contentType }: { contentType?: string }) =>
+  !contentType || contentType.startsWith("image/");
+
 // a message that is only photos, which a preview marks with a camera
 export const isChatPhotoMessage = (message: ApiChatMessage) =>
   message.kind !== "system" &&
@@ -257,7 +262,8 @@ export const isChatPhotoMessage = (message: ApiChatMessage) =>
   !message.poll &&
   !message.event &&
   !message.location &&
-  Boolean(message.attachments?.length);
+  Boolean(message.attachments?.length) &&
+  (message.attachments ?? []).every(isChatImage);
 
 // the icon a chat list preview puts before its text: a camera for photos, the item's type for a card
 export const chatPreviewIcon = (message: ApiChatMessage) => {
@@ -295,7 +301,10 @@ export const chatMessageText = (
     return t(message.location.live ? "chat.liveLocation" : "chat.location");
   if (message.kind !== "system") {
     return (
-      message.body || (message.attachments?.length ? t("chat.photoShared") : "")
+      message.body ||
+      // a file by its name; photos alone as "Shared a photo"
+      message.attachments?.find((item) => !isChatImage(item))?.fileName ||
+      (message.attachments?.length ? t("chat.photoShared") : "")
     );
   }
   const { event, params } = message.payload as {
@@ -555,10 +564,13 @@ export const pendingChatMessage = ({
   changeSeq: 0,
   kind: "text",
   body: text || null,
-  // the picked photos show from the device until the stored message brings their links
-  attachments: photos.map(({ uri }) => ({
+  // the picked photos and files show from the device until the stored message brings their links
+  attachments: photos.map(({ uri, mimeType, fileSize, name }) => ({
     mediaId: uri,
     url: uri,
+    contentType: mimeType ?? (name ? "application/octet-stream" : "image/jpeg"),
+    fileName: name ?? null,
+    size: fileSize ?? 0,
     expiresAt: new Date(8.64e15).toISOString(),
   })),
   createdAt: new Date().toISOString(),

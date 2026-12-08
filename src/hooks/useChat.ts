@@ -11,7 +11,9 @@ import { router } from "expo-router";
 import { useChatDraftStore } from "@/store";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner-native";
+import ExpoQuickLook from "@magrinj/expo-quick-look";
 import type {
+  ApiChatAttachment,
   ApiChatMessage,
   ApiConversation,
   ChatContentInput,
@@ -27,11 +29,13 @@ import {
   $api,
   ApiRequestError,
   answerChatEvent,
+  getChatMessage,
   getChatMessagesAround,
   reactToChatMessage,
   sendChatMessage,
   updateMyChatConversation,
   voteChatPoll,
+  uploadChatFile,
   uploadImage,
 } from "@/api";
 import {
@@ -787,6 +791,7 @@ export function useEditChatMessage(conversationId: string) {
 
 type SendChatVariables = {
   text: string;
+  /** photos and files (a file has a name), in the order picked */
   photos: PickedImage[];
   /** the message this one answers */
   replyTo?: ApiChatMessage;
@@ -823,7 +828,12 @@ export function useSendChatMessage(id: string) {
       const timings = { prepareMs: 0, urlMs: 0, putMs: 0, bytes: 0 };
       const attachmentIds: string[] = [];
       for (const photo of photos) {
-        attachmentIds.push(await uploadImage(photo, "chat", timings));
+        const { name } = photo;
+        attachmentIds.push(
+          await (name
+            ? uploadChatFile({ ...photo, name }, timings)
+            : uploadImage(photo, "chat", timings)),
+        );
       }
       const sentAt = Date.now();
       const message = await sendChatMessage(
@@ -909,5 +919,44 @@ export function useSendChatMessage(id: string) {
     // only a text waits in the field while it goes out; a message with photos is already in the thread,
     // so another one can follow at once
     isSendingText: isPending && variables?.photos.length === 0,
+  };
+}
+
+// a chat file downloads before the system preview opens, which takes a while: its row spins until
+// then, and further taps wait. An expired link is swapped for a fresh one from the message first
+export function useOpenChatFile() {
+  const { t } = useTranslation();
+  const { mutate, isPending, variables } = useMutation({
+    meta: { analyticsAction: "chat_file_open" },
+    mutationFn: async ({
+      messageId,
+      file,
+    }: {
+      messageId: string;
+      file: ApiChatAttachment;
+    }) => {
+      const url =
+        Date.parse(file.expiresAt) > Date.now()
+          ? file.url
+          : (await getChatMessage(messageId)).attachments?.find(
+              ({ mediaId }) => mediaId === file.mediaId,
+            )?.url;
+      if (!url) {
+        throw new ApiRequestError(
+          "GET /chat/messages/{id}",
+          "the file is no longer in the message",
+          "apiState.error",
+        );
+      }
+      await ExpoQuickLook.previewFile({ uri: url, editingMode: "disabled" });
+    },
+    onError: () => toast.error(t("apiState.error")),
+  });
+  const openFile = (messageId: string, file: ApiChatAttachment) => {
+    if (!isPending) mutate({ messageId, file });
+  };
+  return {
+    openFile,
+    openingId: isPending ? variables.file.mediaId : undefined,
   };
 }

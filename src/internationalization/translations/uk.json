@@ -289,6 +289,8 @@
     "openInMaps": "Відкрити в Картах",
     "pollNoVoters": "Поки ніхто не голосував",
     "photoShared": "Надіслано фото",
+    "file": "Файл",
+    "fileError": "Не вдалося надіслати файл. До 20 МБ: PDF, Word, Excel, PowerPoint, текст або ZIP.",
     "postShared": "Надіслано допис",
     "courseShared": "Надіслано курс",
     "notesShared": "Надіслано конспекти",
