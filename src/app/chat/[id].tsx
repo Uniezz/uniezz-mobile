@@ -207,7 +207,7 @@ export default function ConversationScreen() {
     getValues,
     setValue,
     setFocus,
-    formState: { isValid },
+    formState: { isValid, isDirty, defaultValues },
   } = useForm<MessageFormValues>({
     resolver: zodResolver(messageSchema),
     defaultValues: {
@@ -216,6 +216,11 @@ export default function ConversationScreen() {
     },
     mode: "onChange",
   });
+  // the resolver tells isValid a moment after mount, so an opened draft's send button would flash grey;
+  // untouched, the field holds its defaults, which are checked here at once
+  const isMessageValid = isDirty
+    ? isValid
+    : messageSchema.safeParse(defaultValues).success;
   // what the student types or picks is kept as the draft (MessageComposer), except an edit's text
   const handleDraftChange = (draft: Partial<MessageFormValues>) =>
     setDraft(id, draft);
@@ -282,8 +287,14 @@ export default function ConversationScreen() {
         onError: (error) => {
           toast.error(t(apiErrorKey(error)));
           const merged = mergeChatDraft(getValues(), { text, photos });
-          setValue("text", merged.text, { shouldValidate: true });
-          setValue("photos", merged.photos, { shouldValidate: true });
+          setValue("text", merged.text, {
+            shouldValidate: true,
+            shouldDirty: true,
+          });
+          setValue("photos", merged.photos, {
+            shouldValidate: true,
+            shouldDirty: true,
+          });
         },
       },
     );
@@ -668,7 +679,7 @@ export default function ConversationScreen() {
                 // and an edit changes the text alone
                 isAttachHidden={isDraft || Boolean(editing)}
                 isSendDisabled={
-                  !isValid || isCreatingRequest || isEditingMessage
+                  !isMessageValid || isCreatingRequest || isEditingMessage
                 }
                 isSending={isCreatingRequest || isEditingMessage}
                 onSendPress={handleSendPress}

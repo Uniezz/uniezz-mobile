@@ -23,14 +23,15 @@ export const DraftPhotos = ({ photos, onRemove }: DraftPhotosProps) => {
   const { t } = useTranslation();
   const uris = photos.filter(({ name }) => !name).map(({ uri }) => uri);
   // the row opens to its height with the first attachment and folds with the last, so the capsule
-  // grows instead of jumping
+  // grows instead of jumping; a draft already holding attachments shows them at once on opening the chat
   const isShown = photos.length > 0;
-  const contentHeight = useSharedValue(0);
-  const boxStyle = useAnimatedStyle(() => ({
-    height: withTiming(isShown ? contentHeight.value : 0, CHAT_TRAY_TIMING),
-  }));
+  const height = useSharedValue(0);
+  const isMeasured = useSharedValue(false);
+  const boxStyle = useAnimatedStyle(() => ({ height: height.value }));
   const handleContentLayout = (event: LayoutChangeEvent) => {
-    contentHeight.set(event.nativeEvent.layout.height);
+    const next = isShown ? event.nativeEvent.layout.height : 0;
+    height.set(isMeasured.get() ? withTiming(next, CHAT_TRAY_TIMING) : next);
+    isMeasured.set(true);
   };
   // the picked file is already on the phone: the system preview opens it without an upload
   const handleFilePress = (uri: string) =>
@@ -62,6 +63,9 @@ export const DraftPhotos = ({ photos, onRemove }: DraftPhotosProps) => {
                   source={{ uri }}
                   fallback={undefined}
                   contentFit="cover"
+                  // decoded once when picked: reopening the chat shows it at once, not blank while
+                  // the full photo is read from disk again
+                  cachePolicy="memory"
                   accessibilityLabel={t("postComposer.photoPreview")}
                   style={StyleSheet.absoluteFill}
                 />
