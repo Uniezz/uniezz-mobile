@@ -158,6 +158,7 @@ export function DiscoverCard({
             source={PROFILE_CAT}
             fallback={undefined}
             contentFit="contain"
+            contentPosition="bottom"
             style={StyleSheet.absoluteFill}
           />
           {summary}
@@ -222,7 +223,13 @@ const styles = StyleSheet.create((theme) => ({
     experimental_backgroundImage: `linear-gradient(to bottom, ${theme.colors.ink0}, ${theme.colors.ink70})`,
   },
   // without photos the summary sits at the bottom, where it is over a photo
-  plain: { flex: 1, justifyContent: "flex-end", padding: theme.s(14) },
+  // the cat peeks up from the bottom edge, over the same purple as its picture
+  plain: {
+    flex: 1,
+    justifyContent: "flex-end",
+    padding: theme.s(14),
+    backgroundColor: theme.colors.purple,
+  },
   summary: { gap: theme.vs(12) },
   section: { gap: theme.vs(6) },
   // one row that scrolls sideways, edge to edge in the card
