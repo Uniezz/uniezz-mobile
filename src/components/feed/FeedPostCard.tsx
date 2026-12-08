@@ -105,7 +105,6 @@ export const FeedPostCard = ({ post, filters }: FeedPostCardProps) => {
                 {formatCompactCount(post.commentsCount)}
               </UIText>
             </View>
-            <View style={styles.grow} />
             <SaveButton id={post.id} saved={post.savedByMe} />
           </View>
         </View>
@@ -159,7 +158,6 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.s(5),
   },
-  grow: { flex: 1 },
   chip: {
     paddingVertical: theme.vs(4),
     paddingHorizontal: theme.s(9),
