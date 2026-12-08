@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import { LayoutChangeEvent, TextInput, View } from "react-native";
 import Animated, {
   type SharedValue,
-  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -108,12 +107,16 @@ export const MessageComposer = ({
   // the strip rises over the capsule, out of the layout, so the composer keeps its height; the
   // thread and the "latest" button move up by trayHeight instead, frame by frame
   const stripHeight = useSharedValue(0);
-  const openness = useSharedValue(0);
-  useAnimatedReaction(
-    () => stripHeight.value * openness.value,
-    (height) => trayHeight.set(height),
-  );
+  const toggleTray = (isOpen: boolean) => {
+    trayHeight.set(
+      withTiming(isOpen ? stripHeight.get() : 0, CHAT_TRAY_TIMING),
+    );
+    setIsTrayOpen(isOpen);
+  };
   const trayStyle = useAnimatedStyle(() => ({ height: trayHeight.value }));
+  // one glass behind the strip and the capsule: its top edge rises with the strip, so the two are one
+  // shape that grows upwards instead of two pieces
+  const glassStyle = useAnimatedStyle(() => ({ top: -trayHeight.value }));
   const [openingId, setOpeningId] = useState<string | null>(null);
   const handleActionPress = async (action: TrayAction) => {
     setOpeningId(action.id);
@@ -124,19 +127,13 @@ export const MessageComposer = ({
     }
   };
   const handleSendPress = () => {
-    if (isTrayOpen) {
-      openness.value = withTiming(0, CHAT_TRAY_TIMING);
-      setIsTrayOpen(false);
-    }
+    if (isTrayOpen) toggleTray(false);
     onSendPress();
   };
   const handleStripLayout = (event: LayoutChangeEvent) => {
     stripHeight.set(event.nativeEvent.layout.height);
   };
-  const handleTrayPress = () => {
-    openness.value = withTiming(isTrayOpen ? 0 : 1, CHAT_TRAY_TIMING);
-    setIsTrayOpen(!isTrayOpen);
-  };
+  const handleTrayPress = () => toggleTray(!isTrayOpen);
 
   return (
     <Controller
@@ -245,6 +242,12 @@ export const MessageComposer = ({
 
         return (
           <View>
+            <Animated.View
+              pointerEvents="none"
+              style={[styles.glass, glassStyle]}
+            >
+              <UIGlass style={styles.glassFill} />
+            </Animated.View>
             {isAttachHidden ? null : (
               <Animated.View
                 style={[styles.trayBox, trayStyle]}
@@ -255,39 +258,34 @@ export const MessageComposer = ({
                   isTrayShown ? "auto" : "no-hide-descendants"
                 }
               >
-                <View style={styles.strip} onLayout={handleStripLayout}>
-                  <UIGlass radius={22} style={styles.tray}>
-                    {trayActions.map((action) => (
-                      <UIPressable
-                        key={action.id}
-                        accessibilityRole="button"
-                        accessibilityLabel={action.label}
-                        accessibilityState={{ busy: openingId === action.id }}
-                        disabled={action.isDisabled || openingId !== null}
-                        // the strip stays open: another photo or file can follow
-                        onPress={() => handleActionPress(action)}
-                        style={styles.tile(Boolean(action.isDisabled))}
-                      >
-                        <View style={styles.tileIcon}>
-                          <Icon
-                            name={action.icon}
-                            size={20}
-                            uniProps={(theme) => ({
-                              color: theme.colors[action.color],
-                            })}
-                          />
-                          {openingId === action.id ? <UISpinner cover /> : null}
-                        </View>
-                      </UIPressable>
-                    ))}
-                  </UIGlass>
+                <View style={styles.tray} onLayout={handleStripLayout}>
+                  {trayActions.map((action) => (
+                    <UIPressable
+                      key={action.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={action.label}
+                      accessibilityState={{ busy: openingId === action.id }}
+                      disabled={action.isDisabled || openingId !== null}
+                      // the strip stays open: another photo or file can follow
+                      onPress={() => handleActionPress(action)}
+                      style={styles.tile(Boolean(action.isDisabled))}
+                    >
+                      <View style={styles.tileIcon}>
+                        <Icon
+                          name={action.icon}
+                          size={20}
+                          uniProps={(theme) => ({
+                            color: theme.colors[action.color],
+                          })}
+                        />
+                        {openingId === action.id ? <UISpinner cover /> : null}
+                      </View>
+                    </UIPressable>
+                  ))}
                 </View>
               </Animated.View>
             )}
-            <UIGlass
-              // half the 44pt height: a pill on one line, a rounded box once it grows
-              radius={22}
-            >
+            <View style={styles.capsule}>
               {banner ? (
                 <View style={styles.reply}>
                   <Icon
@@ -395,7 +393,7 @@ export const MessageComposer = ({
                   )}
                 </UIPressable>
               </View>
-            </UIGlass>
+            </View>
           </View>
         );
       }}
@@ -460,6 +458,7 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: isDisabled ? theme.colors.white10 : theme.colors.purple,
   }),
   // over the capsule; the height comes from trayStyle and clips the strip as it rises
+  // over the capsule; the height comes from trayStyle and clips the strip as it rises
   trayBox: {
     position: "absolute",
     bottom: "100%",
@@ -467,19 +466,40 @@ const styles = StyleSheet.create((theme) => ({
     right: 0,
     overflow: "hidden",
   },
-  // pinned to the box's bottom, so it slides up out of the capsule
-  strip: {
+  // every action in one row on the shared glass, pinned to the box's bottom at its own height, so it
+  // slides up out of the capsule
+  tray: {
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
-    paddingBottom: theme.vs(8),
-  },
-  // every action in one row
-  tray: {
     flexDirection: "row",
     gap: theme.s(6),
     padding: theme.s(6),
+    // with the capsule's 1pt edge and the row's 4pt below, the icons sit 7pt from either side, as on top
+    paddingBottom: theme.s(2),
+  },
+  // behind the strip and the capsule; the top comes from glassStyle. Half the 44pt height: a pill on
+  // one line, a rounded box once it grows
+  glass: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    overflow: "hidden",
+    borderRadius: theme.vs(22),
+    borderWidth: 1,
+    borderColor: theme.colors.white10,
+  },
+  // the blur fills the glass, which draws the edge and clips the corners
+  glassFill: {
+    ...StyleSheet.absoluteFillObject,
+    borderWidth: 0,
+    borderRadius: 0,
+  },
+  // inside the glass's 1pt edge
+  capsule: {
+    padding: 1,
   },
   // icons only, the name is the accessibility label: Polish names overflow a fifth of the row
   tile: (isDisabled: boolean) => ({
