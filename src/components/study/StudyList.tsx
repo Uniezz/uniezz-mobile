@@ -18,11 +18,12 @@ type StudyListProps<T extends { id: string }> = {
   /** the floating screen header's height, so the list starts below it */
   headerHeight: number;
   onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
-  /** the placeholder rows' shape while it loads */
-  skeleton?: "course" | "professor";
+  /** the placeholder rows while it loads; course rows unless given */
+  renderSkeleton?: (count: number) => ReactElement;
+  emptyMessage?: string;
 };
 
-// one paged Study list: files, courses or professors
+// one paged Study list: courses, professors or FAQ questions
 export function StudyList<T extends { id: string }>({
   items,
   renderItem,
@@ -33,7 +34,8 @@ export function StudyList<T extends { id: string }>({
   onEndReached,
   headerHeight,
   onScroll,
-  skeleton = "course",
+  renderSkeleton = (count) => <StudyRowSkeleton count={count} />,
+  emptyMessage,
 }: StudyListProps<T>) {
   const { t } = useTranslation();
   const [refreshing, setRefreshing] = useState(false);
@@ -60,7 +62,7 @@ export function StudyList<T extends { id: string }>({
         onEndReached={onEndReached}
         ListEmptyComponent={
           isPending ? (
-            <StudyRowSkeleton count={10} kind={skeleton} />
+            renderSkeleton(10)
           ) : isError ? (
             <UIQueryError
               message={t("apiState.error")}
@@ -68,13 +70,11 @@ export function StudyList<T extends { id: string }>({
             />
           ) : null
         }
-        ListFooterComponent={
-          isFetchingNextPage ? <StudyRowSkeleton kind={skeleton} /> : null
-        }
+        ListFooterComponent={isFetchingNextPage ? renderSkeleton(1) : null}
       />
       {/* beside the list, not inside it: centred on the screen like the other tabs' cat, not under the chips */}
       {!isPending && !isError && items.length === 0 ? (
-        <UIEmpty isScreenCentred message={t("app.empty")} />
+        <UIEmpty isScreenCentred message={emptyMessage ?? t("app.empty")} />
       ) : null}
     </>
   );
@@ -86,7 +86,8 @@ const styles = StyleSheet.create((theme, rt) => ({
   listContent: (headerHeight: number) => ({
     // the same gap under the subtabs as on FAQ
     paddingTop: Math.max(headerHeight - rt.insets.top, 0) + theme.vs(12),
-    paddingHorizontal: theme.s(16),
+    // 4pt, like the Meet card: nearly edge to edge with the rounded corners still off the screen's edge
+    paddingHorizontal: theme.s(4),
     paddingBottom: theme.vs(110),
   }),
 }));

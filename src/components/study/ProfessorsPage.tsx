@@ -4,6 +4,7 @@ import type { Professor } from "@/@types";
 import { useProfessors } from "@/hooks";
 import { StudyList } from "./StudyList";
 import { ProfessorRow } from "./ProfessorRow";
+import { StudyRowSkeleton } from "./StudyRowSkeleton";
 
 type ProfessorsPageProps = {
   universityId?: string;
@@ -36,6 +37,9 @@ export function ProfessorsPage({
     if (hasNextPage && !isFetchingNextPage) return fetchNextPage();
   };
   const handleRefresh = () => refetch();
+  const renderSkeleton = (count: number) => (
+    <StudyRowSkeleton count={count} kind="professor" />
+  );
   const renderProfessor = (professor: Professor) => {
     return (
       <ProfessorRow professor={professor} onPress={handleProfessorPress} />
@@ -45,7 +49,7 @@ export function ProfessorsPage({
   return (
     <StudyList
       items={professors}
-      skeleton="professor"
+      renderSkeleton={renderSkeleton}
       renderItem={renderProfessor}
       isPending={isPending}
       isError={isError}
