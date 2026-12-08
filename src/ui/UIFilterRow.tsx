@@ -32,10 +32,10 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.vs(6),
   },
   bleed: {
-    marginHorizontal: -theme.s(16),
+    marginHorizontal: -theme.s(8),
   },
   chips: {
     gap: theme.s(6),
-    paddingHorizontal: theme.s(16),
+    paddingHorizontal: theme.s(8),
   },
 }));

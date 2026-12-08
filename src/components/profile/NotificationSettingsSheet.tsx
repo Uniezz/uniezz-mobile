@@ -120,7 +120,7 @@ export const NotificationSettingsSheet = ({
 
 const styles = StyleSheet.create((theme, rt) => ({
   content: {
-    paddingHorizontal: theme.s(16),
+    paddingHorizontal: theme.s(8),
     paddingBottom: rt.insets.bottom + theme.vs(16),
   },
   row: (divided: boolean) => ({

@@ -56,7 +56,11 @@ export const UIBottomSheet = ({
   );
   // the title lives in the handle so dynamic sizing measures it
   const renderHandle = (handleProps: BottomSheetHandleProps) => (
-    <BottomSheetHandle {...handleProps} indicatorStyle={styles.indicator}>
+    <BottomSheetHandle
+      {...handleProps}
+      style={styles.handle}
+      indicatorStyle={styles.indicator}
+    >
       {title ? (
         <View style={styles.titleRow}>
           {onBackPress ? (
@@ -107,6 +111,11 @@ const styles = StyleSheet.create((theme) => ({
     borderTopLeftRadius: theme.vs(28),
     borderTopRightRadius: theme.vs(28),
   },
+  // the title lines up with the sheets' 8pt content inset
+  handle: {
+    paddingVertical: 10,
+    paddingHorizontal: theme.s(8),
+  },
   indicator: {
     backgroundColor: theme.colors.white40,
     width: theme.s(36),
@@ -116,7 +125,6 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(6),
-    paddingHorizontal: theme.s(8),
     paddingTop: theme.vs(12),
   },
 }));

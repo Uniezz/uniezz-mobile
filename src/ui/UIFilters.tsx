@@ -72,7 +72,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   // the same insets as UIFormSheet, so rows look alike in both
   content: {
     gap: theme.vs(12),
-    paddingHorizontal: theme.s(16),
+    paddingHorizontal: theme.s(8),
     paddingBottom: rt.insets.bottom + theme.vs(16),
   },
 }));

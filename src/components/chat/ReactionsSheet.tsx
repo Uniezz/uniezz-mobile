@@ -135,12 +135,12 @@ const styles = StyleSheet.create((theme, rt) => ({
   chipsRow: { flexGrow: 0 },
   chips: {
     gap: theme.s(6),
-    paddingHorizontal: theme.s(16),
+    paddingHorizontal: theme.s(8),
     paddingVertical: theme.vs(12),
   },
   list: { flex: 1 },
   content: {
-    paddingHorizontal: theme.s(16),
+    paddingHorizontal: theme.s(8),
     paddingBottom: theme.vs(16) + rt.insets.bottom,
   },
 }));

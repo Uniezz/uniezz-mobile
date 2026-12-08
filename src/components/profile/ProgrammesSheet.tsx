@@ -304,10 +304,10 @@ const styles = StyleSheet.create((theme) => ({
   },
   // chip rows run edge to edge so chips scroll under the fades instead of being cut at the inset
   bleed: {
-    marginHorizontal: -theme.s(16),
+    marginHorizontal: -theme.s(8),
   },
   chips: {
     gap: theme.s(6),
-    paddingHorizontal: theme.s(16),
+    paddingHorizontal: theme.s(8),
   },
 }));

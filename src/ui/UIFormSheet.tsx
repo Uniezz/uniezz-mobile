@@ -160,7 +160,7 @@ export const UIFormSheet = ({
 const styles = StyleSheet.create((theme, rt) => ({
   content: {
     gap: theme.vs(14),
-    paddingHorizontal: theme.s(16),
+    paddingHorizontal: theme.s(8),
     paddingTop: theme.vs(8),
     paddingBottom: rt.insets.bottom,
   },
@@ -168,7 +168,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   footer: {
     flexDirection: "row",
     gap: theme.s(10),
-    paddingHorizontal: theme.s(16),
+    paddingHorizontal: theme.s(8),
     paddingTop: theme.vs(SHEET_FOOTER_FADE),
     // the fill runs on under the home indicator inset, so fields scrolled below the button stay hidden
     paddingBottom: theme.vs(12) + rt.insets.bottom,

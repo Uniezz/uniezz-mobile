@@ -126,16 +126,16 @@ export const DiscoverDetailsSheet = ({
 const styles = StyleSheet.create((theme, rt) => ({
   content: {
     gap: theme.vs(16),
-    paddingHorizontal: theme.s(16),
+    paddingHorizontal: theme.s(8),
     paddingTop: theme.vs(8),
     paddingBottom: rt.insets.bottom + theme.vs(16),
   },
   section: { gap: theme.vs(6) },
   bio: { lineHeight: theme.vs(24) },
   // one row each that scrolls sideways, edge to edge in the sheet
-  chipsScroll: { marginHorizontal: -theme.s(16) },
-  chips: { paddingHorizontal: theme.s(16) },
-  photos: { gap: theme.s(8), paddingHorizontal: theme.s(16) },
+  chipsScroll: { marginHorizontal: -theme.s(8) },
+  chips: { paddingHorizontal: theme.s(8) },
+  photos: { gap: theme.s(8), paddingHorizontal: theme.s(8) },
   // portrait thumbnails of every photo, side by side
   photo: {
     width: theme.s(120),
