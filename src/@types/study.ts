@@ -3,7 +3,8 @@ import type { components, operations } from "./schema";
 
 export type Course = components["schemas"]["Course"];
 export type CourseComment = components["schemas"]["CourseComment"];
-export type CourseFile = components["schemas"]["CourseFile"];
+// list items: a guest gets no author or link, a signed-in student always does
+export type CourseFile = components["schemas"]["CourseFileSummary"];
 export type CourseFileType = CourseFile["type"];
 export type Professor = components["schemas"]["Professor"];
 export type ProfessorReview = components["schemas"]["ProfessorReview"];

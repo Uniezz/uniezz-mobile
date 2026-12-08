@@ -372,8 +372,8 @@ export interface paths {
     get: operations["listChatMessages"];
     put?: never;
     /**
-     * Send, answer or forward a text message with up to 5 images, a poll, an event, a location or a card
-     * @description Same key and body: 201 with the stored message. Same key, other body: 422. Same key after the message was deleted: 410. At most 30 messages per minute.
+     * Send, answer or forward a text message with up to 5 images or files, a poll, an event, a location or a card
+     * @description A message carries up to 5 attachments, images and files in any mix, in the order given. Same key and body: 201 with the stored message; same key, other body: 422; same key after the message was deleted: 410. At most 30 messages per minute.
      */
     post: operations["sendChatMessage"];
     delete?: never;
@@ -475,7 +475,7 @@ export interface paths {
     post?: never;
     /**
      * Delete one of the caller's messages for everyone
-     * @description The message stays as an empty tombstone so positions do not change; its text and images are removed. Deleting a deleted message succeeds.
+     * @description The message stays as an empty tombstone so positions do not change; its text, images and files are removed. Deleting a deleted message succeeds.
      */
     delete: operations["deleteChatMessage"];
     options?: never;
@@ -908,7 +908,7 @@ export interface paths {
     };
     /**
      * List published FAQ entries and the caller's pending proposals
-     * @description Published entries and the caller's own proposals still waiting for a moderator, newest first, in the lang query language or else the caller's profile language (an entry published before translations existed comes in its original language). Other students' proposals and every rejected entry are never returned. An empty FAQ is an empty list.
+     * @description Published entries and the caller's own proposals still waiting for a moderator, newest first, in the lang query language or else the caller's profile language (an entry published before translations existed comes in its original language). Other students' proposals and every rejected entry are never returned. Guests may call it without a session and get published entries only, in pl unless lang is set.
      */
     get: operations["listFaqEntries"];
     put?: never;
@@ -1330,7 +1330,7 @@ export interface paths {
     put?: never;
     /**
      * Start a media upload
-     * @description Creates a pending media item owned by the caller and returns a presigned URL to upload the file to.
+     * @description Creates a pending media item owned by the caller and returns a presigned URL to upload the file to. Avatars, banners and feed take images only; exam also takes PDFs; chat also takes PDF, Word, Excel, PowerPoint, text, Markdown and ZIP files, which need a fileName. A type the kind does not take, a file over its limit or a missing chat file name is a 400 invalid_upload.
      */
     post: operations["createMediaUpload"];
     delete?: never;
@@ -2210,7 +2210,7 @@ export interface paths {
     };
     /**
      * List courses
-     * @description Newest first. Filters combine: a course must match every filter that is set.
+     * @description Newest first. Filters combine: a course must match every filter that is set. Open to guests without a session.
      */
     get: operations["listCourses"];
     put?: never;
@@ -2234,7 +2234,7 @@ export interface paths {
     };
     /**
      * List courses of a faculty whose names are similar to a given name
-     * @description Up to 5 courses, most similar first, ignoring case, accents and small typos. Not paginated by design: it suggests existing courses before a student creates a new one.
+     * @description Up to 5 courses, most similar first, ignoring case, accents and small typos. Not paginated by design: it suggests existing courses before a student creates a new one. Open to guests without a session.
      */
     get: operations["listSimilarCourses"];
     put?: never;
@@ -2254,7 +2254,7 @@ export interface paths {
     };
     /**
      * Get a course
-     * @description Returns the course with its average rating.
+     * @description Returns the course with its average rating. Open to guests without a session.
      */
     get: operations["getCourse"];
     put?: never;
@@ -2282,7 +2282,7 @@ export interface paths {
     };
     /**
      * List the comments on a course
-     * @description Oldest first. Comments of blocked students are left out.
+     * @description Oldest first. Comments of blocked students are left out. Open to guests without a session.
      */
     get: operations["listCourseComments"];
     put?: never;
@@ -2306,7 +2306,7 @@ export interface paths {
     };
     /**
      * List the files of a course
-     * @description Newest first. Files of blocked students are left out.
+     * @description Newest first. Files of blocked students are left out. Open to guests without a session, who get no author or download link.
      */
     get: operations["listCourseFiles"];
     put?: never;
@@ -2354,7 +2354,7 @@ export interface paths {
     };
     /**
      * Search files of all courses
-     * @description Newest first. Filters combine and apply to the course of the file. Files of blocked students are left out.
+     * @description Newest first. Filters combine and apply to the course of the file. Files of blocked students are left out. Guests may call it without a session; they get no author or link, and mine=true gives them an empty list.
      */
     get: operations["searchFiles"];
     put?: never;
@@ -2398,7 +2398,7 @@ export interface paths {
     };
     /**
      * List professors
-     * @description Current staff of the universities Uniezz serves, as listed in POL-on, ordered by name. The list is refreshed monthly; ratings stay.
+     * @description Current staff of the universities Uniezz serves, as listed in POL-on, ordered by name. The list is refreshed monthly; ratings stay. Open to guests without a session.
      */
     get: operations["listProfessors"];
     put?: never;
@@ -2418,7 +2418,7 @@ export interface paths {
     };
     /**
      * Get a professor
-     * @description A professor who left the POL-on list is not found.
+     * @description A professor who left the POL-on list is not found. Open to guests without a session.
      */
     get: operations["getProfessor"];
     put?: never;
@@ -2486,7 +2486,7 @@ export interface paths {
     };
     /**
      * List the reviews of a professor
-     * @description Newest first. Reviews of blocked students are left out.
+     * @description Newest first. Reviews of blocked students are left out. Open to guests without a session.
      */
     get: operations["listProfessorReviews"];
     put?: never;
@@ -2506,7 +2506,7 @@ export interface paths {
     };
     /**
      * List the study programmes of a university
-     * @description Programmes (kierunki) that the university runs or is closing, as listed in POL-on, ordered by name. The list is refreshed monthly; a programme POL-on no longer lists drops out.
+     * @description Programmes (kierunki) that the university runs or is closing, as listed in POL-on, ordered by name. The list is refreshed monthly; a programme POL-on no longer lists drops out. Open to guests without a session.
      */
     get: operations["listProgrammes"];
     put?: never;
@@ -2605,11 +2605,27 @@ export interface components {
       answer: "going" | "maybe" | "no";
     };
     Attachment: {
+      /**
+       * @description MIME type the file was uploaded with; image/* types are images, anything else is a file
+       * @example application/pdf
+       */
+      contentType: string;
       /** Format: date-time */
       expiresAt: string;
+      /**
+       * @description Name the sender gave the file; null for images
+       * @example Lecture 3.pdf
+       */
+      fileName: string | null;
       /** Format: uuid */
       mediaId: string;
-      /** @description Presigned download URL, valid until expiresAt; fetch the message again for a fresh one */
+      /**
+       * Format: int64
+       * @description File size in bytes
+       * @example 482113
+       */
+      size: number;
+      /** @description Presigned download URL, valid until expiresAt; fetch the message again for a fresh one. Files download as attachments under fileName, images open inline */
       url: string;
     };
     Author: {
@@ -2897,11 +2913,11 @@ export interface components {
       facultyId: string;
       /** Format: uuid */
       id: string;
-      /** @description True when the signed-in student created the course and may edit it */
+      /** @description True when the signed-in student created the course and may edit it; false for guests */
       isMine: boolean;
       /**
        * Format: int64
-       * @description The signed-in student's rating, null when they have not rated the course
+       * @description The signed-in student's rating, null for guests and when they have not rated the course
        * @example 4
        */
       myRating: number | null;
@@ -2930,7 +2946,7 @@ export interface components {
       createdAt: string;
       /** Format: uuid */
       id: string;
-      /** @description True when the signed-in student wrote the comment and may delete it */
+      /** @description True when the signed-in student wrote the comment and may delete it; false for guests */
       isMine: boolean;
     };
     CourseFile: {
@@ -2948,6 +2964,25 @@ export interface components {
       type: "exam" | "colloquium" | "lab" | "notes";
       /** @description Short-lived link to the PDF or image */
       url: string;
+    };
+    CourseFileSummary: {
+      /**
+       * Format: uuid
+       * @description Null for guests
+       */
+      authorId: string | null;
+      /** Format: uuid */
+      courseId: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: uuid */
+      id: string;
+      /** @example Midterm 2024, group A */
+      title: string;
+      /** @enum {string} */
+      type: "exam" | "colloquium" | "lab" | "notes";
+      /** @description Short-lived link to the PDF or image; null for guests, who must sign in to download */
+      url: string | null;
     };
     CreateChallengeInputBody: {
       /**
@@ -3180,11 +3215,28 @@ export interface components {
     };
     CreateUploadInputBody: {
       /**
-       * @description MIME type the file will be uploaded with; application/pdf only for exam
+       * @description MIME type the file will be uploaded with; images for every kind, application/pdf also for exam, and every other type for chat only
        * @enum {string}
        */
       contentType:
-        "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
+        | "image/jpeg"
+        | "image/png"
+        | "image/webp"
+        | "application/pdf"
+        | "application/msword"
+        | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        | "application/vnd.ms-excel"
+        | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        | "application/vnd.ms-powerpoint"
+        | "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        | "text/plain"
+        | "text/markdown"
+        | "application/zip";
+      /**
+       * @description Name shown to others and used for the download; required for chat files, 255 characters at most after cleaning
+       * @example Lecture 3 - Thermodynamics.pdf
+       */
+      fileName?: string;
       /**
        * @description What the file will be used for
        * @enum {string}
@@ -3192,7 +3244,7 @@ export interface components {
       kind: "avatar" | "banner" | "feed" | "chat" | "exam";
       /**
        * Format: int64
-       * @description Exact file size in bytes; 5 MiB max for avatars, 10 MiB for banners, feed, chat and exam images, 20 MiB for exam PDFs
+       * @description Exact file size in bytes; 5 MiB max for avatars, 10 MiB for banners, feed, chat and exam images, 20 MiB for exam PDFs and chat files
        */
       size: number;
     };
@@ -3222,7 +3274,7 @@ export interface components {
       items: components["schemas"]["Card"][] | null;
     };
     EditChatMessageInputBody: {
-      /** @description The new text, up to 4000 characters after HTML is stripped; may be empty only when the message has images */
+      /** @description The new text, up to 4000 characters after HTML is stripped; may be empty only when the message has attachments */
       body: string;
       /** @description Do not preview the first link of the new text */
       noPreview?: boolean;
@@ -3550,7 +3602,7 @@ export interface components {
       nextCursor: string | null;
     };
     ListCourseFilesOutputBody: {
-      items: components["schemas"]["CourseFile"][] | null;
+      items: components["schemas"]["CourseFileSummary"][] | null;
       /** @description Null on the last page */
       nextCursor: string | null;
     };
@@ -3727,7 +3779,7 @@ export interface components {
     };
     Message: {
       attachments: components["schemas"]["Attachment"][] | null;
-      /** @description Null for system messages, image-only messages and deleted messages */
+      /** @description Null for system messages, messages of attachments only and deleted messages */
       body: string | null;
       /** @description Set when kind is post and the message is not deleted: a live link to a post, course, notes or student profile */
       card?: components["schemas"]["SharedCard"];
@@ -4052,7 +4104,7 @@ export interface components {
       id: string;
       /**
        * Format: int64
-       * @description The signed-in student's rating, null when they have not rated the professor
+       * @description The signed-in student's rating, null for guests and when they have not rated the professor
        * @example 5
        */
       myRating: number | null;
@@ -4079,7 +4131,7 @@ export interface components {
       createdAt: string;
       /** Format: uuid */
       id: string;
-      /** @description True when the signed-in student wrote the review and may change or delete it */
+      /** @description True when the signed-in student wrote the review and may change or delete it; false for guests */
       isMine: boolean;
       /** Format: uuid */
       professorId: string;
@@ -4460,7 +4512,7 @@ export interface components {
     ReplyPreview: {
       /** @description False when the answered message was deleted or is hidden from the viewer, and in stream events; then render it from the client's cache or getChatMessage */
       available: boolean;
-      /** @description The first 100 characters; null for images only and when the answered message is not available */
+      /** @description The first 100 characters; null for attachments only and when the answered message is not available */
       body: string | null;
       /**
        * Format: uuid
@@ -4535,12 +4587,12 @@ export interface components {
       nextCursor: string | null;
     };
     SearchFilesOutputBody: {
-      items: components["schemas"]["CourseFile"][] | null;
+      items: components["schemas"]["CourseFileSummary"][] | null;
       /** @description Null on the last page */
       nextCursor: string | null;
     };
     SendChatMessageInputBody: {
-      /** @description Uploads of kind chat, shown in this order; images only */
+      /** @description Uploads of kind chat, shown in this order: images and files in any mix, up to 5 */
       attachmentIds?: string[] | null;
       /** @description Up to 4000 characters after HTML is stripped; may be empty only with attachments */
       body?: string;
@@ -4550,7 +4602,7 @@ export interface components {
       event?: components["schemas"]["EventRequest"];
       /**
        * Format: uuid
-       * @description Forward this message from any conversation of the sender: text with its images, a card or a location (a live one as its last place). Body, attachments and cards must then be empty; polls, events and system messages cannot be forwarded
+       * @description Forward this message from any conversation of the sender: text with its images and files, a card or a location (a live one as its last place). Body, attachments and cards must then be empty; polls, events and system messages cannot be forwarded
        */
       forwardOfId?: string;
       /** @description Send a place, or a live location for one hour; body and attachmentIds must then be empty */
@@ -5924,7 +5976,7 @@ export interface operations {
   deleteChatConversation: {
     parameters: {
       query?: {
-        /** @description Delete a direct conversation with all its messages and images for both students instead of only for the caller */
+        /** @description Delete a direct conversation with all its messages, images and files for both students instead of only for the caller */
         forEveryone?: boolean;
       };
       header?: never;
@@ -8802,7 +8854,7 @@ export interface operations {
         cursor?: string;
         /** @description Maximum number of items in the page */
         limit?: number;
-        /** @description Language to read the entries in; defaults to the caller's profile language */
+        /** @description Language to read the entries in; defaults to the caller's profile language, or pl for guests */
         lang?: "en" | "pl" | "uk" | "ru" | "be" | "de" | "es";
         /** @description Up to 5 words of at least 3 characters; every word must appear in the question or answer, case and accents ignored, in the language the entries are read in; blank means no search */
         q?: string;

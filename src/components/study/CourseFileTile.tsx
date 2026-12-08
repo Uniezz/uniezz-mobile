@@ -23,7 +23,7 @@ export function CourseFileTile({
   actions,
 }: CourseFileTileProps) {
   const { t } = useTranslation();
-  const isImage = STUDY_IMAGE_URL.test(file.url);
+  const isImage = file.url !== null && STUDY_IMAGE_URL.test(file.url);
 
   return (
     <View style={styles.tile}>
@@ -38,7 +38,7 @@ export function CourseFileTile({
         >
           {isImage ? (
             <UIImage
-              source={{ uri: file.url }}
+              source={{ uri: file.url ?? undefined }}
               fallback={undefined}
               contentFit="cover"
               style={StyleSheet.absoluteFill}
