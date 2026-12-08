@@ -42,6 +42,7 @@ import {
   UISkeleton,
   UISpinner,
   UIText,
+  UITextReveal,
 } from "@/ui";
 import {
   connectionFiltersSchema,
@@ -195,14 +196,16 @@ export default function MeetScreen() {
             onPress={handleModePress}
             style={styles.titleButton}
           >
-            <UIText
-              size="xl"
-              weight="bold"
-              numberOfLines={1}
-              style={styles.title}
-            >
-              {t(modeLabel)}
-            </UIText>
+            <UITextReveal key={mode} style={styles.titleReveal}>
+              <UIText
+                size="xl"
+                weight="bold"
+                numberOfLines={1}
+                style={styles.title}
+              >
+                {t(modeLabel)}
+              </UIText>
+            </UITextReveal>
             <Icon name="chevron-down" size={20} />
           </UIPressable>
           <UIIconButton
@@ -327,6 +330,9 @@ const styles = StyleSheet.create((theme, rt) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(4),
+  },
+  titleReveal: {
+    flexShrink: 1,
   },
   title: {
     flexShrink: 1,

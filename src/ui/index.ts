@@ -43,3 +43,4 @@ export * from "./UILinkText";
 export * from "./UIAlert";
 export * from "./UIRollingNumber";
 export * from "./UIPhotoViewer";
+export * from "./UITextReveal";
