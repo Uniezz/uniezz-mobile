@@ -70,11 +70,13 @@ export default function MeetScreen() {
     reset,
     getValues,
     handleSubmit,
-    formState: { isDirty: isFiltersDirty },
+    formState: { dirtyFields },
   } = useForm<ConnectionFilterValues>({
     resolver: zodResolver(connectionFiltersSchema),
     defaultValues: INITIAL_CONNECTION_FILTERS,
   });
+  // the mode applies on close like the filters, but saves nothing, so it alone leaves Save off
+  const isFiltersDirty = Object.keys(dirtyFields).some((key) => key !== "mode");
   const { mode } = filterValues;
   const filters = toDiscoverFilters(filterValues);
   const {
@@ -215,7 +217,7 @@ export default function MeetScreen() {
             title={t("connections.filters")}
             onDismiss={handleFiltersClose}
             actionLabel={t("apiState.save")}
-            // any change in the sheet enables it; Save also opens the student to this mode, so it stays enabled while they're closed to it
+            // a filter or preference change enables it; Save also opens the student to this mode, so it stays enabled while they're closed to it
             isActionDisabled={
               isSaving ||
               (!isFiltersDirty && !isPreferencesDirty && !isClosedToMode)
