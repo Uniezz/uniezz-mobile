@@ -146,7 +146,7 @@ const styles = StyleSheet.create((theme) => ({
   quote: {
     position: "absolute",
     top: 0,
-    right: theme.s(10),
+    right: 0,
     fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
     fontSize: theme.vs(180),
     lineHeight: theme.vs(180),
