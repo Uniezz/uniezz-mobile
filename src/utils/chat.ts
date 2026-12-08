@@ -259,6 +259,17 @@ export const isChatPhotoMessage = (message: ApiChatMessage) =>
   !message.location &&
   Boolean(message.attachments?.length);
 
+// the icon a chat list preview puts before its text: a camera for photos, the item's type for a card
+export const chatPreviewIcon = (message: ApiChatMessage) => {
+  if (isChatPhotoMessage(message)) return "camera" as const;
+  const card = shownChatCard(message);
+  if (!card) return undefined;
+  if (card.itemType === "post") return "newspaper" as const;
+  return card.itemType === "course"
+    ? ("book-open" as const)
+    : ("notebook-pen" as const);
+};
+
 export const chatMessageText = (
   message: ApiChatMessage,
   t: TFunction,
@@ -266,7 +277,16 @@ export const chatMessageText = (
 ) => {
   if (message.deletedAt) return t("chat.deletedMessage");
   const card = shownChatCard(message);
-  if (card) return card.title ?? t("chat.cardUnavailable");
+  // the type, not the title: a stream event sends the card without it, as unavailable
+  if (card) {
+    return t(
+      card.itemType === "post"
+        ? "chat.postShared"
+        : card.itemType === "course"
+          ? "chat.courseShared"
+          : "chat.notesShared",
+    );
+  }
   if (message.poll)
     return t("chat.pollPreview", { question: message.poll.question });
   if (message.event)

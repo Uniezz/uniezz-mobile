@@ -25,7 +25,7 @@ import {
   chatMessageText,
   chatTime,
   conversationTitle,
-  isChatPhotoMessage,
+  chatPreviewIcon,
 } from "@/utils";
 import { ConversationSwipeActions } from "./ConversationSwipeActions";
 
@@ -78,6 +78,11 @@ export const ConversationRow = ({
   const draft = useChatDraftStore(
     ({ drafts }) => drafts[conversation.id]?.text.trim() ?? "",
   );
+  // typing and a draft replace the last message and its icon
+  const previewIcon =
+    !isTyping && !draft && lastMessage
+      ? chatPreviewIcon(lastMessage)
+      : undefined;
   const title = conversationTitle(conversation, t);
   const isGroup = conversation.kind === "group";
   const handlePress = () =>
@@ -250,12 +255,9 @@ export const ConversationRow = ({
           </View>
           <View style={styles.line}>
             <View style={styles.preview}>
-              {!isTyping &&
-              !draft &&
-              lastMessage &&
-              isChatPhotoMessage(lastMessage) ? (
+              {previewIcon ? (
                 <Icon
-                  name="camera"
+                  name={previewIcon}
                   size={18}
                   uniProps={(theme) => ({
                     color:
