@@ -23,6 +23,7 @@ import {
   POST_COVER_TITLE_LINES,
 } from "@/utils";
 import { LikeButton } from "./LikeButton";
+import { PostEventBadge } from "./PostEventBadge";
 import { PostMedia } from "./PostMedia";
 import { PostTag } from "./PostTag";
 import { SaveButton } from "./SaveButton";
@@ -109,6 +110,11 @@ export const PostCard = ({ post, onSharePress }: PostCardProps) => {
             </View>
           </GestureDetector>
         )}
+        {eventDate ? (
+          <View pointerEvents="none" style={styles.eventBadge}>
+            <PostEventBadge date={eventDate} />
+          </View>
+        ) : null}
         <Animated.View pointerEvents="none" style={[styles.burst, burstStyle]}>
           <Icon
             name="heart-filled"
@@ -164,18 +170,6 @@ export const PostCard = ({ post, onSharePress }: PostCardProps) => {
             {post.title}
           </UIText>
         ) : null}
-        {eventDate ? (
-          <View style={styles.row}>
-            <Icon
-              name="calendar"
-              size={16}
-              uniProps={(theme) => ({ color: theme.colors.white60 })}
-            />
-            <UIText size="sm" color="secondary">
-              {eventDate}
-            </UIText>
-          </View>
-        ) : null}
         {post.content ? (
           <View>
             <UILinkText
@@ -230,6 +224,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingVertical: theme.vs(28),
     justifyContent: "center",
     backgroundColor: theme.colors.purpleOnInk,
+  },
+  // 12pt into the photos' top left corner; the photos reach 16pt past the content's inset
+  eventBadge: {
+    position: "absolute",
+    top: theme.vs(12),
+    left: theme.s(12) - theme.s(16),
   },
   burst: {
     ...StyleSheet.absoluteFillObject,

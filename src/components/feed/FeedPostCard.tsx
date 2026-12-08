@@ -7,17 +7,24 @@ import { Icon, UIGlass, UIImage, UILinkText, UIPressable, UIText } from "@/ui";
 import { formatCompactCount, postDate } from "@/utils";
 import { AuthorRow } from "./AuthorRow";
 import { LikeButton } from "./LikeButton";
+import { PostEventBadge } from "./PostEventBadge";
 import { SaveButton } from "./SaveButton";
 
 type FeedPostCardProps = {
   post: ApiFeedPost;
   // Active list filters, so previous/next on the post screen stays inside this list.
   filters?: FeedFilters;
+  /** opens the screen's "Send to chat" sheet; left out while chat is off */
+  onSharePress?: (postId: string) => void;
 };
 
 // a post with a photo shows it across the whole card, the title, a teaser and the actions over its dark
 // lower part; a post without one is the same text on the glass card
-export const FeedPostCard = ({ post, filters }: FeedPostCardProps) => {
+export const FeedPostCard = ({
+  post,
+  filters,
+  onSharePress,
+}: FeedPostCardProps) => {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en";
   const cover = post.mediaUrls?.[0];
@@ -32,6 +39,7 @@ export const FeedPostCard = ({ post, filters }: FeedPostCardProps) => {
       pathname: "/post/[id]",
       params: { ...filters, id: post.id },
     });
+  const handleSharePress = () => onSharePress?.(post.id);
 
   return (
     <UIPressable
@@ -71,13 +79,7 @@ export const FeedPostCard = ({ post, filters }: FeedPostCardProps) => {
             // an author-scoped list sits on that author's profile
             disabled={Boolean(filters?.authorId)}
           />
-          {eventDate ? (
-            <View style={styles.chip}>
-              <UIText size="xs" weight="semibold">
-                {eventDate}
-              </UIText>
-            </View>
-          ) : null}
+          {eventDate ? <PostEventBadge date={eventDate} /> : null}
         </View>
         <View style={styles.bottom}>
           <UIText weight="bold" style={styles.title(hasCover)}>
@@ -116,6 +118,21 @@ export const FeedPostCard = ({ post, filters }: FeedPostCardProps) => {
               </UIText>
             </View>
             <SaveButton id={post.id} saved={post.savedByMe} />
+            {onSharePress ? (
+              <UIPressable
+                accessibilityRole="button"
+                accessibilityLabel={t("chat.sendToChat")}
+                hitSlop={8}
+                onPress={handleSharePress}
+                style={styles.share}
+              >
+                <Icon
+                  name="share"
+                  size={16}
+                  uniProps={(theme) => ({ color: theme.colors.white60 })}
+                />
+              </UIPressable>
+            ) : null}
           </View>
         </View>
       </UIGlass>
@@ -174,17 +191,13 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.s(18),
     paddingTop: theme.vs(4),
   },
+  // the share button sits at the row's right end, as on the post screen
+  share: {
+    marginLeft: "auto",
+  },
   comments: {
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(5),
-  },
-  chip: {
-    paddingVertical: theme.vs(4),
-    paddingHorizontal: theme.s(9),
-    borderRadius: theme.vs(999),
-    borderWidth: 1,
-    borderColor: theme.colors.white20,
-    backgroundColor: theme.colors.ink40,
   },
 }));
