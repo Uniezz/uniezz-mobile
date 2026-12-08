@@ -45,16 +45,14 @@ export function ProfessorRow({ professor, onPress }: ProfessorRowProps) {
     >
       <UIGlass radius={16} style={styles.card}>
         <View style={styles.header}>
-          <StudyUniversity universityId={professor.universityId} />
           <View style={styles.text}>
+            <StudyUniversity
+              universityId={professor.universityId}
+              detail={professor.degree}
+            />
             <UIText weight="semibold" numberOfLines={2}>
               {professor.name}
             </UIText>
-            {professor.degree ? (
-              <UIText size="xs" color="secondary" numberOfLines={1}>
-                {professor.degree}
-              </UIText>
-            ) : null}
           </View>
           <StudyRating
             key={professor.id}
@@ -86,8 +84,7 @@ export function ProfessorRow({ professor, onPress }: ProfessorRowProps) {
 const styles = StyleSheet.create((theme) => ({
   cell: { paddingBottom: theme.vs(8) },
   card: { padding: theme.s(14), gap: theme.vs(12) },
-  // the name starts level with the logo; a short name no longer floats beside the logo and its code
-  header: { flexDirection: "row", alignItems: "flex-start", gap: theme.s(12) },
+  header: { flexDirection: "row", alignItems: "center", gap: theme.s(12) },
   text: { flex: 1, gap: theme.vs(3) },
   myRating: {
     flexDirection: "row",

@@ -10,7 +10,7 @@ type StudyRowSkeletonProps = {
   kind?: "course" | "professor";
 };
 
-// a placeholder StudyRow or ProfessorRow: the university's logo with its code, the name and a detail
+// a placeholder StudyRow or ProfessorRow: the university line (small logo, code and detail), the name
 // (and a course's difficulty), the average and its count on the right
 export const StudyRowSkeleton = ({
   count = 1,
@@ -20,13 +20,12 @@ export const StudyRowSkeleton = ({
     {Array.from({ length: count }, (_, index) => (
       <View key={index} style={styles.cell}>
         <UIGlass radius={16} style={styles.card}>
-          <View style={styles.university}>
-            <UISkeleton width={32} height={32} borderRadius={8} />
-            <UISkeleton width={28} height={8} borderRadius={4} />
-          </View>
           <View style={styles.text}>
+            <View style={styles.university}>
+              <UISkeleton width={16} height={16} borderRadius={4} />
+              <UISkeleton width="55%" height={10} borderRadius={5} />
+            </View>
             <UISkeleton width="80%" height={14} borderRadius={7} />
-            <UISkeleton width="55%" height={10} borderRadius={5} />
             {kind === "course" ? (
               <View style={styles.difficulty}>
                 <UISkeleton width={52} height={10} borderRadius={5} />
@@ -60,12 +59,11 @@ const styles = StyleSheet.create((theme) => ({
     padding: theme.s(14),
     gap: theme.s(12),
   },
-  // StudyUniversity: logo over its code, level with the name's first line
+  // StudyUniversity: the small logo, then the code and the detail
   university: {
-    alignSelf: "flex-start",
+    flexDirection: "row",
     alignItems: "center",
-    gap: theme.vs(4),
-    width: theme.s(40),
+    gap: theme.s(6),
   },
   text: { flex: 1, gap: theme.vs(6) },
   difficulty: {

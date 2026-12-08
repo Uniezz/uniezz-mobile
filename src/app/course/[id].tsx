@@ -286,11 +286,12 @@ export default function CourseScreen() {
             <View style={styles.page}>
               <UIGlass radius={16} style={styles.card}>
                 <View style={styles.header}>
-                  <StudyUniversity universityId={course.universityId} />
                   <View style={styles.meta}>
-                    <UIText weight="semibold" numberOfLines={2}>
-                      {course.faculty}
-                    </UIText>
+                    <StudyUniversity
+                      universityId={course.universityId}
+                      detail={course.faculty}
+                      numberOfLines={2}
+                    />
                     <StudyDifficulty difficulty={course.difficulty} />
                   </View>
                   <StudyRating

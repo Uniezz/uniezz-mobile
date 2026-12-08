@@ -11,7 +11,7 @@ type StudyRowProps = {
   id?: string;
   title: string;
   subtitle: string;
-  /** a course's university: its logo and short code lead the card */
+  /** a course's university: its logo and short code start the line above the title */
   universityId?: string;
   difficulty?: number;
   /** average from 1 to 5; 0 means nobody rated yet */
@@ -49,13 +49,16 @@ export function StudyRow({
       style={styles.cell}
     >
       <UIGlass radius={16} style={styles.row}>
-        {universityId ? <StudyUniversity universityId={universityId} /> : null}
         <View style={styles.text}>
+          {universityId ? (
+            <StudyUniversity universityId={universityId} detail={subtitle} />
+          ) : (
+            <UIText size="xs" color="secondary" numberOfLines={1}>
+              {subtitle}
+            </UIText>
+          )}
           <UIText weight="semibold" numberOfLines={2}>
             {title}
-          </UIText>
-          <UIText size="xs" color="secondary" numberOfLines={1}>
-            {subtitle}
           </UIText>
           {difficulty === undefined ? null : (
             <StudyDifficulty difficulty={difficulty} />
