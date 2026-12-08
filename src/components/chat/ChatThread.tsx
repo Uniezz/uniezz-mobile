@@ -1,6 +1,10 @@
 import { FlashList, FlashListRef } from "@shopify/flash-list";
-import { Ref } from "react";
+import { Ref, useCallback } from "react";
 import { ScrollViewProps, View } from "react-native";
+import Animated, {
+  type SharedValue,
+  useAnimatedStyle,
+} from "react-native-reanimated";
 import { KeyboardChatScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
@@ -11,7 +15,9 @@ import { Message } from "./Message";
 
 // lifts the latest messages with the keyboard, like the post comments; inverted, as the list is.
 // The list ends above the home indicator (UIPage pads it), which the keyboard already covers
-const ThreadScrollView = (props: ScrollViewProps) => {
+const ThreadScrollView = (
+  props: ScrollViewProps & { extraContentPadding?: SharedValue<number> },
+) => {
   const { bottom } = useSafeAreaInsets();
   return <KeyboardChatScrollView {...props} inverted offset={bottom} />;
 };
@@ -24,6 +30,10 @@ type ChatThreadProps = {
   myId?: string;
   /** the composer floating over the list's bottom; the newest message stays above it */
   composerHeight: number;
+  /** the composer grown past composerHeight; the list's inset and scroll follow it on the UI thread */
+  composerGrowth?: SharedValue<number>;
+  /** the composer's open tray: the messages move up with it, frame by frame */
+  trayHeight?: SharedValue<number>;
   /** scrolled up to the oldest loaded message, e.g. to load older pages */
   onEndReached: () => void;
   /** an older page is loading: a spinner shows above the oldest message */
@@ -75,6 +85,8 @@ export function ChatThread({
   messages,
   myId,
   composerHeight,
+  composerGrowth,
+  trayHeight,
   onEndReached,
   isFetchingOlder,
   onStartReached,
@@ -96,82 +108,96 @@ export function ChatThread({
   onEditMessage,
   onReactionsPress,
 }: ChatThreadProps) {
+  // moved, not scrolled: a scroll that follows each frame of the tray falls behind and leaves the
+  // newest message under the composer. The keyboard keeps its own lift through KeyboardChatScrollView
+  // FlashList wraps its scroll view in React Native's Animated, which walks every prop it gets on each
+  // render, a shared value's `value` included; handed over here, the shared value skips that wrapper
+  const renderScrollComponent = useCallback(
+    (props: ScrollViewProps) => (
+      <ThreadScrollView {...props} extraContentPadding={composerGrowth} />
+    ),
+    [composerGrowth],
+  );
+  const trayStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -(trayHeight?.value ?? 0) }],
+  }));
   return (
-    <FlashList
-      ref={ref}
-      inverted
-      // FlashList keeps what is on screen in place when items arrive at the start, and its autoscroll
-      // exists only for the end; here the start is the bottom, so a new message would land out of view.
-      // Without it, offset 0 is the bottom and a new message shows while the reader is there; older
-      // pages join at the end, above, and move nothing.
-      // Around a search match no new message arrives, so it stays on: newer pages keep the place
-      maintainVisibleContentPosition={{ disabled: !onStartReached }}
-      renderScrollComponent={ThreadScrollView}
-      data={messages}
-      // the client's key, which the stored message keeps, so a sent message replaces its pending copy in
-      // the same cell instead of mounting a new one, measured from an estimate, which jumped the thread
-      keyExtractor={(message) => message.clientId ?? message.id}
-      onEndReached={onEndReached}
-      onStartReached={onStartReached}
-      // reaches KeyboardChatScrollView, which tracks its own end, the keyboard's lift included
-      overrideProps={{
-        onEndVisible: onLatestVisible,
-        freeze: isKeyboardFrozen,
-      }}
-      // the inverted list's header is its bottom, under the newest message
-      ListHeaderComponent={
-        isFetchingNewer ? (
-          <View style={styles.older}>
-            <UISpinner />
-          </View>
-        ) : null
-      }
-      // the inverted list's footer is its top, above the oldest message
-      ListFooterComponent={
-        isFetchingOlder ? (
-          <View style={styles.older}>
-            <UISpinner />
-          </View>
-        ) : null
-      }
-      keyboardDismissMode="interactive"
-      keyboardShouldPersistTaps="handled"
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.list(composerHeight)}
-      renderItem={({ item, index }) => (
-        <Message
-          message={item}
-          // the message shown above this one is the older one, next in the array
-          isNewDay={startsChatDay(item, messages[index + 1])}
-          // and the one below it is the newer one, before it
-          isRunEnd={endsChatRun(item, messages[index - 1])}
-          isMine={item.sender.id === myId}
-          isGroup={isGroup}
-          names={names}
-          isRead={item.seq <= peerReadSeq}
-          onDelete={onDeleteMessage}
-          onReport={onReportMessage}
-          onPhotoError={onPhotoError}
-          isHighlighted={item.id === highlightedId}
-          onHighlightEnd={onHighlightEnd}
-          isDeleting={item.id === deletingId}
-          repliedMessage={
-            item.replyTo
-              ? messages.find(({ id }) => id === item.replyTo?.id)
-              : undefined
+    // the moved list stays clipped to its own frame, under the header rather than over it
+    <View style={styles.thread}>
+      <Animated.View style={[styles.thread, trayStyle]}>
+        <FlashList
+          ref={ref}
+          inverted
+          maintainVisibleContentPosition={{ disabled: !onStartReached }}
+          renderScrollComponent={renderScrollComponent}
+          data={messages}
+          keyExtractor={(message) => message.clientId ?? message.id}
+          onEndReached={onEndReached}
+          onStartReached={onStartReached}
+          overrideProps={{
+            onEndVisible: onLatestVisible,
+            freeze: isKeyboardFrozen,
+          }}
+          // the inverted list's header is its bottom, under the newest message
+          ListHeaderComponent={
+            isFetchingNewer ? (
+              <View style={styles.older}>
+                <UISpinner />
+              </View>
+            ) : null
           }
-          onReply={onReplyMessage}
-          onReplyQuotePress={onReplyQuotePress}
-          onForward={onForwardMessage}
-          onEdit={onEditMessage}
-          onReactionsPress={onReactionsPress}
+          // the inverted list's footer is its top, above the oldest message
+          ListFooterComponent={
+            isFetchingOlder ? (
+              <View style={styles.older}>
+                <UISpinner />
+              </View>
+            ) : null
+          }
+          keyboardDismissMode="interactive"
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.list(composerHeight)}
+          renderItem={({ item, index }) => (
+            <Message
+              message={item}
+              // the message shown above this one is the older one, next in the array
+              isNewDay={startsChatDay(item, messages[index + 1])}
+              // and the one below it is the newer one, before it
+              isRunEnd={endsChatRun(item, messages[index - 1])}
+              isMine={item.sender.id === myId}
+              isGroup={isGroup}
+              names={names}
+              isRead={item.seq <= peerReadSeq}
+              onDelete={onDeleteMessage}
+              onReport={onReportMessage}
+              onPhotoError={onPhotoError}
+              isHighlighted={item.id === highlightedId}
+              onHighlightEnd={onHighlightEnd}
+              isDeleting={item.id === deletingId}
+              repliedMessage={
+                item.replyTo
+                  ? messages.find(({ id }) => id === item.replyTo?.id)
+                  : undefined
+              }
+              onReply={onReplyMessage}
+              onReplyQuotePress={onReplyQuotePress}
+              onForward={onForwardMessage}
+              onEdit={onEditMessage}
+              onReactionsPress={onReactionsPress}
+            />
+          )}
         />
-      )}
-    />
+      </Animated.View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
+  thread: {
+    flex: 1,
+    overflow: "hidden",
+  },
   // the list is flipped: its top padding is the room left under the newest message for the composer
   list: (composerHeight: number) => ({
     paddingTop: composerHeight + theme.vs(8),

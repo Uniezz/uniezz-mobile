@@ -12,6 +12,10 @@ import {
   KeyboardController,
   KeyboardStickyView,
 } from "react-native-keyboard-controller";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
@@ -423,17 +427,35 @@ export default function ConversationScreen() {
   };
   // the thread leaves room under its newest message for the composer floating over it
   const [composerHeight, setComposerHeight] = useState(0);
+  // the composer's tray, as it opens and closes; the thread rises with it on the UI thread
+  const trayHeight = useSharedValue(0);
+  // how far the composer has grown past composerHeight (more lines, a reply, photos): the thread
+  // follows it on the UI thread instead of re-rendering with a new padding a frame late
+  const composerGrowth = useSharedValue(0);
   const handleComposerLayout = (event: LayoutChangeEvent) => {
-    setComposerHeight(event.nativeEvent.layout.height);
+    const { height } = event.nativeEvent.layout;
+    // only growth goes through the shared value, an inset never goes below zero: a composer smaller
+    // than the measure (a restored long draft sent) becomes the new measure
+    if (composerHeight && height >= composerHeight) {
+      composerGrowth.set(height - composerHeight);
+      return;
+    }
+    composerGrowth.set(0);
+    setComposerHeight(height);
   };
+  const latestStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -trayHeight.value }],
+  }));
   // onLayout reports a frame after the thread first draws, and a cached thread drew behind the composer,
   // then jumped. Read before that frame (synchronous in the New Architecture) when the thread or its
   // skeleton appears, as the composer may change in that same commit; onLayout keeps up after that
   const composerRef = useRef<View>(null);
   useLayoutEffect(() => {
     const height = composerRef.current?.getBoundingClientRect().height;
-    if (height) setComposerHeight(height);
-  }, [areMessagesPending]);
+    if (!height) return;
+    setComposerHeight(height);
+    composerGrowth.set(0);
+  }, [areMessagesPending, composerGrowth]);
 
   const title = conversation
     ? conversationTitle(conversation, t)
@@ -571,6 +593,8 @@ export default function ConversationScreen() {
             messages={messages}
             myId={profile?.id}
             composerHeight={composerHeight}
+            composerGrowth={composerGrowth}
+            trayHeight={trayHeight}
             onEndReached={loadOlder}
             isFetchingOlder={isFetchingOlder}
             onStartReached={isAroundMatch ? loadNewer : undefined}
@@ -605,20 +629,23 @@ export default function ConversationScreen() {
             onLayout={handleComposerLayout}
           >
             {isLatestVisible && !isAroundMatch ? null : (
-              <UIPressable
-                accessibilityRole="button"
-                accessibilityLabel={t("chat.latestMessages")}
-                onPress={handleLatestPress}
-                style={styles.latest}
-              >
-                <UIGlass radius={22} style={styles.latestGlass}>
-                  <Icon
-                    name="chevron-down"
-                    size={22}
-                    uniProps={(theme) => ({ color: theme.colors.white80 })}
-                  />
-                </UIGlass>
-              </UIPressable>
+              // rises with the composer as its tray opens
+              <Animated.View style={[styles.latest, latestStyle]}>
+                <UIPressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t("chat.latestMessages")}
+                  onPress={handleLatestPress}
+                  style={styles.latestButton}
+                >
+                  <UIGlass radius={22} style={styles.latestGlass}>
+                    <Icon
+                      name="chevron-down"
+                      size={22}
+                      uniProps={(theme) => ({ color: theme.colors.white80 })}
+                    />
+                  </UIGlass>
+                </UIPressable>
+              </Animated.View>
             )}
             {!conversation && !isDraft ? (
               // the composer's 44pt field, until the conversation loads
@@ -634,6 +661,7 @@ export default function ConversationScreen() {
                 isSendDisabled={
                   !isValid || isCreatingRequest || isEditingMessage
                 }
+                isSending={isCreatingRequest || isEditingMessage}
                 onSendPress={handleSendPress}
                 // a draft has no conversation to type into yet
                 // an edit changes an old message: the others see no "typing…" for it
@@ -655,13 +683,13 @@ export default function ConversationScreen() {
                 onPollPress={handlePollPress}
                 // the API takes events in groups only
                 onEventPress={isGroup ? handleEventPress : undefined}
+                trayHeight={trayHeight}
               />
             )}
           </KeyboardStickyView>
         )}
       </View>
       {/* a direct child of UIPage, so the cat centres like every other empty state;
-                isSending={isCreatingRequest || isEditingMessage}
           the keyboard shrinks the area, so the composer riding up on it never covers the message */}
       {/* a draft's messages never load, so it shows the request's rule instead */}
       {!isError && (isDraft || !areMessagesPending) && messages.length === 0 ? (
@@ -780,6 +808,9 @@ const styles = StyleSheet.create((theme) => ({
     top: -theme.vs(44 + 8),
     width: theme.vs(44),
     height: theme.vs(44),
+  },
+  latestButton: {
+    flex: 1,
   },
   latestGlass: {
     flex: 1,

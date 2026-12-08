@@ -1,31 +1,42 @@
-import {
-  type MenuAction,
-  MenuView,
-  type NativeActionEvent,
-} from "@react-native-menu/menu";
 import { getDocumentAsync } from "expo-document-picker";
 import { launchImageLibraryAsync } from "expo-image-picker";
+import { type ComponentProps, useState } from "react";
 import { Control, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Platform, TextInput, View } from "react-native";
+import { LayoutChangeEvent, TextInput, View } from "react-native";
+import Animated, {
+  type SharedValue,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { MessageFormValues, PickedImage } from "@/@types";
+import { UIPressable, Icon, UIGlass, UISpinner, UIText } from "@/ui";
 import {
-  UIPressable,
-  Icon,
-  UIGlass,
-  UIIconButton,
-  UISpinner,
-  UIText,
-  UIBlur,
-} from "@/ui";
-import { CHAT_FILE_TYPES, MAX_CHAT_PHOTOS, takePhoto } from "@/utils";
+  CHAT_FILE_TYPES,
+  CHAT_TRAY_TIMING,
+  MAX_CHAT_PHOTOS,
+  takePhoto,
+} from "@/utils";
 import { DraftPhotos } from "./DraftPhotos";
 
 const ThemedTextInput = withUnistyles(TextInput, (theme) => ({
   placeholderTextColor: theme.colors.white60,
   selectionColor: theme.colors.white,
 }));
+
+// one action of the strip over the capsule
+type TrayAction = {
+  id: string;
+  icon: ComponentProps<typeof Icon>["name"];
+  label: string;
+  color: "lavender" | "red" | "amber" | "green";
+  isDisabled?: boolean;
+  /** a picker or a sheet: the tile spins until it is open */
+  onPress: () => void | Promise<void>;
+};
 
 type MessageComposerProps = {
   /** the conversation screen owns the form: the text and the photos picked for it */
@@ -46,13 +57,16 @@ type MessageComposerProps = {
   onEditCancel?: () => void;
   /** a message request's first message is text only */
   isAttachHidden?: boolean;
-  /** the + menu's Poll */
-  onPollPress: () => void;
-  /** the + menu's Event; only groups have it */
-  onEventPress?: () => void;
+  /** the tray's Poll */
+  onPollPress: () => void | Promise<void>;
+  /** the tray's Event; only groups have it */
+  onEventPress?: () => void | Promise<void>;
+  /** written here, read by the thread: how far the open tray lifts the composer, frame by frame */
+  trayHeight: SharedValue<number>;
 };
 
-// the message field under a conversation; picked photos wait in a row above it, full width
+// the message field under a conversation: one capsule holding +, the text and send, with the quote and
+// the picked photos inside it above the text. + opens a tray of labelled actions in place of the keyboard
 export const MessageComposer = ({
   control,
   isSendDisabled,
@@ -67,8 +81,11 @@ export const MessageComposer = ({
   isAttachHidden,
   onPollPress,
   onEventPress,
+  trayHeight,
 }: MessageComposerProps) => {
   const { t } = useTranslation();
+  const [isTrayOpen, setIsTrayOpen] = useState(false);
+  const isTrayShown = isTrayOpen && !isAttachHidden;
   // the bar above the field: the message being edited, or the one being answered
   const banner =
     editing !== undefined
@@ -88,6 +105,38 @@ export const MessageComposer = ({
             onCancel: onReplyCancel,
           }
         : undefined;
+  // the strip rises over the capsule, out of the layout, so the composer keeps its height; the
+  // thread and the "latest" button move up by trayHeight instead, frame by frame
+  const stripHeight = useSharedValue(0);
+  const openness = useSharedValue(0);
+  useAnimatedReaction(
+    () => stripHeight.value * openness.value,
+    (height) => trayHeight.set(height),
+  );
+  const trayStyle = useAnimatedStyle(() => ({ height: trayHeight.value }));
+  const [openingId, setOpeningId] = useState<string | null>(null);
+  const handleActionPress = async (action: TrayAction) => {
+    setOpeningId(action.id);
+    try {
+      await action.onPress();
+    } finally {
+      setOpeningId(null);
+    }
+  };
+  const handleSendPress = () => {
+    if (isTrayOpen) {
+      openness.value = withTiming(0, CHAT_TRAY_TIMING);
+      setIsTrayOpen(false);
+    }
+    onSendPress();
+  };
+  const handleStripLayout = (event: LayoutChangeEvent) => {
+    stripHeight.set(event.nativeEvent.layout.height);
+  };
+  const handleTrayPress = () => {
+    openness.value = withTiming(isTrayOpen ? 0 : 1, CHAT_TRAY_TIMING);
+    setIsTrayOpen(!isTrayOpen);
+  };
 
   return (
     <Controller
@@ -110,7 +159,7 @@ export const MessageComposer = ({
               ),
             ].slice(0, MAX_CHAT_PHOTOS),
           );
-        const handleAttachPress = async () => {
+        const handleGalleryPress = async () => {
           const result = await launchImageLibraryAsync({
             mediaTypes: ["images"],
             allowsMultipleSelection: true,
@@ -149,105 +198,157 @@ export const MessageComposer = ({
         };
         const handleRemovePhoto = (uri: string) =>
           changePhotos(photos.filter((photo) => photo.uri !== uri));
-        // the + menu: photos and files join the message being typed; a poll is a message of its own
-        const attachActions: MenuAction[] = [
+        // photos and files join the message being typed; a poll or an event is a message of its own
+        const trayActions: TrayAction[] = [
           {
-            id: "photo",
-            title: t("chat.photo"),
-            attributes: { disabled: isAttachDisabled },
+            id: "gallery",
+            icon: "image",
+            label: t("chat.photo"),
+            color: "lavender",
+            isDisabled: isAttachDisabled,
+            onPress: handleGalleryPress,
           },
           {
             id: "camera",
-            title: t("app.takePhoto"),
-            attributes: { disabled: isAttachDisabled },
+            icon: "camera",
+            label: t("app.takePhoto"),
+            color: "lavender",
+            isDisabled: isAttachDisabled,
+            onPress: handleCameraPress,
           },
           {
             id: "file",
-            title: t("chat.file"),
-            attributes: { disabled: isAttachDisabled },
+            icon: "file-check",
+            label: t("chat.file"),
+            color: "red",
+            isDisabled: isAttachDisabled,
+            onPress: handleFilePress,
           },
-          { id: "poll", title: t("chat.poll") },
+          {
+            id: "poll",
+            icon: "clipboard-list",
+            label: t("chat.poll"),
+            color: "amber",
+            onPress: onPollPress,
+          },
           ...(onEventPress
-            ? [{ id: "createEvent", title: t("chat.event") }]
+            ? [
+                {
+                  id: "event",
+                  icon: "calendar",
+                  label: t("chat.event"),
+                  color: "green",
+                  onPress: onEventPress,
+                } satisfies TrayAction,
+              ]
             : []),
         ];
-        const handleAttachAction = ({ nativeEvent }: NativeActionEvent) => {
-          if (nativeEvent.event === "photo") return handleAttachPress();
-          if (nativeEvent.event === "camera") return handleCameraPress();
-          if (nativeEvent.event === "file") return handleFilePress();
-          if (nativeEvent.event === "poll") return onPollPress();
-          if (nativeEvent.event === "createEvent") return onEventPress?.();
-        };
 
         return (
           <View>
-            {banner ? (
-              <UIBlur intensity={50} tint="dark" style={styles.reply}>
-                <Icon
-                  name={banner.icon}
-                  size={20}
-                  uniProps={(theme) => ({ color: theme.colors.lavender })}
-                />
-                <View style={styles.replyText}>
-                  <UIText
-                    size="xs"
-                    weight="semibold"
-                    color="link"
-                    numberOfLines={1}
-                  >
-                    {banner.title}
-                  </UIText>
-                  <UIText size="xs" color="soft" numberOfLines={1}>
-                    {banner.text}
-                  </UIText>
-                </View>
-                <UIPressable
-                  accessibilityRole="button"
-                  accessibilityLabel={banner.cancelLabel}
-                  hitSlop={8}
-                  onPress={banner.onCancel}
-                >
-                  <Icon
-                    name="x"
-                    size={18}
-                    uniProps={(theme) => ({ color: theme.colors.white60 })}
-                  />
-                </UIPressable>
-              </UIBlur>
-            ) : null}
-            {hasPhotos ? (
-              <View style={styles.photos}>
-                <DraftPhotos photos={photos} onRemove={handleRemovePhoto} />
-              </View>
-            ) : null}
-            <View style={styles.row}>
-              {isAttachHidden ? null : (
-                <MenuView
-                  actions={attachActions}
-                  onPressAction={handleAttachAction}
-                >
-                  {/* the menu takes the tap; the button only draws it */}
-                  <View pointerEvents="none">
-                    <UIIconButton
-                      size="lg"
-                      glass
-                      accessibilityRole="button"
-                      accessibilityLabel={t("app.attach")}
-                    >
-                      <Icon
-                        name="plus"
-                        size={22}
-                        uniProps={(theme) => ({ color: theme.colors.white80 })}
-                      />
-                    </UIIconButton>
-                  </View>
-                </MenuView>
-              )}
-              <UIGlass
-                // half the 44pt height: a pill on one line, a rounded box (not an oval) once it grows
-                radius={22}
-                style={styles.field}
+            {isAttachHidden ? null : (
+              <Animated.View
+                style={[styles.trayBox, trayStyle]}
+                // closed or closing: the actions are out of reach
+                pointerEvents={isTrayShown ? "auto" : "none"}
+                accessibilityElementsHidden={!isTrayShown}
+                importantForAccessibility={
+                  isTrayShown ? "auto" : "no-hide-descendants"
+                }
               >
+                <View style={styles.strip} onLayout={handleStripLayout}>
+                  <UIGlass radius={22} style={styles.tray}>
+                    {trayActions.map((action) => (
+                      <UIPressable
+                        key={action.id}
+                        accessibilityRole="button"
+                        accessibilityLabel={action.label}
+                        accessibilityState={{ busy: openingId === action.id }}
+                        disabled={action.isDisabled || openingId !== null}
+                        // the strip stays open: another photo or file can follow
+                        onPress={() => handleActionPress(action)}
+                        style={styles.tile(Boolean(action.isDisabled))}
+                      >
+                        <View style={styles.tileIcon}>
+                          <Icon
+                            name={action.icon}
+                            size={20}
+                            uniProps={(theme) => ({
+                              color: theme.colors[action.color],
+                            })}
+                          />
+                          {openingId === action.id ? <UISpinner cover /> : null}
+                        </View>
+                      </UIPressable>
+                    ))}
+                  </UIGlass>
+                </View>
+              </Animated.View>
+            )}
+            <UIGlass
+              // half the 44pt height: a pill on one line, a rounded box once it grows
+              radius={22}
+            >
+              {banner ? (
+                <View style={styles.reply}>
+                  <Icon
+                    name={banner.icon}
+                    size={20}
+                    uniProps={(theme) => ({ color: theme.colors.lavender })}
+                  />
+                  <View style={styles.replyText}>
+                    <UIText
+                      size="xs"
+                      weight="semibold"
+                      color="link"
+                      numberOfLines={1}
+                    >
+                      {banner.title}
+                    </UIText>
+                    <UIText size="xs" color="soft" numberOfLines={1}>
+                      {banner.text}
+                    </UIText>
+                  </View>
+                  <UIPressable
+                    accessibilityRole="button"
+                    accessibilityLabel={banner.cancelLabel}
+                    hitSlop={8}
+                    onPress={banner.onCancel}
+                  >
+                    <Icon
+                      name="x"
+                      size={18}
+                      uniProps={(theme) => ({ color: theme.colors.white60 })}
+                    />
+                  </UIPressable>
+                </View>
+              ) : null}
+              {hasPhotos ? (
+                <View style={styles.photos}>
+                  <DraftPhotos photos={photos} onRemove={handleRemovePhoto} />
+                </View>
+              ) : null}
+              <View style={styles.row}>
+                {isAttachHidden ? null : (
+                  <UIPressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t("app.attach")}
+                    accessibilityState={{ expanded: isTrayShown }}
+                    hitSlop={5}
+                    onPress={handleTrayPress}
+                    style={styles.attach(isTrayShown)}
+                  >
+                    <Icon
+                      name={isTrayShown ? "x" : "plus"}
+                      size={22}
+                      uniProps={(theme) => ({
+                        color: isTrayShown
+                          ? theme.colors.white
+                          : theme.colors.white60,
+                      })}
+                    />
+                  </UIPressable>
+                )}
                 <Controller
                   control={control}
                   name="text"
@@ -268,30 +369,38 @@ export const MessageComposer = ({
                         autoCorrect={false}
                         maxLength={2000}
                         multiline
-                        style={styles.input(textField.value === "")}
+                        style={styles.input(
+                          textField.value === "",
+                          Boolean(isAttachHidden),
+                        )}
                       />
                     );
                   }}
                 />
-              </UIGlass>
-              <UIPressable
-                accessibilityRole="button"
-                accessibilityLabel={t("app.send")}
-                disabled={isSendDisabled}
-                onPress={onSendPress}
-                style={styles.send(isSendDisabled)}
-              >
-                {isSending ? (
-                  <UISpinner tone="dark" />
-                ) : (
-                  <Icon
-                    name="arrow-up"
-                    size={20}
-                    uniProps={(theme) => ({ color: theme.colors.ink })}
-                  />
-                )}
-              </UIPressable>
-            </View>
+                <UIPressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t("app.send")}
+                  disabled={isSendDisabled}
+                  hitSlop={5}
+                  onPress={handleSendPress}
+                  style={styles.send(isSendDisabled && !isSending)}
+                >
+                  {isSending ? (
+                    <UISpinner />
+                  ) : (
+                    <Icon
+                      name="arrow-up"
+                      size={18}
+                      uniProps={(theme) => ({
+                        color: isSendDisabled
+                          ? theme.colors.white40
+                          : theme.colors.white,
+                      })}
+                    />
+                  )}
+                </UIPressable>
+              </View>
+            </UIGlass>
           </View>
         );
       }}
@@ -300,65 +409,100 @@ export const MessageComposer = ({
 };
 
 const styles = StyleSheet.create((theme) => ({
-  // picked photos run edge to edge above the field, past the page's 16pt side padding
+  // the quote or the edited message, at the top of the capsule
   reply: {
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(10),
-    marginBottom: theme.vs(8),
+    marginTop: theme.vs(5),
+    marginHorizontal: theme.vs(5),
     paddingVertical: theme.vs(6),
-    paddingHorizontal: theme.s(12),
-    borderRadius: theme.vs(12),
-    // the blur keeps to the rounded corners
-    overflow: "hidden",
-    // over the thread, blurred on iOS; Android has no real blur: an opaque fill, so nothing shows through
-    backgroundColor:
-      Platform.OS === "android" ? theme.colors.surface : theme.colors.surface60,
+    paddingHorizontal: theme.s(10),
+    borderRadius: theme.vs(16),
+    backgroundColor: theme.colors.white5,
   },
   replyText: {
     flex: 1,
     gap: theme.vs(1),
   },
   photos: {
-    marginHorizontal: -theme.s(16),
-    marginBottom: theme.vs(8),
-    paddingVertical: theme.vs(10),
+    paddingTop: theme.vs(8),
   },
+  // 34pt buttons and 4pt of padding keep the one-line capsule at 44pt
   row: {
     flexDirection: "row",
     alignItems: "flex-end",
-    gap: theme.s(8),
+    gap: theme.s(4),
+    padding: theme.vs(4),
   },
-  // grows from one 44pt line up to a few lines
-  field: {
-    flex: 1,
-    minHeight: theme.vs(44),
-    maxHeight: theme.vs(120),
+  attach: (isOpen: boolean) => ({
+    width: theme.vs(34),
+    height: theme.vs(34),
+    borderRadius: theme.vs(17),
+    alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: theme.s(16),
-  },
+    backgroundColor: isOpen ? theme.colors.white12 : undefined,
+  }),
   // grows with its text up to a few lines. A multiline TextInput cleared from code (after a send
   // resets the form) keeps its old height on iOS, so an empty one is capped at one line. A cap, not a
   // fixed height: the auto height of one line is a point taller, and switching on the first letter
   // moved the composer and the whole thread
-  input: (isEmpty: boolean) => ({
+  input: (isEmpty: boolean, isAlone: boolean) => ({
+    flex: 1,
     // one line and its paddings, plus room for the font's own leading (the one-line auto height)
-    maxHeight: isEmpty ? theme.vs(22) + theme.vs(10) * 2 + 4 : theme.vs(118),
+    maxHeight: isEmpty ? theme.vs(22) + theme.vs(6) * 2 + 4 : theme.vs(118),
     lineHeight: theme.vs(22),
-    paddingTop: theme.vs(10),
-    paddingBottom: theme.vs(10),
+    paddingTop: theme.vs(6),
+    paddingBottom: theme.vs(6),
+    paddingHorizontal: theme.s(isAlone ? 12 : 4),
     color: theme.colors.white,
     fontFamily: theme.fonts.Geist,
     fontSize: theme.vs(16),
   }),
   send: (isDisabled: boolean) => ({
+    width: theme.vs(34),
+    height: theme.vs(34),
+    borderRadius: theme.vs(17),
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: isDisabled ? theme.colors.white10 : theme.colors.purple,
+  }),
+  // over the capsule; the height comes from trayStyle and clips the strip as it rises
+  trayBox: {
+    position: "absolute",
+    bottom: "100%",
+    left: 0,
+    right: 0,
+    overflow: "hidden",
+  },
+  // pinned to the box's bottom, so it slides up out of the capsule
+  strip: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingBottom: theme.vs(8),
+  },
+  // every action in one row
+  tray: {
+    flexDirection: "row",
+    gap: theme.s(6),
+    padding: theme.s(6),
+  },
+  // icons only, the name is the accessibility label: Polish names overflow a fifth of the row
+  tile: (isDisabled: boolean) => ({
+    flex: 1,
+    alignItems: "center",
+    opacity: isDisabled ? 0.4 : 1,
+  }),
+  // round, so the spinner's dimming cover is round too
+  tileIcon: {
+    overflow: "hidden",
     width: theme.vs(44),
     height: theme.vs(44),
     borderRadius: theme.vs(22),
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: isDisabled
-      ? theme.colors.whiteDisabled
-      : theme.colors.white,
-  }),
+    backgroundColor: theme.colors.white8,
+  },
 }));

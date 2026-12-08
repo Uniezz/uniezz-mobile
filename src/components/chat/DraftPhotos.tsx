@@ -76,10 +76,10 @@ export const DraftPhotos = ({ photos, onRemove }: DraftPhotosProps) => {
 };
 
 const styles = StyleSheet.create((theme) => ({
-  // lines the first photo up with the composer under it
+  // inside the composer's capsule, the first photo in line with its + button
   row: {
     gap: theme.s(8),
-    paddingHorizontal: theme.s(16),
+    paddingHorizontal: theme.vs(5),
   },
   thumb: {
     width: theme.vs(72),
