@@ -141,7 +141,7 @@ export default function ConversationScreen() {
     loadNewer,
     matchIndexInThread,
   } = useChatThreadMessages(id, targetId, !isDraft);
-  const { sendMessage, isSendingText } = useSendChatMessage(id);
+  const { sendMessage } = useSendChatMessage(id);
   const {
     deleteMessage,
     isPending: isDeletingMessage,
@@ -266,31 +266,17 @@ export default function ConversationScreen() {
     }
     // the sent message shows in the whole thread, not among the matches
     handleSearchClear();
-    // with photos the message shows at once with a spinner on each photo, so the draft clears right away
-    // instead of showing them twice; a failed one goes back into the field
-    const hasPhotos = photos.length > 0;
-    if (hasPhotos) clearComposer();
+    // the message shows in the thread at once, as in Telegram, so the field clears right away instead of
+    // showing it twice; a failed one goes back into the field
+    clearComposer();
     // the quote leaves the composer as the message goes out, as in Telegram
     setReplyTo(null);
     sendMessage(
       { text, photos, replyTo: replyTo ?? undefined },
       {
-        // clears only what was sent, never a draft changed while it went out
-        onSuccess: () => {
-          if (hasPhotos) return;
-          const current = getValues();
-          // handleSubmit passes the schema's output: the text trimmed, the photos a copy (compared by uri)
-          const isSame =
-            current.text.trim() === text &&
-            current.photos.map(({ uri }) => uri).join() ===
-              photos.map(({ uri }) => uri).join();
-          if (isSame) clearComposer();
-        },
-        // a text never left the field; photos come back beside whatever was typed since. The quote comes
-        // back through the draft (useSendChatMessage)
+        // beside whatever was typed since; the quote comes back through the draft (useSendChatMessage)
         onError: (error) => {
           toast.error(t(apiErrorKey(error)));
-          if (!hasPhotos) return;
           const merged = mergeChatDraft(getValues(), { text, photos });
           setValue("text", merged.text, { shouldValidate: true });
           setValue("photos", merged.photos, { shouldValidate: true });
@@ -646,13 +632,7 @@ export default function ConversationScreen() {
                 // and an edit changes the text alone
                 isAttachHidden={isDraft || Boolean(editing)}
                 isSendDisabled={
-                  !isValid ||
-                  isCreatingRequest ||
-                  isSendingText ||
-                  isEditingMessage
-                }
-                isSending={
-                  isCreatingRequest || isSendingText || isEditingMessage
+                  !isValid || isCreatingRequest || isEditingMessage
                 }
                 onSendPress={handleSendPress}
                 // a draft has no conversation to type into yet
@@ -681,6 +661,7 @@ export default function ConversationScreen() {
         )}
       </View>
       {/* a direct child of UIPage, so the cat centres like every other empty state;
+                isSending={isCreatingRequest || isEditingMessage}
           the keyboard shrinks the area, so the composer riding up on it never covers the message */}
       {/* a draft's messages never load, so it shows the request's rule instead */}
       {!isError && (isDraft || !areMessagesPending) && messages.length === 0 ? (

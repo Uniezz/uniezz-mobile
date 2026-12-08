@@ -821,7 +821,7 @@ export function useSendChatMessage(id: string) {
         ),
       }),
     ]);
-  const { mutate, isError, isPending, variables } = useMutation({
+  const { mutate, isError, variables } = useMutation({
     meta: { analyticsAction: "chat_message_send" },
     // photos upload one at a time: each is decoded into a bitmap of tens of MB while it is compressed
     mutationFn: async ({ text, photos, replyTo, key }: SendChatVariables) => {
@@ -855,33 +855,26 @@ export function useSendChatMessage(id: string) {
       }
       return message;
     },
-    // a message with photos shows while they upload; a text shows once the API takes it, so a refused
-    // one (such as a banned word) never flashes into the thread and out again
+    // every message shows at once, as in Telegram: photos with a spinner while they upload. A refused
+    // one (such as a banned word) leaves the thread again and goes back into the field
     onMutate: async (variables) => {
-      if (variables.photos.length === 0) return;
       await queryClient.cancelQueries({ queryKey: chatKeys.messages(id) });
       showPendingMessage(variables);
     },
-    // nothing is lost: a message with photos leaves the thread and goes back into the composer's draft,
-    // photos and quote included; a text was never shown and stays in the field, and its quote comes back
+    // nothing is lost: the message leaves the thread and goes back into the composer's draft, photos
+    // and quote included, beside whatever was typed since
     onError: (_, { text, photos, replyTo, key }) => {
-      if (photos.length) removeChatMessage(queryClient, id, `pending:${key}`);
-      useChatDraftStore.getState().restoreDraft(id, {
-        text: photos.length ? text : "",
-        photos,
-        replyTo,
-      });
+      removeChatMessage(queryClient, id, `pending:${key}`);
+      useChatDraftStore.getState().restoreDraft(id, { text, photos, replyTo });
     },
     // the sent message comes with the catch-up, not from this response: merging it first would move
     // the changedAfter cursor past a message someone else sent a moment earlier, which is then skipped.
-    // A pending copy carries no cursor, so a text shows at once while the catch-up runs
     // not awaited, so the field clears as the message shows rather than after the catch-up. The message
     // is sent by then: a failed catch-up is not a failed send, and the stream or the next catch-up
     // brings it
     // the stream brings the stored message to the list too; only the thread catches up, in case the
     // stream is between connections
-    onSuccess: (_, variables) => {
-      if (variables.photos.length === 0) showPendingMessage(variables);
+    onSuccess: () => {
       catchUpChatThread(queryClient, id).catch(() => undefined);
     },
   });
@@ -916,9 +909,6 @@ export function useSendChatMessage(id: string) {
         { text, photos, replyTo, key: keyFor(text, photos, replyTo) },
         options,
       ),
-    // only a text waits in the field while it goes out; a message with photos is already in the thread,
-    // so another one can follow at once
-    isSendingText: isPending && variables?.photos.length === 0,
   };
 }
 
