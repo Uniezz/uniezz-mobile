@@ -45,6 +45,8 @@ export const FeedPostCard = ({ post, filters }: FeedPostCardProps) => {
             <UIImage
               source={{ uri: cover }}
               recyclingKey={cover}
+              // kept in memory: a recycled row, such as on a profile tab switch, shows it without a disk read
+              cachePolicy="memory-disk"
               fallback={undefined}
               contentFit="cover"
               style={StyleSheet.absoluteFill}
