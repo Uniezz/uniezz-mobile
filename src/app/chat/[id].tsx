@@ -807,13 +807,14 @@ const styles = StyleSheet.create((theme) => ({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: theme.s(16),
+    // 4pt wider than the messages' 16pt inset, so a bubble's edge does not show beside the glass
+    paddingHorizontal: theme.s(12),
     paddingBottom: theme.vs(12),
   },
   // the 44pt send button's size, 8pt over the composer's top edge (a "100%" bottom ignores its padding)
   latest: {
     position: "absolute",
-    right: theme.s(16),
+    right: theme.s(12),
     top: -theme.vs(44 + 8),
     width: theme.vs(44),
     height: theme.vs(44),
