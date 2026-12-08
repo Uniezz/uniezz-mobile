@@ -497,9 +497,11 @@ const styles = StyleSheet.create((theme) => ({
     borderWidth: 0,
     borderRadius: 0,
   },
-  // inside the glass's 1pt edge
+  // inside the glass's 1pt edge, clipped to its corners so photos scrolled sideways stay within it
   capsule: {
-    padding: 1,
+    margin: 1,
+    overflow: "hidden",
+    borderRadius: theme.vs(22) - 1,
   },
   // icons only, the name is the accessibility label: Polish names overflow a fifth of the row
   tile: (isDisabled: boolean) => ({

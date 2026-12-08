@@ -1,6 +1,6 @@
 import ExpoQuickLook from "@magrinj/expo-quick-look";
 import { useTranslation } from "react-i18next";
-import { LayoutChangeEvent, View } from "react-native";
+import { LayoutChangeEvent, ScrollView, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -9,7 +9,7 @@ import Animated, {
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { PickedImage } from "@/@types";
-import { Icon, UIFadeScrollView, UIImage, UIPressable, UIText } from "@/ui";
+import { Icon, UIImage, UIPressable, UIText } from "@/ui";
 import { CHAT_TRAY_TIMING, fileExtension, previewImages } from "@/utils";
 
 type DraftPhotosProps = {
@@ -43,10 +43,11 @@ export const DraftPhotos = ({ photos, onRemove }: DraftPhotosProps) => {
     <Animated.View style={[styles.box, boxStyle]}>
       <View style={styles.content} onLayout={handleContentLayout}>
         {isShown ? (
-          // fades at an edge while more photos hide past it, as the post photos row
-          <UIFadeScrollView
+          // no fade at its edges: an opaque fade shows as a grey block on the see-through glass, which
+          // clips the row instead
+          <ScrollView
             horizontal
-            fadeColor="surface"
+            nestedScrollEnabled
             showsHorizontalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.row}
@@ -107,7 +108,7 @@ export const DraftPhotos = ({ photos, onRemove }: DraftPhotosProps) => {
                   </UIPressable>
                 </UIPressable>
               ))}
-          </UIFadeScrollView>
+          </ScrollView>
         ) : null}
       </View>
     </Animated.View>
