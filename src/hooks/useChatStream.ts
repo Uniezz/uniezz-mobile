@@ -8,6 +8,7 @@ import { useSession } from "@/contexts";
 import { useChatTypingStore } from "@/store";
 import {
   applyChatMessageEvent,
+  fillChatCard,
   fillChatReplyPreview,
   applyMyChatRead,
   catchUpChatThread,
@@ -105,8 +106,11 @@ export function useChatStream(isEnabled: boolean) {
             isNew,
             myId(),
           );
-          // a reply's quote comes unavailable: filled once the message is in the thread
-          if (isNew) fillChatReplyPreview(queryClient, conversationId, message);
+          // a reply's quote and a shared card come unavailable: filled once the message is in the thread
+          if (isNew) {
+            fillChatReplyPreview(queryClient, conversationId, message);
+            fillChatCard(queryClient, conversationId, message);
+          }
           return isListed || refetchChatLists(queryClient);
         }
         // a name, the members or a request's status: one request for the conversation itself

@@ -13,6 +13,7 @@ import {
   findChatMessage,
   mergeChatMessages,
   updateChatMessage,
+  withViewerState,
 } from "./chat";
 
 type ConversationPages = InfiniteData<{
@@ -111,7 +112,7 @@ export const applyChatMessageEvent = (
       changeSeq: Math.max(conversation.changeSeq, changeSeq),
       lastMessage:
         conversation.lastMessage?.id === message.id
-          ? message
+          ? withViewerState(message, conversation.lastMessage)
           : conversation.lastMessage,
     }));
     return true;
@@ -162,6 +163,27 @@ export const fillChatReplyPreview = async (
     current.replyTo?.available
       ? current
       : { ...current, replyTo: chatReplyPreview(answered) },
+  );
+};
+
+// a stream event sends a new message's shared card as unavailable, as the API resolves it per viewer:
+// the message is fetched once for its card, for the thread and the chat list's preview
+export const fillChatCard = async (
+  queryClient: QueryClient,
+  conversationId: string,
+  message: ApiChatMessage,
+) => {
+  if (!message.card || message.card.available) return;
+  const card = (await getChatMessage(message.id).catch(() => undefined))?.card;
+  if (!card?.available) return;
+  updateChatMessage(queryClient, conversationId, message.id, (current) => ({
+    ...current,
+    card,
+  }));
+  patchConversation(queryClient, conversationId, (conversation) =>
+    conversation.lastMessage?.id === message.id
+      ? { ...conversation, lastMessage: { ...conversation.lastMessage, card } }
+      : conversation,
   );
 };
 
