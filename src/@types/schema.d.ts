@@ -198,7 +198,7 @@ export interface paths {
     };
     /**
      * List the logged-in student's conversations
-     * @description Newest activity first, paginated by cursor. Message requests the caller has not accepted yet, and direct conversations with a block either way, are left out.
+     * @description Newest activity first, paginated by cursor, and only direct conversations or only groups when kind is set. Message requests the caller has not accepted yet, and direct conversations with a block either way, are left out.
      */
     get: operations["listChatConversations"];
     put?: never;
@@ -5710,6 +5710,8 @@ export interface operations {
         limit?: number;
         /** @description Up to 5 words of at least 3 characters; every word must appear in the group's name or the other student's name, case and accents ignored; blank means no search */
         q?: string;
+        /** @description Only conversations of this kind; omitted for every kind */
+        kind?: "direct" | "group";
       };
       header?: never;
       path?: never;
