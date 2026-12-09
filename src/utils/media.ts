@@ -11,6 +11,8 @@ export const MAX_IMAGE_MB: Record<UploadKind, number> = {
   feed: 10,
   chat: 10,
   exam: 10,
+  dorm: 10,
+  group_avatar: 5,
 };
 
 export const MAX_POST_PHOTOS = 10;
@@ -58,6 +60,8 @@ export const MAX_IMAGE_EDGE: Record<UploadKind, number | null> = {
   feed: 1600,
   chat: 1600,
   exam: null,
+  dorm: 1600,
+  group_avatar: 1600,
 };
 
 // the smallest longest side the size fitting goes down to
