@@ -55,6 +55,7 @@ import { commentSchema } from "@/schemas";
 import {
   UIEmpty,
   Icon,
+  UIButton,
   UICollapsingHeader,
   UIGlass,
   UIIconButton,
@@ -86,7 +87,12 @@ export default function CourseScreen() {
   const { data: course, isPending, isError, error, refetch } = useCourse(id);
   // removed, e.g. since a notification about it was sent
   const isGone = error instanceof ApiRequestError && error.status === 404;
-  const { data: filePages } = useCourseFiles(id);
+  const {
+    data: filePages,
+    fetchNextPage: fetchMoreFiles,
+    hasNextPage: hasMoreFiles,
+    isFetchingNextPage: isFetchingMoreFiles,
+  } = useCourseFiles(id);
   const { openFile, openingId } = useOpenStudyFile();
   const { data: profile } = useMyProfile();
   const { isGuest } = useSession();
@@ -139,7 +145,8 @@ export default function CourseScreen() {
   const [composerHeight, setComposerHeight] = useState(0);
   const [isHeaderCompact, setIsHeaderCompact] = useState(false);
   const isKeyboardVisible = useKeyboardState((state) => state.isVisible);
-  const files = filePages?.pages[0]?.items ?? [];
+  const files = filePages?.pages.flatMap((page) => page.items ?? []) ?? [];
+  const handleMoreFilesPress = () => fetchMoreFiles();
   const comments =
     commentPages?.pages.flatMap((page) => page.items ?? []) ?? [];
   const {
@@ -410,6 +417,20 @@ export default function CourseScreen() {
                       );
                     })}
                   </View>
+                  {/* the grid sits above the comments, whose scroll pages them: the files page on a tap */}
+                  {hasMoreFiles ? (
+                    <UIButton
+                      type="ghost"
+                      size="rg"
+                      radius="sm"
+                      loading={isFetchingMoreFiles}
+                      onPress={handleMoreFilesPress}
+                    >
+                      <UIText weight="semibold">
+                        {t("apiState.loadMore")}
+                      </UIText>
+                    </UIButton>
+                  ) : null}
                 </View>
               ) : null}
               <UIText size="md" weight="semibold" style={styles.inset}>
