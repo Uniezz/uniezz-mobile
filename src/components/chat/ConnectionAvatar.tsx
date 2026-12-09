@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { Connection } from "@/@types";
 import { UIAvatar, UIPressable, UISpinner, UIStaffBadge, UIText } from "@/ui";
-import { staffRoleKey } from "@/utils";
+import { CONNECTION_MATCH_WIDTH, staffRoleKey } from "@/utils";
 
 type ConnectionAvatarProps = {
   connection: Connection;
@@ -80,7 +80,7 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.ink,
   },
   match: {
-    width: theme.s(64),
+    width: theme.s(CONNECTION_MATCH_WIDTH),
     // the list ignores gap, so each match keeps its own spacing
     marginRight: theme.s(14),
     alignItems: "center",

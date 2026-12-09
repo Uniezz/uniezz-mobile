@@ -10,6 +10,7 @@ import {
 } from "@/hooks";
 import { ConnectionAvatar } from "./ConnectionAvatar";
 import { UIAlert } from "@/ui";
+import { CONNECTION_AVATAR_SIZE, CONNECTION_MATCH_WIDTH } from "@/utils";
 
 // a tap opens the direct conversation with the match
 export function ConnectionAvatarList() {
@@ -57,6 +58,8 @@ export function ConnectionAvatarList() {
         data={connections}
         keyExtractor={(connection) => connection.id}
         showsHorizontalScrollIndicator={false}
+        style={styles.list}
+        contentContainerStyle={styles.content}
         onEndReached={handleEndReached}
         renderItem={({ item: connection }) => (
           <ConnectionAvatar
@@ -76,4 +79,10 @@ export function ConnectionAvatarList() {
 
 const styles = StyleSheet.create((theme) => ({
   section: { gap: theme.vs(8) },
+  list: { marginHorizontal: -theme.s(16) },
+  content: {
+    paddingHorizontal:
+      theme.s(16) -
+      (theme.s(CONNECTION_MATCH_WIDTH) - theme.vs(CONNECTION_AVATAR_SIZE)) / 2,
+  },
 }));

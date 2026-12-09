@@ -46,6 +46,11 @@ export const CONVERSATION_SWIPE_ACTION_WIDTH = 72;
 // group settings: the Save bar riding on the keyboard; the focused field scrolls clear of it
 export const GROUP_SAVE_BAR_HEIGHT = 72;
 
+// ConnectionAvatar: a match's width, wider than its avatar so the name under it fits, in design points
+export const CONNECTION_MATCH_WIDTH = 64;
+// ConnectionAvatar: its avatar, UIAvatar's lg size; ConnectionAvatarList lines it up with the chats' avatars
+export const CONNECTION_AVATAR_SIZE = 48;
+
 export const isSameDay = (a: number, b: number) =>
   new Date(a).toDateString() === new Date(b).toDateString();
 
