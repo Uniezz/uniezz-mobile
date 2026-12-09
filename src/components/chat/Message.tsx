@@ -465,9 +465,9 @@ export const Message = memo(function Message({
         </View>
       ) : null}
       {card ? (
-        <View style={styles.cardContent}>
+        <View style={styles.sharedCard}>
           <SharedCardBubble card={card} />
-          {footer}
+          <View style={styles.sharedCardFooter}>{footer}</View>
         </View>
       ) : null}
       {hasPhotos ? (
@@ -664,6 +664,14 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingBottom: theme.vs(8),
     paddingHorizontal: theme.s(14),
     gap: theme.vs(4),
+  },
+  // a shared card's picture runs to the bubble's edges; its text and the time keep their insets
+  sharedCard: {
+    paddingBottom: theme.vs(8),
+    gap: theme.vs(4),
+  },
+  sharedCardFooter: {
+    paddingHorizontal: theme.s(14),
   },
   // over the whole bubble, its corners included
   highlight: {

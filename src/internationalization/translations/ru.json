@@ -117,6 +117,10 @@
     "commentsCount_few": "{{count}} комментария",
     "commentsCount_many": "{{count}} комментариев",
     "commentsCount_other": "{{count}} комментария",
+    "likesCount_one": "{{count}} лайк",
+    "likesCount_few": "{{count}} лайка",
+    "likesCount_many": "{{count}} лайков",
+    "likesCount_other": "{{count}} лайка",
     "search": "Поиск...",
     "filtersTitle": "Фильтры",
     "filters": {

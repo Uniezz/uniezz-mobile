@@ -22,6 +22,9 @@ type AuthorRowProps = {
   disabled?: boolean;
   /** a smaller avatar and the meta on the name line, e.g. on a post card without a photo */
   inline?: boolean;
+  /** the avatar and name alone, where a university and a role don't fit, e.g. the chip over a shared
+   *  post's photo in a chat */
+  nameOnly?: boolean;
   style?: StyleProp<ViewStyle>;
 } & Pick<UIPressableProps, "accessibilityActions" | "onAccessibilityAction">;
 
@@ -32,6 +35,7 @@ export const AuthorRow = ({
   meta,
   disabled,
   inline,
+  nameOnly,
   style,
   ...accessibilityProps
 }: AuthorRowProps) => {
@@ -61,8 +65,12 @@ export const AuthorRow = ({
           >
             {name}
           </UIText>
-          <UIUniversityLogo id={author.universityId} size="xxs" />
-          <UIStaffBadge roles={author.roles} size="sm" />
+          {nameOnly ? null : (
+            <>
+              <UIUniversityLogo id={author.universityId} size="xxs" />
+              <UIStaffBadge roles={author.roles} size="sm" />
+            </>
+          )}
           {inline && meta ? (
             <UIText size="xs" color="secondary" numberOfLines={1}>
               · {meta}

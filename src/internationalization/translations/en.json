@@ -115,6 +115,8 @@
     "allStudents": "All students",
     "commentsCount_one": "{{count}} comment",
     "commentsCount_other": "{{count}} comments",
+    "likesCount_one": "{{count}} like",
+    "likesCount_other": "{{count}} likes",
     "search": "Search...",
     "filtersTitle": "Filters",
     "filters": {

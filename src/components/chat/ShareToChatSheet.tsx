@@ -136,7 +136,10 @@ export const ShareToChatSheet = ({ ref, content }: ShareToChatSheetProps) => {
                     appearance="plain"
                     item={{
                       leading: (
-                        <UIAvatar size="sm" imageSrc={item.peer?.avatarUrl} />
+                        <UIAvatar
+                          size="sm"
+                          imageSrc={item.avatarUrl ?? item.peer?.avatarUrl}
+                        />
                       ),
                       topText: conversationTitle(item, t),
                     }}

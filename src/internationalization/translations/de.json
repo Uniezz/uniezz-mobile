@@ -128,6 +128,8 @@
     "action": "Posten",
     "commentsCount_one": "{{count}} Kommentar",
     "commentsCount_other": "{{count}} Kommentare",
+    "likesCount_one": "{{count}} Like",
+    "likesCount_other": "{{count}} Likes",
     "lastMonth": "Letzte 30 Tage",
     "lastWeek": "Letzte 7 Tage",
     "search": "Suchen…"

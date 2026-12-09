@@ -117,6 +117,10 @@
     "commentsCount_few": "{{count}} komentarze",
     "commentsCount_many": "{{count}} komentarzy",
     "commentsCount_other": "{{count}} komentarza",
+    "likesCount_one": "{{count}} polubienie",
+    "likesCount_few": "{{count}} polubienia",
+    "likesCount_many": "{{count}} polubień",
+    "likesCount_other": "{{count}} polubienia",
     "search": "Szukaj...",
     "filtersTitle": "Filtry",
     "filters": {

@@ -1,17 +1,18 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, type UnistylesVariants } from "react-native-unistyles";
 import { UIText } from "@/ui";
 import { DIFFICULTY_LEVELS } from "@/utils";
 
-type StudyDifficultyProps = {
+type StudyDifficultyProps = UnistylesVariants<typeof styles> & {
   /** from 1 to 5 */
   difficulty: number;
 };
 
 // a course's difficulty: its label and a bar of five segments
-export function StudyDifficulty({ difficulty }: StudyDifficultyProps) {
+export function StudyDifficulty({ difficulty, stacked }: StudyDifficultyProps) {
   const { t } = useTranslation();
+  styles.useVariants({ stacked });
 
   return (
     <View
@@ -37,6 +38,17 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.s(8),
     marginTop: theme.vs(2),
+    variants: {
+      // the label above the bar, where the row is too narrow for both, e.g. a card in a chat
+      stacked: {
+        true: {
+          flexDirection: "column",
+          alignItems: "flex-start",
+          gap: theme.vs(6),
+          marginTop: 0,
+        },
+      },
+    },
   },
   segments: { flexDirection: "row", gap: theme.s(3) },
   segment: (filled: boolean) => ({

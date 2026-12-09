@@ -128,6 +128,8 @@
     "action": "Publicar",
     "commentsCount_one": "{{count}} comentario",
     "commentsCount_other": "{{count}} comentarios",
+    "likesCount_one": "{{count}} me gusta",
+    "likesCount_other": "{{count}} me gusta",
     "lastMonth": "Últimos 30 días",
     "lastWeek": "Últimos 7 días",
     "search": "Buscar…"

@@ -41,6 +41,10 @@ export type ApiChatMessage = components["schemas"]["Message"];
 export type ApiChatAttachment = components["schemas"]["Attachment"];
 export type ApiLinkPreview = components["schemas"]["LinkPreview"];
 export type ApiSharedCard = components["schemas"]["SharedCard"];
+export type ApiSharedPost = components["schemas"]["SharedPost"];
+export type ApiSharedCourse = components["schemas"]["SharedCourse"];
+export type ApiSharedNotes = components["schemas"]["SharedNotes"];
+export type ApiSharedProfile = components["schemas"]["SharedProfile"];
 // an emoji under a message with how many reacted with it, and whether the viewer did
 export type ApiChatReactionCount = components["schemas"]["ReactionCount"];
 // who reacted to a message, and with what
