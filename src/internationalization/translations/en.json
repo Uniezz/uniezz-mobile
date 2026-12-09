@@ -157,6 +157,7 @@
     "systemOther": "The group was updated",
     "systemConnected": "You're now connected",
     "pinLimit": "You can pin up to 3 chats.",
+    "attachmentsLimit": "You can add up to {{limit}} attachments.",
     "pin": "Pin",
     "unpin": "Unpin",
     "mute": "Mute",

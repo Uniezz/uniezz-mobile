@@ -161,6 +161,7 @@
     "systemOther": "Grupa zaktualizowana",
     "systemConnected": "Teraz się znacie",
     "pinLimit": "Możesz przypiąć maksymalnie 3 czaty.",
+    "attachmentsLimit": "Możesz dodać maksymalnie {{limit}} załączników.",
     "pin": "Przypnij",
     "unpin": "Odepnij",
     "mute": "Wycisz",

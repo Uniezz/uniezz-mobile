@@ -153,6 +153,7 @@
     "systemOther": "Grupo actualizado",
     "systemConnected": "Ahora estáis conectados",
     "pinLimit": "Puedes fijar hasta 3 chats.",
+    "attachmentsLimit": "Puedes añadir hasta {{limit}} archivos adjuntos.",
     "pin": "Fijar",
     "unpin": "Desfijar",
     "mute": "Silenciar",

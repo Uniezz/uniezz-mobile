@@ -10,6 +10,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
+import { toast } from "sonner-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { MessageFormValues, PickedImage } from "@/@types";
 import { UIPressable, Icon, UIGlass, UISpinner, UIText } from "@/ui";
@@ -173,6 +174,9 @@ export const MessageComposer = ({
             copyToCacheDirectory: true,
           });
           if (result.canceled) return;
+          // the system picker has no limit: the files past it are dropped, so say why
+          if (result.assets.length > MAX_CHAT_PHOTOS - photos.length)
+            toast.error(t("chat.attachmentsLimit", { limit: MAX_CHAT_PHOTOS }));
           addPhotos(
             result.assets.map(({ uri, name, mimeType, size }) => ({
               uri,

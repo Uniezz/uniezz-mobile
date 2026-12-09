@@ -153,6 +153,7 @@
     "systemOther": "Gruppe aktualisiert",
     "systemConnected": "Ihr seid jetzt verbunden",
     "pinLimit": "Du kannst bis zu 3 Chats anheften.",
+    "attachmentsLimit": "Du kannst höchstens {{limit}} Anhänge hinzufügen.",
     "pin": "Anheften",
     "unpin": "Lösen",
     "mute": "Stummschalten",
