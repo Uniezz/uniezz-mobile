@@ -73,12 +73,16 @@ import {
 // undefined one would send 0
 
 // newest activity first
-// `q` searches on the server; blank (or only short words) shares the cache of the whole list
-export const useChatConversations = (q?: string) =>
+// `q` searches on the server; blank (or only short words) shares the cache of the whole list. `kind`
+// lists only direct chats or only groups
+export const useChatConversations = (
+  q?: string,
+  kind?: ApiConversation["kind"],
+) =>
   $api.useInfiniteQuery(
     "get",
     "/chat/conversations",
-    { params: { query: { limit: 20, q: toSearchQuery(q ?? "") } } },
+    { params: { query: { limit: 20, q: toSearchQuery(q ?? ""), kind } } },
     {
       staleTime: 15_000,
       gcTime: 10 * 60_000,

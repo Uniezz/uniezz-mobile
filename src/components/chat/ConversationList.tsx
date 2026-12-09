@@ -113,6 +113,25 @@ export function ConversationList({
     if (!isSearch) return onEndReached();
     if (hasMoreFound && !isFetchingFound) return fetchMoreFound();
   };
+  // the groups tab asks the server for groups only, so it shows them all without loading every chat
+  const {
+    data: groupPages,
+    isPending: areGroupsPending,
+    isError: isGroupsError,
+    refetch: refetchGroups,
+    fetchNextPage: fetchMoreGroups,
+    hasNextPage: hasMoreGroups,
+    isFetchingNextPage: isFetchingGroups,
+  } = useChatConversations(query, "group");
+  const groups = groupPages?.pages.flatMap((page) => page.items ?? []) ?? [];
+  const [areGroupsRefreshing, setAreGroupsRefreshing] = useState(false);
+  const handleGroupsRefresh = () => {
+    setAreGroupsRefreshing(true);
+    return refetchGroups().finally(() => setAreGroupsRefreshing(false));
+  };
+  const handleGroupsEndReached = () => {
+    if (hasMoreGroups && !isFetchingGroups) return fetchMoreGroups();
+  };
   // message requests stay out of the chat list; their tab reads them from their own endpoint.
   // The badge counts every request, the list only those the search finds
   const { data: allRequestPages, hasNextPage: hasMoreAllRequests } =
@@ -143,15 +162,38 @@ export function ConversationList({
   const requestsBadge = allRequests.length
     ? `${formatCompactCount(allRequests.length)}${hasMoreAllRequests ? "+" : ""}`
     : undefined;
-  const listPending = isRequests ? areRequestsPending : areConversationsPending;
-  const listError = isRequests ? isRequestsError : isConversationsError;
-  const tabItems = (tab: (typeof FILTERS)[number][0]) =>
-    tab === "requests"
-      ? requests
-      : shownConversations.filter(
-          (item) => tab !== "groups" || item.kind === "group",
-        );
-  const isEmpty = tabItems(filter).length === 0;
+  // each tab's list reads its own query
+  const tabList = (tab: (typeof FILTERS)[number][0]) =>
+    ({
+      all: {
+        items: shownConversations,
+        isPending: areConversationsPending,
+        isError: isConversationsError,
+        onRetry: handleConversationsRetry,
+        refreshing,
+        onRefresh,
+        onEndReached: handleConversationsEndReached,
+      },
+      groups: {
+        items: groups,
+        isPending: areGroupsPending,
+        isError: isGroupsError,
+        onRetry: refetchGroups,
+        refreshing: areGroupsRefreshing,
+        onRefresh: handleGroupsRefresh,
+        onEndReached: handleGroupsEndReached,
+      },
+      requests: {
+        items: requests,
+        isPending: areRequestsPending,
+        isError: isRequestsError,
+        onRetry: refetchRequests,
+        refreshing: areRequestsRefreshing,
+        onRefresh: handleRequestsRefresh,
+        onEndReached: handleRequestsEndReached,
+      },
+    })[tab];
+  const shownList = tabList(filter);
   return (
     <>
       <View style={styles.page}>
@@ -198,7 +240,7 @@ export function ConversationList({
             tabs only shows another list instead of mounting every row again */}
         <View style={styles.lists}>
           {FILTERS.map(([tab]) => {
-            const isTabRequests = tab === "requests";
+            const list = tabList(tab);
             return (
               <FlashList
                 key={tab}
@@ -210,35 +252,23 @@ export function ConversationList({
                   tab === filter ? "auto" : "no-hide-descendants"
                 }
                 contentContainerStyle={styles.listContent}
-                data={tabItems(tab)}
+                data={list.items}
                 extraData={swipe !== undefined}
                 keyExtractor={(item) => item.id}
                 showsVerticalScrollIndicator={false}
-                refreshing={isTabRequests ? areRequestsRefreshing : refreshing}
-                onRefresh={isTabRequests ? handleRequestsRefresh : onRefresh}
-                onEndReached={
-                  isTabRequests
-                    ? handleRequestsEndReached
-                    : handleConversationsEndReached
-                }
+                refreshing={list.refreshing}
+                onRefresh={list.onRefresh}
+                onEndReached={list.onEndReached}
                 ListEmptyComponent={
-                  (
-                    isTabRequests ? areRequestsPending : areConversationsPending
-                  ) ? (
+                  list.isPending ? (
                     <View style={styles.inset}>
                       <UISkeletonRow avatarSize="lg" count={8} />
                     </View>
-                  ) : (
-                      isTabRequests ? isRequestsError : isConversationsError
-                    ) ? (
+                  ) : list.isError ? (
                     <View style={styles.inset}>
                       <UIQueryError
                         message={t("apiState.error")}
-                        onRetry={
-                          isTabRequests
-                            ? refetchRequests
-                            : handleConversationsRetry
-                        }
+                        onRetry={list.onRetry}
                       />
                     </View>
                   ) : null
@@ -247,7 +277,7 @@ export function ConversationList({
                   <ConversationRow
                     conversation={item}
                     onOpen={onOpen}
-                    canDelete={!isTabRequests}
+                    canDelete={tab !== "requests"}
                     isSwipeShown={swipe !== undefined}
                     onSwipeOpen={handleSwipeOpen}
                     onSwipeClose={handleSwipeClose}
@@ -260,7 +290,9 @@ export function ConversationList({
         </View>
       </View>
       {/* beside the list, not inside it, so the cat centres on the screen like every other empty state */}
-      {!listPending && !listError && isEmpty ? (
+      {!shownList.isPending &&
+      !shownList.isError &&
+      shownList.items.length === 0 ? (
         <UIEmpty
           isScreenCentred
           message={t(isRequests ? "chat.noRequests" : "app.empty")}
