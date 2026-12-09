@@ -133,6 +133,7 @@
     "date": "Date",
     "anyTime": "Any time",
     "today": "Today",
+    "tomorrow": "Tomorrow",
     "lastWeek": "Last 7 days",
     "lastMonth": "Last 30 days",
     "previousPost": "Previous post",

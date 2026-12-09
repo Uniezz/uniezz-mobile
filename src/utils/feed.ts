@@ -1,5 +1,6 @@
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 import type { ApiFeedPost, FeedFilterValues } from "@/@types";
+import { isSameDay } from "./chat";
 
 export const FEED_TYPES = ["all", "announcement", "question", "event"] as const;
 export const FEED_MAX_CACHED_PAGES = 5;
@@ -55,6 +56,26 @@ export const isLive = (eventDate: string | null, now = Date.now()) => {
 };
 
 const DAY = 24 * 60 * 60 * 1000;
+
+// a featured event's chip: the time when it is today, tomorrowLabel tomorrow, otherwise the date
+export const eventDayLabel = (
+  eventDate: string,
+  locale: string,
+  tomorrowLabel: string,
+  now = Date.now(),
+) => {
+  const start = Date.parse(eventDate);
+  if (isSameDay(start, now))
+    return new Intl.DateTimeFormat(locale, {
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(start);
+  if (isSameDay(start, now + DAY)) return tomorrowLabel;
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+  }).format(start);
+};
 
 export const DATE_PRESETS = [
   ["any", "feed.anyTime", null],

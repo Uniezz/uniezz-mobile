@@ -4,15 +4,11 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useFeaturedFeedPosts } from "@/hooks";
 import { UIPressable, Icon, UIFadeScrollView, UIImage, UIText } from "@/ui";
-import { isLive } from "@/utils";
+import { eventDayLabel, isLive } from "@/utils";
 
 export const FeaturedPosts = () => {
   const { t, i18n } = useTranslation();
   const { data: { items: events } = { items: [] } } = useFeaturedFeedPosts();
-  const time = new Intl.DateTimeFormat(i18n.resolvedLanguage ?? "en", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
   return (
     <UIFadeScrollView
@@ -61,10 +57,20 @@ export const FeaturedPosts = () => {
             <View style={styles.shade} />
             {event.eventDate ? (
               <View style={styles.time(live)}>
-                <UIText size="xs" weight="semibold">
+                {/* "12:00 AM" fills the narrow card, and Android's wider glyphs broke it onto two lines */}
+                <UIText
+                  size="xs"
+                  weight="semibold"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
                   {live
                     ? t("app.liveNow")
-                    : time.format(new Date(event.eventDate))}
+                    : eventDayLabel(
+                        event.eventDate,
+                        i18n.resolvedLanguage ?? "en",
+                        t("feed.tomorrow"),
+                      )}
                 </UIText>
               </View>
             ) : (

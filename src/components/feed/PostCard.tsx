@@ -12,7 +12,7 @@ import Animated, {
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiFeedPost } from "@/@types";
 import { useFeedLike } from "@/hooks";
-import { Icon, UILinkText, UIPressable, UIText } from "@/ui";
+import { Icon, UILinkText, UIPressable, UIText, UIUniversityLogo } from "@/ui";
 import {
   formatCompactCount,
   LIKE_BURST_HOLD_MS,
@@ -21,6 +21,7 @@ import {
   POST_CAPTION_CHARS,
   POST_CAPTION_LINES,
   POST_COVER_TITLE_LINES,
+  UNIVERSITY_SHORT_NAMES,
 } from "@/utils";
 import { LikeButton } from "./LikeButton";
 import { PostEventBadge } from "./PostEventBadge";
@@ -195,16 +196,22 @@ export const PostCard = ({ post, onSharePress }: PostCardProps) => {
           </View>
         ) : null}
         {tags}
+        {/* who the post is for: everyone, or one university by its logo and short code */}
         <View style={styles.row}>
-          <Icon
-            name="users"
-            size={14}
-            uniProps={(theme) => ({ color: theme.colors.iconMuted })}
-          />
+          {post.university === "all" ? (
+            <Icon
+              name="users"
+              size={14}
+              uniProps={(theme) => ({ color: theme.colors.iconMuted })}
+            />
+          ) : (
+            <UIUniversityLogo id={post.university} size="xxs" />
+          )}
           <UIText size="xs" color="secondary">
             {post.university === "all"
               ? t("feed.allStudents")
-              : post.university.toUpperCase()}
+              : (UNIVERSITY_SHORT_NAMES[post.university] ??
+                post.university.toUpperCase())}
           </UIText>
         </View>
       </View>

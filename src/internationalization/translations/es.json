@@ -123,6 +123,7 @@
     "date": "Fecha",
     "anyTime": "Siempre",
     "today": "Hoy",
+    "tomorrow": "Mañana",
     "previousPost": "Anterior",
     "nextPost": "Siguiente",
     "action": "Publicar",
