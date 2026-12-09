@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useThrottledCallback } from "@tanstack/react-pacer";
+import { launchImageLibraryAsync } from "expo-image-picker";
 import { usePostHog } from "posthog-react-native";
 import { useCallback } from "react";
 import { router } from "expo-router";
@@ -12,6 +13,7 @@ import { useChatDraftStore } from "@/store";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner-native";
 import ExpoQuickLook from "@magrinj/expo-quick-look";
+import { useUploadImages } from "./useMedia";
 import type {
   ApiChatAttachment,
   ApiChatMessage,
@@ -23,6 +25,7 @@ import type {
   CreateChatGroupInput,
   PickedImage,
   Profile,
+  UpdateChatGroupInput,
   UpdateMyChatConversationInput,
 } from "@/@types";
 import {
@@ -624,20 +627,58 @@ export function useMarkChatRead(id: string) {
 }
 
 // only the owner may rename; the system message arrives through the stream
-export function useRenameChatGroup(id: string) {
+// the owner changes the group's name, description or photo; each change also lands in the thread as a
+// system message
+export function useUpdateChatGroup(id: string) {
   const queryClient = useQueryClient();
   const { mutateAsync, isPending } = $api.useMutation(
     "patch",
     "/chat/conversations/{id}",
     {
-      meta: { analyticsAction: "chat_group_rename" },
+      meta: { analyticsAction: "chat_group_update" },
       onSuccess: () => refetchChatConversation(queryClient, id),
     },
   );
   return {
-    rename: (name: string) =>
-      mutateAsync({ params: { path: { id } }, body: { name } }),
+    update: (body: UpdateChatGroupInput) =>
+      mutateAsync({ params: { path: { id } }, body }),
     isPending,
+  };
+}
+
+// the owner picks a square photo from the library; it uploads, then the group takes it. The new photo
+// itself shows the success, a failure says so
+export function usePickChatGroupPhoto(id: string) {
+  const { t } = useTranslation();
+  const {
+    mutateAsync: uploadImages,
+    isPending: isUploading,
+    variables: uploading,
+  } = useUploadImages("group_avatar");
+  const { update, isPending: isSaving } = useUpdateChatGroup(id);
+  const pickPhoto = async () => {
+    const result = await launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+    const asset = result.canceled ? undefined : result.assets[0];
+    if (!asset) return;
+    const { uri, mimeType, fileSize } = asset;
+    try {
+      const [avatarMediaId] = await uploadImages([{ uri, mimeType, fileSize }]);
+      await update({ avatarMediaId });
+    } catch (error) {
+      toast.error(t(apiErrorKey(error)));
+    }
+  };
+  const isPending = isUploading || isSaving;
+  // the picked photo shows at once, with a spinner, until the group has the uploaded one
+  return {
+    pickPhoto,
+    isPending,
+    pendingUri: isPending ? uploading?.[0]?.uri : undefined,
   };
 }
 

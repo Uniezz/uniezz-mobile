@@ -150,6 +150,10 @@
     "photo": "Фото",
     "systemGroupCreated": "{{name}} создаёт «{{title}}»",
     "systemRenamed": "{{name}} переименовывает группу в «{{title}}»",
+    "systemAvatarChanged": "{{name}} меняет фото группы",
+    "systemAvatarRemoved": "{{name}} удаляет фото группы",
+    "systemDescriptionChanged": "{{name}} меняет описание группы",
+    "systemDescriptionRemoved": "{{name}} удаляет описание группы",
     "systemMemberAdded": "{{name}} добавляет: {{names}}",
     "systemMemberRemoved": "{{name}} удаляет {{target}}",
     "systemMemberLeft": "{{name}} выходит из группы",
@@ -173,6 +177,7 @@
     "deleteMessageTitle": "Удалить сообщение?",
     "deleteMessageDescription": "Оно удалится у всех в чате.",
     "deleteForMe": "Удалить у меня",
+    "clearHistory": "Очистить историю",
     "deleteForBoth": "Удалить у обоих",
     "deleteForBothTitle": "Удалить у обоих?",
     "deleteForBothDescription": "Чат вместе с фото удалится и у {{name}}. Это нельзя отменить.",
@@ -208,7 +213,7 @@
     "leaveGroupTitle": "Выйти из группы?",
     "leaveGroupDescription": "Вы перестанете получать сообщения группы. Если вы владелец, права перейдут самому давнему участнику.",
     "owner": "Владелец",
-    "saveName": "Сохранить",
+    "saveGroup": "Сохранить",
     "addToGroup": "Добавить в группу",
     "read": "Прочитано",
     "sent": "Отправлено",
@@ -298,7 +303,8 @@
     "pinnedToast": "Чат закреплён",
     "unpinnedToast": "Чат откреплён",
     "mutedToast": "Уведомления отключены",
-    "unmutedToast": "Уведомления включены"
+    "unmutedToast": "Уведомления включены",
+    "groupDescription": "Описание группы"
   },
   "connections": {
     "subtitle": "Студенты вузов Люблина",
@@ -698,7 +704,8 @@
     "action": "Пожаловаться",
     "message": "Пожаловаться на сообщение",
     "course_comment": "Пожаловаться на комментарий",
-    "professor_review": "Пожаловаться на отзыв"
+    "professor_review": "Пожаловаться на отзыв",
+    "group": "Пожаловаться на группу"
   },
   "apiState": {
     "editComment": "Изменить комментарий",

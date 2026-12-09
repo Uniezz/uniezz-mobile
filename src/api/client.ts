@@ -104,6 +104,7 @@ const apiMiddleware: Middleware = {
               "/study/files/{id}",
               "/study/professors/{id}/review",
               "/profiles/{id}/follow",
+              "/chat/conversations/{id}/avatar",
             ].includes(schemaPath));
         if (!allowsNoContent) {
           throw apiError(`${request.method} ${schemaPath}`, response);

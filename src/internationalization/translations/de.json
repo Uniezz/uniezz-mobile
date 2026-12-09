@@ -142,6 +142,10 @@
     "photo": "Foto",
     "systemGroupCreated": "{{name}} hat „{{title}}“ erstellt",
     "systemRenamed": "{{name}} hat die Gruppe in „{{title}}“ umbenannt",
+    "systemAvatarChanged": "{{name}} hat das Gruppenfoto geändert",
+    "systemAvatarRemoved": "{{name}} hat das Gruppenfoto entfernt",
+    "systemDescriptionChanged": "{{name}} hat die Gruppenbeschreibung geändert",
+    "systemDescriptionRemoved": "{{name}} hat die Gruppenbeschreibung entfernt",
     "systemMemberAdded": "{{name}} hat {{names}} hinzugefügt",
     "systemMemberRemoved": "{{name}} hat {{target}} entfernt",
     "systemMemberLeft": "{{name}} hat die Gruppe verlassen",
@@ -163,6 +167,7 @@
     "deleteMessageTitle": "Nachricht löschen?",
     "deleteMessageDescription": "Sie wird für alle gelöscht.",
     "deleteForMe": "Für mich löschen",
+    "clearHistory": "Verlauf löschen",
     "deleteForBoth": "Für beide löschen",
     "deleteForBothTitle": "Für beide löschen?",
     "deleteForBothDescription": "Der Chat mit seinen Fotos wird auch für {{name}} gelöscht. Das lässt sich nicht rückgängig machen.",
@@ -196,7 +201,7 @@
     "leaveGroupTitle": "Gruppe verlassen?",
     "leaveGroupDescription": "Du bekommst keine Nachrichten mehr. Leitest du die Gruppe, übernimmt das älteste Mitglied.",
     "owner": "Leitung",
-    "saveName": "Speichern",
+    "saveGroup": "Speichern",
     "addToGroup": "Hinzufügen",
     "read": "Gelesen",
     "sent": "Gesendet",
@@ -282,7 +287,8 @@
     "pinnedToast": "Chat angeheftet",
     "unpinnedToast": "Chat gelöst",
     "mutedToast": "Mitteilungen stumm",
-    "unmutedToast": "Mitteilungen an"
+    "unmutedToast": "Mitteilungen an",
+    "groupDescription": "Gruppenbeschreibung"
   },
   "connections": {
     "subtitle": "Studierende Lubliner Hochschulen",
@@ -675,7 +681,8 @@
     "action": "Melden",
     "message": "Nachricht melden",
     "course_comment": "Kommentar melden",
-    "professor_review": "Bewertung melden"
+    "professor_review": "Bewertung melden",
+    "group": "Gruppe melden"
   },
   "apiState": {
     "editComment": "Kommentar bearbeiten",

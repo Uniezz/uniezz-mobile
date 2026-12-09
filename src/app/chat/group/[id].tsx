@@ -1,41 +1,61 @@
+import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FlashList } from "@shopify/flash-list";
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { LayoutChangeEvent, View } from "react-native";
-import { KeyboardStickyView } from "react-native-keyboard-controller";
+import {
+  LayoutChangeEvent,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  View,
+} from "react-native";
+import {
+  KeyboardAwareScrollView,
+  KeyboardStickyView,
+} from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
+import { vs } from "@/theme/scale";
 import { toast } from "sonner-native";
-import type { RenameGroupFormValues } from "@/@types";
+import type { GroupSettingsFormValues } from "@/@types";
 import {
   useChatConversation,
   useChatMembers,
   useLeaveChatGroup,
   useMyProfile,
+  usePickChatGroupPhoto,
   useRemoveChatMember,
-  useRenameChatGroup,
+  useUpdateChatGroup,
 } from "@/hooks";
 import { GroupMember } from "@/components/chat";
-import { renameGroupSchema } from "@/schemas";
+import { ReportSheet } from "@/components/report";
+import { groupSettingsSchema } from "@/schemas";
 import {
   Icon,
+  UIAvatar,
+  UIPressable,
+  UISpinner,
   UIButton,
   UICollapsingHeader,
   UIIconButton,
   UIInput,
   UIPage,
   UIQueryError,
+  UIGlass,
   UIText,
   UISkeletonRow,
   UIAlert,
   UIRollingNumber,
 } from "@/ui";
-import { apiErrorKey } from "@/utils";
+import {
+  apiErrorKey,
+  GROUP_SAVE_BAR_HEIGHT,
+  HEADER_COMPACT_OFFSET,
+} from "@/utils";
 
-// a group's details: its name, its members, and leaving it
+// a group's details: its photo, name and description, its members, and leaving or reporting it
 export default function GroupScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
@@ -44,7 +64,13 @@ export default function GroupScreen() {
   const { data: memberPage, isPending, isError, refetch } = useChatMembers(id);
   const members = memberPage?.items ?? [];
   const isOwner = conversation?.myRole === "owner";
-  const { rename, isPending: isRenaming } = useRenameChatGroup(id);
+  const { update, isPending: isSaving } = useUpdateChatGroup(id);
+  const {
+    pickPhoto,
+    isPending: isPhotoPending,
+    pendingUri,
+  } = usePickChatGroupPhoto(id);
+  const reportRef = useRef<BottomSheetModal>(null);
   const {
     removeMember,
     isPending: isRemovingMember,
@@ -56,9 +82,12 @@ export default function GroupScreen() {
     handleSubmit,
     reset,
     formState: { isDirty, isValid },
-  } = useForm<RenameGroupFormValues>({
-    resolver: zodResolver(renameGroupSchema),
-    values: { groupName: conversation?.name ?? "" },
+  } = useForm<GroupSettingsFormValues>({
+    resolver: zodResolver(groupSettingsSchema),
+    values: {
+      groupName: conversation?.name ?? "",
+      description: conversation?.description ?? "",
+    },
     mode: "onChange",
   });
   // the header floats over the page; the name field starts below it and stays put while the members
@@ -67,19 +96,32 @@ export default function GroupScreen() {
 
   const { bottom: bottomInset } = useSafeAreaInsets();
   const handleBackPress = () => router.back();
+  // the page scrolls under the header, which shrinks over it as on the other pages
+  const [isHeaderCompact, setIsHeaderCompact] = useState(false);
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    setIsHeaderCompact(
+      event.nativeEvent.contentOffset.y > HEADER_COMPACT_OFFSET,
+    );
+  };
   const handleHeaderLayout = (event: LayoutChangeEvent) => {
     setHeaderHeight(event.nativeEvent.layout.height);
   };
 
-  const handleRenamePress = handleSubmit(async ({ groupName }) => {
+  // an empty description removes it; values that did not change change nothing on the server
+  const handleSavePress = handleSubmit(async ({ groupName, description }) => {
     try {
-      const renamed = await rename(groupName);
-      reset({ groupName: renamed.name ?? groupName });
+      const saved = await update({ name: groupName, description });
+      reset({
+        groupName: saved.name ?? groupName,
+        description: saved.description ?? "",
+      });
       toast.success(t("app.saved"));
     } catch (error) {
       toast.error(t(apiErrorKey(error)));
     }
   });
+
+  const handleReportPress = () => reportRef.current?.present();
 
   const handleAddPress = () =>
     router.push({ pathname: "/chat/new", params: { groupId: id } });
@@ -139,60 +181,134 @@ export default function GroupScreen() {
     </View>
   );
 
-  // leaving sits in the header, red, as the one destructive action
+  // leaving sits in the header, red, as the one destructive action; a member who does not own the group
+  // can report it there too
   const headerActions = (
-    <UIIconButton
-      accessibilityRole="button"
-      accessibilityLabel={t("chat.leaveGroup")}
-      loading={isLeaving}
-      onPress={handleLeavePress}
-    >
-      <Icon
-        name="log-out"
-        size={20}
-        uniProps={(theme) => ({ color: theme.colors.red })}
-      />
-    </UIIconButton>
+    <>
+      {isOwner ? null : (
+        <UIIconButton
+          accessibilityRole="button"
+          accessibilityLabel={t("report.group")}
+          onPress={handleReportPress}
+        >
+          <Icon
+            name="flag"
+            size={20}
+            uniProps={(theme) => ({ color: theme.colors.red })}
+          />
+        </UIIconButton>
+      )}
+      <UIIconButton
+        accessibilityRole="button"
+        accessibilityLabel={t("chat.leaveGroup")}
+        loading={isLeaving}
+        onPress={handleLeavePress}
+      >
+        <Icon
+          name="log-out"
+          size={20}
+          uniProps={(theme) => ({ color: theme.colors.red })}
+        />
+      </UIIconButton>
+    </>
+  );
+
+  const avatarUrl = pendingUri ?? conversation?.avatarUrl;
+  const photo = (
+    <View style={styles.photo}>
+      <UIAvatar size="xxl" imageSrc={avatarUrl} />
+    </View>
+  );
+
+  // the photo and fields scroll with the members, so a long description never pins the page
+  const top = (
+    <View style={styles.top}>
+      {/* the owner taps the photo to pick a new one; the others only see it */}
+      {isOwner ? (
+        <UIPressable
+          accessibilityRole="button"
+          accessibilityLabel={t("app.changePhoto")}
+          accessibilityState={{ busy: isPhotoPending }}
+          disabled={isPhotoPending}
+          onPress={pickPhoto}
+          style={styles.photoMenu}
+        >
+          {photo}
+          {/* the camera says the photo changes, as on your own profile; it spins while one uploads */}
+          <UIGlass radius={16} style={styles.photoBadge}>
+            {isPhotoPending ? <UISpinner /> : <Icon name="camera" size={17} />}
+          </UIGlass>
+        </UIPressable>
+      ) : (
+        <View style={styles.photoMenu}>{photo}</View>
+      )}
+      {isOwner ? (
+        <Controller
+          control={control}
+          name="groupName"
+          render={({ field, fieldState }) => (
+            <UIInput
+              captionText={t("app.groupName")}
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              errorText={
+                fieldState.error?.message && t(fieldState.error.message)
+              }
+              maxLength={80}
+            />
+          )}
+        />
+      ) : null}
+      {isOwner ? (
+        <Controller
+          control={control}
+          name="description"
+          render={({ field, fieldState }) => (
+            <UIInput
+              captionText={t("chat.groupDescription")}
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              errorText={
+                fieldState.error?.message && t(fieldState.error.message)
+              }
+              multiline
+              maxLength={500}
+            />
+          )}
+        />
+      ) : conversation?.description ? (
+        <UIText color="soft">{conversation.description}</UIText>
+      ) : null}
+      {membersHeading}
+    </View>
   );
 
   return (
     <UIPage>
       <UICollapsingHeader
         title={conversation?.name ?? ""}
-        isCompact={false}
+        isCompact={isHeaderCompact}
         onBackPress={handleBackPress}
         backLabel={t("app.back")}
         onLayout={handleHeaderLayout}
         actions={headerActions}
       />
-      <View style={styles.top(headerHeight)}>
-        {isOwner ? (
-          <Controller
-            control={control}
-            name="groupName"
-            render={({ field, fieldState }) => (
-              <UIInput
-                captionText={t("app.groupName")}
-                value={field.value}
-                onChangeText={field.onChange}
-                onBlur={field.onBlur}
-                errorText={
-                  fieldState.error?.message && t(fieldState.error.message)
-                }
-                maxLength={80}
-              />
-            )}
-          />
-        ) : null}
-        {membersHeading}
-      </View>
       <FlashList
+        // the focused field scrolls clear of the keyboard and of Save riding on it
+        renderScrollComponent={KeyboardAwareScrollView}
+        // FlashList forwards these to its scroll component; a typed prop for it doesn't exist
+        overrideProps={{ bottomOffset: vs(GROUP_SAVE_BAR_HEIGHT) }}
+        ListHeaderComponent={top}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
         data={members}
         keyExtractor={(member) => member.student.id ?? member.joinedAt}
         showsVerticalScrollIndicator={false}
+        // a tap beside the fields closes the keyboard; scrolling keeps it, to read what was typed
         keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        contentContainerStyle={styles.list}
+        contentContainerStyle={styles.list(headerHeight, isDirty)}
         ListEmptyComponent={
           isPending ? (
             <UISkeletonRow count={4} />
@@ -219,37 +335,53 @@ export default function GroupScreen() {
           <UIButton
             radius="sm"
             accessibilityRole="button"
-            disabled={!isValid || isRenaming}
-            onPress={handleRenamePress}
+            disabled={!isValid}
+            loading={isSaving}
+            onPress={handleSavePress}
           >
             <UIText weight="semibold" color="black">
-              {t("chat.saveName")}
+              {t("chat.saveGroup")}
             </UIText>
           </UIButton>
         </KeyboardStickyView>
       ) : null}
+      <ReportSheet ref={reportRef} targetId={id} targetType="group" />
     </UIPage>
   );
 }
 
 const styles = StyleSheet.create((theme, rt) => ({
   // UIPage already pads the status bar; the rest of the header height is added here
-  top: (headerHeight: number) => ({
+  top: {
+    gap: theme.vs(24),
+    paddingBottom: theme.vs(12),
+  },
+  // while Save shows over the list's bottom, the last member scrolls clear of it
+  list: (headerHeight: number, isSaveShown: boolean) => ({
     paddingTop: Math.max(headerHeight - rt.insets.top, 0) + theme.vs(8),
     paddingHorizontal: theme.s(16),
-    gap: theme.vs(24),
+    paddingBottom: theme.vs(16 + (isSaveShown ? GROUP_SAVE_BAR_HEIGHT : 0)),
   }),
-  list: {
-    paddingTop: theme.vs(12),
-    paddingHorizontal: theme.s(16),
-    paddingBottom: theme.vs(16),
-  },
   membersHeading: {
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(12),
   },
   grow: { flex: 1 },
+  photoMenu: { alignSelf: "center" },
+  photoBadge: {
+    position: "absolute",
+    right: 0,
+    bottom: 0,
+    width: theme.vs(32),
+    height: theme.vs(32),
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  photo: {
+    borderRadius: theme.vs(999),
+    overflow: "hidden",
+  },
   footer: {
     paddingHorizontal: theme.s(16),
     paddingTop: theme.vs(8),

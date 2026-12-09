@@ -15,7 +15,11 @@ export const addGroupMembersSchema = z.object({
   members: z.array(z.string()).min(1, "app.required"),
 });
 
-export const renameGroupSchema = z.object({ groupName });
+// group settings: the API strips HTML, then takes up to 500 characters; empty removes the description
+export const groupSettingsSchema = z.object({
+  groupName,
+  description: z.string().trim().max(500),
+});
 
 // a search in one chat; an empty one shows the whole thread again
 export const chatSearchSchema = z.object({

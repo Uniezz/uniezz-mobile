@@ -43,6 +43,9 @@ export const chatTime = (
 // ConversationRow: the width of each block (Pin, Mute, Delete) a swipe on a chat reveals, in design points
 export const CONVERSATION_SWIPE_ACTION_WIDTH = 72;
 
+// group settings: the Save bar riding on the keyboard; the focused field scrolls clear of it
+export const GROUP_SAVE_BAR_HEIGHT = 72;
+
 export const isSameDay = (a: number, b: number) =>
   new Date(a).toDateString() === new Date(b).toDateString();
 
@@ -334,6 +337,14 @@ export const chatMessageText = (
       return t("chat.systemGroupCreated", { name, title });
     case "renamed":
       return t("chat.systemRenamed", { name, title });
+    case "avatar_changed":
+      return t("chat.systemAvatarChanged", { name });
+    case "avatar_removed":
+      return t("chat.systemAvatarRemoved", { name });
+    case "description_changed":
+      return t("chat.systemDescriptionChanged", { name });
+    case "description_removed":
+      return t("chat.systemDescriptionRemoved", { name });
     case "member_added": {
       const ids = Array.isArray(params?.userIds) ? params.userIds : [];
       return t("chat.systemMemberAdded", {

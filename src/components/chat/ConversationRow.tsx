@@ -137,7 +137,8 @@ export const ConversationRow = ({
   const deleteActions: MenuAction[] = [
     {
       id: "forMe",
-      title: t("chat.deleteForMe"),
+      // in a group it clears your history and keeps you a member, unlike leaving
+      title: t(isGroup ? "chat.clearHistory" : "chat.deleteForMe"),
       attributes: { destructive: true },
     },
     {
@@ -216,7 +217,10 @@ export const ConversationRow = ({
     >
       <View style={styles.row}>
         <View>
-          <UIAvatar size="lg" imageSrc={conversation.peer?.avatarUrl} />
+          <UIAvatar
+            size="lg"
+            imageSrc={conversation.avatarUrl ?? conversation.peer?.avatarUrl}
+          />
           {conversation.presence?.online ? (
             <View
               accessibilityLabel={t("chat.online")}

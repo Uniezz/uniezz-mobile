@@ -205,8 +205,8 @@ export default function NewGroupScreen() {
             // it return, so the list opens scrolled down to it
             maintainVisibleContentPosition={{ disabled: true }}
             keyExtractor={(student) => student.id}
+            // a tap beside the field closes the keyboard; scrolling keeps it, to pick while typing
             keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.list}
             onEndReached={handleEndReached}
@@ -274,7 +274,8 @@ export default function NewGroupScreen() {
           radius="sm"
           size="rg"
           accessibilityRole="button"
-          disabled={!isValid || isCreating || isAddingMembers}
+          disabled={!isValid}
+          loading={isCreating || isAddingMembers}
           onPress={handleCreatePress}
           style={styles.create}
         >

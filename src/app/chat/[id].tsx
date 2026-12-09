@@ -534,7 +534,11 @@ export default function ConversationScreen() {
             >
               <UIAvatar
                 size="sm"
-                imageSrc={conversation?.peer?.avatarUrl ?? student?.avatarUrl}
+                imageSrc={
+                  conversation?.avatarUrl ??
+                  conversation?.peer?.avatarUrl ??
+                  student?.avatarUrl
+                }
               />
               <View style={styles.who}>
                 <UIStaffName

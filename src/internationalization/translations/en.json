@@ -146,6 +146,10 @@
     "photo": "Photo",
     "systemGroupCreated": "{{name}} created “{{title}}”",
     "systemRenamed": "{{name}} renamed the group to “{{title}}”",
+    "systemAvatarChanged": "{{name}} changed the group photo",
+    "systemAvatarRemoved": "{{name}} removed the group photo",
+    "systemDescriptionChanged": "{{name}} changed the group description",
+    "systemDescriptionRemoved": "{{name}} removed the group description",
     "systemMemberAdded": "{{name}} added {{names}}",
     "systemMemberRemoved": "{{name}} removed {{target}}",
     "systemMemberLeft": "{{name}} left the group",
@@ -167,6 +171,7 @@
     "deleteMessageTitle": "Delete message?",
     "deleteMessageDescription": "It will be deleted for everyone.",
     "deleteForMe": "Delete for me",
+    "clearHistory": "Clear history",
     "deleteForBoth": "Delete for both",
     "deleteForBothTitle": "Delete for both?",
     "deleteForBothDescription": "The chat with its photos will be deleted for {{name}} too. This can’t be undone.",
@@ -200,7 +205,7 @@
     "leaveGroupTitle": "Leave group?",
     "leaveGroupDescription": "You'll stop getting messages. If you're the owner, the longest-standing member takes over.",
     "owner": "Owner",
-    "saveName": "Save name",
+    "saveGroup": "Save changes",
     "addToGroup": "Add to group",
     "read": "Read",
     "sent": "Sent",
@@ -286,7 +291,8 @@
     "pinnedToast": "Chat pinned",
     "unpinnedToast": "Chat unpinned",
     "mutedToast": "Notifications muted",
-    "unmutedToast": "Notifications on"
+    "unmutedToast": "Notifications on",
+    "groupDescription": "Group description"
   },
   "connections": {
     "subtitle": "Meet students from Lublin universities",
@@ -684,7 +690,8 @@
     "action": "Report",
     "message": "Report message",
     "course_comment": "Report comment",
-    "professor_review": "Report review"
+    "professor_review": "Report review",
+    "group": "Report group"
   },
   "apiState": {
     "editComment": "Edit comment",

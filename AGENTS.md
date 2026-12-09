@@ -47,11 +47,11 @@
 
 - Make toggle actions such as follow and like optimistic, as Instagram does: update the cache in `onMutate`, keep the button enabled while the request runs, and give the mutation a `scope` so repeated taps run in order. Refetch only when the last queued mutation settles (`queryClient.isMutating({ mutationKey }) === 1`), so a refetch never flips the button back. Do not debounce with timers or refs.
 - Do not show a success toast when the screen already shows the result, such as a follow button changing state. Show toasts for errors.
-- On a screen with a form above a list, such as group settings, scroll only the list rows. Pin inputs, section headings such as "3 members", and actions outside the list.
+- On group settings, scroll the photo, fields and members as one page (the list's header), so a long description never pins the screen. Keep Save outside the list.
 - Show a Save button only when the form is dirty, in a `KeyboardStickyView` above the keyboard. Do not keep a Save button under the field.
 - Put a secondary destructive action, such as leaving a group, in the header as a red icon button. Do not use a full-width button for it.
 - Disable a footer `KeyboardStickyView` (`enabled={false}`) while another overlay, such as `UISearchOverlay`, owns the keyboard. Do not put a blurred or filled background behind a pinned footer button unless asked.
-- Give scrollable lists on screens with inputs `keyboardDismissMode="on-drag"`.
+- On screens with inputs, scrolling keeps the keyboard open (no `keyboardDismissMode="on-drag"`); give the list `keyboardShouldPersistTaps="handled"` so a tap beside the fields closes it.
 - Do not repeat the screen title as a section heading on the same screen.
 - Render a student, a notification or a conversation in a list as a plain row like `ConversationRow`: avatar beside the text, no card background, border or dividers. Show the university as its logo plus the short code (`UNIVERSITY_SHORT_NAMES[universityId] ?? universityId.toUpperCase()`), not the full name.
 - Make a student's avatar and name open their profile wherever they appear, including under group chat messages.

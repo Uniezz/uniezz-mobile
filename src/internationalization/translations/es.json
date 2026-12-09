@@ -142,6 +142,10 @@
     "photo": "Foto",
     "systemGroupCreated": "{{name}} creó «{{title}}»",
     "systemRenamed": "{{name}} cambió el nombre del grupo a «{{title}}»",
+    "systemAvatarChanged": "{{name}} cambió la foto del grupo",
+    "systemAvatarRemoved": "{{name}} eliminó la foto del grupo",
+    "systemDescriptionChanged": "{{name}} cambió la descripción del grupo",
+    "systemDescriptionRemoved": "{{name}} eliminó la descripción del grupo",
     "systemMemberAdded": "{{name}} añadió a {{names}}",
     "systemMemberRemoved": "{{name}} eliminó a {{target}}",
     "systemMemberLeft": "{{name}} salió del grupo",
@@ -163,6 +167,7 @@
     "deleteMessageTitle": "¿Eliminar mensaje?",
     "deleteMessageDescription": "Se eliminará para todos en este chat.",
     "deleteForMe": "Eliminar para mí",
+    "clearHistory": "Borrar historial",
     "deleteForBoth": "Eliminar para ambos",
     "deleteForBothTitle": "¿Eliminar para ambos?",
     "deleteForBothDescription": "El chat y sus fotos también se eliminarán para {{name}}. No se puede deshacer.",
@@ -196,7 +201,7 @@
     "leaveGroupTitle": "¿Salir del grupo?",
     "leaveGroupDescription": "Dejarás de recibir sus mensajes. Si eres el propietario, pasará al miembro más antiguo.",
     "owner": "Propietario",
-    "saveName": "Guardar",
+    "saveGroup": "Guardar",
     "addToGroup": "Añadir",
     "read": "Leído",
     "sent": "Enviado",
@@ -282,7 +287,8 @@
     "pinnedToast": "Chat fijado",
     "unpinnedToast": "Chat desfijado",
     "mutedToast": "Notificaciones silenciadas",
-    "unmutedToast": "Notificaciones activadas"
+    "unmutedToast": "Notificaciones activadas",
+    "groupDescription": "Descripción del grupo"
   },
   "connections": {
     "subtitle": "Estudiantes de las universidades de Lublin",
@@ -675,7 +681,8 @@
     "action": "Denunciar",
     "message": "Denunciar mensaje",
     "course_comment": "Denunciar comentario",
-    "professor_review": "Denunciar reseña"
+    "professor_review": "Denunciar reseña",
+    "group": "Denunciar grupo"
   },
   "apiState": {
     "editComment": "Editar comentario",

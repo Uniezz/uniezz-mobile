@@ -150,6 +150,10 @@
     "photo": "Фото",
     "systemGroupCreated": "{{name}} створює «{{title}}»",
     "systemRenamed": "{{name}} перейменовує групу на «{{title}}»",
+    "systemAvatarChanged": "{{name}} змінює фото групи",
+    "systemAvatarRemoved": "{{name}} видаляє фото групи",
+    "systemDescriptionChanged": "{{name}} змінює опис групи",
+    "systemDescriptionRemoved": "{{name}} видаляє опис групи",
     "systemMemberAdded": "{{name}} додає: {{names}}",
     "systemMemberRemoved": "{{name}} видаляє {{target}}",
     "systemMemberLeft": "{{name}} виходить із групи",
@@ -173,6 +177,7 @@
     "deleteMessageTitle": "Видалити повідомлення?",
     "deleteMessageDescription": "Його буде видалено для всіх у чаті.",
     "deleteForMe": "Видалити в мене",
+    "clearHistory": "Очистити історію",
     "deleteForBoth": "Видалити в обох",
     "deleteForBothTitle": "Видалити в обох?",
     "deleteForBothDescription": "Чат разом із фото буде видалено й у {{name}}. Це не можна скасувати.",
@@ -208,7 +213,7 @@
     "leaveGroupTitle": "Вийти з групи?",
     "leaveGroupDescription": "Ти більше не отримуватимеш повідомлень. Якщо ти власник, групу отримає найдавніший учасник.",
     "owner": "Власник",
-    "saveName": "Зберегти назву",
+    "saveGroup": "Зберегти",
     "addToGroup": "Додати до групи",
     "read": "Прочитано",
     "sent": "Надіслано",
@@ -298,7 +303,8 @@
     "pinnedToast": "Чат закріплено",
     "unpinnedToast": "Чат відкріплено",
     "mutedToast": "Сповіщення вимкнено",
-    "unmutedToast": "Сповіщення увімкнено"
+    "unmutedToast": "Сповіщення увімкнено",
+    "groupDescription": "Опис групи"
   },
   "connections": {
     "subtitle": "Студенти університетів Любліна",
@@ -698,7 +704,8 @@
     "action": "Поскаржитись",
     "message": "Скарга на повідомлення",
     "course_comment": "Скарга на коментар",
-    "professor_review": "Скарга на відгук"
+    "professor_review": "Скарга на відгук",
+    "group": "Скарга на групу"
   },
   "apiState": {
     "editComment": "Редагувати коментар",

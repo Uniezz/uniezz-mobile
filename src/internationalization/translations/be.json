@@ -146,6 +146,10 @@
     "photo": "Фота",
     "systemGroupCreated": "{{name}} стварае «{{title}}»",
     "systemRenamed": "{{name}} перайменоўвае групу на «{{title}}»",
+    "systemAvatarChanged": "{{name}} змяняе фота групы",
+    "systemAvatarRemoved": "{{name}} выдаляе фота групы",
+    "systemDescriptionChanged": "{{name}} змяняе апісанне групы",
+    "systemDescriptionRemoved": "{{name}} выдаляе апісанне групы",
     "systemMemberAdded": "{{name}} дадае: {{names}}",
     "systemMemberRemoved": "{{name}} выдаляе {{target}}",
     "systemMemberLeft": "{{name}} выходзіць з групы",
@@ -169,6 +173,7 @@
     "deleteMessageTitle": "Выдаліць паведамленне?",
     "deleteMessageDescription": "Яно знікне для ўсіх у чаце.",
     "deleteForMe": "Выдаліць у мяне",
+    "clearHistory": "Ачысціць гісторыю",
     "deleteForBoth": "Выдаліць у абодвух",
     "deleteForBothTitle": "Выдаліць у абодвух?",
     "deleteForBothDescription": "Чат разам з фота выдаліцца і ў {{name}}. Гэта нельга адмяніць.",
@@ -204,7 +209,7 @@
     "leaveGroupTitle": "Выйсці з групы?",
     "leaveGroupDescription": "Вы больш не атрымаеце паведамленні групы. Калі вы ўладальнік, групу атрымае найстарэйшы ўдзельнік.",
     "owner": "Уладальнік",
-    "saveName": "Захаваць назву",
+    "saveGroup": "Захаваць",
     "addToGroup": "Дадаць у групу",
     "read": "Прачытана",
     "sent": "Адпраўлена",
@@ -294,7 +299,8 @@
     "pinnedToast": "Чат замацаваны",
     "unpinnedToast": "Чат адмацаваны",
     "mutedToast": "Апавяшчэнні выключаны",
-    "unmutedToast": "Апавяшчэнні ўключаны"
+    "unmutedToast": "Апавяшчэнні ўключаны",
+    "groupDescription": "Апісанне групы"
   },
   "connections": {
     "subtitle": "Студэнты ўніверсітэтаў Любліна",
@@ -690,7 +696,8 @@
     "action": "Паскардзіцца",
     "message": "Паскардзіцца на паведамленне",
     "course_comment": "Паскардзіцца на каментарый",
-    "professor_review": "Паскардзіцца на водгук"
+    "professor_review": "Паскардзіцца на водгук",
+    "group": "Паскардзіцца на групу"
   },
   "apiState": {
     "editComment": "Рэдагаваць каментарый",

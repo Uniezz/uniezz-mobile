@@ -5,7 +5,13 @@ export type MessageFormValues = { text: string; photos: PickedImage[] };
 // what the composer of one chat holds while the student is away from it, and what a failed send puts back
 export type ChatDraft = MessageFormValues & { replyTo?: ApiChatMessage };
 export type CreateGroupFormValues = { groupName: string; members: string[] };
-export type RenameGroupFormValues = { groupName: string };
+// group settings: the owner edits the name and the description together
+export type GroupSettingsFormValues = {
+  groupName: string;
+  description: string;
+};
+export type UpdateChatGroupInput =
+  components["schemas"]["UpdateChatConversationInputBody"];
 // "Send to chat": the chat picked to receive the card
 export type ShareToChatFormValues = { conversationId: string };
 // a message body split into plain text and links

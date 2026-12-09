@@ -150,6 +150,10 @@
     "photo": "Zdjęcie",
     "systemGroupCreated": "{{name}} utworzył(a) „{{title}}”",
     "systemRenamed": "{{name}} zmienił(a) nazwę grupy na „{{title}}”",
+    "systemAvatarChanged": "{{name}} zmienił(a) zdjęcie grupy",
+    "systemAvatarRemoved": "{{name}} usunął(-ęła) zdjęcie grupy",
+    "systemDescriptionChanged": "{{name}} zmienił(a) opis grupy",
+    "systemDescriptionRemoved": "{{name}} usunął(-ęła) opis grupy",
     "systemMemberAdded": "{{name}} dodał(a): {{names}}",
     "systemMemberRemoved": "{{name}} usunął(-ęła) {{target}}",
     "systemMemberLeft": "{{name}} opuścił(a) grupę",
@@ -173,6 +177,7 @@
     "deleteMessageTitle": "Usunąć wiadomość?",
     "deleteMessageDescription": "Zniknie u wszystkich w tym czacie.",
     "deleteForMe": "Usuń u mnie",
+    "clearHistory": "Wyczyść historię",
     "deleteForBoth": "Usuń u obu",
     "deleteForBothTitle": "Usunąć u obu?",
     "deleteForBothDescription": "Czat ze zdjęciami zostanie usunięty także u {{name}}. Tego nie można cofnąć.",
@@ -208,7 +213,7 @@
     "leaveGroupTitle": "Opuścić tę grupę?",
     "leaveGroupDescription": "Nie będziesz dostawać jej wiadomości. Jeśli jesteś właścicielem, grupę przejmie najstarszy członek.",
     "owner": "Właściciel",
-    "saveName": "Zapisz nazwę",
+    "saveGroup": "Zapisz zmiany",
     "addToGroup": "Dodaj do grupy",
     "read": "Przeczytane",
     "sent": "Wysłane",
@@ -298,7 +303,8 @@
     "pinnedToast": "Czat przypięty",
     "unpinnedToast": "Czat odpięty",
     "mutedToast": "Powiadomienia wyciszone",
-    "unmutedToast": "Powiadomienia włączone"
+    "unmutedToast": "Powiadomienia włączone",
+    "groupDescription": "Opis grupy"
   },
   "connections": {
     "subtitle": "Poznawaj studentów lubelskich uczelni",
@@ -698,7 +704,8 @@
     "action": "Zgłoś",
     "message": "Zgłoś wiadomość",
     "course_comment": "Zgłoś komentarz",
-    "professor_review": "Zgłoś opinię"
+    "professor_review": "Zgłoś opinię",
+    "group": "Zgłoś grupę"
   },
   "apiState": {
     "editComment": "Edytuj komentarz",
