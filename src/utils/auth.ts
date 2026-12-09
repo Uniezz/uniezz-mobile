@@ -14,3 +14,10 @@ export function getUsosStartUrl({
   }
   return url.toString();
 }
+
+// what signing in unlocks behind each tab a guest cannot open
+export const GUEST_TAB_REASONS = {
+  feed: "guest.reasonFeed",
+  chat: "guest.reasonChat",
+  meet: "guest.reasonMeet",
+} as const;

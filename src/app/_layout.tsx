@@ -4,6 +4,7 @@ import "@/internationalization";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Toaster } from "sonner-native";
 import { UIAlert, UIPhotoViewer } from "@/ui";
+import { GuestSignInSheet } from "@/components/auth";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { QueryProvider, SessionProvider, useSession } from "@/contexts";
 import { Stack, useSegments } from "expo-router";
@@ -44,7 +45,7 @@ AppState.addEventListener(
 );
 
 function RootNavigator(): React.JSX.Element {
-  const { session } = useSession();
+  const { session, isGuest } = useSession();
   const chatEnabled = useFeatureFlag("chat") === true;
   const coinsEnabled = useFeatureFlag("coins") !== false;
   const segments = useSegments();
@@ -73,8 +74,15 @@ function RootNavigator(): React.JSX.Element {
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)" options={{ animation: "fade" }} />
       </Stack.Protected>
-      <Stack.Protected guard={!!session}>
+      <Stack.Protected guard={!!session || isGuest}>
         <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
+        <Stack.Screen name="course/[id]" dangerouslySingular={screenIdParam} />
+        <Stack.Screen
+          name="professor/[id]"
+          dangerouslySingular={screenIdParam}
+        />
+      </Stack.Protected>
+      <Stack.Protected guard={!!session}>
         <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
         <Stack.Protected guard={chatEnabled}>
           <Stack.Screen name="chat" />
@@ -90,11 +98,6 @@ function RootNavigator(): React.JSX.Element {
         <Stack.Protected guard={coinsEnabled}>
           <Stack.Screen name="rewards" dangerouslySingular />
         </Stack.Protected>
-        <Stack.Screen name="course/[id]" dangerouslySingular={screenIdParam} />
-        <Stack.Screen
-          name="professor/[id]"
-          dangerouslySingular={screenIdParam}
-        />
       </Stack.Protected>
     </Stack>
   );
@@ -125,6 +128,7 @@ export default function RootLayout() {
                 {/* iOS shows the system alert, so only Android needs UIAlert */}
                 {Platform.OS === "android" ? <UIAlert /> : null}
                 <UIPhotoViewer />
+                <GuestSignInSheet />
                 <Toaster
                   theme="dark"
                   allowFontScaling={false}

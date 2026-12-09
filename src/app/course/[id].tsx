@@ -47,8 +47,10 @@ import {
   useCourseFiles,
   useDeleteStudyFile,
   useMyProfile,
+  useGuestGate,
   useOpenStudyFile,
 } from "@/hooks";
+import { useSession } from "@/contexts";
 import { commentSchema } from "@/schemas";
 import {
   UIEmpty,
@@ -87,6 +89,8 @@ export default function CourseScreen() {
   const { data: filePages } = useCourseFiles(id);
   const { openFile, openingId } = useOpenStudyFile();
   const { data: profile } = useMyProfile();
+  const { isGuest } = useSession();
+  const guestGate = useGuestGate();
   const {
     mutateAsync: deleteFile,
     isPending: isDeletingFile,
@@ -114,7 +118,8 @@ export default function CourseScreen() {
   const reportRef = useRef<BottomSheetModal>(null);
   // the course, or one of its files as notes, sent to a chat as a card
   const shareRef = useRef<BottomSheetModal>(null);
-  const isChatEnabled = useFeatureFlag("chat") === true;
+  // a guest has no chats to send to
+  const isChatEnabled = useFeatureFlag("chat") === true && !isGuest;
   const [sharedCard, setSharedCard] = useState<ChatCardInput>({
     itemType: "course",
     itemId: id,
@@ -152,6 +157,7 @@ export default function CourseScreen() {
   const handleBackPress = () => router.back();
   // the comment field's keyboard would cover the sheet
   const handleReportPress = async () => {
+    if (guestGate("guest.reasonReport")) return;
     // freeze the screen only once the keyboard is gone, or the list and the composer miss it closing
     await KeyboardController.dismiss();
     setIsSheetOpen(true);
@@ -167,6 +173,7 @@ export default function CourseScreen() {
   const commentReportRef = useRef<BottomSheetModal>(null);
   const [reportedCommentId, setReportedCommentId] = useState("");
   const handleCommentReportPress = async (comment: CourseComment) => {
+    if (guestGate("guest.reasonReport")) return;
     // freeze the screen only once the keyboard is gone, or the list and the composer miss it closing
     await KeyboardController.dismiss();
     setIsSheetOpen(true);
@@ -194,6 +201,7 @@ export default function CourseScreen() {
     if (hasNextPage && !isFetchingNextPage) return fetchNextPage();
   };
   const handleRatingChange = async (value: number) => {
+    if (guestGate("guest.reasonRate")) return;
     try {
       await rate({ id, rating: value });
     } catch (error) {
@@ -202,6 +210,8 @@ export default function CourseScreen() {
   };
   const handleSendPress = handleSubmit(
     async ({ content }) => {
+      // a guest writes freely; sending asks them to sign in
+      if (guestGate("guest.reasonComment")) return;
       try {
         await addComment({ id, content });
         reset();
@@ -326,7 +336,9 @@ export default function CourseScreen() {
                   </UIText>
                   <View style={styles.fileGrid}>
                     {files.map((file) => {
-                      const handlePress = () => openFile(file.id);
+                      // a guest gets no file link: opening one needs a student
+                      const handlePress = () =>
+                        guestGate("guest.reasonFile") || openFile(file.id);
                       const handleFileSharePress = () =>
                         shareCard({ itemType: "notes", itemId: file.id });
                       const handleFileDeletePress = () => {

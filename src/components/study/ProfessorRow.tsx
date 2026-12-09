@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { Professor } from "@/@types";
-import { useRateProfessor } from "@/hooks";
+import { useGuestGate, useRateProfessor } from "@/hooks";
 import { UIGlass, UIPressable, UIText } from "@/ui";
 import { apiErrorKey, projectRating } from "@/utils";
 import { RatingInput } from "./RatingInput";
@@ -19,6 +19,7 @@ type ProfessorRowProps = {
 export function ProfessorRow({ professor, onPress }: ProfessorRowProps) {
   const { t } = useTranslation();
   const { mutateAsync: rate, isPending, variables } = useRateProfessor();
+  const guestGate = useGuestGate();
   // the picked stars show while the rating saves, then the API's
   const myRating = (isPending ? variables.rating : professor.myRating) ?? 0;
   // the average and count follow the tap too, not the API's answer a moment later
@@ -28,6 +29,7 @@ export function ProfessorRow({ professor, onPress }: ProfessorRowProps) {
 
   const handlePress = () => onPress?.(professor);
   const handleRatingChange = async (rating: number) => {
+    if (guestGate("guest.reasonRate")) return;
     try {
       await rate({ id: professor.id, rating });
     } catch (error) {

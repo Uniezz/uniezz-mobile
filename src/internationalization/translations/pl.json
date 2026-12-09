@@ -941,5 +941,22 @@
     "new": "Nowe powiadomienia",
     "clearAll": "Wyczyść wszystkie",
     "clearAllTitle": "Wyczyścić wszystkie powiadomienia?"
+  },
+  "guest": {
+    "browse": "Przeglądaj bez logowania",
+    "signIn": "Zaloguj się",
+    "signInTitle": "Tylko dla studentów",
+    "reasonReview": "Zaloguj się, żeby dodać opinię.",
+    "reasonComment": "Zaloguj się, żeby komentować.",
+    "reasonRate": "Zaloguj się, żeby ocenić.",
+    "reasonFile": "Zaloguj się, żeby pobrać plik.",
+    "reasonReport": "Zaloguj się, żeby zgłosić.",
+    "reasonPhoto": "Zaloguj się, żeby zaproponować zdjęcie.",
+    "reasonCourse": "Zaloguj się, żeby dodać przedmiot.",
+    "reasonFaq": "Zaloguj się, żeby zaproponować pytanie.",
+    "reasonFeed": "Zaloguj się, żeby czytać posty studentów.",
+    "reasonChat": "Zaloguj się, żeby pisać ze studentami.",
+    "reasonMeet": "Zaloguj się, żeby poznawać studentów.",
+    "later": "Nie teraz"
   }
 }

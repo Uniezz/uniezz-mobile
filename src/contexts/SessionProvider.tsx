@@ -21,6 +21,9 @@ import {
 
 type SessionContextValue = {
   session: IssuedSession | null;
+  /** browsing the Nauka tab read-only without signing in */
+  isGuest: boolean;
+  startGuest: () => void;
   isLoading: boolean;
   saveSession: (session: IssuedSession) => Promise<void>;
   clearSession: () => Promise<void>;
@@ -34,6 +37,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const { mutate: requestNotifications } = useRequestNotificationPermission();
   const [session, setSession] = useState<IssuedSession | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  // shortcut: kept in memory only, so a restart shows the sign-in screen again; persist it if guests ask
+  const [isGuest, setIsGuest] = useState(false);
+  const startGuest = useCallback(() => setIsGuest(true), []);
 
   useEffect(() => {
     let isMounted = true;
@@ -65,6 +71,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       try {
         await storeSession(nextSession);
         setSession(nextSession);
+        setIsGuest(false);
         setApiAccessToken(nextSession.token);
         captureAction(posthog, "session_save", "succeeded");
       } catch (error) {
@@ -79,6 +86,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     captureAction(posthog, "session_clear", "attempted");
     setApiAccessToken(null);
     setSession(null);
+    setIsGuest(false);
     queryClient.clear();
     queryPersister.removeClient();
     useChatDraftStore.getState().clearDrafts();
@@ -122,7 +130,14 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <SessionContext.Provider
-      value={{ session, isLoading, saveSession, clearSession }}
+      value={{
+        session,
+        isGuest,
+        startGuest,
+        isLoading,
+        saveSession,
+        clearSession,
+      }}
     >
       {children}
     </SessionContext.Provider>

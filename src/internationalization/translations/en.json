@@ -921,5 +921,22 @@
     "new": "New notifications",
     "clearAll": "Clear all",
     "clearAllTitle": "Clear all notifications?"
+  },
+  "guest": {
+    "browse": "Browse without signing in",
+    "signIn": "Sign in",
+    "signInTitle": "Students only",
+    "reasonReview": "Sign in to write a review.",
+    "reasonComment": "Sign in to comment.",
+    "reasonRate": "Sign in to rate.",
+    "reasonFile": "Sign in to download the file.",
+    "reasonReport": "Sign in to report.",
+    "reasonPhoto": "Sign in to suggest a photo.",
+    "reasonCourse": "Sign in to add a course.",
+    "reasonFaq": "Sign in to suggest a question.",
+    "reasonFeed": "Sign in to read students' posts.",
+    "reasonChat": "Sign in to chat with students.",
+    "reasonMeet": "Sign in to meet students.",
+    "later": "Not now"
   }
 }

@@ -922,5 +922,22 @@
     "new": "Notificaciones nuevas",
     "clearAll": "Borrar todas",
     "clearAllTitle": "¿Borrar todas las notificaciones?"
+  },
+  "guest": {
+    "browse": "Explorar sin iniciar sesión",
+    "signIn": "Iniciar sesión",
+    "signInTitle": "Solo para estudiantes",
+    "reasonReview": "Inicia sesión para escribir una reseña.",
+    "reasonComment": "Inicia sesión para comentar.",
+    "reasonRate": "Inicia sesión para valorar.",
+    "reasonFile": "Inicia sesión para descargar el archivo.",
+    "reasonReport": "Inicia sesión para denunciar.",
+    "reasonPhoto": "Inicia sesión para proponer una foto.",
+    "reasonCourse": "Inicia sesión para añadir una asignatura.",
+    "reasonFaq": "Inicia sesión para proponer una pregunta.",
+    "reasonFeed": "Inicia sesión para leer las publicaciones de estudiantes.",
+    "reasonChat": "Inicia sesión para chatear con estudiantes.",
+    "reasonMeet": "Inicia sesión para conocer a estudiantes.",
+    "later": "Ahora no"
   }
 }

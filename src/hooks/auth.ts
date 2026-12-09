@@ -12,6 +12,7 @@ import { openAuthSessionAsync } from "expo-web-browser";
 import { Platform } from "react-native";
 import i18n from "@/internationalization";
 import { useRegisterPushToken } from "./usePush";
+import { showGuestSheet } from "@/store";
 
 const USOS_REDIRECT_URL = new URL(Linking.createURL("auth/callback"));
 
@@ -121,5 +122,16 @@ export function useUsosSignIn() {
     } catch {
       showLoginError("common.tryAgain");
     }
+  };
+}
+
+// a guest browses read-only: an action that needs a student asks them to sign in and returns true, so
+// the caller stops; `reasonKey` says what signing in unlocks, e.g. "guest.reasonReview"
+export function useGuestGate() {
+  const { isGuest } = useSession();
+  return (reasonKey: string) => {
+    if (!isGuest) return false;
+    showGuestSheet(reasonKey);
+    return true;
   };
 }

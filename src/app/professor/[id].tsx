@@ -29,6 +29,7 @@ import {
 } from "@/components/study";
 import {
   useDeleteMyProfessorReview,
+  useGuestGate,
   useProfessor,
   useProfessorReviews,
 } from "@/hooks";
@@ -66,6 +67,7 @@ export default function ProfessorScreen() {
   const { mutateAsync: deleteReview, isPending: isDeletingReview } =
     useDeleteMyProfessorReview(id);
   const reportRef = useRef<BottomSheetModal>(null);
+  const guestGate = useGuestGate();
   const [reportedReviewId, setReportedReviewId] = useState("");
   // while a sheet is open its own field owns the keyboard, so the list and the field behind stay put
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -111,6 +113,7 @@ export default function ProfessorScreen() {
     );
   };
   const handleReportPress = async (item: ProfessorReview) => {
+    if (guestGate("guest.reasonReport")) return;
     // the review field's keyboard would cover the sheet
     // freeze the screen only once the keyboard is gone, or the list and the composer miss it closing
     await KeyboardController.dismiss();

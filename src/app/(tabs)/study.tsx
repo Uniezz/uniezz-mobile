@@ -15,7 +15,12 @@ import PagerView, {
 } from "react-native-pager-view";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
-import type { SearchFormValues, StudyFilterValues } from "@/@types";
+import type {
+  MaterialTab,
+  SearchFormValues,
+  StudyFilterValues,
+} from "@/@types";
+import { GuestSignInButton } from "@/components/auth";
 import { FaqPage, FaqProposalSheet } from "@/components/faq";
 import {
   CoursesPage,
@@ -23,7 +28,8 @@ import {
   ProfessorsPage,
   StudyFilters,
 } from "@/components/study";
-import { useMyProfile } from "@/hooks";
+import { useSession } from "@/contexts";
+import { useGuestGate, useMyProfile } from "@/hooks";
 import { listSearchSchema } from "@/schemas";
 import { ProfileButton } from "@/components/profile";
 import {
@@ -39,6 +45,8 @@ import { HEADER_COMPACT_OFFSET, MATERIAL_TABS } from "@/utils";
 export default function StudyScreen() {
   const { t } = useTranslation();
   const { data: profile } = useMyProfile();
+  const { isGuest } = useSession();
+  const guestGate = useGuestGate();
   // the form holds the text being typed; each page applies its own query on submit
   const {
     control: searchControl,
@@ -140,6 +148,7 @@ export default function StudyScreen() {
   // a course lives in the student's study programme, so without one the sheet can't be filled in
   // "+" adds a course, or on the FAQ page proposes a question
   const handleAddPress = () => {
+    if (guestGate(isFaq ? "guest.reasonFaq" : "guest.reasonCourse")) return;
     if (isFaq) {
       proposalRef.current?.present();
       return;
@@ -160,7 +169,7 @@ export default function StudyScreen() {
         <UIIconButton
           accessibilityRole="button"
           accessibilityLabel={isFaq ? t("faq.propose") : t("study.addCourse")}
-          disabled={!profile}
+          disabled={!profile && !isGuest}
           onPress={handleAddPress}
         >
           <Icon name="plus" size={20} />
@@ -181,7 +190,7 @@ export default function StudyScreen() {
           hasFaculty={!isProfessors}
         />
       )}
-      <ProfileButton />
+      {isGuest ? <GuestSignInButton /> : <ProfileButton />}
     </>
   );
 

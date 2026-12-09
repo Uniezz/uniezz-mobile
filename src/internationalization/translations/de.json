@@ -921,5 +921,22 @@
     "new": "Neue Mitteilungen",
     "clearAll": "Alle löschen",
     "clearAllTitle": "Alle Mitteilungen löschen?"
+  },
+  "guest": {
+    "browse": "Ohne Anmeldung umsehen",
+    "signIn": "Anmelden",
+    "signInTitle": "Nur für Studierende",
+    "reasonReview": "Melde dich an, um eine Bewertung zu schreiben.",
+    "reasonComment": "Melde dich an, um zu kommentieren.",
+    "reasonRate": "Melde dich an, um zu bewerten.",
+    "reasonFile": "Melde dich an, um die Datei herunterzuladen.",
+    "reasonReport": "Melde dich an, um etwas zu melden.",
+    "reasonPhoto": "Melde dich an, um ein Foto vorzuschlagen.",
+    "reasonCourse": "Melde dich an, um ein Fach hinzuzufügen.",
+    "reasonFaq": "Melde dich an, um eine Frage vorzuschlagen.",
+    "reasonFeed": "Melde dich an, um Beiträge von Studierenden zu lesen.",
+    "reasonChat": "Melde dich an, um mit Studierenden zu chatten.",
+    "reasonMeet": "Melde dich an, um Studierende kennenzulernen.",
+    "later": "Nicht jetzt"
   }
 }

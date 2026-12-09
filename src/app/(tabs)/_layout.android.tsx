@@ -3,18 +3,33 @@ import { useFeatureFlag } from "posthog-react-native";
 import { useTranslation } from "react-i18next";
 import { BirthDateSheet } from "@/components/meet";
 import { GlassTabBar } from "@/components/tabs";
+import { useSession } from "@/contexts";
 import { useBirthDateGate, useChatStream, useChatUnread } from "@/hooks";
+import { showGuestSheet } from "@/store";
+import { GUEST_TAB_REASONS } from "@/utils";
 
 // Android draws its own floating tab bar; iOS keeps the system one (see _layout.tsx)
 export default function TabLayout() {
   const { t } = useTranslation();
   const chatEnabled = useFeatureFlag("chat") === true;
-  // live chat updates while signed in, only where chat is switched on
-  useChatStream(chatEnabled);
-  const { data: unread } = useChatUnread(chatEnabled);
+  const { isGuest } = useSession();
+  // live chat updates while signed in, only where chat is switched on; a guest has no chat
+  useChatStream(chatEnabled && !isGuest);
+  const { data: unread } = useChatUnread(chatEnabled && !isGuest);
   const { birthDateRef, requestBirthDate, handleDismiss } = useBirthDateGate();
 
+  // a guest sees every tab, but only Nauka opens; the others say why and offer to sign in
+  const handleGuestTabPress =
+    (tab: keyof typeof GUEST_TAB_REASONS) =>
+    (event: { preventDefault: () => void }) => {
+      event.preventDefault();
+      showGuestSheet(GUEST_TAB_REASONS[tab]);
+    };
+  const guestTabListeners = (tab: keyof typeof GUEST_TAB_REASONS) =>
+    isGuest ? { tabPress: handleGuestTabPress(tab) } : undefined;
+
   const handleMeetTabPress = (event: { preventDefault: () => void }) => {
+    if (isGuest) return handleGuestTabPress("meet")(event);
     if (requestBirthDate()) event.preventDefault();
   };
 
@@ -25,7 +40,11 @@ export default function TabLayout() {
         screenOptions={{ headerShown: false }}
         tabBar={(props) => <GlassTabBar {...props} />}
       >
-        <Tabs.Screen name="feed" options={{ title: t("tabs.feed") }} />
+        <Tabs.Screen
+          name="feed"
+          options={{ title: t("tabs.feed") }}
+          listeners={guestTabListeners("feed")}
+        />
         <Tabs.Protected guard={chatEnabled}>
           <Tabs.Screen
             name="chat"
@@ -33,6 +52,7 @@ export default function TabLayout() {
               title: t("tabs.chat"),
               tabBarBadge: unread?.totalUnread || undefined,
             }}
+            listeners={guestTabListeners("chat")}
           />
         </Tabs.Protected>
         <Tabs.Screen

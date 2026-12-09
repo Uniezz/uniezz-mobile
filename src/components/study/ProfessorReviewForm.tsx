@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { CommentFormValues } from "@/@types";
-import { useReviewProfessor } from "@/hooks";
+import { useGuestGate, useReviewProfessor } from "@/hooks";
 import { commentSchema } from "@/schemas";
 import { UIButton, UIInput, UIPressable, UISpinner, UIText } from "@/ui";
 import { apiErrorKey } from "@/utils";
@@ -28,6 +28,7 @@ export const ProfessorReviewForm = ({
   isDeleting = false,
 }: ProfessorReviewFormProps) => {
   const { t } = useTranslation();
+  const guestGate = useGuestGate();
   const hasMyReview = myReviewContent !== undefined;
   const { mutateAsync: review, isPending: isSaving } =
     useReviewProfessor(professorId);
@@ -45,6 +46,8 @@ export const ProfessorReviewForm = ({
 
   // one toast: it shows the saving, then turns into the outcome
   const handleSubmitPress = handleSubmit(async ({ content }) => {
+    // a guest writes freely; sending asks them to sign in
+    if (guestGate("guest.reasonReview")) return;
     const toastId = toast.loading(t("study.publishingReview"));
     try {
       await review(content);

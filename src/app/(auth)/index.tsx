@@ -1,3 +1,4 @@
+import { useFeatureFlag } from "posthog-react-native";
 import { AuthPage, RowPicker } from "@/components";
 import { useUniversities, useUsosSignIn } from "@/hooks";
 import {
@@ -8,8 +9,9 @@ import {
   UIUniversityLogo,
 } from "@/ui";
 import { UNIVERSITY_SHORT_NAMES } from "@/utils";
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
+import { useSession } from "@/contexts";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
@@ -21,6 +23,10 @@ export default function WelcomeScreen() {
   const { referralCode } = useLocalSearchParams<{ referralCode?: string }>();
   const [selected, setSelected] = useState<number>(0);
   const signInWithUsos = useUsosSignIn();
+  const { isGuest, startGuest } = useSession();
+  const isGuestModeEnabled = useFeatureFlag("guest_mode") === true;
+  // set by this screen's own button, so a guest who came back here to sign in is not sent away again
+  const [isBrowsing, setIsBrowsing] = useState(false);
   const [isOpeningUsos, setIsOpeningUsos] = useState(false);
   const {
     data: universities = [],
@@ -37,6 +43,12 @@ export default function WelcomeScreen() {
   }));
 
   const handleRetryPress = () => refetch();
+  const handleBrowsePress = () => {
+    // a guest got here from a sign-in button, over the tabs they were browsing
+    if (isGuest) return router.back();
+    startGuest();
+    setIsBrowsing(true);
+  };
 
   const handleContinuePress = () => {
     if (!selectedUniversity) {
@@ -61,6 +73,9 @@ export default function WelcomeScreen() {
       topText={t("auth.signIn")}
       bottomText={t("auth.chooseUniversity")}
     >
+      {/* the guest routes open once the navigator knows the guest, a render after the press; beside
+          the page, so it stays on screen while the tabs fade in */}
+      {isBrowsing && isGuest ? <Redirect href="/(tabs)/study" /> : null}
       {isPending ? (
         <UIText color="gray">{t("auth.loadingUniversities")}</UIText>
       ) : isError ? (
@@ -106,6 +121,20 @@ export default function WelcomeScreen() {
           </UIText>
         </UIButton>
       </Animated.View>
+      {/* someone choosing a university looks around the Nauka tab first, read-only; the only way in to
+          guest mode, so the flag closes it here */}
+      {isGuestModeEnabled ? (
+        <UIButton
+          type="ghost"
+          size="rg"
+          radius="sm"
+          onPress={handleBrowsePress}
+        >
+          <UIText weight="semibold" size="md">
+            {t("guest.browse")}
+          </UIText>
+        </UIButton>
+      ) : null}
       <UIText size="sm" color="secondary" style={styles.note}>
         {t("auth.passwordPrivacy")}
       </UIText>
