@@ -73,7 +73,6 @@ export default function ProfessorScreen() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const handleSheetDismiss = () => setIsSheetOpen(false);
   const [headerHeight, setHeaderHeight] = useState(0);
-  const [formHeight, setFormHeight] = useState(0);
   const [isHeaderCompact, setIsHeaderCompact] = useState(false);
   const isKeyboardVisible = useKeyboardState((state) => state.isVisible);
   const reviews = reviewPages?.pages.flatMap((page) => page.items ?? []) ?? [];
@@ -87,9 +86,6 @@ export default function ProfessorScreen() {
   };
   const handleHeaderLayout = (event: LayoutChangeEvent) => {
     setHeaderHeight(event.nativeEvent.layout.height);
-  };
-  const handleFormLayout = (event: LayoutChangeEvent) => {
-    setFormHeight(event.nativeEvent.layout.height);
   };
   const handleEndReached = () => {
     if (hasNextPage && !isFetchingNextPage) return fetchNextPage();
@@ -142,10 +138,7 @@ export default function ProfessorScreen() {
         onScroll={handleScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.list(
-          headerHeight,
-          professor ? formHeight : 0,
-        )}
+        contentContainerStyle={styles.list(headerHeight)}
         onEndReached={handleEndReached}
         ListHeaderComponent={
           isPending ? (
@@ -179,13 +172,12 @@ export default function ProfessorScreen() {
         )}
       />
       {professor ? (
-        // absolute, so UIPage's bottom padding doesn't reach it: lifted off the home indicator or
-        // Android's navigation buttons while closed, and right on the keyboard while open
+        // under the list, so the list ends above it; UIPage lifts it off the home indicator or Android's
+        // navigation buttons, and that gap is dropped while it rides the keyboard
         <KeyboardStickyView
           enabled={!isSheetOpen}
-          offset={{ closed: -bottomInset }}
+          offset={{ opened: bottomInset }}
           style={styles.form}
-          onLayout={handleFormLayout}
         >
           <ProfessorReviewForm
             // a new form when your saved review changes, so the field starts from it
@@ -209,11 +201,11 @@ export default function ProfessorScreen() {
 
 const styles = StyleSheet.create((theme, rt) => ({
   // UIPage already pads the status bar; the rest of the header height is added here
-  list: (headerHeight: number, formHeight: number) => ({
+  list: (headerHeight: number) => ({
     paddingTop: Math.max(headerHeight - rt.insets.top, 0),
     // the professor card sits 4pt from the screen edges, like the feed
     paddingHorizontal: theme.s(4),
-    paddingBottom: formHeight + theme.vs(16),
+    paddingBottom: theme.vs(16),
   }),
   page: {
     paddingBottom: theme.vs(12),
@@ -224,11 +216,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingBottom: theme.vs(18),
     paddingHorizontal: theme.s(12),
   },
+  // opaque: riding the keyboard, it covers the list's bottom, which stays put
   form: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
     backgroundColor: theme.colors.ink,
     paddingHorizontal: theme.s(16),
     paddingTop: theme.vs(12),

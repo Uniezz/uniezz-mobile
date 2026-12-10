@@ -54,9 +54,7 @@ export function CourseCommentItem<T extends AnonymousComment>({
           <Icon
             name={comment.isMine ? "trash" : "flag"}
             size={18}
-            uniProps={(theme) => ({
-              color: comment.isMine ? theme.colors.red : theme.colors.white40,
-            })}
+            uniProps={(theme) => ({ color: theme.colors.red })}
           />
         )}
       </UIPressable>

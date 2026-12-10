@@ -286,7 +286,11 @@ export default function PostScreen() {
               accessibilityLabel={t("report.post")}
               onPress={handleReportPress}
             >
-              <Icon name="flag" size={20} />
+              <Icon
+                name="flag"
+                size={20}
+                uniProps={(theme) => ({ color: theme.colors.red })}
+              />
             </UIIconButton>
           ) : null}
         </View>

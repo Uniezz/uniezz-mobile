@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -7,7 +8,7 @@ import { toast } from "sonner-native";
 import type { CommentFormValues } from "@/@types";
 import { useGuestGate, useReviewProfessor } from "@/hooks";
 import { commentSchema } from "@/schemas";
-import { UIButton, UIInput, UIPressable, UISpinner, UIText } from "@/ui";
+import { Icon, UIIconButton, UIInput, UIPressable, UIText } from "@/ui";
 import { apiErrorKey } from "@/utils";
 
 type ProfessorReviewFormProps = {
@@ -19,8 +20,9 @@ type ProfessorReviewFormProps = {
   isDeleting?: boolean;
 };
 
-// your review of a professor, pinned under the professor page's reviews: a fixed field above the
-// button, holding your saved review to change, with Remove beside the label
+// your review of a professor, pinned under the professor page's reviews: a growing field holding your
+// saved review to change, with Save and Remove as icons beside the label. The label folds the field away,
+// so the reviews above get the screen; what was typed stays
 export const ProfessorReviewForm = ({
   professorId,
   myReviewContent,
@@ -30,6 +32,8 @@ export const ProfessorReviewForm = ({
   const { t } = useTranslation();
   const guestGate = useGuestGate();
   const hasMyReview = myReviewContent !== undefined;
+  const [isOpen, setIsOpen] = useState(true);
+  const handleTogglePress = () => setIsOpen((open) => !open);
   const { mutateAsync: review, isPending: isSaving } =
     useReviewProfessor(professorId);
   const {
@@ -60,69 +64,86 @@ export const ProfessorReviewForm = ({
 
   return (
     <View style={styles.form}>
-      <Controller
-        control={control}
-        name="content"
-        render={({ field: { value, onChange, onBlur } }) => (
-          <View style={styles.field}>
-            <View style={styles.line}>
-              <UIText size="sm" weight="semibold" style={styles.grow}>
-                {t("study.yourReview")}
-              </UIText>
-              {hasMyReview ? (
-                <UIPressable
-                  accessibilityRole="button"
-                  hitSlop={8}
-                  accessibilityState={{ busy: isDeleting }}
-                  disabled={isSaving || isDeleting}
-                  onPress={onDeletePress}
-                >
-                  {isDeleting ? (
-                    <UISpinner />
-                  ) : (
-                    <UIText size="sm" weight="semibold" color="error">
-                      {t("app.remove")}
-                    </UIText>
-                  )}
-                </UIPressable>
-              ) : null}
-            </View>
-            <UIInput
-              multiline
-              value={value}
-              onChangeText={onChange}
-              onBlur={onBlur}
-              editable={!isSaving}
-              maxLength={1000}
-              style={styles.input}
+      <View style={styles.line}>
+        <UIPressable
+          accessibilityRole="button"
+          accessibilityLabel={t("study.yourReview")}
+          accessibilityState={{ expanded: isOpen }}
+          onPress={handleTogglePress}
+          style={styles.toggle}
+        >
+          <UIText size="sm" weight="semibold">
+            {t("study.yourReview")}
+          </UIText>
+          <Icon name={isOpen ? "chevron-down" : "chevron-up"} size={18} />
+        </UIPressable>
+        {isOpen ? (
+          <UIIconButton
+            size="sm"
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t(
+              hasMyReview ? "study.saveReview" : "app.submit",
+            )}
+            loading={isSaving}
+            disabled={isSubmitDisabled}
+            onPress={handleSubmitPress}
+          >
+            <Icon name="check" size={20} />
+          </UIIconButton>
+        ) : null}
+        {hasMyReview ? (
+          <UIIconButton
+            size="sm"
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t("app.remove")}
+            loading={isDeleting}
+            disabled={isSaving}
+            onPress={onDeletePress}
+          >
+            <Icon
+              name="trash"
+              size={18}
+              uniProps={(theme) => ({ color: theme.colors.red })}
             />
-            <View style={styles.line}>
-              <UIText size="xs" color="secondary" style={styles.grow}>
-                {t("study.reviewHint")}
-              </UIText>
-              <UIText size="xs" color="secondary">
-                {value.length} / 1000
-              </UIText>
+          </UIIconButton>
+        ) : null}
+      </View>
+      {isOpen ? (
+        <Controller
+          control={control}
+          name="content"
+          render={({ field: { value, onChange, onBlur } }) => (
+            <View style={styles.field}>
+              <UIInput
+                multiline
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                editable={!isSaving}
+                maxLength={1000}
+                style={styles.input}
+              />
+              <View style={styles.line}>
+                <UIText size="xs" color="secondary" style={styles.grow}>
+                  {t("study.reviewHint")}
+                </UIText>
+                <UIText size="xs" color="secondary">
+                  {value.length} / 1000
+                </UIText>
+              </View>
             </View>
-          </View>
-        )}
-      />
-      <UIButton
-        size="rg"
-        disabled={isSubmitDisabled}
-        onPress={handleSubmitPress}
-      >
-        <UIText size="md" color="black" weight="semibold">
-          {t(hasMyReview ? "study.saveReview" : "app.submit")}
-        </UIText>
-      </UIButton>
+          )}
+        />
+      ) : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create((theme) => ({
   form: {
-    gap: theme.vs(12),
+    gap: theme.vs(10),
   },
   field: {
     gap: theme.vs(6),
@@ -133,8 +154,16 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.s(12),
   },
   grow: { flex: 1 },
-  // a fixed box that scrolls inside, so the footer keeps one height
+  // the label and its chevron, the row's free width
+  toggle: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(4),
+  },
+  // grows with the text, then scrolls inside, as the comment composer
   input: {
-    height: theme.vs(96),
+    minHeight: theme.vs(48),
+    maxHeight: theme.vs(120),
   },
 }));
