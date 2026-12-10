@@ -711,7 +711,8 @@
     "message": "Скарга на повідомлення",
     "course_comment": "Скарга на коментар",
     "professor_review": "Скарга на відгук",
-    "group": "Скарга на групу"
+    "group": "Скарга на групу",
+    "dorm_review": "Скарга на відгук"
   },
   "apiState": {
     "editComment": "Редагувати коментар",
@@ -941,6 +942,17 @@
     "new": "Нові сповіщення",
     "clearAll": "Очистити всі",
     "clearAllTitle": "Очистити всі сповіщення?"
+  },
+  "housing": {
+    "tab": "Гуртожитки",
+    "price": "{{price}} зл / міс.",
+    "priceRange": "{{min}}–{{max}} зл / міс.",
+    "pricesCheckedOn": "Ціни перевірено {{date}}",
+    "googleReviews": "Відгуки з Google",
+    "proposePhoto": "Запропонувати фото",
+    "photoProposed": "Дякуємо! Фото з’явиться після перевірки.",
+    "reviewPlaceholder": "Як тут живеться? (необов’язково)",
+    "ratingRequired": "Обери оцінку"
   },
   "guest": {
     "browse": "Переглянути без входу",

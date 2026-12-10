@@ -686,7 +686,8 @@
     "message": "Denunciar mensaje",
     "course_comment": "Denunciar comentario",
     "professor_review": "Denunciar reseña",
-    "group": "Denunciar grupo"
+    "group": "Denunciar grupo",
+    "dorm_review": "Denunciar reseña"
   },
   "apiState": {
     "editComment": "Editar comentario",
@@ -922,6 +923,17 @@
     "new": "Notificaciones nuevas",
     "clearAll": "Borrar todas",
     "clearAllTitle": "¿Borrar todas las notificaciones?"
+  },
+  "housing": {
+    "tab": "Residencias",
+    "price": "{{price}} zł / mes",
+    "priceRange": "{{min}}–{{max}} zł / mes",
+    "pricesCheckedOn": "Precios revisados el {{date}}",
+    "googleReviews": "Reseñas de Google",
+    "proposePhoto": "Proponer una foto",
+    "photoProposed": "¡Gracias! La foto aparecerá tras revisarla.",
+    "reviewPlaceholder": "¿Qué tal se vive aquí? (opcional)",
+    "ratingRequired": "Elige una valoración"
   },
   "guest": {
     "browse": "Explorar sin iniciar sesión",

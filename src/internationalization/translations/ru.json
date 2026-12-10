@@ -711,7 +711,8 @@
     "message": "Пожаловаться на сообщение",
     "course_comment": "Пожаловаться на комментарий",
     "professor_review": "Пожаловаться на отзыв",
-    "group": "Пожаловаться на группу"
+    "group": "Пожаловаться на группу",
+    "dorm_review": "Пожаловаться на отзыв"
   },
   "apiState": {
     "editComment": "Изменить комментарий",
@@ -941,6 +942,17 @@
     "new": "Новые уведомления",
     "clearAll": "Очистить все",
     "clearAllTitle": "Очистить все уведомления?"
+  },
+  "housing": {
+    "tab": "Общежития",
+    "price": "{{price}} зл / мес.",
+    "priceRange": "{{min}}–{{max}} зл / мес.",
+    "pricesCheckedOn": "Цены проверены {{date}}",
+    "googleReviews": "Отзывы из Google",
+    "proposePhoto": "Предложить фото",
+    "photoProposed": "Спасибо! Фото появится после проверки.",
+    "reviewPlaceholder": "Как тут живётся? (необязательно)",
+    "ratingRequired": "Выбери оценку"
   },
   "guest": {
     "browse": "Посмотреть без входа",

@@ -703,7 +703,8 @@
     "message": "Паскардзіцца на паведамленне",
     "course_comment": "Паскардзіцца на каментарый",
     "professor_review": "Паскардзіцца на водгук",
-    "group": "Паскардзіцца на групу"
+    "group": "Паскардзіцца на групу",
+    "dorm_review": "Паскардзіцца на водгук"
   },
   "apiState": {
     "editComment": "Рэдагаваць каментарый",
@@ -942,6 +943,17 @@
     "new": "Новыя апавяшчэнні",
     "clearAll": "Ачысціць усе",
     "clearAllTitle": "Ачысціць усе апавяшчэнні?"
+  },
+  "housing": {
+    "tab": "Інтэрнаты",
+    "price": "{{price}} зл / мес.",
+    "priceRange": "{{min}}–{{max}} зл / мес.",
+    "pricesCheckedOn": "Цэны правераныя {{date}}",
+    "googleReviews": "Водгукі з Google",
+    "proposePhoto": "Прапанаваць фота",
+    "photoProposed": "Дзякуй! Фота з’явіцца пасля праверкі.",
+    "reviewPlaceholder": "Як тут жывецца? (неабавязкова)",
+    "ratingRequired": "Выберы ацэнку"
   },
   "guest": {
     "browse": "Паглядзець без уваходу",

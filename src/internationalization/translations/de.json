@@ -686,7 +686,8 @@
     "message": "Nachricht melden",
     "course_comment": "Kommentar melden",
     "professor_review": "Bewertung melden",
-    "group": "Gruppe melden"
+    "group": "Gruppe melden",
+    "dorm_review": "Bewertung melden"
   },
   "apiState": {
     "editComment": "Kommentar bearbeiten",
@@ -921,6 +922,17 @@
     "new": "Neue Mitteilungen",
     "clearAll": "Alle löschen",
     "clearAllTitle": "Alle Mitteilungen löschen?"
+  },
+  "housing": {
+    "tab": "Wohnheime",
+    "price": "{{price}} zł / Monat",
+    "priceRange": "{{min}}–{{max}} zł / Monat",
+    "pricesCheckedOn": "Preise geprüft am {{date}}",
+    "googleReviews": "Bewertungen von Google",
+    "proposePhoto": "Foto vorschlagen",
+    "photoProposed": "Danke! Das Foto erscheint nach der Prüfung.",
+    "reviewPlaceholder": "Wie wohnt es sich hier? (optional)",
+    "ratingRequired": "Wähle eine Bewertung"
   },
   "guest": {
     "browse": "Ohne Anmeldung umsehen",

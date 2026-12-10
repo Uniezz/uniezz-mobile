@@ -35,7 +35,7 @@ export type CourseFormValues = Omit<
   materialType: CourseFileType;
 };
 
-export type MaterialTab = "reviews" | "professors" | "faq";
+export type MaterialTab = "reviews" | "professors" | "faq" | "dorms";
 
 // the study filters sheet's form: null means every university or faculty. Not undefined: React Hook
 // Form shows a field's default in place of undefined, so "all" would show the previous pick

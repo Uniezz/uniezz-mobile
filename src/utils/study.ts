@@ -33,6 +33,7 @@ export const RATING_FILL_TRANSITION: Transition = {
 export const MATERIAL_TABS: readonly (readonly [MaterialTab, string])[] = [
   ["reviews", "app.courseReviews"],
   ["professors", "app.professorRatings"],
+  ["dorms", "housing.tab"],
   ["faq", "tabs.faq"],
 ];
 

@@ -22,6 +22,7 @@ import type {
 } from "@/@types";
 import { GuestSignInButton } from "@/components/auth";
 import { FaqPage, FaqProposalSheet } from "@/components/faq";
+import { DormsPage } from "@/components/housing";
 import {
   CoursesPage,
   CourseFormSheet,
@@ -62,8 +63,13 @@ export default function StudyScreen() {
   const [isSearching, setIsSearching] = useState(false);
   // the selected page; the chips and a swipe both change it
   const [tabIndex, setTabIndex] = useState(0);
-  const isProfessors = tabIndex === 1;
-  const isFaq = tabIndex === 2;
+  // pages follow MATERIAL_TABS; each is known by its key, not its position
+  const tab = MATERIAL_TABS[tabIndex]?.[0];
+  const pageIndex = (key: MaterialTab) =>
+    MATERIAL_TABS.findIndex(([value]) => value === key);
+  const isProfessors = tab === "professors";
+  const isFaq = tab === "faq";
+  const isDorms = tab === "dorms";
   // undefined until the student picks one, so their own university shows first; null means all universities
   const [chosenUniversityId, setChosenUniversityId] = useState<string | null>();
   const universityId =
@@ -77,17 +83,18 @@ export default function StudyScreen() {
     reset: resetFilters,
     handleSubmit: handleFiltersSubmit,
   } = useForm<StudyFilterValues>();
-  const searchPlaceholder =
-    [t("app.searchCourses"), t("app.searchProfessors"), t("faq.search")][
-      tabIndex
-    ] ?? t("app.searchCourses");
+  const searchPlaceholder = isProfessors
+    ? t("app.searchProfessors")
+    : isFaq
+      ? t("faq.search")
+      : t("app.searchCourses");
   // the header floats over the pages; they start below it and turn it compact once scrolled
   const [headerHeight, setHeaderHeight] = useState(0);
   const [isHeaderCompact, setIsHeaderCompact] = useState(false);
   const pagerRef = useRef<PagerView>(null);
   const createCourseRef = useRef<BottomSheetModal>(null);
   const proposalRef = useRef<BottomSheetModal>(null);
-  const scrollOffsets = useRef<number[]>([0, 0, 0]);
+  const scrollOffsets = useRef<number[]>(MATERIAL_TABS.map(() => 0));
 
   const handlePageScroll =
     (index: number) => (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -97,9 +104,10 @@ export default function StudyScreen() {
         setIsHeaderCompact(offset > HEADER_COMPACT_OFFSET);
       }
     };
-  const handleCoursesScroll = handlePageScroll(0);
-  const handleProfessorsScroll = handlePageScroll(1);
-  const handleFaqScroll = handlePageScroll(2);
+  const handleCoursesScroll = handlePageScroll(pageIndex("reviews"));
+  const handleProfessorsScroll = handlePageScroll(pageIndex("professors"));
+  const handleFaqScroll = handlePageScroll(pageIndex("faq"));
+  const handleDormsScroll = handlePageScroll(pageIndex("dorms"));
   const handleHeaderLayout = (event: LayoutChangeEvent) => {
     setHeaderHeight(event.nativeEvent.layout.height);
   };
@@ -162,10 +170,11 @@ export default function StudyScreen() {
     createCourseRef.current?.present();
   };
 
-  // professors are added with their courses, so their page has no "+"; FAQ isn't per university
+  // professors are added with their courses and dorms by moderators, so their pages have no "+"; FAQ
+  // isn't per university; dorms have no search, the list is short and sorted by name
   const headerActions = (
     <>
-      {isProfessors ? null : (
+      {isProfessors || isDorms ? null : (
         <UIIconButton
           accessibilityRole="button"
           accessibilityLabel={isFaq ? t("faq.propose") : t("study.addCourse")}
@@ -175,19 +184,21 @@ export default function StudyScreen() {
           <Icon name="plus" size={20} />
         </UIIconButton>
       )}
-      <UIIconButton
-        accessibilityRole="button"
-        accessibilityLabel={searchPlaceholder}
-        onPress={handleSearchPress}
-      >
-        <Icon name="search" size={20} />
-      </UIIconButton>
+      {isDorms ? null : (
+        <UIIconButton
+          accessibilityRole="button"
+          accessibilityLabel={searchPlaceholder}
+          onPress={handleSearchPress}
+        >
+          <Icon name="search" size={20} />
+        </UIIconButton>
+      )}
       {isFaq ? null : (
         <StudyFilters
           control={filtersControl}
           onOpen={handleFiltersOpen}
           onClose={handleFiltersClose}
-          hasFaculty={!isProfessors}
+          hasFaculty={!isProfessors && !isDorms}
         />
       )}
       {isGuest ? <GuestSignInButton /> : <ProfileButton />}
@@ -206,6 +217,8 @@ export default function StudyScreen() {
           items={MATERIAL_TABS.map(([, label]) => t(label))}
           selectedItemIndex={tabIndex}
           onPress={handleTabPress}
+          // four tabs, with long Polish labels, do not share one row's width
+          layout="scroll"
         />
       </UICollapsingHeader>
       {/* page order follows MATERIAL_TABS */}
@@ -230,6 +243,13 @@ export default function StudyScreen() {
             query={professorQuery}
             headerHeight={headerHeight}
             onScroll={handleProfessorsScroll}
+          />
+        </View>
+        <View key="dorms" style={styles.pager}>
+          <DormsPage
+            universityId={universityId}
+            headerHeight={headerHeight}
+            onScroll={handleDormsScroll}
           />
         </View>
         <View key="faq" style={styles.pager}>

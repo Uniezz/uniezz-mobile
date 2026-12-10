@@ -81,6 +81,7 @@ function RootNavigator(): React.JSX.Element {
           name="professor/[id]"
           dangerouslySingular={screenIdParam}
         />
+        <Stack.Screen name="dorm/[id]" dangerouslySingular={screenIdParam} />
       </Stack.Protected>
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="onboarding" options={{ animation: "fade" }} />

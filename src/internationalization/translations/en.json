@@ -695,7 +695,8 @@
     "message": "Report message",
     "course_comment": "Report comment",
     "professor_review": "Report review",
-    "group": "Report group"
+    "group": "Report group",
+    "dorm_review": "Report review"
   },
   "apiState": {
     "editComment": "Edit comment",
@@ -921,6 +922,17 @@
     "new": "New notifications",
     "clearAll": "Clear all",
     "clearAllTitle": "Clear all notifications?"
+  },
+  "housing": {
+    "tab": "Dorms",
+    "price": "{{price}} zł / month",
+    "priceRange": "{{min}}–{{max}} zł / month",
+    "pricesCheckedOn": "Prices checked on {{date}}",
+    "googleReviews": "Reviews from Google",
+    "proposePhoto": "Suggest a photo",
+    "photoProposed": "Thanks! The photo will appear once it is checked.",
+    "reviewPlaceholder": "What is it like to live here? (optional)",
+    "ratingRequired": "Pick a rating"
   },
   "guest": {
     "browse": "Browse without signing in",

@@ -10,6 +10,7 @@ export * from "./report";
 export * from "./search";
 export * from "./rewards";
 export * from "./study";
+export * from "./housing";
 export * from "./universities";
 export * from "./push";
 export * from "./alert";

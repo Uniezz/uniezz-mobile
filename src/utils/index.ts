@@ -18,6 +18,7 @@ export * from "./chatPresence";
 export * from "./chatEvents";
 export * from "./chatErrors";
 export * from "./study";
+export * from "./housing";
 export * from "./faq";
 export * from "./connections";
 export * from "./analytics";

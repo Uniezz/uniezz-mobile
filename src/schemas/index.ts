@@ -4,6 +4,7 @@ export * from "./feed";
 export * from "./profile";
 export * from "./chat";
 export * from "./study";
+export * from "./housing";
 export * from "./report";
 export * from "./search";
 export * from "./faq";

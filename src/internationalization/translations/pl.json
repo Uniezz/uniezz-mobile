@@ -711,7 +711,8 @@
     "message": "Zgłoś wiadomość",
     "course_comment": "Zgłoś komentarz",
     "professor_review": "Zgłoś opinię",
-    "group": "Zgłoś grupę"
+    "group": "Zgłoś grupę",
+    "dorm_review": "Zgłoś opinię"
   },
   "apiState": {
     "editComment": "Edytuj komentarz",
@@ -941,6 +942,17 @@
     "new": "Nowe powiadomienia",
     "clearAll": "Wyczyść wszystkie",
     "clearAllTitle": "Wyczyścić wszystkie powiadomienia?"
+  },
+  "housing": {
+    "tab": "Akademiki",
+    "price": "{{price}} zł / mies.",
+    "priceRange": "{{min}}–{{max}} zł / mies.",
+    "pricesCheckedOn": "Ceny sprawdzone {{date}}",
+    "googleReviews": "Opinie z Google",
+    "proposePhoto": "Zaproponuj zdjęcie",
+    "photoProposed": "Dzięki! Zdjęcie pojawi się po sprawdzeniu.",
+    "reviewPlaceholder": "Jak się tu mieszka? (opcjonalnie)",
+    "ratingRequired": "Wybierz ocenę"
   },
   "guest": {
     "browse": "Przeglądaj bez logowania",

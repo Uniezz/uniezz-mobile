@@ -15,6 +15,7 @@ export * from "./useMedia";
 export * from "./useMyProfile";
 export * from "./useNotifications";
 export * from "./useProfessors";
+export * from "./useDorms";
 export * from "./useProfiles";
 export * from "./useReports";
 export * from "./useScreenTracking";
