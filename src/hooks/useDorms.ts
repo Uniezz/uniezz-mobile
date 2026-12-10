@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { launchImageLibraryAsync } from "expo-image-picker";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner-native";
 import type { ReviewDormInput } from "@/@types";
@@ -120,11 +121,14 @@ export function useProposeDormPhoto(id: string) {
     "/housing/dorms/{id}/photos/proposals",
     { meta: { analyticsAction: "dorm_photo_propose" } },
   );
+  // the picker resolves a while after it closes, as it prepares the photos: callers spin meanwhile
+  const [isPicking, setIsPicking] = useState(false);
   const proposePhoto = async () => {
+    setIsPicking(true);
     const result = await launchImageLibraryAsync({
       mediaTypes: ["images"],
       quality: 0.8,
-    });
+    }).finally(() => setIsPicking(false));
     const asset = result.canceled ? undefined : result.assets[0];
     if (!asset) return;
     const { uri, mimeType, fileSize } = asset;
@@ -138,5 +142,8 @@ export function useProposeDormPhoto(id: string) {
       toast.error(t(apiErrorKey(error)), { id: toastId });
     }
   };
-  return { proposePhoto, isPending: isUploading || isProposing };
+  return {
+    proposePhoto,
+    isPending: isPicking || isUploading || isProposing,
+  };
 }

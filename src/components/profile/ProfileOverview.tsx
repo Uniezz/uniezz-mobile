@@ -21,6 +21,9 @@ type ProfileOverviewProps = {
   pendingAvatarUri?: string;
   /** the banner being uploaded, shown at once in place of the current one */
   pendingBannerUri?: string;
+  /** the avatar or banner is being picked or uploaded: it spins */
+  isAvatarPending: boolean;
+  isBannerPending: boolean;
   /** the avatar or banner is being removed */
   isRemovingAvatar: boolean;
   isRemovingBanner: boolean;
@@ -46,6 +49,8 @@ export const ProfileOverview = ({
   onChangePhoto,
   pendingAvatarUri,
   pendingBannerUri,
+  isAvatarPending,
+  isBannerPending,
   isRemovingAvatar,
   isRemovingBanner,
   photos,
@@ -85,8 +90,8 @@ export const ProfileOverview = ({
         songUrl={profile.songUrl}
         onAvatarPress={onChangePhoto}
         avatarLabel={t("app.changePhoto")}
-        isAvatarUploading={pendingAvatarUri !== undefined || isRemovingAvatar}
-        isBannerUploading={pendingBannerUri !== undefined || isRemovingBanner}
+        isAvatarUploading={isAvatarPending || isRemovingAvatar}
+        isBannerUploading={isBannerPending || isRemovingBanner}
       >
         <ProfileFollows
           name={t("app.yourProfile")}

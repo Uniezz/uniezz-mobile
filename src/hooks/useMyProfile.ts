@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { usePostHog } from "posthog-react-native";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner-native";
 import {
@@ -236,18 +237,23 @@ export function usePickProfilePhotos(freeSlots: number) {
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: ["profile", "photos"] }),
   });
+  // the picker resolves a while after it closes, as it prepares the photos: callers spin meanwhile
+  const [isPicking, setIsPicking] = useState(false);
 
   const pickPhotos = async () => {
     captureAction(posthog, "profile_photos_pick", "attempted");
+    setIsPicking(true);
     const result = await launchImageLibraryAsync({
       mediaTypes: ["images"],
       allowsMultipleSelection: true,
       selectionLimit: freeSlots,
       quality: 0.8,
-    }).catch((error: unknown) => {
-      captureAction(posthog, "profile_photos_pick", "failed");
-      throw error;
-    });
+    })
+      .catch((error: unknown) => {
+        captureAction(posthog, "profile_photos_pick", "failed");
+        throw error;
+      })
+      .finally(() => setIsPicking(false));
     if (result.canceled) {
       captureAction(posthog, "profile_photos_pick", "cancelled");
       return;
@@ -283,7 +289,7 @@ export function usePickProfilePhotos(freeSlots: number) {
   return {
     pickPhotos,
     takeProfilePhoto,
-    isPending,
+    isPending: isPicking || isPending,
     // the picked photos show at once, each with a spinner, until the gallery refetches with them
     pendingUris: isPending ? (uploading ?? []).map(({ uri }) => uri) : [],
   };
@@ -318,18 +324,23 @@ export function usePickProfileImage(kind: keyof typeof PROFILE_IMAGE_ASPECTS) {
   } = useUploadImages(kind);
   const { mutateAsync: updateProfile, isPending: isSaving } =
     useUpdateMyProfile();
+  // the picker resolves a while after it closes, as it prepares the photos: callers spin meanwhile
+  const [isPicking, setIsPicking] = useState(false);
 
   const pickImage = async () => {
     captureAction(posthog, `${kind}_pick`, "attempted");
+    setIsPicking(true);
     const result = await launchImageLibraryAsync({
       mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [...PROFILE_IMAGE_ASPECTS[kind]],
       quality: 0.8,
-    }).catch((error: unknown) => {
-      captureAction(posthog, `${kind}_pick`, "failed");
-      throw error;
-    });
+    })
+      .catch((error: unknown) => {
+        captureAction(posthog, `${kind}_pick`, "failed");
+        throw error;
+      })
+      .finally(() => setIsPicking(false));
     if (result.canceled) {
       captureAction(posthog, `${kind}_pick`, "cancelled");
       return;
@@ -358,7 +369,7 @@ export function usePickProfileImage(kind: keyof typeof PROFILE_IMAGE_ASPECTS) {
   // the picked image shows at once, with a spinner, until the profile has the uploaded one
   return {
     pickImage,
-    isPending,
+    isPending: isPicking || isPending,
     pendingUri: isPending ? uploading?.[0]?.uri : undefined,
   };
 }

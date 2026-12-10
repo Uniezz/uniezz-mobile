@@ -7,7 +7,7 @@ import {
 import { useThrottledCallback } from "@tanstack/react-pacer";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { usePostHog } from "posthog-react-native";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { router } from "expo-router";
 import { useChatDraftStore } from "@/store";
 import { useTranslation } from "react-i18next";
@@ -656,13 +656,16 @@ export function usePickChatGroupPhoto(id: string) {
     variables: uploading,
   } = useUploadImages("group_avatar");
   const { update, isPending: isSaving } = useUpdateChatGroup(id);
+  // the picker resolves a while after it closes, as it prepares the photos: callers spin meanwhile
+  const [isPicking, setIsPicking] = useState(false);
   const pickPhoto = async () => {
+    setIsPicking(true);
     const result = await launchImageLibraryAsync({
       mediaTypes: ["images"],
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.8,
-    });
+    }).finally(() => setIsPicking(false));
     const asset = result.canceled ? undefined : result.assets[0];
     if (!asset) return;
     const { uri, mimeType, fileSize } = asset;
@@ -677,7 +680,7 @@ export function usePickChatGroupPhoto(id: string) {
   // the picked photo shows at once, with a spinner, until the group has the uploaded one
   return {
     pickPhoto,
-    isPending,
+    isPending: isPicking || isPending,
     pendingUri: isPending ? uploading?.[0]?.uri : undefined,
   };
 }

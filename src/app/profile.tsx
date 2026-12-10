@@ -68,8 +68,11 @@ export default function ProfileScreen() {
     useDeleteMyBanner();
   const { mutateAsync: deleteProfile, isPending: isDeletingProfile } =
     useDeleteMyProfile();
-  const { pickImage: handleChangePhotoPress, pendingUri: pendingAvatarUri } =
-    usePickProfileImage("avatar");
+  const {
+    pickImage: handleChangePhotoPress,
+    isPending: isAvatarPending,
+    pendingUri: pendingAvatarUri,
+  } = usePickProfileImage("avatar");
   const {
     pickImage: handleChangeBannerPress,
     isPending: isUploadingBanner,
@@ -371,11 +374,13 @@ export default function ProfileScreen() {
         onChangePhoto={handleChangePhotoPress}
         pendingAvatarUri={pendingAvatarUri}
         pendingBannerUri={pendingBannerUri}
+        onTakePhoto={handleTakePhotoPress}
+        isAvatarPending={isAvatarPending}
+        isBannerPending={isUploadingBanner}
         isRemovingAvatar={isRemovingPhoto}
         isRemovingBanner={isRemovingBanner}
         photos={galleryPhotos}
         onAddPhotos={handleAddPhotosPress}
-        onTakePhoto={handleTakePhotoPress}
         isAddingPhotos={isAddingPhotos}
         pendingPhotoUris={pendingPhotoUris}
         onRemovePhoto={handleRemoveGalleryPhotoPress}

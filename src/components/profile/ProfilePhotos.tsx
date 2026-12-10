@@ -148,10 +148,10 @@ export const ProfilePhotos = ({
             <View
               accessibilityRole="button"
               accessibilityLabel={t("postComposer.addPhoto")}
-              accessibilityState={{ disabled: isAdding }}
+              accessibilityState={{ disabled: isAdding, busy: isAdding }}
               style={styles.add}
             >
-              <Icon name="plus" size={22} />
+              {isAdding ? <UISpinner /> : <Icon name="plus" size={22} />}
             </View>
           </UIPhotoSourceMenu>
         ) : null}
