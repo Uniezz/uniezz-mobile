@@ -37,7 +37,7 @@ SplashScreen.preventAutoHideAsync();
 SystemUI.setBackgroundColorAsync(darkTheme.colors.ink);
 
 // opening the app, cold or from the background, clears its pushes from the notification center.
-// The badge is left alone: the server sets it, or the app from GET /chat/unread
+// The badge is left alone: the server sets it, and the app from GET /chat/unread (useChatUnread)
 dismissAllNotificationsAsync();
 AppState.addEventListener(
   "change",

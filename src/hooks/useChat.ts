@@ -6,8 +6,9 @@ import {
 } from "@tanstack/react-query";
 import { useThrottledCallback } from "@tanstack/react-pacer";
 import { launchImageLibraryAsync } from "expo-image-picker";
+import { setBadgeCountAsync } from "expo-notifications";
 import { usePostHog } from "posthog-react-native";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { router } from "expo-router";
 import { useChatDraftStore } from "@/store";
 import { useTranslation } from "react-i18next";
@@ -453,12 +454,19 @@ export const useChatMessagesAround = (
   });
 
 // unread totals over every conversation, for the chat tab's badge; off where chat is switched off
-export const useChatUnread = (isEnabled: boolean) =>
-  $api.useQuery("get", "/chat/unread", undefined, {
+export const useChatUnread = (isEnabled: boolean) => {
+  const query = $api.useQuery("get", "/chat/unread", undefined, {
     enabled: isEnabled,
     staleTime: 15_000,
     gcTime: 10 * 60_000,
   });
+  const total = query.data?.totalUnread;
+  // the app icon's badge follows the same count: the server's silent push after a read may never arrive
+  useEffect(() => {
+    if (total !== undefined) void setBadgeCountAsync(total);
+  }, [total]);
+  return query;
+};
 
 // who reacted to a message, latest first; with an emoji, only those who chose it
 export const useChatReactions = (id: string, emoji?: ChatReactionEmoji) =>
