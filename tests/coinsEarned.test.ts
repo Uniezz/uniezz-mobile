@@ -2,6 +2,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { QueryClient } from "@tanstack/react-query";
+// @ts-expect-error bun's own module; the project has no bun type declarations
+import { mock } from "bun:test";
+
+// the api barrel reaches the image helpers, whose native module would load react-native
+mock.module("expo-image-manipulator", () => ({
+  ImageManipulator: {},
+  SaveFormat: {},
+}));
 
 process.env.EXPO_PUBLIC_API_URL = "https://api.test";
 process.env.EXPO_PUBLIC_PROJECT_TOKEN = "phc_test";
