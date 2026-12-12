@@ -25,6 +25,9 @@ export type UIBottomSheetProps = {
   backLabel?: string;
   /** when set, swiping down is off and a backdrop tap calls this instead of closing, e.g. to confirm discarding a form */
   onDismissAttempt?: () => void;
+  /** off for a sheet whose pages change its height: gorhom's dim flashes for a frame as it grows (gorhom #436);
+   * the clear backdrop still closes the sheet on a tap outside */
+  isDimmed?: boolean;
   children: ReactNode;
 } & Omit<BottomSheetModalProps, "children">;
 
@@ -38,6 +41,7 @@ export const UIBottomSheet = ({
   onBackPress,
   backLabel,
   onDismissAttempt,
+  isDimmed = true,
   children,
   ...props
 }: UIBottomSheetProps) => {
@@ -49,6 +53,8 @@ export const UIBottomSheet = ({
       appearsOnIndex={0}
       disappearsOnIndex={-1}
       opacity={0.5}
+      // a clear fill, not opacity 0: iOS sends no taps to a view at opacity 0
+      style={isDimmed ? undefined : styles.clearBackdrop}
       // "none" drops the tap gesture and onPress with it; snapping to the open index 0 is a no-op that keeps both
       pressBehavior={onDismissAttempt ? 0 : "close"}
       onPress={onDismissAttempt}
@@ -61,18 +67,22 @@ export const UIBottomSheet = ({
       style={styles.handle}
       indicatorStyle={styles.indicator}
     >
-      {title ? (
+      {title && onBackPress ? (
+        // the whole chevron and title go back, not only the small chevron
+        <UIPressable
+          accessibilityRole="button"
+          accessibilityLabel={backLabel}
+          onPress={onBackPress}
+          hitSlop={12}
+          style={styles.titleRow}
+        >
+          <Icon name="chevron-left" size={24} />
+          <UIText size="lg" weight="semibold">
+            {title}
+          </UIText>
+        </UIPressable>
+      ) : title ? (
         <View style={styles.titleRow}>
-          {onBackPress ? (
-            <UIPressable
-              accessibilityRole="button"
-              accessibilityLabel={backLabel}
-              onPress={onBackPress}
-              hitSlop={12}
-            >
-              <Icon name="chevron-left" size={24} />
-            </UIPressable>
-          ) : null}
           <UIText size="lg" weight="semibold">
             {title}
           </UIText>
@@ -102,6 +112,9 @@ export const UIBottomSheet = ({
 };
 
 const styles = StyleSheet.create((theme) => ({
+  clearBackdrop: {
+    backgroundColor: "transparent",
+  },
   // strong blur of the screen behind, tinted so the sheet still reads as a surface
   background: {
     overflow: "hidden",

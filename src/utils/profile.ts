@@ -55,6 +55,14 @@ export const GENDER_LABELS = {
   female: "students.genderFemale",
 } as const;
 
+// the settings sheet's sections that open in place, in the sheet's order
+export const PROFILE_SETTINGS_SECTIONS = [
+  ["details", "app.personalDetails", "pencil"],
+  ["programmes", "app.studyProgrammes", "graduation-cap"],
+  ["privacy", "app.profileVisibility", "shield-check"],
+  ["notifications", "topbar.notifications", "bell"],
+] as const;
+
 export const PRIVACY_SETTINGS = [
   ["showEmail", "apiState.showEmail"],
   ["showFaculty", "apiState.showFaculty"],

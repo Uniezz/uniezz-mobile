@@ -1,6 +1,3 @@
-import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
-import type { BottomSheetModal } from "@gorhom/bottom-sheet";
-import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -11,18 +8,12 @@ import {
   useRequestNotificationPermission,
   useUpdateMyPushSettings,
 } from "@/hooks";
-import { UIBottomSheet, UISwitch, UIText, UIAlert } from "@/ui";
+import { UISwitch, UIText, UIAlert } from "@/ui";
 import { PUSH_CATEGORIES, apiErrorKey } from "@/utils";
 
-type NotificationSettingsSheetProps = {
-  ref: Ref<BottomSheetModal>;
-};
-
 // which pushes reach the student: every one, then one switch per category, off while every one is off.
-// Each switch saves at once, as a toggle does; no Save button
-export const NotificationSettingsSheet = ({
-  ref,
-}: NotificationSettingsSheetProps) => {
+// Each switch saves at once, as a toggle does; no Save button. A page of the settings sheet
+export const NotificationSettingsPage = () => {
   const { t } = useTranslation();
   const { isEnabled: areNotificationsEnabled, canAsk: canAskNotifications } =
     useNotificationPermission();
@@ -70,59 +61,50 @@ export const NotificationSettingsSheet = ({
   };
 
   return (
-    <UIBottomSheet ref={ref} title={t("topbar.notifications")}>
-      <BottomSheetScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}
-      >
-        <View style={styles.row(false)}>
-          <UIText weight="medium" style={styles.label}>
-            {t("app.pushAll")}
-          </UIText>
-          <UISwitch
-            accessibilityLabel={t("app.pushAll")}
-            value={arePushesOn}
-            onValueChange={handleAllChange}
-          />
-        </View>
-        {PUSH_CATEGORIES.map(([category, label]) => {
-          const handleCategoryChange = async () => {
-            try {
-              await updatePushSettings({
-                body: { [category]: !pushSettings?.[category] },
-              });
-            } catch (error) {
-              toast.error(t(apiErrorKey(error)));
-            }
-          };
-          return (
-            <View key={category} style={styles.row(true)}>
-              <UIText
-                weight="medium"
-                color={arePushesOn ? "white" : "gray"}
-                style={styles.label}
-              >
-                {t(label)}
-              </UIText>
-              <UISwitch
-                accessibilityLabel={t(label)}
-                disabled={!arePushesOn}
-                value={Boolean(pushSettings?.[category])}
-                onValueChange={handleCategoryChange}
-              />
-            </View>
-          );
-        })}
-      </BottomSheetScrollView>
-    </UIBottomSheet>
+    <View>
+      <View style={styles.row(false)}>
+        <UIText weight="medium" style={styles.label}>
+          {t("app.pushAll")}
+        </UIText>
+        <UISwitch
+          accessibilityLabel={t("app.pushAll")}
+          value={arePushesOn}
+          onValueChange={handleAllChange}
+        />
+      </View>
+      {PUSH_CATEGORIES.map(([category, label]) => {
+        const handleCategoryChange = async () => {
+          try {
+            await updatePushSettings({
+              body: { [category]: !pushSettings?.[category] },
+            });
+          } catch (error) {
+            toast.error(t(apiErrorKey(error)));
+          }
+        };
+        return (
+          <View key={category} style={styles.row(true)}>
+            <UIText
+              weight="medium"
+              color={arePushesOn ? "white" : "gray"}
+              style={styles.label}
+            >
+              {t(label)}
+            </UIText>
+            <UISwitch
+              accessibilityLabel={t(label)}
+              disabled={!arePushesOn}
+              value={Boolean(pushSettings?.[category])}
+              onValueChange={handleCategoryChange}
+            />
+          </View>
+        );
+      })}
+    </View>
   );
 };
 
-const styles = StyleSheet.create((theme, rt) => ({
-  content: {
-    paddingHorizontal: theme.s(8),
-    paddingBottom: rt.insets.bottom + theme.vs(16),
-  },
+const styles = StyleSheet.create((theme) => ({
   row: (divided: boolean) => ({
     flexDirection: "row",
     alignItems: "center",

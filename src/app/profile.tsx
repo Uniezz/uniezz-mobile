@@ -1,14 +1,7 @@
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import {
-  MenuAction,
-  MenuView,
-  NativeActionEvent,
-} from "@react-native-menu/menu";
-import {
   HEADER_COMPACT_OFFSET,
   apiErrorKey,
-  isAppleSignInAvailable,
-  isGoogleSignInConfigured,
   MAX_PROFILE_PHOTOS,
 } from "@/utils";
 import type { FlashListRef } from "@shopify/flash-list";
@@ -21,23 +14,12 @@ import { useFeatureFlag } from "posthog-react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import { useSession } from "@/contexts";
+import type { ProfileListItem, ProfileSettingsAction } from "@/@types";
 import {
-  type Language,
-  LANGUAGE_OPTIONS,
-  LANGUAGES,
-  useLanguageStore,
-} from "@/store/languageStore";
-import { useHapticsStore } from "@/store/hapticsStore";
-import * as Haptics from "expo-haptics";
-import type { ProfileListItem } from "@/@types";
-import {
-  PersonalDetailsSheet,
-  PrivacySheet,
   ProfileHeader,
   ProfileOverview,
   ProfilePostList,
-  NotificationSettingsSheet,
-  ProgrammesSheet,
+  ProfileSettingsSheet,
 } from "@/components/profile";
 import { ShareToChatSheet } from "@/components/chat";
 import { CoinBalance } from "@/components/rewards";
@@ -55,15 +37,13 @@ import {
   useDeleteMyPushToken,
   usePickProfileImage,
   usePickProfilePhotos,
-  useUpdateMyProfile,
   useMyNotifications,
-  useLinkAccount,
 } from "@/hooks";
 import { Icon, UIBlur, UIIconButton, UIPage, UISubTabs, UIAlert } from "@/ui";
 import { ApiRequestError } from "@/api";
 
 export default function ProfileScreen() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { data: profile, isPending, isError, refetch } = useMyProfile();
   const { mutateAsync: deleteAvatar, isPending: isRemovingPhoto } =
     useDeleteMyAvatar();
@@ -103,17 +83,7 @@ export default function ProfileScreen() {
   const { mutateAsync: deletePushToken } = useDeleteMyPushToken();
   const { clearSession } = useSession();
   const coinsEnabled = useFeatureFlag("coins") !== false;
-  // a verified student can also log in with Google or Apple once linked here
-  const canLinkAccounts =
-    useFeatureFlag("social_login") === true && !!profile?.verified;
-  const { mutate: linkGoogle, isPending: isLinkingGoogle } =
-    useLinkAccount("google");
-  const { mutate: linkApple, isPending: isLinkingApple } =
-    useLinkAccount("apple");
-  const programmesRef = useRef<BottomSheetModal>(null);
-  const detailsRef = useRef<BottomSheetModal>(null);
-  const privacyRef = useRef<BottomSheetModal>(null);
-  const notificationSettingsRef = useRef<BottomSheetModal>(null);
+  const settingsRef = useRef<BottomSheetModal>(null);
   const isChatEnabled = useFeatureFlag("chat") === true;
   const shareRef = useRef<BottomSheetModal>(null);
   // the post whose share button was pressed; one sheet serves every card
@@ -177,8 +147,6 @@ export default function ProfileScreen() {
     setHeaderHeight(event.nativeEvent.layout.height);
   };
   const handleBackPress = () => router.back();
-  const handleDetailsSaved = () => detailsRef.current?.dismiss();
-  const handlePrivacySaved = () => privacyRef.current?.dismiss();
 
   const handleRemovePhotoPress = async () => {
     try {
@@ -264,65 +232,23 @@ export default function ProfileScreen() {
       ],
     );
 
-  const setLanguage = useLanguageStore((state) => state.setLanguage);
-  const { enabled: hapticEnabled, toggleEnabled: toggleHaptics } =
-    useHapticsStore();
-  const { mutate: updateProfile } = useUpdateMyProfile();
-  const handleLanguagePress = (code: Language) => {
-    setLanguage(code);
-    // saved in the background so push notifications come in this language too
-    updateProfile({ language: code });
+  const handleSettingsPress = () => settingsRef.current?.present();
+  const handleSettingsAction = (id: string) => {
+    if (id === "removePhoto") return handleRemovePhotoPress();
+    if (id === "changeBanner") return handleChangeBannerPress();
+    if (id === "removeBanner") return handleRemoveBannerPress();
+    if (id === "logout") return handleLogoutPress();
+    if (id === "deleteProfile") return handleDeleteProfilePress();
   };
-  const handleMenuAction = ({ nativeEvent }: NativeActionEvent) => {
-    const language = LANGUAGES.find((code) => nativeEvent.event === code);
-    if (language) return handleLanguagePress(language);
-    if (nativeEvent.event === "haptics") {
-      toggleHaptics();
-      if (useHapticsStore.getState().enabled) void Haptics.selectionAsync();
-      return;
-    }
-    if (nativeEvent.event === "notifications")
-      return notificationSettingsRef.current?.present();
-    if (nativeEvent.event === "details") return detailsRef.current?.present();
-    if (nativeEvent.event === "privacy") return privacyRef.current?.present();
-    if (nativeEvent.event === "programmes")
-      return programmesRef.current?.present();
-    if (nativeEvent.event === "removePhoto") return handleRemovePhotoPress();
-    if (nativeEvent.event === "changeBanner") return handleChangeBannerPress();
-    if (nativeEvent.event === "removeBanner") return handleRemoveBannerPress();
-    if (nativeEvent.event === "linkGoogle") return linkGoogle();
-    if (nativeEvent.event === "linkApple") return linkApple();
-    if (nativeEvent.event === "logout") return handleLogoutPress();
-    if (nativeEvent.event === "deleteProfile")
-      return handleDeleteProfilePress();
-  };
-  const menuActions: MenuAction[] = [
-    { id: "details", title: t("app.personalDetails") },
-    { id: "programmes", title: t("app.studyProgrammes") },
-    { id: "privacy", title: t("app.profileVisibility") },
-    // which pushes come, in a sheet of switches: a menu closed on every tap and held two levels only
-    { id: "notifications", title: t("topbar.notifications") },
-    {
-      id: "haptics",
-      title: t("app.haptics"),
-      state: hapticEnabled ? "on" : "off",
-    },
-    { id: "changeBanner", title: t("app.changeBanner") },
-    {
-      id: "language",
-      title: t("language.title"),
-      subactions: LANGUAGE_OPTIONS.map(({ code, flag, label }) => ({
-        id: code,
-        title: `${flag} ${label}`,
-        state: code === i18n.resolvedLanguage ? "on" : "off",
-      })),
-    },
+  const settingsActions: ProfileSettingsAction[] = [
+    { id: "changeBanner", label: t("app.changeBanner"), icon: "image" },
     ...(profile?.avatarUrl && !isRemovingPhoto
       ? [
           {
             id: "removePhoto",
-            title: t("students.removePhoto"),
-            attributes: { destructive: true },
+            label: t("students.removePhoto"),
+            icon: "trash" as const,
+            isDestructive: true,
           },
         ]
       : []),
@@ -330,38 +256,25 @@ export default function ProfileScreen() {
       ? [
           {
             id: "removeBanner",
-            title: t("students.removeBanner"),
-            attributes: { destructive: true },
-          },
-        ]
-      : []),
-    ...(canLinkAccounts && isGoogleSignInConfigured
-      ? [
-          {
-            id: "linkGoogle",
-            title: t("auth.linkGoogle"),
-            attributes: { disabled: isLinkingGoogle },
-          },
-        ]
-      : []),
-    ...(canLinkAccounts && isAppleSignInAvailable
-      ? [
-          {
-            id: "linkApple",
-            title: t("auth.linkApple"),
-            attributes: { disabled: isLinkingApple },
+            label: t("students.removeBanner"),
+            icon: "trash" as const,
+            isDestructive: true,
           },
         ]
       : []),
     {
       id: "logout",
-      title: t("auth.logOut"),
-      attributes: { destructive: true, disabled: isLoggingOut },
+      label: t("auth.logOut"),
+      icon: "log-out" as const,
+      isDestructive: true,
+      isDisabled: isLoggingOut,
     },
     {
       id: "deleteProfile",
-      title: t("auth.deleteAccount"),
-      attributes: { destructive: true, disabled: isDeletingProfile },
+      label: t("auth.deleteAccount"),
+      icon: "user-minus" as const,
+      isDestructive: true,
+      isDisabled: isDeletingProfile,
     },
   ];
   // the coin balance sits beside the menu and opens the rewards screen
@@ -380,17 +293,14 @@ export default function ProfileScreen() {
         <Icon name="bell" size={20} />
         {hasNotifications ? <View style={styles.newDot} /> : null}
       </UIIconButton>
-      <MenuView actions={menuActions} onPressAction={handleMenuAction}>
-        <View pointerEvents="none">
-          <UIIconButton
-            size="lg"
-            accessibilityRole="button"
-            accessibilityLabel={t("sidebar.settings")}
-          >
-            <Icon name="settings" size={20} />
-          </UIIconButton>
-        </View>
-      </MenuView>
+      <UIIconButton
+        size="lg"
+        accessibilityRole="button"
+        accessibilityLabel={t("sidebar.settings")}
+        onPress={handleSettingsPress}
+      >
+        <Icon name="settings" size={20} />
+      </UIIconButton>
     </View>
   ) : null;
 
@@ -459,25 +369,13 @@ export default function ProfileScreen() {
         <View style={styles.loading(headerOffset)}>{overview}</View>
       )}
       {profile ? (
-        <>
-          <PersonalDetailsSheet
-            ref={detailsRef}
-            profile={profile}
-            onSaved={handleDetailsSaved}
-          />
-          <PrivacySheet
-            ref={privacyRef}
-            privacy={profile.privacy}
-            onSaved={handlePrivacySaved}
-          />
-        </>
+        <ProfileSettingsSheet
+          ref={settingsRef}
+          profile={profile}
+          actions={settingsActions}
+          onActionPress={handleSettingsAction}
+        />
       ) : null}
-      <NotificationSettingsSheet ref={notificationSettingsRef} />
-      <ProgrammesSheet
-        ref={programmesRef}
-        programmes={profile?.programmes ?? []}
-        universityId={profile?.universityId ?? ""}
-      />
       {isChatEnabled ? (
         <ShareToChatSheet
           ref={shareRef}

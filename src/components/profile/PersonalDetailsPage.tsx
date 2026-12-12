@@ -1,7 +1,6 @@
-import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { usePostHog } from "posthog-react-native";
-import type { Ref } from "react";
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -10,7 +9,7 @@ import { toast } from "sonner-native";
 import type { PersonalDetailsFormValues, Profile } from "@/@types";
 import { useUpdateMyProfile } from "@/hooks";
 import { personalDetailsSchema } from "@/schemas";
-import { UIChip, UIFormSheet, UIInput, UIText } from "@/ui";
+import { UIChip, UIInput, UISheetActions, UIText } from "@/ui";
 import { GenderIcon } from "./GenderIcon";
 import {
   GENDER_LABELS,
@@ -21,24 +20,25 @@ import {
   apiErrorKey,
 } from "@/utils";
 
-type PersonalDetailsSheetProps = {
-  ref: Ref<BottomSheetModal>;
+type PersonalDetailsPageProps = {
   profile: Profile;
   onSaved: () => void;
+  /** unsaved edits, so the sheet asks before going back or closing */
+  onDirtyChange: (isDirty: boolean) => void;
 };
 
-export function PersonalDetailsSheet({
-  ref,
+// name, bio, interests, song and gender: a page of the settings sheet
+export function PersonalDetailsPage({
   profile,
   onSaved,
-}: PersonalDetailsSheetProps) {
+  onDirtyChange,
+}: PersonalDetailsPageProps) {
   const { t } = useTranslation();
   const posthog = usePostHog();
   const { mutateAsync: updateProfile, isPending } = useUpdateMyProfile();
   const {
     control,
     handleSubmit,
-    reset,
     formState: { isDirty, isValid },
   } = useForm<PersonalDetailsFormValues>({
     resolver: zodResolver(personalDetailsSchema),
@@ -65,20 +65,12 @@ export function PersonalDetailsSheet({
     },
     () => captureAction(posthog, "profile_form", "validation_failed"),
   );
-  // a closed sheet drops unsaved edits
-  const handleDismiss = () => reset();
+  const isUnsaved = isDirty && !isPending;
+  // the sheet's back chevron and backdrop live outside this page
+  useEffect(() => onDirtyChange(isUnsaved), [isUnsaved, onDirtyChange]);
 
   return (
-    <UIFormSheet
-      ref={ref}
-      title={t("app.personalDetails")}
-      actionLabel={t("apiState.save")}
-      isActionDisabled={!isDirty || !isValid || isPending}
-      isActionLoading={isPending}
-      onActionPress={handleSavePress}
-      onDismiss={handleDismiss}
-      isDirty={isDirty && !isPending}
-    >
+    <View style={styles.page}>
       <Controller
         control={control}
         name="firstName"
@@ -98,7 +90,7 @@ export function PersonalDetailsSheet({
               errorText={
                 fieldState.error?.message && t(fieldState.error.message)
               }
-              maxLength={100}
+              maxChars={100}
             />
           );
         }}
@@ -122,7 +114,7 @@ export function PersonalDetailsSheet({
               errorText={
                 fieldState.error?.message && t(fieldState.error.message)
               }
-              maxLength={100}
+              maxChars={100}
             />
           );
         }}
@@ -138,7 +130,7 @@ export function PersonalDetailsSheet({
             onChangeText={field.onChange}
             onBlur={field.onBlur}
             errorText={fieldState.error?.message && t(fieldState.error.message)}
-            maxLength={500}
+            maxChars={500}
             multiline
           />
         )}
@@ -170,7 +162,7 @@ export function PersonalDetailsSheet({
             onChangeText={field.onChange}
             onBlur={field.onBlur}
             errorText={fieldState.error?.message && t(fieldState.error.message)}
-            maxLength={500}
+            maxChars={500}
             autoCapitalize="none"
             inputMode="url"
           />
@@ -205,11 +197,20 @@ export function PersonalDetailsSheet({
           </View>
         )}
       />
-    </UIFormSheet>
+      <UISheetActions
+        actionLabel={t("apiState.save")}
+        isActionDisabled={!isDirty || !isValid || isPending}
+        isActionLoading={isPending}
+        onActionPress={handleSavePress}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
+  page: {
+    gap: theme.vs(14),
+  },
   group: {
     gap: theme.vs(8),
   },

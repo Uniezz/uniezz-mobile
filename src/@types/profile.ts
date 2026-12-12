@@ -1,3 +1,5 @@
+import type { ComponentProps } from "react";
+import type { Icon } from "@/ui";
 import type { components } from "./schema";
 import type { ApiFeedPost } from "./feed";
 
@@ -33,3 +35,22 @@ export type ReorderProfilePhotosBody =
   components["schemas"]["ReorderProfilePhotosInputBody"];
 /** a photo in the profile strip; one with an id can be removed */
 export type ProfileGalleryPhoto = { url: string; id?: string };
+/** one row of the profile's settings sheet; a tap closes the sheet and runs the route's handler for its id */
+// a page of the settings sheet that opens in place: the list, then each section
+export type ProfileSettingsPage =
+  | "root"
+  | "language"
+  | "details"
+  | "programmes"
+  | "privacy"
+  | "notifications"
+  | "link"
+  | "account";
+
+export type ProfileSettingsAction = {
+  id: string;
+  label: string;
+  icon: ComponentProps<typeof Icon>["name"];
+  isDestructive?: boolean;
+  isDisabled?: boolean;
+};
