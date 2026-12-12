@@ -53,4 +53,6 @@ export type ProfileSettingsAction = {
   icon: ComponentProps<typeof Icon>["name"];
   isDestructive?: boolean;
   isDisabled?: boolean;
+  /** the action is still running, e.g. the banner preparing and uploading: a spinner, and no second press */
+  isLoading?: boolean;
 };

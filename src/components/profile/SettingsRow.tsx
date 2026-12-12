@@ -1,13 +1,15 @@
 import type { ComponentProps } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { Icon, UIPressable, UISwitch, UIText } from "@/ui";
+import { Icon, UIPressable, UISpinner, UISwitch, UIText } from "@/ui";
 
 type SettingsRowProps = {
   icon: ComponentProps<typeof Icon>["name"];
   label: string;
   isDestructive?: boolean;
   isDisabled?: boolean;
+  /** a spinner in place of the chevron, and no press, while the row's action runs */
+  isLoading?: boolean;
   /** the value beside the chevron, e.g. the language */
   detail?: string;
   /** a switch instead of the chevron */
@@ -21,6 +23,7 @@ export const SettingsRow = ({
   label,
   isDestructive,
   isDisabled,
+  isLoading,
   detail,
   switchValue,
   onPress,
@@ -49,6 +52,8 @@ export const SettingsRow = ({
           value={switchValue}
           onValueChange={onPress}
         />
+      ) : isLoading ? (
+        <UISpinner />
       ) : isDestructive ? null : (
         <Icon name="chevron-right" size={18} />
       )}
@@ -58,8 +63,8 @@ export const SettingsRow = ({
   return (
     <UIPressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: isDisabled }}
-      disabled={isDisabled}
+      accessibilityState={{ disabled: isDisabled, busy: isLoading }}
+      disabled={isDisabled || isLoading}
       onPress={onPress}
       style={styles.row}
     >

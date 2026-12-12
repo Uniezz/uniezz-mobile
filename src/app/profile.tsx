@@ -241,7 +241,12 @@ export default function ProfileScreen() {
     if (id === "deleteProfile") return handleDeleteProfilePress();
   };
   const settingsActions: ProfileSettingsAction[] = [
-    { id: "changeBanner", label: t("app.changeBanner"), icon: "image" },
+    {
+      id: "changeBanner",
+      label: t("app.changeBanner"),
+      icon: "image",
+      isLoading: isUploadingBanner,
+    },
     ...(profile?.avatarUrl && !isRemovingPhoto
       ? [
           {

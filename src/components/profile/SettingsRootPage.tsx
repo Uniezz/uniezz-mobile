@@ -1,4 +1,3 @@
-import { useBottomSheetModal } from "@gorhom/bottom-sheet";
 import * as Haptics from "expo-haptics";
 import { useFeatureFlag } from "posthog-react-native";
 import { useTranslation } from "react-i18next";
@@ -34,7 +33,6 @@ export const SettingsRootPage = ({
   onPagePress,
 }: SettingsRootPageProps) => {
   const { t, i18n } = useTranslation();
-  const { dismiss } = useBottomSheetModal();
   const { enabled: hapticEnabled, toggleEnabled: toggleHaptics } =
     useHapticsStore();
   // a verified student can also log in with Google or Apple once linked here
@@ -53,11 +51,9 @@ export const SettingsRootPage = ({
     toggleHaptics();
     if (useHapticsStore.getState().enabled) void Haptics.selectionAsync();
   };
+  // the sheet stays open under the picker an action opens (the banner), like the rows that open a page
   const renderAction = ({ id, ...action }: ProfileSettingsAction) => {
-    const handleActionPress = () => {
-      dismiss();
-      onActionPress(id);
-    };
+    const handleActionPress = () => onActionPress(id);
     return <SettingsRow key={id} {...action} onPress={handleActionPress} />;
   };
 
