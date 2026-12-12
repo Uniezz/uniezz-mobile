@@ -25,3 +25,7 @@ export const GUEST_TAB_REASONS = {
   chat: "guest.reasonChat",
   meet: "guest.reasonMeet",
 } as const;
+
+// AuthTerms: the pages a student accepts before an account is made (GDPR information clause)
+export const TERMS_URL = "https://uniezz.pl/terms";
+export const PRIVACY_POLICY_URL = "https://uniezz.pl/privacy";

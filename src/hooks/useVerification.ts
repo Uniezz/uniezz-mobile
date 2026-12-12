@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { openAuthSessionAsync } from "expo-web-browser";
 import { Platform } from "react-native";
 import { toast } from "sonner-native";
+import type { PickedImage } from "@/@types";
 import {
   confirmMyUsosVerification,
   getMyVerification,
@@ -14,7 +15,6 @@ import {
 import i18n from "@/internationalization";
 import {
   apiErrorKey,
-  takePhoto,
   USOS_REDIRECT_URL,
   VERIFICATION_GC_TIME,
   VERIFICATION_STALE_TIME,
@@ -48,16 +48,22 @@ export function useRequestVerification() {
   const queryClient = useQueryClient();
   return useMutation({
     meta: { analyticsAction: "verification_request" },
-    mutationFn: async () => {
-      const photo = await takePhoto();
-      if (!photo) return null;
-      const mediaId = await uploadImage(photo, "student_id");
-      return requestMyVerification(mediaId);
+    // both sides of the student ID, in one request
+    mutationFn: async ({
+      front,
+      back,
+    }: {
+      front: PickedImage;
+      back: PickedImage;
+    }) => {
+      const [frontId, backId] = await Promise.all([
+        uploadImage(front, "student_id"),
+        uploadImage(back, "student_id"),
+      ]);
+      return requestMyVerification(frontId, backId);
     },
     onSuccess: (request) =>
-      request
-        ? queryClient.setQueryData(["verification", "me"], request)
-        : undefined,
+      queryClient.setQueryData(["verification", "me"], request),
     onError: showVerifyError,
   });
 }

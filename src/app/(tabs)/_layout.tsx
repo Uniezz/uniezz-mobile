@@ -10,7 +10,6 @@ import {
   useChatStream,
   useChatUnread,
   useConnectionPreferences,
-  useMyProfile,
 } from "@/hooks";
 import type { ConnectionPreferences } from "@/@types";
 import {
@@ -21,7 +20,7 @@ import {
 } from "@/utils";
 import { router } from "expo-router";
 import { useSession } from "@/contexts";
-import { showGuestSheet, showVerifySheet } from "@/store";
+import { showGuestSheet } from "@/store";
 
 // the selected tab is the palette's lavender, not the system blue; ink read as disabled on the glass
 // the labels in the app's Geist instead of the system font
@@ -39,11 +38,8 @@ export default function TabLayout() {
   const { t } = useTranslation();
   const { isGuest } = useSession();
   const chatEnabled = useFeatureFlag("chat") === true;
-  const { data: profile } = useMyProfile();
-  // a Google/Apple account before it verifies: chat and Connections ask it to verify
-  const isUnverified = !isGuest && profile?.verified === false;
-  // live chat updates while signed in, only where chat is switched on; a guest or unverified account has no chat
-  const hasChat = chatEnabled && !isGuest && !isUnverified;
+  // live chat updates while signed in, only where chat is switched on; a guest has no chat
+  const hasChat = chatEnabled && !isGuest;
   useChatStream(hasChat);
   const { data: unread } = useChatUnread(hasChat);
   const birthDateRef = useRef<BottomSheetModal>(null);
@@ -53,11 +49,9 @@ export default function TabLayout() {
   const isBirthDateMissing = !isPending && !preferences?.birthDate;
 
   // a guest sees every tab, but only Nauka opens; the others say why and offer to sign in. An unverified
-  // account opens all but chat and Connections, which offer to verify
+  // account opens every tab and is asked to verify only when it acts (useStudentGate)
   const showLockedTabSheet = (tab: keyof typeof GUEST_TAB_REASONS) =>
-    isGuest || tab === "feed"
-      ? showGuestSheet(GUEST_TAB_REASONS[tab])
-      : showVerifySheet();
+    showGuestSheet(GUEST_TAB_REASONS[tab]);
   const handleLockedTabPress =
     (tab: keyof typeof GUEST_TAB_REASONS) =>
     (event: { data: { isPrevented: boolean } }) => {
@@ -72,7 +66,7 @@ export default function TabLayout() {
       : {};
 
   const handleMeetTabPress = (event: { data: { isPrevented: boolean } }) => {
-    if (isGuest || isUnverified) return handleLockedTabPress("meet")(event);
+    if (isGuest) return handleLockedTabPress("meet")(event);
     if (!event.data.isPrevented || isPending) return;
     birthDateRequested.current = true;
     birthDateRef.current?.present();
@@ -104,7 +98,7 @@ export default function TabLayout() {
         <NativeTabs.Trigger
           name="chat"
           hidden={!chatEnabled}
-          {...lockedTabProps("chat", isGuest || isUnverified)}
+          {...lockedTabProps("chat", isGuest)}
         >
           <NativeTabs.Trigger.Icon
             src={TAB_ICONS.chat}
@@ -119,7 +113,7 @@ export default function TabLayout() {
         </NativeTabs.Trigger>
         <NativeTabs.Trigger
           name="meet"
-          disabled={isGuest || isUnverified || isPending || isBirthDateMissing}
+          disabled={isGuest || isPending || isBirthDateMissing}
           listeners={{ tabPress: handleMeetTabPress }}
         >
           <NativeTabs.Trigger.Icon

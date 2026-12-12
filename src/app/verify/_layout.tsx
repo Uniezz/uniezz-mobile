@@ -10,6 +10,7 @@ export default function VerifyLayout() {
       <Stack.Screen name="index" />
       {/* a double tap on Continue opens the code screen once */}
       <Stack.Screen name="otp" dangerouslySingular />
+      <Stack.Screen name="photo" dangerouslySingular />
     </Stack>
   );
 }

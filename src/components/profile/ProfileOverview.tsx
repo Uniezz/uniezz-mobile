@@ -8,9 +8,9 @@ import { InterestChips } from "./InterestChips";
 import { ProfileFollows } from "./ProfileFollows";
 import { ProfileHero } from "./ProfileHero";
 import { ProfilePhotos } from "./ProfilePhotos";
+import { VerifyCard } from "./VerifyCard";
 import { ProgrammeCard } from "./ProgrammeCard";
 import { ProfileHeroSkeleton } from "./ProfileHeroSkeleton";
-import { VerifyCard } from "./VerifyCard";
 
 type ProfileOverviewProps = {
   profile: Profile | undefined;
@@ -81,6 +81,8 @@ export const ProfileOverview = ({
   }
   return (
     <View style={styles.page}>
+      {/* first, above the profile, and scrolls away under the pinned tabs */}
+      {profile.verified ? null : <VerifyCard />}
       <ProfileHero
         avatar={pendingAvatarUri ?? profile.avatarUrl}
         name={authorName(profile) || t("apiState.student")}
@@ -109,7 +111,6 @@ export const ProfileOverview = ({
           <InterestChips interests={profile.interests} />
         ) : null}
       </ProfileHero>
-      {profile.verified ? null : <VerifyCard />}
       <ProfilePhotos
         photos={photos}
         onAddPress={onAddPhotos}

@@ -1,6 +1,6 @@
 import { useFeatureFlag } from "posthog-react-native";
 import type { LoginMethod } from "@/@types";
-import { AuthPage, DrawnIcon } from "@/components";
+import { AuthPage, AuthTerms, DrawnIcon } from "@/components";
 import { getLastLoginMethod } from "@/store";
 import { UIButton, UIText } from "@/ui";
 import {
@@ -125,9 +125,7 @@ export default function WelcomeScreen() {
           </UIText>
         </UIButton>
       ) : null}
-      <UIText size="sm" color="secondary" style={styles.note}>
-        {t("auth.passwordPrivacy")}
-      </UIText>
+      <AuthTerms />
     </AuthPage>
   );
 }
@@ -149,10 +147,5 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.s(10),
     backgroundColor: "transparent",
     borderColor: theme.colors.white20,
-  },
-  note: {
-    textAlign: "center",
-    paddingTop: theme.vs(14),
-    paddingBottom: theme.vs(8),
   },
 }));

@@ -12,9 +12,13 @@ export async function getMyVerification(): Promise<VerificationRequest | null> {
   }
 }
 
-export async function requestMyVerification(mediaId: string) {
+// the front and the back of the student ID, in one request for the moderator
+export async function requestMyVerification(
+  mediaId: string,
+  backMediaId: string,
+) {
   const { data } = await api.POST("/moderation/verifications", {
-    body: { mediaId },
+    body: { mediaId, backMediaId },
   });
   return data!;
 }

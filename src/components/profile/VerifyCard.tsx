@@ -2,11 +2,15 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import { useMyVerification } from "@/hooks";
 import { Icon, UIPressable, UIText } from "@/ui";
 
-// on the profile of an unverified account (Google/Apple): what verifying unlocks, and the way to /verify
+// on the profile of an unverified account (Google/Apple): what verifying unlocks, and the way to /verify;
+// once a student ID photo is sent, that it is being checked
 export const VerifyCard = () => {
   const { t } = useTranslation();
+  const { data: verification } = useMyVerification();
+  const isPending = verification?.status === "pending";
   const handlePress = () => router.push("/verify");
 
   return (
@@ -16,16 +20,16 @@ export const VerifyCard = () => {
       style={styles.card}
     >
       <Icon
-        name="shield-check"
+        name={isPending ? "timer" : "shield-check"}
         size={24}
         uniProps={(theme) => ({ color: theme.colors.lavender })}
       />
       <View style={styles.text}>
         <UIText size="body" weight="semibold">
-          {t("verify.cardTitle")}
+          {t(isPending ? "verify.reviewTitle" : "verify.cardTitle")}
         </UIText>
         <UIText size="xs" color="secondary">
-          {t("verify.cardText")}
+          {t(isPending ? "verify.reviewText" : "verify.cardText")}
         </UIText>
       </View>
       <Icon

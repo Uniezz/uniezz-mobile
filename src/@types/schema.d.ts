@@ -2105,8 +2105,8 @@ export interface paths {
     get: operations["listVerifications"];
     put?: never;
     /**
-     * Ask moderators to verify the logged-in student from a student ID photo
-     * @description The photo is seen only by moderators and deleted once they decide; a request nobody decides within 14 days is declined as not_reviewed. One request can be pending at a time, and at most 3 can be sent a day.
+     * Ask moderators to verify the logged-in student from photos of their student ID
+     * @description The front and optionally the back of the student ID, in one request. The photos are seen only by moderators and deleted once they decide; a request nobody decides within 14 days is declined as not_reviewed. One request can be pending at a time, and at most 3 can be sent a day.
      */
     post: operations["requestMyVerification"];
     delete?: never;
@@ -5314,6 +5314,8 @@ export interface components {
       targetType: string;
     };
     QueuedVerification: {
+      /** @description Link to the photo of the student ID's back, valid for 10 minutes; null when none was sent or it is gone */
+      backPhotoUrl: string | null;
       /** Format: date-time */
       createdAt: string;
       /**
@@ -5443,7 +5445,12 @@ export interface components {
     RequestMyVerificationInputBody: {
       /**
        * Format: uuid
-       * @description Uploaded media of kind student_id
+       * @description Uploaded media of kind student_id: the back of the student ID, which moderators see beside the front
+       */
+      backMediaId?: string;
+      /**
+       * Format: uuid
+       * @description Uploaded media of kind student_id: the front of the student ID
        */
       mediaId: string;
     };

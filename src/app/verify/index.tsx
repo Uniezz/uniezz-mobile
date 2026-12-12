@@ -3,10 +3,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { AuthPage, RowPicker } from "@/components";
+import { StudentIdCard } from "@/components/verify";
 import {
   useMyProfile,
   useMyVerification,
-  useRequestVerification,
   useStartUsosVerification,
   useUniversities,
 } from "@/hooks";
@@ -28,8 +28,6 @@ export default function VerifyScreen() {
   const { data: universities = [], isPending } = useUniversities();
   const { mutate: startUsos, isPending: isOpeningUsos } =
     useStartUsosVerification();
-  const { mutate: requestVerification, isPending: isSendingPhoto } =
-    useRequestVerification();
   // the account's university until the student picks another
   const [selectedId, setSelectedId] = useState<string>();
   const universityId = selectedId ?? profile?.universityId;
@@ -58,7 +56,7 @@ export default function VerifyScreen() {
       params: { university: university.id },
     });
   };
-  const handlePhotoPress = () => requestVerification();
+  const handlePhotoPress = () => router.push("/verify/photo");
 
   if (profile?.verified || isUnderReview) {
     return (
@@ -69,6 +67,7 @@ export default function VerifyScreen() {
         bottomText={t(
           profile?.verified ? "verify.doneText" : "verify.reviewText",
         )}
+        illustration={isUnderReview ? <StudentIdCard side="front" /> : null}
       >
         <UIButton size="rg" radius="sm" onPress={handleBackPress}>
           <UIText weight="semibold" size="md" color="black">
@@ -108,7 +107,6 @@ export default function VerifyScreen() {
           radius="sm"
           onPress={handleUniversityVerifyPress}
           loading={isOpeningUsos}
-          disabled={isSendingPhoto}
           style={styles.button}
         >
           <Icon
@@ -131,7 +129,6 @@ export default function VerifyScreen() {
         size="rg"
         radius="sm"
         onPress={handlePhotoPress}
-        loading={isSendingPhoto}
         disabled={isOpeningUsos}
         style={styles.button}
       >
@@ -141,12 +138,25 @@ export default function VerifyScreen() {
           uniProps={(theme) => ({ color: theme.colors.white })}
         />
         <UIText weight="semibold" size="md">
-          {t("verify.photo")}
+          {t("verify.photoStart")}
         </UIText>
       </UIButton>
-      <UIText size="sm" color="secondary" style={styles.note}>
-        {t("verify.photoNote")}
-      </UIText>
+      {/* a text-sized link under the buttons, so the page keeps no empty band at the bottom */}
+      <UIButton
+        type="ghost"
+        radius="sm"
+        onPress={handleBackPress}
+        style={styles.backButton}
+      >
+        <Icon
+          name="arrow-left"
+          size={18}
+          uniProps={(theme) => ({ color: theme.colors.white60 })}
+        />
+        <UIText weight="semibold" color="secondary">
+          {t("app.back")}
+        </UIText>
+      </UIButton>
     </AuthPage>
   );
 }
@@ -161,6 +171,10 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     gap: theme.s(8),
     marginBottom: theme.vs(10),
+  },
+  backButton: {
+    flexDirection: "row",
+    gap: theme.s(8),
   },
   declined: {
     marginBottom: theme.vs(12),

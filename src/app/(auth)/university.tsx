@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
 import type { LoginMethod } from "@/@types";
-import { AuthPage, RowPicker } from "@/components";
+import { AuthPage, AuthTerms, RowPicker } from "@/components";
 import { useSocialSignIn, useUniversities, useUsosSignIn } from "@/hooks";
 import {
   Icon,
@@ -125,11 +125,23 @@ export default function UniversityScreen() {
           </UIText>
         </UIButton>
       </Animated.View>
-      <UIButton type="ghost" size="rg" radius="sm" onPress={handleBackPress}>
-        <UIText weight="semibold" size="md">
-          {t("app.back")}
+      <UIButton
+        type="ghost"
+        size="rg"
+        radius="sm"
+        onPress={handleBackPress}
+        style={styles.continueButton}
+      >
+        <Icon
+          name="arrow-left"
+          size={18}
+          uniProps={(theme) => ({ color: theme.colors.white60 })}
+        />
+        <UIText weight="semibold" color="secondary">
+          {t("auth.backToSignIn")}
         </UIText>
       </UIButton>
+      <AuthTerms />
     </AuthPage>
   );
 }

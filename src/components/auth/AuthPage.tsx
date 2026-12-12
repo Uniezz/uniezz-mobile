@@ -19,6 +19,8 @@ type AuthPageProps = {
   isTopAligned?: boolean;
   /** lift the content above the keyboard, for a page with its own input (e.g. the email code) */
   avoidsKeyboard?: boolean;
+  /** a picture centred in the free space between the headline and the buttons, e.g. the drawn student ID */
+  illustration?: ReactNode;
 };
 
 export const AuthPage = ({
@@ -30,6 +32,7 @@ export const AuthPage = ({
   // off unless asked: the keyboard controller's view avoids the keyboard by default, so a page without
   // inputs rose when USOS's login closed with its keyboard still open
   avoidsKeyboard = false,
+  illustration,
 }: AuthPageProps) => {
   return (
     <UIPage style={styles.page}>
@@ -42,7 +45,8 @@ export const AuthPage = ({
         enabled={avoidsKeyboard}
         style={styles.body}
       >
-        <View style={isTopAligned ? styles.top : styles.grow} />
+        {/* with a picture the headline leads, the picture fills the middle and the buttons stay at the bottom */}
+        <View style={isTopAligned || illustration ? styles.top : styles.grow} />
         {/* a tap on the headline closes the keyboard, as it sits outside any scroll view */}
         <Animated.View
           entering={headlineEntering}
@@ -61,6 +65,9 @@ export const AuthPage = ({
             {bottomText}
           </UIText>
         </Animated.View>
+        {illustration ? (
+          <View style={styles.illustration}>{illustration}</View>
+        ) : null}
         {children}
       </KeyboardAvoidingView>
     </UIPage>
@@ -87,6 +94,11 @@ const styles = StyleSheet.create((theme, rt) => ({
   grow: {
     flex: 1,
     minHeight: theme.vs(24),
+  },
+  illustration: {
+    flex: 1,
+    justifyContent: "center",
+    paddingBottom: theme.vs(20),
   },
   head: {
     gap: theme.vs(8),

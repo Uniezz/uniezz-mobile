@@ -104,9 +104,17 @@
       ],
       "expo-image",
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Uniezz uses the camera so you can take photos for chats and posts, and of your student ID to verify you are a student.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
         "expo-image-picker",
         {
-          "cameraPermission": "Uniezz uses the camera so you can take a photo and send it in a chat.",
+          "cameraPermission": "Uniezz uses the camera so you can take photos for chats and posts, and of your student ID to verify you are a student.",
           "photosPermission": false,
           "microphonePermission": false
         }

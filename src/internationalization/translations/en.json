@@ -19,7 +19,6 @@
     "continueWith": "Continue with {{method}}",
     "emailCode": "Email code",
     "university": "university",
-    "passwordPrivacy": "uniezz never sees your university password.",
     "backToUniversities": "Back to universities",
     "logoutError": "Couldn’t log out. Try again.",
     "logOut": "Log out",
@@ -73,7 +72,7 @@
       "send": "Send code",
       "verify": "Verify"
     },
-    "terms": "By continuing, you accept the Terms of Use and Privacy Policy · GDPR",
+    "terms": "By continuing, you accept the <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
     "usos": {
       "notice": "UMCS students sign in on USOS. We only get the identity USOS sends back.",
       "open": "Open USOS",
@@ -92,7 +91,8 @@
     "continueWithUniversity": "Log in with your university",
     "continueWithApple": "Continue with Apple",
     "yourUniversity": "Your university",
-    "chooseUniversitySocial": "Pick where you study. You’ll verify you’re a student in your profile."
+    "chooseUniversitySocial": "Pick where you study. You’ll verify you’re a student in your profile.",
+    "backToSignIn": "Back to sign-in"
   },
   "otp": {
     "provideUniversityEmail": "Enter your university email",
@@ -985,14 +985,20 @@
     "declined": "Your student ID was declined: {{reason}}. Try again.",
     "title": "Verify you are a student",
     "subtitle": "Log in with your university, or send a photo of your student ID.",
-    "photo": "Photo of your student ID",
-    "photoNote": "Only moderators see the photo, and it’s deleted once they decide.",
+    "photoNote": "Moderators see only these two photos (front and back), and they are deleted after the decision.",
     "reviewTitle": "Under review",
     "reviewText": "A moderator is checking your student ID. We’ll send you a notification.",
     "doneTitle": "You’re verified",
     "doneText": "You can post, chat and meet students now.",
     "cardTitle": "Verify you are a student",
     "cardText": "Post, comment, chat and meet students.",
-    "tickReason": "Want a tick like this? Verify you are a student."
+    "tickReason": "Want a tick like this? Verify you are a student.",
+    "photoFrontDone": "Front saved. Now take the back of your student ID.",
+    "photoStart": "Photo of your student ID",
+    "frontTitle": "Front of your student ID",
+    "backTitle": "Back of your student ID",
+    "photoTips": "Take it in good light, without glare, with all four corners in the frame.",
+    "takePhoto": "Take photo",
+    "cameraHint": "Fit the card into the frame, corners on the corners."
   }
 }

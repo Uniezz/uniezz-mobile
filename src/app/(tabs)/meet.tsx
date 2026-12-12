@@ -25,6 +25,7 @@ import {
 import { ReportSheet } from "@/components/report";
 import {
   useActOnCandidate,
+  useStudentGate,
   useConnectionPreferences,
   useDiscoverCards,
   useUpdateConnectionPreferences,
@@ -104,6 +105,7 @@ export default function MeetScreen() {
     isPending: isActing,
     variables: acting,
   } = useActOnCandidate(filters);
+  const studentGate = useStudentGate();
   // the tapped button spins, the other one dims, until the next card comes
   const actingAction = isActing ? acting?.action : undefined;
   const card = deck?.items?.[0];
@@ -142,7 +144,8 @@ export default function MeetScreen() {
     filtersRef.current?.present();
   };
   const handleAction = async (action: "like" | "pass") => {
-    if (!card) return;
+    // an unverified account browses the cards; acting on one reaches the other student
+    if (!card || studentGate()) return;
     try {
       const { connection } = await act({ id: card.candidateId, mode, action });
       if (!connection) return;

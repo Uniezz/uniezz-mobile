@@ -1,4 +1,4 @@
-import { AuthPage } from "@/components";
+import { AuthPage, AuthTerms } from "@/components";
 import { useOtpScreen } from "@/hooks";
 import { UIPressable, Icon, UIButton, UIGlass, UIInput, UIText } from "@/ui";
 import { View } from "react-native";
@@ -158,6 +158,7 @@ export default function OtpScreen() {
           </View>
         )}
       </View>
+      <AuthTerms />
     </AuthPage>
   );
 }

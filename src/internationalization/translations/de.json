@@ -62,11 +62,10 @@
     "logoutError": "Abmelden fehlgeschlagen. Versuch es noch mal.",
     "missingLoginCode": "Bei der Anmeldung fehlte der Code.",
     "noUniversities": "Keine Hochschulen verfügbar.",
-    "passwordPrivacy": "uniezz sieht dein Uni-Passwort nie.",
     "reauthenticateToDelete": "Melde dich neu an und lösche dein Konto dann noch mal.",
     "sessionSaveError": "Sitzung nicht gespeichert. Melde dich neu an.",
     "signInError": "Anmeldung fehlgeschlagen.",
-    "terms": "Mit „Weiter“ stimmst du den Nutzungsbedingungen und der Datenschutzerklärung zu · DSGVO",
+    "terms": "Mit „Weiter“ akzeptierst du die <terms>AGB</terms> und die <privacy>Datenschutzerklärung</privacy>.",
     "universitiesLoadError": "Hochschulen nicht geladen. Versuch es noch mal.",
     "university": "Hochschule",
     "usos": {
@@ -88,7 +87,8 @@
     "continueWithUniversity": "Über die Uni anmelden",
     "continueWithApple": "Weiter mit Apple",
     "yourUniversity": "Deine Uni",
-    "chooseUniversitySocial": "Wähle, wo du studierst. Bestätigen kannst du es später im Profil."
+    "chooseUniversitySocial": "Wähle, wo du studierst. Bestätigen kannst du es später im Profil.",
+    "backToSignIn": "Zurück zur Anmeldung"
   },
   "otp": {
     "sendCode": "Code senden",
@@ -985,14 +985,20 @@
     "declined": "Dein Ausweis wurde abgelehnt: {{reason}}. Versuch es noch einmal.",
     "title": "Bestätige, dass du studierst",
     "subtitle": "Melde dich über deine Uni an oder schick ein Foto deines Studierendenausweises.",
-    "photo": "Foto des Studierendenausweises",
-    "photoNote": "Nur Moderatoren sehen das Foto, und es wird nach der Entscheidung gelöscht.",
+    "photoNote": "Nur Moderatoren sehen die Fotos beider Seiten. Sie werden nach der Entscheidung gelöscht.",
     "reviewTitle": "In Prüfung",
     "reviewText": "Ein Moderator prüft deinen Ausweis. Wir schicken dir eine Benachrichtigung.",
     "doneTitle": "Du bist verifiziert",
     "doneText": "Du kannst jetzt posten, chatten und Studierende kennenlernen.",
     "cardTitle": "Bestätige, dass du studierst",
     "cardText": "Poste, kommentiere, chatte und lerne Studierende kennen.",
-    "tickReason": "Willst du auch so ein Häkchen? Bestätige, dass du studierst."
+    "tickReason": "Willst du auch so ein Häkchen? Bestätige, dass du studierst.",
+    "photoFrontDone": "Vorderseite gespeichert. Fotografiere jetzt die Rückseite deines Studierendenausweises.",
+    "photoStart": "Foto des Studierendenausweises",
+    "frontTitle": "Vorderseite des Ausweises",
+    "backTitle": "Rückseite des Ausweises",
+    "photoTips": "Bei gutem Licht, ohne Spiegelungen, mit allen vier Ecken im Bild.",
+    "takePhoto": "Foto aufnehmen",
+    "cameraHint": "Lege die Karte in den Rahmen, Ecken auf Ecken."
   }
 }

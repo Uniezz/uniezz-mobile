@@ -19,7 +19,6 @@
     "continueWith": "Kontynuuj przez {{method}}",
     "emailCode": "kod e-mail",
     "university": "uczelnię",
-    "passwordPrivacy": "uniezz nigdy nie widzi Twojego hasła do uczelni.",
     "backToUniversities": "Wróć do uczelni",
     "logoutError": "Nie udało się wylogować. Spróbuj ponownie.",
     "logOut": "Wyloguj",
@@ -73,7 +72,7 @@
       "send": "Wyślij kod",
       "verify": "Potwierdź"
     },
-    "terms": "Kontynuując, akceptujesz Regulamin i Politykę prywatności · RODO",
+    "terms": "Kontynuując, akceptujesz <terms>Regulamin</terms> i <privacy>Politykę prywatności</privacy>.",
     "usos": {
       "notice": "Studenci UMCS logują się przez USOS. Dostajemy tylko dane tożsamości z USOS.",
       "open": "Otwórz USOS",
@@ -92,7 +91,8 @@
     "continueWithUniversity": "Zaloguj się przez uczelnię",
     "continueWithApple": "Kontynuuj z Apple",
     "yourUniversity": "Twoja uczelnia",
-    "chooseUniversitySocial": "Wybierz, gdzie studiujesz. Status studenta potwierdzisz w profilu."
+    "chooseUniversitySocial": "Wybierz, gdzie studiujesz. Status studenta potwierdzisz w profilu.",
+    "backToSignIn": "Powrót do logowania"
   },
   "otp": {
     "provideUniversityEmail": "Podaj e-mail uczelniany",
@@ -1005,14 +1005,20 @@
     "declined": "Legitymacja została odrzucona: {{reason}}. Spróbuj ponownie.",
     "title": "Potwierdź, że jesteś studentem",
     "subtitle": "Zaloguj się przez uczelnię albo wyślij zdjęcie legitymacji.",
-    "photo": "Zdjęcie legitymacji",
-    "photoNote": "Zdjęcie widzą tylko moderatorzy i jest usuwane po decyzji.",
+    "photoNote": "Zdjęcia przodu i tyłu widzą tylko moderatorzy. Są usuwane po decyzji.",
     "reviewTitle": "W trakcie sprawdzania",
     "reviewText": "Moderator sprawdza Twoją legitymację. Wyślemy Ci powiadomienie.",
     "doneTitle": "Konto zweryfikowane",
     "doneText": "Możesz już publikować, pisać na czacie i poznawać studentów.",
     "cardTitle": "Potwierdź, że jesteś studentem",
     "cardText": "Publikuj, komentuj, pisz na czacie i poznawaj studentów.",
-    "tickReason": "Chcesz taką odznakę? Potwierdź, że jesteś studentem."
+    "tickReason": "Chcesz taką odznakę? Potwierdź, że jesteś studentem.",
+    "photoFrontDone": "Przód zapisany. Teraz zrób zdjęcie tyłu legitymacji.",
+    "photoStart": "Zdjęcie legitymacji",
+    "frontTitle": "Przód legitymacji",
+    "backTitle": "Tył legitymacji",
+    "photoTips": "Zrób zdjęcie w dobrym świetle, bez odblasków, tak aby były widoczne wszystkie rogi.",
+    "takePhoto": "Zrób zdjęcie",
+    "cameraHint": "Umieść legitymację w ramce, rogi na rogach."
   }
 }

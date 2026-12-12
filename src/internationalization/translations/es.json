@@ -62,11 +62,10 @@
     "logoutError": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
     "missingLoginCode": "Falta el código de inicio de sesión.",
     "noUniversities": "No hay universidades disponibles.",
-    "passwordPrivacy": "uniezz nunca ve tu contraseña de la universidad.",
     "reauthenticateToDelete": "Vuelve a entrar y prueba de nuevo a eliminar tu cuenta.",
     "sessionSaveError": "No se pudo guardar la sesión. Vuelve a entrar.",
     "signInError": "No se pudo iniciar sesión.",
-    "terms": "Al continuar, aceptas las Condiciones de uso y la Política de privacidad · RGPD",
+    "terms": "Al continuar, aceptas los <terms>Términos</terms> y la <privacy>Política de privacidad</privacy>.",
     "universitiesLoadError": "No se pudieron cargar las universidades. Inténtalo de nuevo.",
     "university": "universidad",
     "usos": {
@@ -88,7 +87,8 @@
     "continueWithUniversity": "Entrar con tu universidad",
     "continueWithApple": "Continuar con Apple",
     "yourUniversity": "Tu universidad",
-    "chooseUniversitySocial": "Elige dónde estudias. Verificarás que eres estudiante en tu perfil."
+    "chooseUniversitySocial": "Elige dónde estudias. Verificarás que eres estudiante en tu perfil.",
+    "backToSignIn": "Volver al inicio de sesión"
   },
   "otp": {
     "sendCode": "Enviar código",
@@ -986,14 +986,20 @@
     "declined": "Tu carné fue rechazado: {{reason}}. Inténtalo de nuevo.",
     "title": "Verifica que eres estudiante",
     "subtitle": "Inicia sesión con tu universidad o envía una foto de tu carné de estudiante.",
-    "photo": "Foto del carné de estudiante",
-    "photoNote": "Solo los moderadores ven la foto, y se borra cuando deciden.",
+    "photoNote": "Solo los moderadores ven las fotos de ambas caras. Se eliminan tras la decisión.",
     "reviewTitle": "En revisión",
     "reviewText": "Un moderador está revisando tu carné. Te enviaremos una notificación.",
     "doneTitle": "Tu cuenta está verificada",
     "doneText": "Ya puedes publicar, chatear y conocer estudiantes.",
     "cardTitle": "Verifica que eres estudiante",
     "cardText": "Publica, comenta, chatea y conoce estudiantes.",
-    "tickReason": "¿Quieres una marca así? Verifica que eres estudiante."
+    "tickReason": "¿Quieres una marca así? Verifica que eres estudiante.",
+    "photoFrontDone": "Anverso guardado. Ahora haz una foto del reverso del carné.",
+    "photoStart": "Foto del carné",
+    "frontTitle": "Anverso del carné",
+    "backTitle": "Reverso del carné",
+    "photoTips": "Hazla con buena luz, sin reflejos y con las cuatro esquinas visibles.",
+    "takePhoto": "Hacer foto",
+    "cameraHint": "Encaja el carné en el marco, esquina con esquina."
   }
 }
