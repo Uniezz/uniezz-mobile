@@ -1,10 +1,8 @@
-import * as WebBrowser from "expo-web-browser";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { toast } from "sonner-native";
 import type { ApiLinkPreview } from "@/@types";
-import { UIImage, UIPressable, UIText } from "@/ui";
+import { openLink, UIImage, UIPressable, UIText } from "@/ui";
 
 type LinkPreviewCardProps = {
   preview: ApiLinkPreview;
@@ -16,13 +14,7 @@ type LinkPreviewCardProps = {
 // title and description, then the page's image; a tap opens the page in the in-app browser
 export const LinkPreviewCard = ({ preview, isMine }: LinkPreviewCardProps) => {
   const { t } = useTranslation();
-  const handlePress = async () => {
-    try {
-      await WebBrowser.openBrowserAsync(preview.url);
-    } catch {
-      toast.error(t("apiState.error"));
-    }
-  };
+  const handlePress = () => openLink(preview.url, t);
 
   return (
     <UIPressable

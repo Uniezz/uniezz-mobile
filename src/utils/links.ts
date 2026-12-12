@@ -7,3 +7,10 @@ export const WEB_LINK_ROUTES = [
   ["/connections/students/", "/student"],
   ["/exams/courses/", "/course"],
 ] as const;
+
+// the site a link leads to, from the parsed URL (never its text), for the leaving-uniezz warning; undefined for
+// uniezz.pl and its subdomains, which open without it. The whole host is shown, so uniezz.pl.evil.com reads as such
+export const externalLinkHost = (link: string) => {
+  const host = new URL(link).hostname.toLowerCase().replace(/^www\./, "");
+  return host === "uniezz.pl" || host.endsWith(".uniezz.pl") ? undefined : host;
+};

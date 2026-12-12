@@ -42,6 +42,7 @@ export * from "./UISpinner";
 export * from "./UIStaffBadge";
 export * from "./UIStaffName";
 export * from "./UILinkText";
+export { openLink } from "./UILink";
 export * from "./UIAlert";
 export * from "./UIRollingNumber";
 export * from "./UIPhotoViewer";
