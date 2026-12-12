@@ -11,7 +11,7 @@ import { Stack, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import * as SystemUI from "expo-system-ui";
 import { dismissAllNotificationsAsync } from "expo-notifications";
-import { AppState, Platform } from "react-native";
+import { AppState, LogBox, Platform } from "react-native";
 import { useEffect } from "react";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StyleSheet } from "react-native-unistyles";
@@ -27,10 +27,12 @@ import {
   stackHostNativeProps,
   stackScreenOptions,
   screenIdParam,
+  IGNORED_DEV_LOGS,
 } from "@/utils";
 
 // must run before the first render: iOS hides the splash as soon as any RN content appears,
 // unless prevent was already called. The splash route hides it once its logo is laid out.
+LogBox.ignoreLogs(IGNORED_DEV_LOGS);
 SplashScreen.preventAutoHideAsync();
 
 // the window behind the navigator is white by default and shows through during push transitions

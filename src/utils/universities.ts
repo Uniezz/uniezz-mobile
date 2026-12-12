@@ -1,5 +1,3 @@
-import { ImageSourcePropType } from "react-native";
-
 export const UNIVERSITY_SHORT_NAMES: Record<string, string> = {
   umcs: "UMCS",
   umlub: "UM",
@@ -11,7 +9,8 @@ export const UNIVERSITY_SHORT_NAMES: Record<string, string> = {
 };
 
 // Bundled logos by university id; ids without one fall back to letters.
-export const UNIVERSITY_LOGOS: Record<string, ImageSourcePropType> = {
+// a bundled image's asset id, as require() gives it
+export const UNIVERSITY_LOGOS: Record<string, number> = {
   umcs: require("../../assets/images/universities/umcs.png"),
   umlub: require("../../assets/images/universities/umlub.png"),
   kul: require("../../assets/images/universities/kul.png"),
