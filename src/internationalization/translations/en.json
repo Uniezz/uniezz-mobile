@@ -91,8 +91,9 @@
     "continueWithUniversity": "Log in with your university",
     "continueWithApple": "Continue with Apple",
     "yourUniversity": "Your university",
-    "chooseUniversitySocial": "Pick where you study. You’ll verify you’re a student in your profile.",
-    "backToSignIn": "Back to sign-in"
+    "chooseUniversitySocial": "Pick where you study. Only verified students can post and message, so everyone here is real.",
+    "backToSignIn": "Back to sign-in",
+    "linkAccounts": "Link an account"
   },
   "otp": {
     "provideUniversityEmail": "Enter your university email",
@@ -580,6 +581,7 @@
     "profileVisibility": "Profile visibility",
     "visibilityDescription": "Let students find you by name and programme.",
     "visibleToStudents": "Visible to students",
+    "account": "Account",
     "personalDetails": "Personal details",
     "haptics": "Haptic feedback",
     "firstName": "First name",
@@ -642,8 +644,6 @@
   },
   "postComposer": {
     "audience": "Who can see it",
-    "audienceAll": "Everyone on uniezz",
-    "audienceUniversity": "Only {{university}}",
     "editNote": "You can't change post type or audience after posting.",
     "duplicatePhoto": "This photo is already added.",
     "photos": "Photos (optional)",
@@ -982,7 +982,10 @@
     "reasonNameMismatch": "the name doesn’t match your profile",
     "reasonNotReviewed": "nobody reviewed it in time",
     "reasonOther": "another reason",
-    "declined": "Your student ID was declined: {{reason}}. Try again.",
+    "declined": "Your last request was declined",
+    "declinedTitle": "Request declined",
+    "declinedReasonLabel": "Reason",
+    "moderatorNote": "Moderator's note",
     "title": "Verify you are a student",
     "subtitle": "Log in with your university, or send a photo of your student ID.",
     "photoNote": "Moderators see only these two photos (front and back), and they are deleted after the decision.",
@@ -999,6 +1002,11 @@
     "backTitle": "Back of your student ID",
     "photoTips": "Take it in good light, without glare, with all four corners in the frame.",
     "takePhoto": "Take photo",
-    "cameraHint": "Fit the card into the frame, corners on the corners."
+    "cameraHint": "Fit the card into the frame, corners on the corners.",
+    "cardLabel": "LEGITYMACJA STUDENCKA"
+  },
+  "links": {
+    "leaveMessage": "You are leaving uniezz. Open only links you trust.",
+    "open": "Open"
   }
 }

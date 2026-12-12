@@ -87,8 +87,9 @@
     "continueWithUniversity": "Über die Uni anmelden",
     "continueWithApple": "Weiter mit Apple",
     "yourUniversity": "Deine Uni",
-    "chooseUniversitySocial": "Wähle, wo du studierst. Bestätigen kannst du es später im Profil.",
-    "backToSignIn": "Zurück zur Anmeldung"
+    "chooseUniversitySocial": "Wähle, wo du studierst. Nur bestätigte Studierende können posten und schreiben, so ist hier jeder echt.",
+    "backToSignIn": "Zurück zur Anmeldung",
+    "linkAccounts": "Konto verknüpfen"
   },
   "otp": {
     "sendCode": "Code senden",
@@ -548,6 +549,7 @@
     "changePhoto": "Foto ändern",
     "photoError": "Wähle ein JPG, PNG oder WebP unter 5 MB.",
     "profileVisibility": "Sichtbarkeit",
+    "account": "Konto",
     "personalDetails": "Persönliche Daten",
     "haptics": "Vibration",
     "firstName": "Vorname",
@@ -663,8 +665,6 @@
     "publish": "Posten",
     "published": "Beitrag gepostet",
     "audience": "Wer sieht es?",
-    "audienceAll": "Alle auf uniezz Lublin",
-    "audienceUniversity": "Nur {{university}}",
     "detailsLength": "Mindestens 10 Zeichen.",
     "editNote": "Typ und Zielgruppe sind danach nicht mehr änderbar.",
     "justNow": "Gerade eben",
@@ -982,7 +982,10 @@
     "reasonNameMismatch": "der Name passt nicht zum Profil",
     "reasonNotReviewed": "niemand hat ihn rechtzeitig geprüft",
     "reasonOther": "ein anderer Grund",
-    "declined": "Dein Ausweis wurde abgelehnt: {{reason}}. Versuch es noch einmal.",
+    "declined": "Deine letzte Anfrage wurde abgelehnt",
+    "declinedTitle": "Anfrage abgelehnt",
+    "declinedReasonLabel": "Grund",
+    "moderatorNote": "Hinweis der Moderation",
     "title": "Bestätige, dass du studierst",
     "subtitle": "Melde dich über deine Uni an oder schick ein Foto deines Studierendenausweises.",
     "photoNote": "Nur Moderatoren sehen die Fotos beider Seiten. Sie werden nach der Entscheidung gelöscht.",
@@ -999,6 +1002,11 @@
     "backTitle": "Rückseite des Ausweises",
     "photoTips": "Bei gutem Licht, ohne Spiegelungen, mit allen vier Ecken im Bild.",
     "takePhoto": "Foto aufnehmen",
-    "cameraHint": "Lege die Karte in den Rahmen, Ecken auf Ecken."
+    "cameraHint": "Lege die Karte in den Rahmen, Ecken auf Ecken.",
+    "cardLabel": "LEGITYMACJA STUDENCKA"
+  },
+  "links": {
+    "leaveMessage": "Du verlässt uniezz. Öffne nur Links, denen du vertraust.",
+    "open": "Öffnen"
   }
 }

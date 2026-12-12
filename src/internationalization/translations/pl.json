@@ -91,8 +91,9 @@
     "continueWithUniversity": "Zaloguj się przez uczelnię",
     "continueWithApple": "Kontynuuj z Apple",
     "yourUniversity": "Twoja uczelnia",
-    "chooseUniversitySocial": "Wybierz, gdzie studiujesz. Status studenta potwierdzisz w profilu.",
-    "backToSignIn": "Powrót do logowania"
+    "chooseUniversitySocial": "Wybierz, gdzie studiujesz. Publikować i pisać mogą tylko zweryfikowani studenci, więc wszyscy tu są prawdziwi.",
+    "backToSignIn": "Powrót do logowania",
+    "linkAccounts": "Połącz konto"
   },
   "otp": {
     "provideUniversityEmail": "Podaj e-mail uczelniany",
@@ -596,6 +597,7 @@
     "profileVisibility": "Widoczność profilu",
     "visibilityDescription": "Pozwól innym znaleźć Cię po imieniu i kierunku.",
     "visibleToStudents": "Widoczny dla studentów",
+    "account": "Konto",
     "personalDetails": "Dane osobowe",
     "haptics": "Wibracje",
     "firstName": "Imię",
@@ -658,8 +660,6 @@
   },
   "postComposer": {
     "audience": "Kto to zobaczy",
-    "audienceAll": "Wszyscy w uniezz",
-    "audienceUniversity": "Tylko {{university}}",
     "editNote": "Po publikacji nie zmienisz typu posta ani odbiorców.",
     "duplicatePhoto": "To zdjęcie już jest dodane.",
     "photos": "Zdjęcia (opcjonalnie)",
@@ -1002,7 +1002,10 @@
     "reasonNameMismatch": "imię i nazwisko nie zgadzają się z profilem",
     "reasonNotReviewed": "nikt jej nie sprawdził na czas",
     "reasonOther": "inny powód",
-    "declined": "Legitymacja została odrzucona: {{reason}}. Spróbuj ponownie.",
+    "declined": "Twoje ostatnie zgłoszenie zostało odrzucone",
+    "declinedTitle": "Zgłoszenie odrzucone",
+    "declinedReasonLabel": "Powód",
+    "moderatorNote": "Komentarz moderatora",
     "title": "Potwierdź, że jesteś studentem",
     "subtitle": "Zaloguj się przez uczelnię albo wyślij zdjęcie legitymacji.",
     "photoNote": "Zdjęcia przodu i tyłu widzą tylko moderatorzy. Są usuwane po decyzji.",
@@ -1019,6 +1022,11 @@
     "backTitle": "Tył legitymacji",
     "photoTips": "Zrób zdjęcie w dobrym świetle, bez odblasków, tak aby były widoczne wszystkie rogi.",
     "takePhoto": "Zrób zdjęcie",
-    "cameraHint": "Umieść legitymację w ramce, rogi na rogach."
+    "cameraHint": "Umieść legitymację w ramce, rogi na rogach.",
+    "cardLabel": "LEGITYMACJA STUDENCKA"
+  },
+  "links": {
+    "leaveMessage": "Opuszczasz uniezz. Otwieraj tylko linki, którym ufasz.",
+    "open": "Otwórz"
   }
 }

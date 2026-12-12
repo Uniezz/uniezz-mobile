@@ -87,8 +87,9 @@
     "continueWithUniversity": "Entrar con tu universidad",
     "continueWithApple": "Continuar con Apple",
     "yourUniversity": "Tu universidad",
-    "chooseUniversitySocial": "Elige dónde estudias. Verificarás que eres estudiante en tu perfil.",
-    "backToSignIn": "Volver al inicio de sesión"
+    "chooseUniversitySocial": "Elige dónde estudias. Solo los estudiantes verificados pueden publicar y escribir, así todos aquí son reales.",
+    "backToSignIn": "Volver al inicio de sesión",
+    "linkAccounts": "Vincular una cuenta"
   },
   "otp": {
     "sendCode": "Enviar código",
@@ -548,6 +549,7 @@
     "changePhoto": "Cambiar foto",
     "photoError": "Elige una imagen JPG, PNG o WebP de menos de 5 MB.",
     "profileVisibility": "Visibilidad",
+    "account": "Cuenta",
     "personalDetails": "Datos personales",
     "haptics": "Respuesta háptica",
     "firstName": "Nombre",
@@ -663,8 +665,6 @@
     "publish": "Publicar",
     "published": "Publicado",
     "audience": "Quién puede verlo",
-    "audienceAll": "Todo uniezz en Lublin",
-    "audienceUniversity": "Solo {{university}}",
     "detailsLength": "Escribe al menos 10 caracteres.",
     "editNote": "Tras publicar no podrás cambiar el tipo ni quién lo ve.",
     "justNow": "Ahora mismo",
@@ -983,7 +983,10 @@
     "reasonNameMismatch": "el nombre no coincide con tu perfil",
     "reasonNotReviewed": "nadie lo revisó a tiempo",
     "reasonOther": "otro motivo",
-    "declined": "Tu carné fue rechazado: {{reason}}. Inténtalo de nuevo.",
+    "declined": "Tu última solicitud fue rechazada",
+    "declinedTitle": "Solicitud rechazada",
+    "declinedReasonLabel": "Motivo",
+    "moderatorNote": "Nota del moderador",
     "title": "Verifica que eres estudiante",
     "subtitle": "Inicia sesión con tu universidad o envía una foto de tu carné de estudiante.",
     "photoNote": "Solo los moderadores ven las fotos de ambas caras. Se eliminan tras la decisión.",
@@ -1000,6 +1003,11 @@
     "backTitle": "Reverso del carné",
     "photoTips": "Hazla con buena luz, sin reflejos y con las cuatro esquinas visibles.",
     "takePhoto": "Hacer foto",
-    "cameraHint": "Encaja el carné en el marco, esquina con esquina."
+    "cameraHint": "Encaja el carné en el marco, esquina con esquina.",
+    "cardLabel": "LEGITYMACJA STUDENCKA"
+  },
+  "links": {
+    "leaveMessage": "Estás saliendo de uniezz. Abre solo enlaces de confianza.",
+    "open": "Abrir"
   }
 }

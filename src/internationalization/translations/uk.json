@@ -91,8 +91,9 @@
     "continueWithUniversity": "Увійти через університет",
     "continueWithApple": "Продовжити з Apple",
     "yourUniversity": "Ваш університет",
-    "chooseUniversitySocial": "Виберіть, де ви навчаєтеся. Статус студента підтвердите в профілі.",
-    "backToSignIn": "Назад до входу"
+    "chooseUniversitySocial": "Виберіть, де ви навчаєтеся. Публікувати й писати можуть лише підтверджені студенти, тож тут усі справжні.",
+    "backToSignIn": "Назад до входу",
+    "linkAccounts": "Під’єднати акаунт"
   },
   "otp": {
     "provideUniversityEmail": "Вкажи університетську пошту",
@@ -596,6 +597,7 @@
     "profileVisibility": "Видимість профілю",
     "visibilityDescription": "Нехай інші студенти знаходять тебе за ім’ям і напрямом.",
     "visibleToStudents": "Видно студентам",
+    "account": "Акаунт",
     "personalDetails": "Особисті дані",
     "haptics": "Вібровідгук",
     "firstName": "Ім’я",
@@ -658,8 +660,6 @@
   },
   "postComposer": {
     "audience": "Хто бачить",
-    "audienceAll": "Усі в uniezz Люблін",
-    "audienceUniversity": "Лише {{university}}",
     "editNote": "Тип і аудиторію не можна змінити після публікації.",
     "duplicatePhoto": "Це фото вже додано.",
     "photos": "Фото (необов’язково)",
@@ -1002,7 +1002,10 @@
     "reasonNameMismatch": "ім’я не збігається з профілем",
     "reasonNotReviewed": "ніхто не перевірив його вчасно",
     "reasonOther": "інша причина",
-    "declined": "Студентський квиток відхилено: {{reason}}. Спробуйте ще раз.",
+    "declined": "Ваш минулий запит не прийнято",
+    "declinedTitle": "Запит не прийнято",
+    "declinedReasonLabel": "Причина",
+    "moderatorNote": "Коментар модератора",
     "title": "Підтвердьте, що ви студент",
     "subtitle": "Увійдіть через університет або надішліть фото студентського квитка.",
     "photoNote": "Фото обох боків бачать лише модератори. Їх видаляють після рішення.",
@@ -1019,6 +1022,11 @@
     "backTitle": "Зворот студентського",
     "photoTips": "Фотографуй при доброму світлі, без відблисків, щоб було видно всі кути.",
     "takePhoto": "Зробити фото",
-    "cameraHint": "Вмісти картку в рамку, кути на кути."
+    "cameraHint": "Вмісти картку в рамку, кути на кути.",
+    "cardLabel": "LEGITYMACJA STUDENCKA"
+  },
+  "links": {
+    "leaveMessage": "Ви залишаєте uniezz. Відкривайте лише посилання, яким довіряєте.",
+    "open": "Відкрити"
   }
 }
