@@ -11,6 +11,8 @@ import { UIGlass } from "./UIGlass";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { s, vs } from "@/theme/scale";
 import { ReactNode } from "react";
+import { NATIVE_MAX_LENGTH_FACTOR } from "@/utils";
+import { UICharCounter } from "./UICharCounter";
 
 const ThemedTextInput = withUnistyles(TextInput, (theme) => ({
   placeholderTextColor: theme.colors.white40,
@@ -26,6 +28,9 @@ type UIInputProps = {
   /** inside a bottom sheet: uses its input so the sheet moves above the keyboard */
   isInSheet?: boolean;
   inputContainerStyle?: StyleProp<ViewStyle>;
+  /** the text's limit as the server counts it: shows UICharCounter inside the field. A plain maxLength stays a hard
+   * native cut, for searches and codes */
+  maxChars?: number;
 } & TextInputProps;
 
 export const UIInput = ({
@@ -34,6 +39,7 @@ export const UIInput = ({
   errorText,
   isInSheet,
   inputContainerStyle,
+  maxChars,
   editable = true,
   style,
   ...props
@@ -42,11 +48,26 @@ export const UIInput = ({
   const Input = isInSheet ? ThemedSheetTextInput : ThemedTextInput;
   return (
     <View style={styles.container}>
-      {/* only with a caption: an empty one still took a line and the gap above the field */}
-      {captionText ? (
-        <UIText size="xs" weight="semibold" color="secondary">
-          {captionText}
-        </UIText>
+      {/* only with a caption or an error: an empty one still took a line and the gap above the field. The error sits
+      beside the caption, so it never pushes the fields below */}
+      {captionText || (isError && editable) ? (
+        <View style={styles.header}>
+          {captionText ? (
+            <UIText size="xs" weight="semibold" color="secondary">
+              {captionText}
+            </UIText>
+          ) : null}
+          {isError && editable ? (
+            <UIText
+              size="xs"
+              weight="semibold"
+              color="error"
+              style={styles.errorText}
+            >
+              {errorText}
+            </UIText>
+          ) : null}
+        </View>
       ) : null}
 
       <UIGlass
@@ -63,18 +84,25 @@ export const UIInput = ({
         <Input
           allowFontScaling={false}
           {...props}
+          maxLength={
+            maxChars ? maxChars * NATIVE_MAX_LENGTH_FACTOR : props.maxLength
+          }
           hitSlop={{ top: vs(12), bottom: vs(12), left: s(12), right: s(12) }}
           style={[styles.input(props.multiline), style]}
           autoCorrect={false}
           autoCapitalize="none"
           editable={editable}
         />
+        {maxChars ? (
+          <View style={styles.counter}>
+            <UICharCounter
+              value={props.value ?? ""}
+              max={maxChars}
+              isError={isError}
+            />
+          </View>
+        ) : null}
       </UIGlass>
-      {isError && editable ? (
-        <UIText weight="semibold" style={styles.errorText} size={"sm"}>
-          {errorText}
-        </UIText>
-      ) : null}
     </View>
   );
 };
@@ -124,7 +152,20 @@ const styles = StyleSheet.create((theme) => ({
           textAlignVertical: "center",
         }),
   }),
+  // at the field's bottom right, level with a single line's text
+  counter: {
+    alignSelf: "flex-end",
+    paddingBottom: theme.vs(15),
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: theme.s(8),
+  },
   errorText: {
-    color: theme.colors.red,
+    flexShrink: 1,
+    marginLeft: "auto",
+    textAlign: "right",
   },
 }));

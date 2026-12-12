@@ -87,7 +87,7 @@ export const EventFormSheet = ({
             onChangeText={field.onChange}
             onBlur={field.onBlur}
             errorText={fieldState.error?.message && t(fieldState.error.message)}
-            maxLength={100}
+            maxChars={100}
           />
         )}
       />
@@ -114,7 +114,7 @@ export const EventFormSheet = ({
             onChangeText={field.onChange}
             onBlur={field.onBlur}
             errorText={fieldState.error?.message && t(fieldState.error.message)}
-            maxLength={100}
+            maxChars={100}
           />
         )}
       />

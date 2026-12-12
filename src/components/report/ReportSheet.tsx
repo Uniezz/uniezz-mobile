@@ -114,7 +114,7 @@ export const ReportSheet = ({
             onChangeText={field.onChange}
             onBlur={field.onBlur}
             errorText={fieldState.error?.message && t(fieldState.error.message)}
-            maxLength={1000}
+            maxChars={1000}
             multiline
             scrollEnabled
             inputContainerStyle={styles.details}

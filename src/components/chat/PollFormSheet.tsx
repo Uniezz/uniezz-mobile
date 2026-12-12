@@ -91,7 +91,7 @@ export const PollFormSheet = ({
             onChangeText={field.onChange}
             onBlur={field.onBlur}
             errorText={fieldState.error?.message && t(fieldState.error.message)}
-            maxLength={300}
+            maxChars={300}
           />
         )}
       />
@@ -115,7 +115,7 @@ export const PollFormSheet = ({
                       errorText={
                         fieldState.error?.message && t(fieldState.error.message)
                       }
-                      maxLength={100}
+                      maxChars={100}
                     />
                   )}
                 />

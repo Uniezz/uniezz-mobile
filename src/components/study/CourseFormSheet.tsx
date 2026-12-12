@@ -357,7 +357,7 @@ export const CourseFormSheet = ({
             onChangeText={field.onChange}
             onBlur={field.onBlur}
             errorText={fieldState.error?.message && t(fieldState.error.message)}
-            maxLength={150}
+            maxChars={150}
           />
         )}
       />
@@ -372,7 +372,7 @@ export const CourseFormSheet = ({
             onChangeText={field.onChange}
             onBlur={field.onBlur}
             errorText={fieldState.error?.message && t(fieldState.error.message)}
-            maxLength={5000}
+            maxChars={5000}
             multiline
             scrollEnabled
             inputContainerStyle={styles.description}

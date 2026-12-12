@@ -60,6 +60,8 @@ export default function NewPostScreen() {
     formState: { errors },
   } = useForm<NewPostFormValues>({
     resolver: zodResolver(newPostSchema),
+    // a too short title or details says why once the student leaves the field, not only after pressing Post
+    mode: "onTouched",
     defaultValues: {
       type: "question",
       title: "",
@@ -205,7 +207,7 @@ export default function NewPostScreen() {
               value={field.value}
               onChangeText={field.onChange}
               onBlur={field.onBlur}
-              maxLength={150}
+              maxChars={150}
               errorText={errors.title?.message && t(errors.title.message)}
             />
           )}
@@ -221,7 +223,7 @@ export default function NewPostScreen() {
               value={field.value}
               onChangeText={field.onChange}
               onBlur={field.onBlur}
-              maxLength={5000}
+              maxChars={5000}
               errorText={errors.content?.message && t(errors.content.message)}
             />
           )}

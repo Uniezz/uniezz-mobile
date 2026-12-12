@@ -1,11 +1,12 @@
 import * as z from "zod";
+import { countChars } from "@/utils/text";
 
 export const courseSchema = z.object({
   name: z
     .string()
     .trim()
     .min(3, "study.lengthError")
-    .max(150, "study.lengthError"),
+    .refine((text) => countChars(text) <= 150, "study.lengthError"),
   // one of the faculties of the student's university, from getUniversities
   facultyId: z.string().min(1, "app.required"),
   difficulty: z.number().int().min(1, "study.difficultyError").max(5),
@@ -13,7 +14,7 @@ export const courseSchema = z.object({
     .string()
     .trim()
     .min(1, "study.descriptionError")
-    .max(5000, "study.descriptionError"),
+    .refine((text) => countChars(text) <= 5000, "study.descriptionError"),
   materials: z
     .array(
       z.object({

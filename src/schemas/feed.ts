@@ -1,10 +1,27 @@
 import * as z from "zod";
+import { countChars } from "@/utils/text";
 
-export const postTagsSchema = z.array(z.string().trim().min(1).max(30)).max(10);
+export const postTagsSchema = z
+  .array(
+    z
+      .string()
+      .trim()
+      .min(1)
+      .refine((text) => countChars(text) <= 30),
+  )
+  .max(10);
 
 const postFields = {
-  title: z.string().trim().min(3, "postComposer.titleLength").max(150),
-  content: z.string().trim().min(10, "postComposer.detailsLength").max(5000),
+  title: z
+    .string()
+    .trim()
+    .refine((text) => countChars(text) >= 3, "postComposer.titleLength")
+    .refine((text) => countChars(text) <= 150),
+  content: z
+    .string()
+    .trim()
+    .refine((text) => countChars(text) >= 10, "postComposer.detailsLength")
+    .refine((text) => countChars(text) <= 5000),
   tags: postTagsSchema,
 };
 
@@ -32,7 +49,11 @@ export const newPostSchema = z
 export const editPostSchema = z.object(postFields);
 
 export const commentSchema = z.object({
-  content: z.string().trim().min(1).max(1000),
+  content: z
+    .string()
+    .trim()
+    .min(1)
+    .refine((text) => countChars(text) <= 1000),
 });
 
 export const feedFiltersSchema = z.object({

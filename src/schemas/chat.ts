@@ -1,8 +1,13 @@
 import * as z from "zod";
+import { countChars } from "@/utils/text";
 // a file, not the @/utils barrel: utils imports @/schemas back, so the barrel cycles
 import { isThreadSearchValid } from "@/utils/search";
 
-const groupName = z.string().trim().min(1, "app.required").max(80);
+const groupName = z
+  .string()
+  .trim()
+  .min(1, "app.required")
+  .refine((text) => countChars(text) <= 80);
 
 export const createGroupSchema = z.object({
   groupName,
@@ -18,7 +23,10 @@ export const addGroupMembersSchema = z.object({
 // group settings: the API strips HTML, then takes up to 500 characters; empty removes the description
 export const groupSettingsSchema = z.object({
   groupName,
-  description: z.string().trim().max(500),
+  description: z
+    .string()
+    .trim()
+    .refine((text) => countChars(text) <= 500),
 });
 
 // a search in one chat; an empty one shows the whole thread again
@@ -34,7 +42,10 @@ export const chatSearchSchema = z.object({
 // a message needs text or at least one photo or file; the API takes up to 5 of them
 export const messageSchema = z
   .object({
-    text: z.string().trim().max(2000),
+    text: z
+      .string()
+      .trim()
+      .refine((text) => countChars(text) <= 2000),
     photos: z
       .array(
         z.object({
@@ -57,7 +68,7 @@ export const pollSchema = z.object({
     .string()
     .trim()
     .min(1, "app.required")
-    .max(300, "chat.pollTooLong"),
+    .refine((text) => countChars(text) <= 300, "chat.pollTooLong"),
   options: z
     .array(
       z.object({
@@ -65,7 +76,7 @@ export const pollSchema = z.object({
           .string()
           .trim()
           .min(1, "app.required")
-          .max(100, "chat.pollTooLong"),
+          .refine((text) => countChars(text) <= 100, "chat.pollTooLong"),
       }),
     )
     .min(2)
@@ -76,10 +87,17 @@ export const pollSchema = z.object({
 
 // the API's event: a title and place of up to 100 characters and a start in the future
 export const eventSchema = z.object({
-  title: z.string().trim().min(1, "app.required").max(100, "chat.pollTooLong"),
+  title: z
+    .string()
+    .trim()
+    .min(1, "app.required")
+    .refine((text) => countChars(text) <= 100, "chat.pollTooLong"),
   startsAt: z
     .date()
     .nullable()
     .refine((date) => date !== null && date > new Date(), "chat.eventInPast"),
-  place: z.string().trim().max(100, "chat.pollTooLong"),
+  place: z
+    .string()
+    .trim()
+    .refine((text) => countChars(text) <= 100, "chat.pollTooLong"),
 });

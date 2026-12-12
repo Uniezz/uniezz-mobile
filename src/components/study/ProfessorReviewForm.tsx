@@ -122,7 +122,7 @@ export const ProfessorReviewForm = ({
                 onChangeText={onChange}
                 onBlur={onBlur}
                 editable={!isSaving}
-                maxLength={1000}
+                maxChars={1000}
                 style={styles.input}
               />
               <View style={styles.line}>

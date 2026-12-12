@@ -19,14 +19,14 @@ export function PostComposer({
         captionText="Title"
         value={title}
         onChangeText={setTitle}
-        maxLength={150}
+        maxChars={150}
       />
       <UIInput
         captionText="Details"
         value={body}
         onChangeText={setBody}
         multiline
-        maxLength={5000}
+        maxChars={5000}
       />
       <UIButton
         disabled={!title.trim() || !body.trim()}

@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { TextInput, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { CommentFormValues } from "@/@types";
-import { UIPressable, Icon, UISpinner, UIText } from "@/ui";
+import { UICharCounter, UIPressable, Icon, UISpinner, UIText } from "@/ui";
+import { NATIVE_MAX_LENGTH_FACTOR } from "@/utils";
 
 const ThemedTextInput = withUnistyles(TextInput, (theme) => ({
   placeholderTextColor: theme.colors.white60,
@@ -72,10 +73,14 @@ export const CommentComposer = ({
                 onBlur={field.onBlur}
                 placeholder={t("app.addComment")}
                 autoCorrect={false}
-                maxLength={1000}
+                maxLength={1000 * NATIVE_MAX_LENGTH_FACTOR}
                 multiline
                 style={styles.input}
               />
+              {/* a composer shows the count only near the limit, not on every comment */}
+              <View style={styles.counter}>
+                <UICharCounter value={field.value} max={1000} isQuiet />
+              </View>
             </View>
           )}
         />
@@ -131,6 +136,12 @@ const styles = StyleSheet.create((theme) => ({
     borderColor: theme.colors.white14,
     backgroundColor: theme.colors.white5,
     paddingHorizontal: theme.s(16),
+  },
+  // over the pill's bottom right corner: an empty wrapper below the input made the pill taller than the send button
+  counter: {
+    position: "absolute",
+    right: theme.s(16),
+    bottom: theme.vs(2),
   },
   // a fixed line height fits an emoji line, so adding or removing emoji doesn't change the height
   input: {

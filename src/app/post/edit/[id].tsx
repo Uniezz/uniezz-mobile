@@ -31,6 +31,8 @@ export default function EditPostScreen() {
     formState: { errors, isDirty },
   } = useForm<EditPostFormValues>({
     resolver: zodResolver(editPostSchema),
+    // a too short title or details says why once the student leaves the field, not only after pressing Post
+    mode: "onTouched",
     values: post && {
       title: post.title,
       content: post.content,
@@ -98,7 +100,7 @@ export default function EditPostScreen() {
                   value={field.value ?? ""}
                   onChangeText={field.onChange}
                   onBlur={field.onBlur}
-                  maxLength={150}
+                  maxChars={150}
                   errorText={errors.title?.message && t(errors.title.message)}
                 />
               )}
@@ -113,7 +115,7 @@ export default function EditPostScreen() {
                   value={field.value ?? ""}
                   onChangeText={field.onChange}
                   onBlur={field.onBlur}
-                  maxLength={5000}
+                  maxChars={5000}
                   errorText={
                     errors.content?.message && t(errors.content.message)
                   }

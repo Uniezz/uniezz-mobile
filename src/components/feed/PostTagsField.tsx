@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TextInput, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { UIPressable, Icon, UIText } from "@/ui";
+import { UICharCounter, UIPressable, Icon, UIText } from "@/ui";
+import { NATIVE_MAX_LENGTH_FACTOR, countChars } from "@/utils";
 import { PostTag } from "./PostTag";
 
 const ThemedTextInput = withUnistyles(TextInput, (theme) => ({
@@ -24,6 +25,7 @@ export const PostTagsField = ({ value, onChange }: PostTagsFieldProps) => {
   const tag = draft.trim().replace(/^#/, "");
   const canAdd =
     tag.length > 0 &&
+    countChars(tag) <= MAX_TAG_LENGTH &&
     value.length < MAX_TAGS &&
     !value.some((item) => item.toLowerCase() === tag.toLowerCase());
 
@@ -53,12 +55,13 @@ export const PostTagsField = ({ value, onChange }: PostTagsFieldProps) => {
           onChangeText={setDraft}
           onSubmitEditing={handleAdd}
           placeholder={t("postComposer.tagsPlaceholder")}
-          maxLength={MAX_TAG_LENGTH}
+          maxLength={MAX_TAG_LENGTH * NATIVE_MAX_LENGTH_FACTOR}
           autoCapitalize="none"
           returnKeyType="done"
           submitBehavior="submit"
           style={styles.input}
         />
+        <UICharCounter value={draft} max={MAX_TAG_LENGTH} isQuiet />
         <UIPressable
           accessibilityRole="button"
           accessibilityLabel={t("postComposer.addTag")}

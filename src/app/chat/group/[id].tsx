@@ -255,7 +255,7 @@ export default function GroupScreen() {
               errorText={
                 fieldState.error?.message && t(fieldState.error.message)
               }
-              maxLength={80}
+              maxChars={80}
             />
           )}
         />
@@ -274,7 +274,7 @@ export default function GroupScreen() {
                 fieldState.error?.message && t(fieldState.error.message)
               }
               multiline
-              maxLength={500}
+              maxChars={500}
             />
           )}
         />

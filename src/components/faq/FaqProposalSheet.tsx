@@ -79,7 +79,7 @@ export const FaqProposalSheet = ({ ref }: FaqProposalSheetProps) => {
             onChangeText={field.onChange}
             onBlur={field.onBlur}
             errorText={fieldState.error?.message && t(fieldState.error.message)}
-            maxLength={200}
+            maxChars={200}
             multiline
             scrollEnabled
             inputContainerStyle={styles.question}
@@ -99,7 +99,7 @@ export const FaqProposalSheet = ({ ref }: FaqProposalSheetProps) => {
             onChangeText={field.onChange}
             onBlur={field.onBlur}
             errorText={fieldState.error?.message && t(fieldState.error.message)}
-            maxLength={2000}
+            maxChars={2000}
             multiline
             scrollEnabled
             inputContainerStyle={styles.answer}

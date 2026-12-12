@@ -13,12 +13,20 @@ import Animated, {
 import { toast } from "sonner-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { MessageFormValues, PickedImage } from "@/@types";
-import { UIPressable, Icon, UIGlass, UISpinner, UIText } from "@/ui";
+import {
+  UICharCounter,
+  UIPressable,
+  Icon,
+  UIGlass,
+  UISpinner,
+  UIText,
+} from "@/ui";
 import {
   CHAT_FILE_TYPES,
   CHAT_TRAY_TIMING,
   MAX_CHAT_PHOTOS,
   mergeChatPhotos,
+  NATIVE_MAX_LENGTH_FACTOR,
   takePhoto,
 } from "@/utils";
 import { DraftPhotos } from "./DraftPhotos";
@@ -350,21 +358,31 @@ export const MessageComposer = ({
                       if (text) onTyping?.();
                     };
                     return (
-                      <ThemedTextInput
-                        ref={textField.ref}
-                        allowFontScaling={false}
-                        value={textField.value}
-                        onChangeText={handleTextChange}
-                        onBlur={textField.onBlur}
-                        placeholder={t("app.message")}
-                        autoCorrect={false}
-                        maxLength={2000}
-                        multiline
-                        style={styles.input(
-                          textField.value === "",
-                          Boolean(isAttachHidden),
-                        )}
-                      />
+                      <>
+                        <ThemedTextInput
+                          ref={textField.ref}
+                          allowFontScaling={false}
+                          value={textField.value}
+                          onChangeText={handleTextChange}
+                          onBlur={textField.onBlur}
+                          placeholder={t("app.message")}
+                          autoCorrect={false}
+                          maxLength={2000 * NATIVE_MAX_LENGTH_FACTOR}
+                          multiline
+                          style={styles.input(
+                            textField.value === "",
+                            Boolean(isAttachHidden),
+                          )}
+                        />
+                        {/* a composer shows the count only near the limit, not on every message */}
+                        <View style={styles.counter}>
+                          <UICharCounter
+                            value={textField.value}
+                            max={2000}
+                            isQuiet
+                          />
+                        </View>
+                      </>
                     );
                   }}
                 />
@@ -401,6 +419,11 @@ export const MessageComposer = ({
 
 const styles = StyleSheet.create((theme) => ({
   // the quote or the edited message, at the top of the capsule
+  // next to the send button, level with the last line, only near the limit
+  counter: {
+    alignSelf: "flex-end",
+    paddingBottom: theme.vs(14),
+  },
   reply: {
     flexDirection: "row",
     alignItems: "center",

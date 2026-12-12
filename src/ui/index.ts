@@ -2,6 +2,7 @@
 export * from "./UIText";
 export * from "./UIAvatar";
 export * from "./UIInput";
+export * from "./UICharCounter";
 export * from "./UIRow";
 export * from "./UISegmented";
 export * from "./UISubTabs";
@@ -28,6 +29,7 @@ export * from "./UIFadeScrollView";
 export * from "./UIFilterRow";
 export * from "./UIFilters";
 export * from "./UIFormSheet";
+export * from "./UISheetActions";
 export * from "./UICollapsingHeader";
 export * from "./UISearchOverlay";
 export * from "./UIEmpty";

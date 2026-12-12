@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { countChars } from "@/utils/text";
 
 export const connectionFiltersSchema = z.object({
   mode: z.enum(["friends", "studyBuddy", "dating"]),
@@ -18,7 +19,10 @@ export const connectionFiltersSchema = z.object({
 });
 
 export const connectionPreferencesSchema = z.object({
-  intent: z.string().trim().max(200),
+  intent: z
+    .string()
+    .trim()
+    .refine((text) => countChars(text) <= 200),
 });
 
 const MIN_AGE = 16;

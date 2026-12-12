@@ -152,7 +152,6 @@ export default function OnboardingScreen() {
       <KeyboardAwareScrollView
         // keeps the focused field above the footer, not just the keyboard
         bottomOffset={vs(FOOTER_HEIGHT)}
-        keyboardDismissMode="interactive"
         style={styles.content}
         contentContainerStyle={styles.fields}
         keyboardShouldPersistTaps="handled"
@@ -205,7 +204,7 @@ export default function OnboardingScreen() {
                     errorText={
                       fieldState.error?.message && t(fieldState.error.message)
                     }
-                    maxLength={100}
+                    maxChars={100}
                   />
                 );
               }}
@@ -228,7 +227,7 @@ export default function OnboardingScreen() {
                     errorText={
                       fieldState.error?.message && t(fieldState.error.message)
                     }
-                    maxLength={100}
+                    maxChars={100}
                   />
                 );
               }}
@@ -276,7 +275,7 @@ export default function OnboardingScreen() {
                   errorText={
                     fieldState.error?.message && t(fieldState.error.message)
                   }
-                  maxLength={500}
+                  maxChars={500}
                   multiline
                 />
               )}
@@ -310,7 +309,7 @@ export default function OnboardingScreen() {
                   errorText={
                     fieldState.error?.message && t(fieldState.error.message)
                   }
-                  maxLength={500}
+                  maxChars={500}
                   autoCapitalize="none"
                   inputMode="url"
                 />

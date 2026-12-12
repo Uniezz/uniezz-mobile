@@ -150,7 +150,7 @@ export default function NewGroupScreen() {
                 errorText={
                   fieldState.error?.message && t(fieldState.error.message)
                 }
-                maxLength={80}
+                maxChars={80}
               />
             )}
           />

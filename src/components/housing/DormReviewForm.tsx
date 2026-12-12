@@ -134,7 +134,7 @@ export const DormReviewForm = ({
                   onChangeText={onChange}
                   onBlur={onBlur}
                   editable={!isSaving}
-                  maxLength={1000}
+                  maxChars={1000}
                   placeholder={t("housing.reviewPlaceholder")}
                   style={styles.input}
                 />

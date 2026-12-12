@@ -1,11 +1,23 @@
 import * as z from "zod";
+import { countChars } from "@/utils/text";
 // a file, not the @/utils barrel: utils imports @/schemas back, so the barrel cycles
 import { splitInterests } from "@/utils/profile";
 
 export const personalDetailsSchema = z.object({
-  firstName: z.string().trim().min(1, "app.required").max(100),
-  lastName: z.string().trim().min(1, "app.required").max(100),
-  bio: z.string().trim().max(500, "students.bioError"),
+  firstName: z
+    .string()
+    .trim()
+    .min(1, "app.required")
+    .refine((text) => countChars(text) <= 100),
+  lastName: z
+    .string()
+    .trim()
+    .min(1, "app.required")
+    .refine((text) => countChars(text) <= 100),
+  bio: z
+    .string()
+    .trim()
+    .refine((text) => countChars(text) <= 500, "students.bioError"),
   interests: z.string().refine((value) => {
     const items = splitInterests(value);
     return items.length <= 10 && items.every((item) => item.length <= 30);

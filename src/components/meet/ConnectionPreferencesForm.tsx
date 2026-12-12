@@ -31,7 +31,7 @@ export const ConnectionPreferencesForm = ({
             value={field.value}
             onChangeText={field.onChange}
             onBlur={field.onBlur}
-            maxLength={200}
+            maxChars={200}
             multiline
             scrollEnabled
             inputContainerStyle={styles.intent}

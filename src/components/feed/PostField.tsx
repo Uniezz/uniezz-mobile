@@ -1,7 +1,8 @@
 import type { ComponentProps } from "react";
 import { TextInput, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { UIText } from "@/ui";
+import { UICharCounter, UIText } from "@/ui";
+import { NATIVE_MAX_LENGTH_FACTOR } from "@/utils";
 
 const ThemedTextInput = withUnistyles(TextInput, (theme) => ({
   placeholderTextColor: theme.colors.white60,
@@ -11,7 +12,8 @@ const ThemedTextInput = withUnistyles(TextInput, (theme) => ({
 type PostFieldProps = {
   label: string;
   value: string;
-  maxLength: number;
+  /** the limit as the server counts it, shown by UICharCounter */
+  maxChars: number;
   errorText?: string;
   tall?: boolean;
 } & Omit<ComponentProps<typeof TextInput>, "style">;
@@ -19,35 +21,42 @@ type PostFieldProps = {
 export const PostField = ({
   label,
   value,
-  maxLength,
+  maxChars,
   errorText,
   tall,
   ...props
-}: PostFieldProps) => (
-  <View style={styles.field}>
-    <View style={styles.top}>
-      <UIText size="sm" weight="semibold" color="soft">
-        {label}
-      </UIText>
-      <UIText size="xs" color="secondary">
-        {value.length} / {maxLength}
-      </UIText>
+}: PostFieldProps) => {
+  return (
+    <View style={styles.field}>
+      <View style={styles.top}>
+        <UIText size="sm" weight="semibold" color="soft">
+          {label}
+        </UIText>
+        {/* the error takes the counter's place, so it never pushes the fields below */}
+        {errorText ? (
+          <UIText
+            size="xs"
+            weight="semibold"
+            color="error"
+            style={styles.error}
+          >
+            {errorText}
+          </UIText>
+        ) : (
+          <UICharCounter value={value} max={maxChars} />
+        )}
+      </View>
+      <ThemedTextInput
+        allowFontScaling={false}
+        {...props}
+        value={value}
+        maxLength={maxChars * NATIVE_MAX_LENGTH_FACTOR}
+        multiline={tall || props.multiline}
+        style={styles.input(Boolean(errorText), Boolean(tall))}
+      />
     </View>
-    <ThemedTextInput
-      allowFontScaling={false}
-      {...props}
-      value={value}
-      maxLength={maxLength}
-      multiline={tall || props.multiline}
-      style={styles.input(Boolean(errorText), Boolean(tall))}
-    />
-    {errorText ? (
-      <UIText size="sm" weight="semibold" color="error">
-        {errorText}
-      </UIText>
-    ) : null}
-  </View>
-);
+  );
+};
 
 const styles = StyleSheet.create((theme) => ({
   field: {
@@ -56,7 +65,13 @@ const styles = StyleSheet.create((theme) => ({
   top: {
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "center",
+    gap: theme.s(8),
     paddingHorizontal: theme.s(4),
+  },
+  error: {
+    flexShrink: 1,
+    textAlign: "right",
   },
   input: (error: boolean, tall: boolean) => ({
     height: tall ? theme.vs(168) : undefined,
