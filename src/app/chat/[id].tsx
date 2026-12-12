@@ -281,8 +281,12 @@ export default function ConversationScreen() {
     clearComposer();
     // the quote leaves the composer as the message goes out, as in Telegram
     setReplyTo(null);
-    // down to the sent message from wherever the student scrolled, as in Telegram
-    handleLatestPress();
+    // down to the sent message from wherever the student scrolled, as in Telegram. A grown composer
+    // (photos, a quote, lines) first shrinks back over a few frames, and the keyboard library shifts the
+    // thread on each of them; on Android it shifts it off the end, as the end there is always offset 0.
+    // So it scrolls once the composer is back to its height (handleComposerLayout)
+    if (composerGrowth.get() > 0) isScrollAfterSendRef.current = true;
+    else scrollToLatest(0);
     sendMessage(
       { text, photos, replyTo: replyTo ?? undefined },
       {
@@ -430,19 +434,22 @@ export default function ConversationScreen() {
       ? targetId
       : undefined;
   const handleHighlightEnd = () => setHighlightEndedJump(jumpKey);
-  // with the keyboard open the newest message sits below offset 0, by KeyboardChatScrollView's lift
+  // with the keyboard open the newest message sits below offset 0, by KeyboardChatScrollView's lift;
+  // the end lies past the keyboard and past what the composer has grown by (lines, photos, a quote)
+  const scrollToLatest = (growth: number) => {
+    const lift = KeyboardController.isVisible()
+      ? Math.max(0, KeyboardController.state().height - bottomInset)
+      : 0;
+    threadRef.current?.scrollToOffset({
+      offset: -(lift + growth),
+      animated: true,
+    });
+  };
   const handleLatestPress = () => {
     // the pages around an old match do not reach the newest message: back to the whole thread, and
     // down to its end too, or the thread stayed where it was as its pages swapped
     if (isAroundMatch) handleSearchClear();
-    const lift = KeyboardController.isVisible()
-      ? Math.max(0, KeyboardController.state().height - bottomInset)
-      : 0;
-    // the end lies past the keyboard and past what the composer has grown by (lines, photos, a quote)
-    threadRef.current?.scrollToOffset({
-      offset: -(lift + composerGrowth.get()),
-      animated: true,
-    });
+    scrollToLatest(composerGrowth.get());
   };
   // the thread leaves room under its newest message for the composer floating over it
   const [composerHeight, setComposerHeight] = useState(0);
@@ -451,16 +458,21 @@ export default function ConversationScreen() {
   // how far the composer has grown past composerHeight (more lines, a reply, photos): the thread
   // follows it on the UI thread instead of re-rendering with a new padding a frame late
   const composerGrowth = useSharedValue(0);
+  // a send from a grown composer scrolls down once the composer has shrunk back (see send)
+  const isScrollAfterSendRef = useRef(false);
   const handleComposerLayout = (event: LayoutChangeEvent) => {
     const { height } = event.nativeEvent.layout;
     // only growth goes through the shared value, an inset never goes below zero: a composer smaller
     // than the measure (a restored long draft sent) becomes the new measure
-    if (composerHeight && height >= composerHeight) {
-      composerGrowth.set(height - composerHeight);
-      return;
+    const isGrown = Boolean(composerHeight) && height >= composerHeight;
+    const growth = isGrown ? height - composerHeight : 0;
+    composerGrowth.set(growth);
+    if (!isGrown) setComposerHeight(height);
+    // the last frames of the shrink land within a point of the measure
+    if (isScrollAfterSendRef.current && growth < 1) {
+      isScrollAfterSendRef.current = false;
+      scrollToLatest(0);
     }
-    composerGrowth.set(0);
-    setComposerHeight(height);
   };
   const latestStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: -trayHeight.value }],
