@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { UIStaffBadge } from "./UIStaffBadge";
@@ -13,6 +13,8 @@ type UIStaffNameProps = Pick<
   roles: string[] | null | undefined;
   badgeSize?: ComponentProps<typeof UIStaffBadge>["size"];
   style?: StyleProp<ViewStyle>;
+  /** after the badge, e.g. the verified tick */
+  children?: ReactNode;
 };
 
 // a student's name on one line with their staff badge after it; a long name ends in an ellipsis, the
@@ -25,6 +27,7 @@ export const UIStaffName = ({
   weight,
   color,
   style,
+  children,
 }: UIStaffNameProps) => (
   <View style={[styles.row, style]}>
     <UIText
@@ -37,6 +40,7 @@ export const UIStaffName = ({
       {name}
     </UIText>
     <UIStaffBadge roles={roles} size={badgeSize} />
+    {children}
   </View>
 );
 

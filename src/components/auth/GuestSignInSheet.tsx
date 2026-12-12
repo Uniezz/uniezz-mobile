@@ -7,13 +7,15 @@ import { guestSheetRef, useGuestSheetStore } from "@/store";
 import { UIBottomSheet, UIButton, UIText } from "@/ui";
 
 // a guest's sheet where a student's action would be: why to sign in, and the button that opens the sign-in
-// screen. Mounted once at the root; showGuestSheet opens it
+// screen; for an unverified student, why to verify and the button to the verification. Mounted once at the
+// root; showGuestSheet and showVerifySheet open it
 export const GuestSignInSheet = () => {
   const { t } = useTranslation();
   const reasonKey = useGuestSheetStore((state) => state.reasonKey);
+  const isVerify = useGuestSheetStore((state) => state.mode === "verify");
   const handleSignInPress = () => {
     guestSheetRef.current?.dismiss();
-    router.push("/(auth)");
+    router.push(isVerify ? "/verify" : "/(auth)");
   };
   const handleLaterPress = () => guestSheetRef.current?.dismiss();
 
@@ -22,7 +24,7 @@ export const GuestSignInSheet = () => {
       <BottomSheetView style={styles.content}>
         <View style={styles.text}>
           <UIText size="xl" weight="bold" style={styles.center}>
-            {t("guest.signInTitle")}
+            {t(isVerify ? "verify.sheetTitle" : "guest.signInTitle")}
           </UIText>
           <UIText color="secondary" style={styles.center}>
             {reasonKey ? t(reasonKey) : null}
@@ -49,7 +51,7 @@ export const GuestSignInSheet = () => {
             style={styles.signIn}
           >
             <UIText size="md" weight="semibold" color="black">
-              {t("guest.signIn")}
+              {t(isVerify ? "verify.verify" : "guest.signIn")}
             </UIText>
           </UIButton>
         </View>

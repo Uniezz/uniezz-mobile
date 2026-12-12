@@ -20,3 +20,14 @@ export type OtpRequestInputBody = NonNullable<
 export type OtpVerifyInputBody = NonNullable<
   paths["/auth/otp/verify"]["post"]["requestBody"]["content"]["application/json"]
 >;
+
+export type GoogleLoginBody = components["schemas"]["GoogleLoginInputBody"];
+export type AppleLoginBody = components["schemas"]["AppleLoginInputBody"];
+export type LinkGoogleBody =
+  components["schemas"]["LinkMyGoogleAccountInputBody"];
+export type LinkAppleBody =
+  components["schemas"]["LinkMyAppleAccountInputBody"];
+export type VerifyStudentEmailBody =
+  components["schemas"]["VerifyMyStudentEmailInputBody"];
+export type VerificationRequest = components["schemas"]["VerificationRequest"];
+export type LoginMethod = "university" | "google" | "apple";

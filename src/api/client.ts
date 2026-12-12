@@ -50,11 +50,12 @@ export function setApiAccessToken(token: string | null): void {
 
 const apiMiddleware: Middleware = {
   onRequest({ request, schemaPath }) {
-    // sign-in under /auth/ is public; the invite endpoints are the signed-in student's, as on the backend
+    // sign-in under /auth/ is public; the invite and /auth/me/ endpoints are the signed-in student's, as on the backend
     if (
       !accessToken ||
       (schemaPath.startsWith("/auth/") &&
-        !schemaPath.startsWith("/auth/invites/"))
+        !schemaPath.startsWith("/auth/invites/") &&
+        !schemaPath.startsWith("/auth/me/"))
     ) {
       return;
     }
@@ -67,11 +68,16 @@ const apiMiddleware: Middleware = {
       if (response.status === 204) {
         const allowsNoContent =
           (request.method === "POST" &&
-            ["/auth/otp/request", "/chat/conversations/{id}/typing"].includes(
-              schemaPath,
-            )) ||
+            [
+              "/auth/otp/request",
+              "/auth/me/otp",
+              "/auth/me/usos/confirm",
+              "/chat/conversations/{id}/typing",
+            ].includes(schemaPath)) ||
           (request.method === "PUT" &&
             [
+              "/auth/me/apple",
+              "/auth/me/google",
               "/connections/blocks/{id}",
               "/profile/onboarding",
               "/profile/photos",
@@ -147,6 +153,8 @@ const apiMiddleware: Middleware = {
       (code === "content_not_allowed"
         ? "apiState.contentNotAllowed"
         : undefined) ??
+      // every write that reaches other students refuses an unverified account with this code
+      (code === "not_verified" ? "verify.required" : undefined) ??
       (code ? errors?.codes?.[code] : undefined) ??
       errors?.statuses[response.status] ??
       errors?.fallback;

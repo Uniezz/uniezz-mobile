@@ -23,7 +23,7 @@ import {
   PostCardSkeleton,
 } from "@/components/feed";
 import type { FeedFilterValues, SearchFormValues } from "@/@types";
-import { useFeedPosts } from "@/hooks";
+import { useFeedPosts, useStudentGate } from "@/hooks";
 import { ShareToChatSheet } from "@/components/chat";
 import { ProfileButton } from "@/components/profile";
 import { feedFiltersSchema, listSearchSchema } from "@/schemas";
@@ -65,6 +65,7 @@ export default function FeedScreen() {
   });
   const filtersRef = useRef<BottomSheetModal>(null);
   const isChatEnabled = useFeatureFlag("chat") === true;
+  const studentGate = useStudentGate();
   const shareRef = useRef<BottomSheetModal>(null);
   // the post whose share button was pressed; one sheet serves every card
   const [sharedPostId, setSharedPostId] = useState("");
@@ -99,7 +100,7 @@ export default function FeedScreen() {
   const handleSearchBlur = () => setIsSearching(false);
   const handleFiltersOpen = () => reset(filters);
   const handleFiltersClose = handleSubmit(setFilters);
-  const handleNewPostPress = () => router.push("/feed/new");
+  const handleNewPostPress = () => studentGate() || router.push("/feed/new");
   const isNewPostShown = isHeaderCompact || Boolean(query);
   const feedFilters = {
     q: toSearchQuery(query),

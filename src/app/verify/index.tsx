@@ -1,0 +1,172 @@
+import { router } from "expo-router";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { StyleSheet } from "react-native-unistyles";
+import { AuthPage, RowPicker } from "@/components";
+import {
+  useMyProfile,
+  useMyVerification,
+  useRequestVerification,
+  useStartUsosVerification,
+  useUniversities,
+} from "@/hooks";
+import {
+  Icon,
+  UIButton,
+  UIFadeScrollView,
+  UIText,
+  UIUniversityLogo,
+} from "@/ui";
+import { UNIVERSITY_SHORT_NAMES, VERIFICATION_DECLINE_REASONS } from "@/utils";
+
+// "Verify you are a student": through the university (USOS or an email code), as the login does, or a photo
+// of the student ID for a moderator. DOCUMENT universities have only the photo
+export default function VerifyScreen() {
+  const { t } = useTranslation();
+  const { data: profile } = useMyProfile();
+  const { data: verification } = useMyVerification();
+  const { data: universities = [], isPending } = useUniversities();
+  const { mutate: startUsos, isPending: isOpeningUsos } =
+    useStartUsosVerification();
+  const { mutate: requestVerification, isPending: isSendingPhoto } =
+    useRequestVerification();
+  // the account's university until the student picks another
+  const [selectedId, setSelectedId] = useState<string>();
+  const universityId = selectedId ?? profile?.universityId;
+  const selected = universities.findIndex(({ id }) => id === universityId);
+  const university = universities[selected];
+  const isUnderReview = verification?.status === "pending";
+  const declineKey =
+    verification?.status === "declined" && verification.reason
+      ? VERIFICATION_DECLINE_REASONS[verification.reason]
+      : undefined;
+
+  const items = universities.map(({ id, name }) => ({
+    leading: <UIUniversityLogo id={id} size="sm" />,
+    topText: UNIVERSITY_SHORT_NAMES[id] ?? name,
+    bottomText: UNIVERSITY_SHORT_NAMES[id] ? name : undefined,
+  }));
+
+  const handleBackPress = () => router.back();
+  const handleUniversityPress = (index: number) =>
+    setSelectedId(universities[index]?.id);
+  const handleUniversityVerifyPress = () => {
+    if (!university) return;
+    if (university.authMethod === "USOS") return startUsos(university.id);
+    router.push({
+      pathname: "/verify/otp",
+      params: { university: university.id },
+    });
+  };
+  const handlePhotoPress = () => requestVerification();
+
+  if (profile?.verified || isUnderReview) {
+    return (
+      <AuthPage
+        topText={t(
+          profile?.verified ? "verify.doneTitle" : "verify.reviewTitle",
+        )}
+        bottomText={t(
+          profile?.verified ? "verify.doneText" : "verify.reviewText",
+        )}
+      >
+        <UIButton size="rg" radius="sm" onPress={handleBackPress}>
+          <UIText weight="semibold" size="md" color="black">
+            {t("app.back")}
+          </UIText>
+        </UIButton>
+      </AuthPage>
+    );
+  }
+
+  return (
+    <AuthPage topText={t("verify.title")} bottomText={t("verify.subtitle")}>
+      {declineKey ? (
+        <UIText color="error" style={styles.declined}>
+          {t("verify.declined", { reason: t(declineKey) })}
+          {verification?.note ? `\n${verification.note}` : ""}
+        </UIText>
+      ) : null}
+      {isPending ? (
+        <UIText color="gray">{t("auth.loadingUniversities")}</UIText>
+      ) : (
+        <UIFadeScrollView
+          style={styles.list}
+          showsVerticalScrollIndicator={false}
+        >
+          <RowPicker
+            appearance="inset"
+            onItemPress={handleUniversityPress}
+            items={items}
+            selectedItem={selected}
+          />
+        </UIFadeScrollView>
+      )}
+      {university && university.authMethod !== "DOCUMENT" ? (
+        <UIButton
+          size="rg"
+          radius="sm"
+          onPress={handleUniversityVerifyPress}
+          loading={isOpeningUsos}
+          disabled={isSendingPhoto}
+          style={styles.button}
+        >
+          <Icon
+            name="shield-check"
+            size={20}
+            uniProps={(theme) => ({ color: theme.colors.ink })}
+          />
+          <UIText weight="semibold" size="md" color="black">
+            {t("auth.continueWith", {
+              method:
+                university.authMethod === "OTP"
+                  ? t("auth.emailCode")
+                  : university.authMethod,
+            })}
+          </UIText>
+        </UIButton>
+      ) : null}
+      <UIButton
+        type="secondary"
+        size="rg"
+        radius="sm"
+        onPress={handlePhotoPress}
+        loading={isSendingPhoto}
+        disabled={isOpeningUsos}
+        style={styles.button}
+      >
+        <Icon
+          name="camera"
+          size={20}
+          uniProps={(theme) => ({ color: theme.colors.white })}
+        />
+        <UIText weight="semibold" size="md">
+          {t("verify.photo")}
+        </UIText>
+      </UIButton>
+      <UIText size="sm" color="secondary" style={styles.note}>
+        {t("verify.photoNote")}
+      </UIText>
+    </AuthPage>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  list: {
+    flexGrow: 0,
+    flexShrink: 1,
+    marginBottom: theme.vs(16),
+  },
+  button: {
+    flexDirection: "row",
+    gap: theme.s(8),
+    marginBottom: theme.vs(10),
+  },
+  declined: {
+    marginBottom: theme.vs(12),
+  },
+  note: {
+    textAlign: "center",
+    paddingBottom: theme.vs(8),
+  },
+}));

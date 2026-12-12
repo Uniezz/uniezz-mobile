@@ -47,7 +47,7 @@ import {
   useCourseFiles,
   useDeleteStudyFile,
   useMyProfile,
-  useGuestGate,
+  useStudentGate,
   useOpenStudyFile,
 } from "@/hooks";
 import { useSession } from "@/contexts";
@@ -96,7 +96,7 @@ export default function CourseScreen() {
   const { openFile, openingId } = useOpenStudyFile();
   const { data: profile } = useMyProfile();
   const { isGuest } = useSession();
-  const guestGate = useGuestGate();
+  const studentGate = useStudentGate();
   const {
     mutateAsync: deleteFile,
     isPending: isDeletingFile,
@@ -163,7 +163,7 @@ export default function CourseScreen() {
   const handleBackPress = () => router.back();
   // the comment field's keyboard would cover the sheet
   const handleReportPress = async () => {
-    if (guestGate("guest.reasonReport")) return;
+    if (studentGate("guest.reasonReport", true)) return;
     // freeze the screen only once the keyboard is gone, or the list and the composer miss it closing
     await KeyboardController.dismiss();
     setIsSheetOpen(true);
@@ -179,7 +179,7 @@ export default function CourseScreen() {
   const commentReportRef = useRef<BottomSheetModal>(null);
   const [reportedCommentId, setReportedCommentId] = useState("");
   const handleCommentReportPress = async (comment: CourseComment) => {
-    if (guestGate("guest.reasonReport")) return;
+    if (studentGate("guest.reasonReport", true)) return;
     // freeze the screen only once the keyboard is gone, or the list and the composer miss it closing
     await KeyboardController.dismiss();
     setIsSheetOpen(true);
@@ -204,7 +204,7 @@ export default function CourseScreen() {
     if (hasNextPage && !isFetchingNextPage) return fetchNextPage();
   };
   const handleRatingChange = async (value: number) => {
-    if (guestGate("guest.reasonRate")) return;
+    if (studentGate("guest.reasonRate")) return;
     try {
       await rate({ id, rating: value });
     } catch (error) {
@@ -214,7 +214,7 @@ export default function CourseScreen() {
   const handleSendPress = handleSubmit(
     async ({ content }) => {
       // a guest writes freely; sending asks them to sign in
-      if (guestGate("guest.reasonComment")) return;
+      if (studentGate("guest.reasonComment")) return;
       try {
         await addComment({ id, content });
         reset();
@@ -345,7 +345,8 @@ export default function CourseScreen() {
                     {files.map((file) => {
                       // a guest gets no file link: opening one needs a student
                       const handlePress = () =>
-                        guestGate("guest.reasonFile") || openFile(file.id);
+                        studentGate("guest.reasonFile", true) ||
+                        openFile(file.id);
                       const handleFileSharePress = () =>
                         shareCard({ itemType: "notes", itemId: file.id });
                       const handleFileDeletePress = () => {

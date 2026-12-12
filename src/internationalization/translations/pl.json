@@ -79,7 +79,15 @@
       "open": "Otwórz USOS",
       "subtitle": "Logowanie dokończysz na stronie USOS UMCS. uniezz nie widzi Twojego hasła.",
       "title": "Kontynuuj z UMCS"
-    }
+    },
+    "continueWithGoogle": "Kontynuuj z Google",
+    "lastUsed": "Ostatnio użyto logowania przez {{method}}. Zaloguj się tak samo i zweryfikuj się w profilu.",
+    "identityTaken": "To konto jest już połączone z innym studentem.",
+    "banned": "To konto jest zablokowane.",
+    "linkGoogle": "Połącz z Google",
+    "linkApple": "Połącz z Apple",
+    "linked_google": "Połączono z Google. Możesz się nim teraz logować.",
+    "linked_apple": "Połączono z Apple. Możesz się nim teraz logować."
   },
   "otp": {
     "provideUniversityEmail": "Podaj e-mail uczelniany",
@@ -969,6 +977,37 @@
     "reasonFeed": "Zaloguj się, żeby czytać posty studentów.",
     "reasonChat": "Zaloguj się, żeby pisać ze studentami.",
     "reasonMeet": "Zaloguj się, żeby poznawać studentów.",
-    "later": "Nie teraz"
+    "later": "Nie teraz",
+    "reasonTick": "Zaloguj się, aby dostać odznakę weryfikacji."
+  },
+  "verify": {
+    "required": "Potwierdź, że jesteś studentem, aby to zrobić.",
+    "sheetTitle": "Potwierdź, że jesteś studentem",
+    "sheetReason": "Potwierdź, że jesteś studentem, aby to zrobić.",
+    "verify": "Zweryfikuj",
+    "verified": "Zweryfikowany student",
+    "failed": "Nie udało się zweryfikować. Spróbuj ponownie.",
+    "alreadyRegistered": "Ten student jest już zarejestrowany.",
+    "linkExpired": "Link wygasł. Zacznij od nowa.",
+    "alreadyPending": "Twoja legitymacja jest już sprawdzana.",
+    "tooManyRequests": "Za dużo prób na dziś. Spróbuj jutro.",
+    "reasonUnreadable": "zdjęcie jest nieczytelne",
+    "reasonNotStudentId": "to nie jest legitymacja studencka",
+    "reasonExpired": "legitymacja jest nieważna",
+    "reasonNameMismatch": "imię i nazwisko nie zgadzają się z profilem",
+    "reasonNotReviewed": "nikt jej nie sprawdził na czas",
+    "reasonOther": "inny powód",
+    "declined": "Legitymacja została odrzucona: {{reason}}. Spróbuj ponownie.",
+    "title": "Potwierdź, że jesteś studentem",
+    "subtitle": "Zaloguj się przez uczelnię albo wyślij zdjęcie legitymacji.",
+    "photo": "Zdjęcie legitymacji",
+    "photoNote": "Zdjęcie widzą tylko moderatorzy i jest usuwane po decyzji.",
+    "reviewTitle": "W trakcie sprawdzania",
+    "reviewText": "Moderator sprawdza Twoją legitymację. Wyślemy Ci powiadomienie.",
+    "doneTitle": "Konto zweryfikowane",
+    "doneText": "Możesz już publikować, pisać na czacie i poznawać studentów.",
+    "cardTitle": "Potwierdź, że jesteś studentem",
+    "cardText": "Publikuj, komentuj, pisz na czacie i poznawaj studentów.",
+    "tickReason": "Chcesz taką odznakę? Potwierdź, że jesteś studentem."
   }
 }

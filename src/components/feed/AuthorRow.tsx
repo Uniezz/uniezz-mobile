@@ -13,6 +13,8 @@ import {
   UIUniversityLogo,
 } from "@/ui";
 import { authorName, profileHref, staffAccessibilityName } from "@/utils";
+// the file, not the @/components/profile barrel: profile imports this feature back
+import { VerifiedTick } from "@/components/profile/VerifiedTick";
 
 type AuthorRowProps = {
   author: Author;
@@ -69,6 +71,7 @@ export const AuthorRow = ({
             <>
               <UIUniversityLogo id={author.universityId} size="xxs" />
               <UIStaffBadge roles={author.roles} size="sm" />
+              <VerifiedTick />
             </>
           )}
           {inline && meta ? (

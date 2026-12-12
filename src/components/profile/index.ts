@@ -17,3 +17,5 @@ export { CatalogueProgrammePicker } from "./CatalogueProgrammePicker";
 export { FollowsList } from "./FollowsList";
 export { GenderIcon } from "./GenderIcon";
 export { NotificationSettingsSheet } from "./NotificationSettingsSheet";
+export * from "./VerifyCard";
+export * from "./VerifiedTick";

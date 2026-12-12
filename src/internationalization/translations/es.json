@@ -75,7 +75,15 @@
       "subtitle": "Terminarás en la página de USOS de UMCS. uniezz no ve tu contraseña.",
       "title": "Continuar con UMCS"
     },
-    "usosSignInError": "No se pudo iniciar sesión con USOS."
+    "usosSignInError": "No se pudo iniciar sesión con USOS.",
+    "continueWithGoogle": "Continuar con Google",
+    "lastUsed": "La última vez usaste {{method}}. Inicia sesión igual y verifícate en tu perfil.",
+    "identityTaken": "Esta cuenta ya está vinculada a otro estudiante.",
+    "banned": "Esta cuenta está bloqueada.",
+    "linkGoogle": "Vincular Google",
+    "linkApple": "Vincular Apple",
+    "linked_google": "Google vinculado. Ya puedes iniciar sesión con él.",
+    "linked_apple": "Apple vinculado. Ya puedes iniciar sesión con él."
   },
   "otp": {
     "sendCode": "Enviar código",
@@ -950,6 +958,37 @@
     "reasonFeed": "Inicia sesión para leer las publicaciones de estudiantes.",
     "reasonChat": "Inicia sesión para chatear con estudiantes.",
     "reasonMeet": "Inicia sesión para conocer a estudiantes.",
-    "later": "Ahora no"
+    "later": "Ahora no",
+    "reasonTick": "Inicia sesión para obtener la marca de verificación."
+  },
+  "verify": {
+    "required": "Verifica que eres estudiante para hacer esto.",
+    "sheetTitle": "Verifica que eres estudiante",
+    "sheetReason": "Verifica que eres estudiante para hacer esto.",
+    "verify": "Verificar",
+    "verified": "Estudiante verificado",
+    "failed": "No se pudo verificar. Inténtalo de nuevo.",
+    "alreadyRegistered": "Este estudiante ya está registrado.",
+    "linkExpired": "El enlace caducó. Empieza de nuevo.",
+    "alreadyPending": "Tu carné de estudiante ya se está revisando.",
+    "tooManyRequests": "Demasiados intentos hoy. Inténtalo mañana.",
+    "reasonUnreadable": "la foto no se lee bien",
+    "reasonNotStudentId": "no es un carné de estudiante",
+    "reasonExpired": "el carné está caducado",
+    "reasonNameMismatch": "el nombre no coincide con tu perfil",
+    "reasonNotReviewed": "nadie lo revisó a tiempo",
+    "reasonOther": "otro motivo",
+    "declined": "Tu carné fue rechazado: {{reason}}. Inténtalo de nuevo.",
+    "title": "Verifica que eres estudiante",
+    "subtitle": "Inicia sesión con tu universidad o envía una foto de tu carné de estudiante.",
+    "photo": "Foto del carné de estudiante",
+    "photoNote": "Solo los moderadores ven la foto, y se borra cuando deciden.",
+    "reviewTitle": "En revisión",
+    "reviewText": "Un moderador está revisando tu carné. Te enviaremos una notificación.",
+    "doneTitle": "Tu cuenta está verificada",
+    "doneText": "Ya puedes publicar, chatear y conocer estudiantes.",
+    "cardTitle": "Verifica que eres estudiante",
+    "cardText": "Publica, comenta, chatea y conoce estudiantes.",
+    "tickReason": "¿Quieres una marca así? Verifica que eres estudiante."
   }
 }

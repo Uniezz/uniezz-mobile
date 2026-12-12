@@ -23,6 +23,8 @@ import {
   staffAccessibilityName,
 } from "@/utils";
 import { LikeButton } from "./LikeButton";
+// the file, not the @/components/profile barrel: profile imports this feature back
+import { VerifiedTick } from "@/components/profile/VerifiedTick";
 
 type CommentItemProps = {
   comment: FeedComment;
@@ -117,6 +119,7 @@ export const CommentItem = ({
                 <UIUniversityLogo id={comment.author.universityId} size="xxs" />
               ) : null}
               <UIStaffBadge roles={comment.author?.roles} size="sm" />
+              {comment.author ? <VerifiedTick /> : null}
             </View>
             <UIText size="xs" color="secondary">
               {postDate(

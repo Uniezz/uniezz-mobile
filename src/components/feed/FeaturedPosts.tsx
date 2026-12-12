@@ -2,13 +2,15 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { useFeaturedFeedPosts } from "@/hooks";
+import { useFeaturedFeedPosts, useStudentGate } from "@/hooks";
 import { UIPressable, Icon, UIFadeScrollView, UIImage, UIText } from "@/ui";
 import { eventDayLabel, isLive } from "@/utils";
 
 export const FeaturedPosts = () => {
   const { t, i18n } = useTranslation();
   const { data: { items: events } = { items: [] } } = useFeaturedFeedPosts();
+  const studentGate = useStudentGate();
+  const handleNewPostPress = () => studentGate() || router.push("/feed/new");
 
   return (
     <UIFadeScrollView
@@ -19,7 +21,7 @@ export const FeaturedPosts = () => {
     >
       <UIPressable
         accessibilityRole="button"
-        onPress={() => router.push("/feed/new")}
+        onPress={handleNewPostPress}
         style={styles.add}
       >
         <View style={styles.plus}>

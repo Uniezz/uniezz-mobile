@@ -79,7 +79,15 @@
       "open": "Open USOS",
       "subtitle": "You'll sign in on the UMCS USOS page. uniezz never sees your password.",
       "title": "Continue with UMCS"
-    }
+    },
+    "continueWithGoogle": "Continue with Google",
+    "lastUsed": "Last time you used {{method}}. Log in the same way and verify in your profile.",
+    "identityTaken": "This account is already linked to another student.",
+    "banned": "This account is blocked.",
+    "linkGoogle": "Link Google",
+    "linkApple": "Link Apple",
+    "linked_google": "Google linked. You can log in with it now.",
+    "linked_apple": "Apple linked. You can log in with it now."
   },
   "otp": {
     "provideUniversityEmail": "Enter your university email",
@@ -949,6 +957,37 @@
     "reasonFeed": "Sign in to read students' posts.",
     "reasonChat": "Sign in to chat with students.",
     "reasonMeet": "Sign in to meet students.",
-    "later": "Not now"
+    "later": "Not now",
+    "reasonTick": "Sign in to get the verified tick."
+  },
+  "verify": {
+    "required": "Verify you are a student to do this.",
+    "sheetTitle": "Verify you are a student",
+    "sheetReason": "Verify you are a student to do this.",
+    "verify": "Verify",
+    "verified": "Verified student",
+    "failed": "Couldn’t verify. Try again.",
+    "alreadyRegistered": "This student is already registered.",
+    "linkExpired": "The link expired. Start again.",
+    "alreadyPending": "Your student ID is already being reviewed.",
+    "tooManyRequests": "Too many tries today. Try again tomorrow.",
+    "reasonUnreadable": "the photo is hard to read",
+    "reasonNotStudentId": "it isn’t a student ID",
+    "reasonExpired": "the student ID has expired",
+    "reasonNameMismatch": "the name doesn’t match your profile",
+    "reasonNotReviewed": "nobody reviewed it in time",
+    "reasonOther": "another reason",
+    "declined": "Your student ID was declined: {{reason}}. Try again.",
+    "title": "Verify you are a student",
+    "subtitle": "Log in with your university, or send a photo of your student ID.",
+    "photo": "Photo of your student ID",
+    "photoNote": "Only moderators see the photo, and it’s deleted once they decide.",
+    "reviewTitle": "Under review",
+    "reviewText": "A moderator is checking your student ID. We’ll send you a notification.",
+    "doneTitle": "You’re verified",
+    "doneText": "You can post, chat and meet students now.",
+    "cardTitle": "Verify you are a student",
+    "cardText": "Post, comment, chat and meet students.",
+    "tickReason": "Want a tick like this? Verify you are a student."
   }
 }

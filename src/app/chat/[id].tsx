@@ -82,6 +82,7 @@ import {
   UIText,
   UIAlert,
 } from "@/ui";
+import { VerifiedTick } from "@/components/profile";
 
 export default function ConversationScreen() {
   // with a userId, a draft: no conversation exists until the first message goes out as a request
@@ -546,7 +547,9 @@ export default function ConversationScreen() {
                   roles={peer?.roles}
                   size="rg"
                   weight="semibold"
-                />
+                >
+                  {peer ? <VerifiedTick size="md" /> : null}
+                </UIStaffName>
                 {statusLine ? (
                   <View style={styles.status}>
                     {typingIds.length ? <TypingDots /> : null}

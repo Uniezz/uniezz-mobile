@@ -12,3 +12,5 @@ export * from "./study";
 export * from "./rewards";
 export * from "./chat";
 export * from "./push";
+export * from "./auth";
+export * from "./verification";

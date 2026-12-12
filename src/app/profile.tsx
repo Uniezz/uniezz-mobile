@@ -7,6 +7,8 @@ import {
 import {
   HEADER_COMPACT_OFFSET,
   apiErrorKey,
+  isAppleSignInAvailable,
+  isGoogleSignInConfigured,
   MAX_PROFILE_PHOTOS,
 } from "@/utils";
 import type { FlashListRef } from "@shopify/flash-list";
@@ -55,6 +57,7 @@ import {
   usePickProfilePhotos,
   useUpdateMyProfile,
   useMyNotifications,
+  useLinkAccount,
 } from "@/hooks";
 import { Icon, UIBlur, UIIconButton, UIPage, UISubTabs, UIAlert } from "@/ui";
 import { ApiRequestError } from "@/api";
@@ -100,6 +103,13 @@ export default function ProfileScreen() {
   const { mutateAsync: deletePushToken } = useDeleteMyPushToken();
   const { clearSession } = useSession();
   const coinsEnabled = useFeatureFlag("coins") !== false;
+  // a verified student can also log in with Google or Apple once linked here
+  const canLinkAccounts =
+    useFeatureFlag("social_login") === true && !!profile?.verified;
+  const { mutate: linkGoogle, isPending: isLinkingGoogle } =
+    useLinkAccount("google");
+  const { mutate: linkApple, isPending: isLinkingApple } =
+    useLinkAccount("apple");
   const programmesRef = useRef<BottomSheetModal>(null);
   const detailsRef = useRef<BottomSheetModal>(null);
   const privacyRef = useRef<BottomSheetModal>(null);
@@ -280,6 +290,8 @@ export default function ProfileScreen() {
     if (nativeEvent.event === "removePhoto") return handleRemovePhotoPress();
     if (nativeEvent.event === "changeBanner") return handleChangeBannerPress();
     if (nativeEvent.event === "removeBanner") return handleRemoveBannerPress();
+    if (nativeEvent.event === "linkGoogle") return linkGoogle();
+    if (nativeEvent.event === "linkApple") return linkApple();
     if (nativeEvent.event === "logout") return handleLogoutPress();
     if (nativeEvent.event === "deleteProfile")
       return handleDeleteProfilePress();
@@ -320,6 +332,24 @@ export default function ProfileScreen() {
             id: "removeBanner",
             title: t("students.removeBanner"),
             attributes: { destructive: true },
+          },
+        ]
+      : []),
+    ...(canLinkAccounts && isGoogleSignInConfigured
+      ? [
+          {
+            id: "linkGoogle",
+            title: t("auth.linkGoogle"),
+            attributes: { disabled: isLinkingGoogle },
+          },
+        ]
+      : []),
+    ...(canLinkAccounts && isAppleSignInAvailable
+      ? [
+          {
+            id: "linkApple",
+            title: t("auth.linkApple"),
+            attributes: { disabled: isLinkingApple },
           },
         ]
       : []),

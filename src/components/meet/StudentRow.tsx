@@ -18,6 +18,8 @@ import {
   staffAccessibilityName,
   UNIVERSITY_SHORT_NAMES,
 } from "@/utils";
+// the file, not the @/components/profile barrel: profile imports this feature back
+import { VerifiedTick } from "@/components/profile/VerifiedTick";
 
 // a student in the directory; opens their profile, or your own
 export const StudentRow = ({ student }: { student: ProfileSummary }) => {
@@ -44,7 +46,9 @@ export const StudentRow = ({ student }: { student: ProfileSummary }) => {
           roles={student.roles}
           weight="semibold"
           badgeSize="md"
-        />
+        >
+          <VerifiedTick size="md" />
+        </UIStaffName>
         <View style={styles.university}>
           <UIUniversityLogo id={student.universityId} size="xxs" />
           <UIText

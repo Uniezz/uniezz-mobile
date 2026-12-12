@@ -90,6 +90,7 @@ function RootNavigator(): React.JSX.Element {
         </Stack.Protected>
         {/* one of each profile in the stack: profile → follows → your own row moves it up, not a copy */}
         <Stack.Screen name="profile" dangerouslySingular />
+        <Stack.Screen name="verify" dangerouslySingular />
         <Stack.Screen name="feed" />
         <Stack.Screen name="post" />
         <Stack.Screen name="student/[id]" dangerouslySingular={screenIdParam} />

@@ -4,6 +4,8 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { DiscoverCard as DiscoverCardData } from "@/@types";
 import { InterestChips } from "@/components/profile";
+// the file, not the @/components/profile barrel: profile imports this feature back
+import { VerifiedTick } from "@/components/profile/VerifiedTick";
 import {
   Icon,
   UIFadeScrollView,
@@ -50,6 +52,7 @@ export function DiscoverCard({
             {card.student.firstName ?? t("apiState.student")}
           </UIText>
           <UIStaffBadge roles={card.student.roles} />
+          <VerifiedTick size="lg" />
         </View>
         <UIText size="body" weight="medium" color="soft">
           {discoverCardFacts(card, t)}

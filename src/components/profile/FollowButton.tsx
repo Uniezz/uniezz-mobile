@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { PublicProfile } from "@/@types";
-import { useFollowProfile } from "@/hooks";
+import { useFollowProfile, useStudentGate } from "@/hooks";
 import { StyleSheet } from "react-native-unistyles";
 import { Icon, UIButton } from "@/ui";
 
@@ -8,7 +8,8 @@ export const FollowButton = ({ profile }: { profile: PublicProfile }) => {
   const { t } = useTranslation();
   const { mutate: follow } = useFollowProfile(profile.id);
   const isFollowing = profile.followedByMe;
-  const handlePress = () => follow(!isFollowing);
+  const studentGate = useStudentGate();
+  const handlePress = () => studentGate() || follow(!isFollowing);
 
   return (
     <UIButton

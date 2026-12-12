@@ -36,6 +36,7 @@ import {
   useFeedPost,
   useFeedPosts,
   useCreateComment,
+  useStudentGate,
   useUpdateFeedComment,
   useMyProfile,
 } from "@/hooks";
@@ -71,6 +72,7 @@ export default function PostScreen() {
   const nextId = ids[index + 1] ?? "";
 
   const { createComment, isPending: isSending } = useCreateComment();
+  const studentGate = useStudentGate();
   const { mutateAsync: updateComment, isPending: isUpdating } =
     useUpdateFeedComment();
   const {
@@ -178,6 +180,7 @@ export default function PostScreen() {
     async ({ content }) => {
       try {
         if (editing) await updateComment({ id: editing.id, content });
+        else if (studentGate()) return;
         else
           await createComment({
             id,

@@ -2,6 +2,8 @@
 export const formatDate = (date: Date) => date.toISOString();
 export * from "./otp";
 export * from "./auth";
+export * from "./verification";
+export * from "./socialAuth";
 export * from "./universities";
 export * from "./search";
 export * from "./feed";

@@ -2,7 +2,7 @@
   "expo": {
     "name": "uniezz",
     "slug": "uniezz",
-    "version": "2.0.1",
+    "version": "3.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "uniezz",
@@ -19,7 +19,8 @@
         "AppStoreID": "6835052645",
         "AppStoreCountry": "pl",
         "CFBundleLocalizations": ["pl", "en", "uk", "ru", "be", "de", "es"]
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -126,7 +127,14 @@
           }
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-apple-authentication",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.301667436499-cm0n2ohlg5qpra9a2uh8a2vkuf40pvg8"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

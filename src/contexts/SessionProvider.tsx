@@ -15,6 +15,7 @@ import {
   deleteStoredSession,
   loadStoredSession,
   queryPersister,
+  showVerifySheet,
   storeSession,
   useChatDraftStore,
 } from "@/store";
@@ -109,18 +110,34 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     if (!session?.token) return;
     const token = session.token;
     const middleware = {
-      onResponse({
+      async onResponse({
         request,
         response,
+        schemaPath,
       }: {
         request: Request;
         response: Response;
+        schemaPath: string;
       }) {
-        if (
-          response.status === 401 &&
-          request.headers.get("Authorization") === `Bearer ${token}`
-        ) {
+        if (request.headers.get("Authorization") !== `Bearer ${token}`) return;
+        // verifying with an email code answers 401 for an expired code, as the code login does
+        if (response.status === 401 && schemaPath !== "/auth/me/otp") {
           return clearSession();
+        }
+        // a write a Google/Apple account may not make yet: the gates missed it, so ask to verify here
+        if (response.status === 403) {
+          const body: unknown = await response
+            .clone()
+            .json()
+            .catch(() => null);
+          if (
+            body &&
+            typeof body === "object" &&
+            "error" in body &&
+            body.error === "not_verified"
+          ) {
+            showVerifySheet();
+          }
         }
       },
     };

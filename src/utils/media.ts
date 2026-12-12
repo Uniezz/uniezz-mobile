@@ -13,6 +13,7 @@ export const MAX_IMAGE_MB: Record<UploadKind, number> = {
   exam: 10,
   dorm: 10,
   group_avatar: 5,
+  student_id: 10,
 };
 
 export const MAX_POST_PHOTOS = 10;
@@ -62,6 +63,8 @@ export const MAX_IMAGE_EDGE: Record<UploadKind, number | null> = {
   exam: null,
   dorm: 1600,
   group_avatar: 1600,
+  // full size, so the moderator can read the card
+  student_id: null,
 };
 
 // the smallest longest side the size fitting goes down to

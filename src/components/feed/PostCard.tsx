@@ -11,7 +11,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiFeedPost } from "@/@types";
-import { useFeedLike } from "@/hooks";
+import { useFeedLike, useStudentGate } from "@/hooks";
 import { Icon, UILinkText, UIPressable, UIText, UIUniversityLogo } from "@/ui";
 import {
   formatCompactCount,
@@ -52,6 +52,7 @@ export const PostCard = ({ post, onSharePress }: PostCardProps) => {
   const hasMedia = Boolean(post.mediaUrls?.length);
 
   const { mutate: setLike } = useFeedLike(post.id);
+  const studentGate = useStudentGate();
   const burst = useSharedValue(0);
   const burstStyle = useAnimatedStyle(() => ({
     opacity: Math.min(burst.get(), 1),
@@ -60,6 +61,7 @@ export const PostCard = ({ post, onSharePress }: PostCardProps) => {
 
   // a double tap on the cover or photos does what the like button does; a like pops a big heart over it
   const handleDoubleTap = () => {
+    if (studentGate()) return;
     if (!post.likedByMe) {
       burst.set(
         withSequence(

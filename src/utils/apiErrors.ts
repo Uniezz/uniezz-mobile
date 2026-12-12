@@ -17,6 +17,13 @@ import { OTP_REQUEST_ERRORS, OTP_VERIFY_ERRORS } from "./otp";
 import { REDEEM_INVITE_CODES } from "./invites";
 import { REPORT_ERRORS } from "./report";
 import { COURSE_CREATE_CODES, STUDY_CREATE_ERRORS } from "./study";
+import {
+  LINK_ACCOUNT_CODES,
+  SOCIAL_LOGIN_CODES,
+  VERIFICATION_REQUEST_ERRORS,
+  VERIFY_CODES,
+  VERIFY_EMAIL_ERRORS,
+} from "./verification";
 
 type EndpointErrors = {
   statuses: Record<number, string>;
@@ -37,6 +44,33 @@ export const ENDPOINT_ERRORS: Partial<Record<string, EndpointErrors>> = {
     fallback: "otp.verifyFailed",
   },
   "/auth/invites/redeem": { statuses: {}, codes: REDEEM_INVITE_CODES },
+  "/auth/google": {
+    statuses: {},
+    codes: SOCIAL_LOGIN_CODES,
+    fallback: "auth.signInError",
+  },
+  "/auth/apple": {
+    statuses: {},
+    codes: SOCIAL_LOGIN_CODES,
+    fallback: "auth.signInError",
+  },
+  "/auth/me/otp": {
+    statuses: VERIFY_EMAIL_ERRORS,
+    codes: VERIFY_CODES,
+    fallback: "otp.verifyFailed",
+  },
+  "/auth/me/usos": { statuses: {}, fallback: "verify.failed" },
+  "/auth/me/usos/confirm": {
+    statuses: {},
+    codes: VERIFY_CODES,
+    fallback: "verify.failed",
+  },
+  "/auth/me/google": { statuses: {}, codes: LINK_ACCOUNT_CODES },
+  "/auth/me/apple": { statuses: {}, codes: LINK_ACCOUNT_CODES },
+  "/moderation/verifications": {
+    statuses: VERIFICATION_REQUEST_ERRORS,
+    fallback: "verify.failed",
+  },
   "/reports": { statuses: REPORT_ERRORS },
   "/chat/conversations/direct": { statuses: CHAT_DIRECT_ERRORS },
   "/chat/requests": { statuses: CHAT_REQUEST_ERRORS, codes: CHAT_SEND_CODES },

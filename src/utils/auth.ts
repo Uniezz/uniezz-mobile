@@ -1,6 +1,10 @@
+import * as Linking from "expo-linking";
 import type { StartUsosLoginParams } from "@/@types";
 // a file, not the @/schemas barrel: schemas imports utils back, so the barrel cycles
 import { env } from "@/schemas/env";
+
+// where the backend sends the browser back after USOS, for sign-in and for verifying an account
+export const USOS_REDIRECT_URL = new URL(Linking.createURL("auth/callback"));
 
 export function getUsosStartUrl({
   university,

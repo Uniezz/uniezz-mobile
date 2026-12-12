@@ -65,6 +65,8 @@ import { MessageFiles } from "./MessageFiles";
 import { MessagePhotos } from "./MessagePhotos";
 import { MessageReaction } from "./MessageReaction";
 import { MessageReplyQuote } from "./MessageReplyQuote";
+// the file, not the @/components/profile barrel: profile imports this feature back
+import { VerifiedTick } from "@/components/profile/VerifiedTick";
 
 type MessageProps = {
   message: ApiChatMessage;
@@ -568,7 +570,9 @@ export const Message = memo(function Message({
                 size="xs"
                 weight="semibold"
                 color="secondary"
-              />
+              >
+                {message.sender.id ? <VerifiedTick /> : null}
+              </UIStaffName>
             </UIPressable>
           ) : null}
         </>

@@ -2,10 +2,11 @@ import { usePostHog } from "posthog-react-native";
 import { captureAction, autoComplete, CELL_COUNT, apiErrorKey } from "@/utils";
 import { otpDefaultValues, otpSchema, type OtpSchema } from "@/schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, usePathname } from "expo-router";
 import { useForm, useWatch } from "react-hook-form";
 import { useClearByFocusCell } from "react-native-confirmation-code-field";
 import { useRequestOtpCode, useVerifyOtpCode } from "./auth";
+import { useVerifyStudentEmail } from "./useVerification";
 import { useTranslation } from "react-i18next";
 
 export const useOtpScreen = () => {
@@ -18,7 +19,11 @@ export const useOtpScreen = () => {
     useRequestOtpCode();
   const { mutateAsync: verifyCode, isPending: isVerifying } =
     useVerifyOtpCode();
-  const isPending = isRequesting || isVerifying;
+  // the same screen verifies a signed-in Google/Apple account from its profile (/verify/otp)
+  const isVerifyingAccount = usePathname().startsWith("/verify");
+  const { mutateAsync: verifyEmail, isPending: isVerifyingEmail } =
+    useVerifyStudentEmail();
+  const isPending = isRequesting || isVerifying || isVerifyingEmail;
 
   const form = useForm<OtpSchema>({
     resolver: zodResolver(otpSchema),
@@ -57,7 +62,7 @@ export const useOtpScreen = () => {
   const onButtonPress = handleSubmit(
     async (data) => {
       if (!university) {
-        router.replace("/(auth)");
+        router.replace(isVerifyingAccount ? "/verify" : "/(auth)");
         return;
       }
 
@@ -66,6 +71,12 @@ export const useOtpScreen = () => {
           await requestCode({ email: data.email, university });
           setValue("step", "code");
           setValue("code", "");
+        } else if (isVerifyingAccount) {
+          await verifyEmail({
+            code: data.code,
+            email: data.email,
+            university,
+          });
         } else {
           await verifyCode({
             code: data.code,

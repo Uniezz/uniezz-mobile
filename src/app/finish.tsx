@@ -5,11 +5,12 @@ import { StyleSheet } from "react-native-unistyles";
 import { UISpinner } from "@/ui";
 
 export default function FinishLoginScreen(): React.JSX.Element {
-  const { code, error } = useLocalSearchParams<{
+  const { code, error, linkCode } = useLocalSearchParams<{
     code?: string;
     error?: string;
+    linkCode?: string;
   }>();
-  useFinishLogin(code, error);
+  useFinishLogin(code, error, linkCode);
 
   return (
     <View style={styles.container}>

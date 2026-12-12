@@ -32,7 +32,7 @@ import { ReportSheet } from "@/components/report";
 import { StudyRating } from "@/components/study";
 import {
   useDeleteMyDormReview,
-  useGuestGate,
+  useStudentGate,
   useDorm,
   useDormGoogleReviews,
   useDormPhotos,
@@ -84,7 +84,7 @@ export default function DormScreen() {
     useDeleteMyDormReview(id);
   const { proposePhoto, isPending: isProposing } = useProposeDormPhoto(id);
   const reportRef = useRef<BottomSheetModal>(null);
-  const guestGate = useGuestGate();
+  const studentGate = useStudentGate();
   const [reportedReviewId, setReportedReviewId] = useState("");
   // while a sheet is open its own field owns the keyboard, so the list and the form behind stay put
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -158,7 +158,7 @@ export default function DormScreen() {
     );
   };
   const handleReportPress = async (reviewId: string) => {
-    if (guestGate("guest.reasonReport")) return;
+    if (studentGate("guest.reasonReport", true)) return;
     // the review field's keyboard would cover the sheet; freeze the screen only once it is gone
     await KeyboardController.dismiss();
     setIsSheetOpen(true);
@@ -167,7 +167,7 @@ export default function DormScreen() {
   };
 
   const handleProposePress = () => {
-    if (guestGate("guest.reasonPhoto")) return;
+    if (studentGate("guest.reasonPhoto")) return;
     return proposePhoto();
   };
 

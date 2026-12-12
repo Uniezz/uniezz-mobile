@@ -30,7 +30,7 @@ import {
   StudyFilters,
 } from "@/components/study";
 import { useSession } from "@/contexts";
-import { useGuestGate, useMyProfile } from "@/hooks";
+import { useStudentGate, useMyProfile } from "@/hooks";
 import { listSearchSchema } from "@/schemas";
 import { ProfileButton } from "@/components/profile";
 import {
@@ -47,7 +47,7 @@ export default function StudyScreen() {
   const { t } = useTranslation();
   const { data: profile } = useMyProfile();
   const { isGuest } = useSession();
-  const guestGate = useGuestGate();
+  const studentGate = useStudentGate();
   // the form holds the text being typed; each page applies its own query on submit
   const {
     control: searchControl,
@@ -156,7 +156,7 @@ export default function StudyScreen() {
   // a course lives in the student's study programme, so without one the sheet can't be filled in
   // "+" adds a course, or on the FAQ page proposes a question
   const handleAddPress = () => {
-    if (guestGate(isFaq ? "guest.reasonFaq" : "guest.reasonCourse")) return;
+    if (studentGate(isFaq ? "guest.reasonFaq" : "guest.reasonCourse")) return;
     if (isFaq) {
       proposalRef.current?.present();
       return;

@@ -4,8 +4,13 @@ import { useTranslation } from "react-i18next";
 import { BirthDateSheet } from "@/components/meet";
 import { GlassTabBar } from "@/components/tabs";
 import { useSession } from "@/contexts";
-import { useBirthDateGate, useChatStream, useChatUnread } from "@/hooks";
-import { showGuestSheet } from "@/store";
+import {
+  useBirthDateGate,
+  useChatStream,
+  useChatUnread,
+  useMyProfile,
+} from "@/hooks";
+import { showGuestSheet, showVerifySheet } from "@/store";
 import { GUEST_TAB_REASONS } from "@/utils";
 
 // Android draws its own floating tab bar; iOS keeps the system one (see _layout.tsx)
@@ -13,23 +18,31 @@ export default function TabLayout() {
   const { t } = useTranslation();
   const chatEnabled = useFeatureFlag("chat") === true;
   const { isGuest } = useSession();
-  // live chat updates while signed in, only where chat is switched on; a guest has no chat
-  useChatStream(chatEnabled && !isGuest);
-  const { data: unread } = useChatUnread(chatEnabled && !isGuest);
+  const { data: profile } = useMyProfile();
+  // a Google/Apple account before it verifies: chat and Connections ask it to verify
+  const isUnverified = !isGuest && profile?.verified === false;
+  // live chat updates while signed in, only where chat is switched on; a guest or unverified account has no chat
+  const hasChat = chatEnabled && !isGuest && !isUnverified;
+  useChatStream(hasChat);
+  const { data: unread } = useChatUnread(hasChat);
   const { birthDateRef, requestBirthDate, handleDismiss } = useBirthDateGate();
 
-  // a guest sees every tab, but only Nauka opens; the others say why and offer to sign in
-  const handleGuestTabPress =
+  // a guest sees every tab, but only Nauka opens; the others say why and offer to sign in. An unverified
+  // account opens all but chat and Connections, which offer to verify
+  const handleLockedTabPress =
     (tab: keyof typeof GUEST_TAB_REASONS) =>
     (event: { preventDefault: () => void }) => {
       event.preventDefault();
-      showGuestSheet(GUEST_TAB_REASONS[tab]);
+      if (isGuest || tab === "feed") showGuestSheet(GUEST_TAB_REASONS[tab]);
+      else showVerifySheet();
     };
-  const guestTabListeners = (tab: keyof typeof GUEST_TAB_REASONS) =>
-    isGuest ? { tabPress: handleGuestTabPress(tab) } : undefined;
+  const lockedTabListeners = (
+    tab: keyof typeof GUEST_TAB_REASONS,
+    isLocked: boolean,
+  ) => (isLocked ? { tabPress: handleLockedTabPress(tab) } : undefined);
 
   const handleMeetTabPress = (event: { preventDefault: () => void }) => {
-    if (isGuest) return handleGuestTabPress("meet")(event);
+    if (isGuest || isUnverified) return handleLockedTabPress("meet")(event);
     if (requestBirthDate()) event.preventDefault();
   };
 
@@ -43,7 +56,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="feed"
           options={{ title: t("tabs.feed") }}
-          listeners={guestTabListeners("feed")}
+          listeners={lockedTabListeners("feed", isGuest)}
         />
         <Tabs.Protected guard={chatEnabled}>
           <Tabs.Screen
@@ -52,7 +65,7 @@ export default function TabLayout() {
               title: t("tabs.chat"),
               tabBarBadge: unread?.totalUnread || undefined,
             }}
-            listeners={guestTabListeners("chat")}
+            listeners={lockedTabListeners("chat", isGuest || isUnverified)}
           />
         </Tabs.Protected>
         <Tabs.Screen

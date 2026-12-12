@@ -7,7 +7,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { DormReview, DormReviewFormValues } from "@/@types";
 import { RatingInput } from "@/components/study";
-import { useGuestGate, useReviewDorm } from "@/hooks";
+import { useStudentGate, useReviewDorm } from "@/hooks";
 import { dormReviewSchema } from "@/schemas";
 import { Icon, UIIconButton, UIInput, UIPressable, UIText } from "@/ui";
 import { apiErrorKey } from "@/utils";
@@ -31,7 +31,7 @@ export const DormReviewForm = ({
   isDeleting = false,
 }: DormReviewFormProps) => {
   const { t } = useTranslation();
-  const guestGate = useGuestGate();
+  const studentGate = useStudentGate();
   const { review, isPending: isSaving } = useReviewDorm(dormId);
   const [isOpen, setIsOpen] = useState(true);
   const handleTogglePress = () => setIsOpen((open) => !open);
@@ -53,7 +53,7 @@ export const DormReviewForm = ({
   // one toast: it shows the saving, then turns into the outcome
   const handleSubmitPress = handleSubmit(async (values) => {
     // a guest writes freely; sending asks them to sign in
-    if (guestGate("guest.reasonReview")) return;
+    if (studentGate("guest.reasonReview")) return;
     const toastId = toast.loading(t("study.publishingReview"));
     try {
       await review(values);

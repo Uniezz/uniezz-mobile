@@ -7,7 +7,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
-import { useFeedLike } from "@/hooks";
+import { useFeedLike, useStudentGate } from "@/hooks";
 import { formatCompactCount } from "@/utils";
 import { UIPressable, Icon, UIRollingNumber } from "@/ui";
 
@@ -21,6 +21,7 @@ type LikeButtonProps = {
 export const LikeButton = ({ id, kind, liked, count }: LikeButtonProps) => {
   const { t } = useTranslation();
   const { mutate: setLike } = useFeedLike(id);
+  const studentGate = useStudentGate();
 
   const scale = useSharedValue(1);
   const heartStyle = useAnimatedStyle(() => ({
@@ -28,6 +29,7 @@ export const LikeButton = ({ id, kind, liked, count }: LikeButtonProps) => {
   }));
 
   const handlePress = () => {
+    if (studentGate()) return;
     // a quick bump on tap, before the server answers
     if (!liked) {
       scale.set(

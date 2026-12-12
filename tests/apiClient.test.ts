@@ -44,8 +44,17 @@ test("adds the access token to API requests and invites, but not to sign-in endp
   });
   // invite endpoints sit under /auth/ but belong to the signed-in student
   await api.POST("/auth/invites/redeem", { body: { code: "A1B2C3D" } });
+  // so do /auth/me/ ones: verifying and linking the signed-in account
+  await api.POST("/auth/me/usos", {
+    body: { platform: "mobile", university: "umcs" },
+  });
 
-  assert.deepEqual(headers, ["Bearer secret", null, "Bearer secret"]);
+  assert.deepEqual(headers, [
+    "Bearer secret",
+    null,
+    "Bearer secret",
+    "Bearer secret",
+  ]);
 });
 
 test("turns an HTTP error into ApiRequestError with status, operation, and backend code", async () => {
@@ -160,4 +169,27 @@ test("preserves network failures as ApiRequestError with the original cause", as
     error.message,
     /request failed before an HTTP response: Network request failed/,
   );
+});
+
+test("maps not_verified on any write to the verify message", async () => {
+  handleFetch = async () => jsonResponse(403, { error: "not_verified" });
+
+  const error = await api
+    .PUT("/profiles/{id}/follow", { params: { path: { id: "x" } } })
+    .then(
+      () => assert.fail("expected the request to reject"),
+      (reason: unknown) => reason,
+    );
+
+  assert.ok(error instanceof ApiRequestError);
+  assert.equal(error.translationKey, "verify.required");
+});
+
+test("reads a missing verification request as none, and other errors as errors", async () => {
+  const { getMyVerification } = await import("../src/api/verification");
+  handleFetch = async () => jsonResponse(404, { error: "not_found" });
+  assert.equal(await getMyVerification(), null);
+
+  handleFetch = async () => jsonResponse(500, { error: "internal" });
+  await assert.rejects(getMyVerification(), ApiRequestError);
 });

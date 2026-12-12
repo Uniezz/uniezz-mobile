@@ -1,6 +1,12 @@
+import {
+  AppleAuthenticationButton,
+  AppleAuthenticationButtonStyle,
+  AppleAuthenticationButtonType,
+} from "expo-apple-authentication";
 import { useFeatureFlag } from "posthog-react-native";
 import { AuthPage, RowPicker } from "@/components";
-import { useUniversities, useUsosSignIn } from "@/hooks";
+import { useSocialSignIn, useUniversities, useUsosSignIn } from "@/hooks";
+import { getLastLoginMethod } from "@/store";
 import {
   Icon,
   UIButton,
@@ -8,15 +14,24 @@ import {
   UIText,
   UIUniversityLogo,
 } from "@/ui";
-import { UNIVERSITY_SHORT_NAMES } from "@/utils";
+import {
+  isAppleSignInAvailable,
+  isGoogleSignInConfigured,
+  UNIVERSITY_SHORT_NAMES,
+} from "@/utils";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useSession } from "@/contexts";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 
 const buttonEntering = FadeInDown.duration(380).delay(400);
+
+// Apple's own button, as App Review expects; rounded like UIButton radius="sm"
+const ThemedAppleButton = withUnistyles(AppleAuthenticationButton, (theme) => ({
+  cornerRadius: theme.vs(14),
+}));
 
 export default function WelcomeScreen() {
   const { t } = useTranslation();
@@ -25,17 +40,36 @@ export default function WelcomeScreen() {
   const signInWithUsos = useUsosSignIn();
   const { isGuest, startGuest } = useSession();
   const isGuestModeEnabled = useFeatureFlag("guest_mode") === true;
+  const isSocialLoginEnabled = useFeatureFlag("social_login") === true;
+  const { mutate: signInWithGoogle, isPending: isGoogleSigningIn } =
+    useSocialSignIn("google");
+  const { mutate: signInWithApple, isPending: isAppleSigningIn } =
+    useSocialSignIn("apple");
+  const lastLoginMethod = getLastLoginMethod();
   // set by this screen's own button, so a guest who came back here to sign in is not sent away again
   const [isBrowsing, setIsBrowsing] = useState(false);
   const [isOpeningUsos, setIsOpeningUsos] = useState(false);
   const {
-    data: universities = [],
+    data: allUniversities = [],
     isPending,
     isError,
     refetch,
   } = useUniversities();
+  // DOCUMENT universities have only Google/Apple sign-in, so they wait for its flag
+  const universities = isSocialLoginEnabled
+    ? allUniversities
+    : allUniversities.filter(({ authMethod }) => authMethod !== "DOCUMENT");
   const selectedUniversity = universities[selected];
   const selectedAuthMethod = selectedUniversity?.authMethod;
+  const isDocument = selectedAuthMethod === "DOCUMENT";
+  const isSigningIn = isOpeningUsos || isGoogleSigningIn || isAppleSigningIn;
+  const showsGoogle = isSocialLoginEnabled && isGoogleSignInConfigured;
+  const showsApple = isSocialLoginEnabled && isAppleSignInAvailable;
+  // last time with Google or Apple, now the university: the same way keeps their account
+  const lastSocialMethod =
+    isSocialLoginEnabled && !isDocument && lastLoginMethod !== "university"
+      ? lastLoginMethod
+      : undefined;
   const items = universities.map(({ id, name }) => ({
     leading: <UIUniversityLogo id={id} size="sm" />,
     topText: UNIVERSITY_SHORT_NAMES[id] ?? name,
@@ -68,6 +102,11 @@ export default function WelcomeScreen() {
       params: { university: selectedUniversity.id, referralCode },
     });
   };
+  const handleGooglePress = () =>
+    selectedUniversity && signInWithGoogle(selectedUniversity.id);
+  const handleApplePress = () =>
+    selectedUniversity && signInWithApple(selectedUniversity.id);
+
   return (
     <AuthPage
       topText={t("auth.signIn")}
@@ -97,29 +136,60 @@ export default function WelcomeScreen() {
           />
         </UIFadeScrollView>
       )}
-      <Animated.View entering={buttonEntering}>
-        <UIButton
-          onPress={handleContinuePress}
-          disabled={!selectedUniversity}
-          loading={isOpeningUsos}
-          style={styles.continueButton}
-          size="rg"
-          radius="sm"
-        >
-          <Icon
-            name="shield-check"
-            size={20}
-            uniProps={(theme) => ({ color: theme.colors.ink })}
-          />
-          <UIText weight="semibold" size="md" color="black">
-            {t("auth.continueWith", {
-              method:
-                selectedAuthMethod === "OTP"
-                  ? t("auth.emailCode")
-                  : (selectedAuthMethod ?? t("auth.university")),
+      <Animated.View entering={buttonEntering} style={styles.actions}>
+        {isDocument ? null : (
+          <UIButton
+            onPress={handleContinuePress}
+            disabled={!selectedUniversity || isSigningIn}
+            loading={isOpeningUsos}
+            style={styles.continueButton}
+            size="rg"
+            radius="sm"
+          >
+            <Icon
+              name="shield-check"
+              size={20}
+              uniProps={(theme) => ({ color: theme.colors.ink })}
+            />
+            <UIText weight="semibold" size="md" color="black">
+              {t("auth.continueWith", {
+                method:
+                  selectedAuthMethod === "OTP"
+                    ? t("auth.emailCode")
+                    : (selectedAuthMethod ?? t("auth.university")),
+              })}
+            </UIText>
+          </UIButton>
+        )}
+        {lastSocialMethod ? (
+          <UIText size="sm" color="secondary" style={styles.center}>
+            {t("auth.lastUsed", {
+              method: lastSocialMethod === "google" ? "Google" : "Apple",
             })}
           </UIText>
-        </UIButton>
+        ) : null}
+        {showsApple ? (
+          <ThemedAppleButton
+            buttonType={AppleAuthenticationButtonType.CONTINUE}
+            buttonStyle={AppleAuthenticationButtonStyle.WHITE}
+            onPress={handleApplePress}
+            style={styles.appleButton}
+          />
+        ) : null}
+        {showsGoogle ? (
+          <UIButton
+            type="secondary"
+            size="rg"
+            radius="sm"
+            onPress={handleGooglePress}
+            disabled={!selectedUniversity || isSigningIn}
+            loading={isGoogleSigningIn}
+          >
+            <UIText weight="semibold" size="md">
+              {t("auth.continueWithGoogle")}
+            </UIText>
+          </UIButton>
+        ) : null}
       </Animated.View>
       {/* someone choosing a university looks around the Nauka tab first, read-only; the only way in to
           guest mode, so the flag closes it here */}
@@ -143,6 +213,15 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create((theme) => ({
+  actions: {
+    gap: theme.vs(10),
+  },
+  appleButton: {
+    height: theme.vs(56),
+  },
+  center: {
+    textAlign: "center",
+  },
   continueButton: {
     flexDirection: "row",
     gap: theme.s(8),

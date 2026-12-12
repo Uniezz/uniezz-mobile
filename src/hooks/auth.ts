@@ -1,20 +1,34 @@
 import { usePostHog } from "posthog-react-native";
-import { captureAction, getUsosStartUrl } from "@/utils";
-import { $api, requestOtpCode, verifyOtpCode } from "@/api";
+import {
+  apiErrorKey,
+  captureAction,
+  getAppleCredential,
+  getGoogleIdToken,
+  getUsosStartUrl,
+  USOS_REDIRECT_URL,
+} from "@/utils";
+import {
+  $api,
+  linkMyAppleAccount,
+  linkMyGoogleAccount,
+  logInWithApple,
+  logInWithGoogle,
+  requestOtpCode,
+  verifyOtpCode,
+} from "@/api";
 import { useMutation } from "@tanstack/react-query";
-import type { IssuedSession } from "@/@types";
+import type { IssuedSession, LoginMethod } from "@/@types";
 import { useSession } from "@/contexts";
 import { router } from "expo-router";
 import { toast } from "sonner-native";
-import * as Linking from "expo-linking";
 import { useEffect, useRef } from "react";
 import { openAuthSessionAsync } from "expo-web-browser";
 import { Platform } from "react-native";
 import i18n from "@/internationalization";
 import { useRegisterPushToken } from "./usePush";
-import { showGuestSheet } from "@/store";
-
-const USOS_REDIRECT_URL = new URL(Linking.createURL("auth/callback"));
+import { setLastLoginMethod, showGuestSheet, showVerifySheet } from "@/store";
+import { useMyProfile } from "./useMyProfile";
+import { useConfirmUsosVerification } from "./useVerification";
 
 function showLoginError(messageKey: string): void {
   toast.error(i18n.t("auth.usosSignInError"), {
@@ -22,7 +36,7 @@ function showLoginError(messageKey: string): void {
   });
 }
 
-function useStartSession() {
+function useStartSession(method: LoginMethod) {
   const { saveSession } = useSession();
   const { mutate: registerPushToken } = useRegisterPushToken();
 
@@ -36,6 +50,7 @@ function useStartSession() {
       router.replace("/(auth)");
       return;
     }
+    setLastLoginMethod(method);
     registerPushToken();
 
     // onboarding sends a complete profile straight on to the feed
@@ -44,7 +59,7 @@ function useStartSession() {
 }
 
 export function useExchangeLoginCode() {
-  const startSession = useStartSession();
+  const startSession = useStartSession("university");
 
   return $api.useMutation("post", "/auth/exchange", {
     meta: { analyticsAction: "login_exchange" },
@@ -64,7 +79,7 @@ export function useRequestOtpCode() {
 }
 
 export function useVerifyOtpCode() {
-  const startSession = useStartSession();
+  const startSession = useStartSession("university");
 
   return useMutation({
     meta: { analyticsAction: "otp_verify" },
@@ -73,16 +88,31 @@ export function useVerifyOtpCode() {
   });
 }
 
-export function useFinishLogin(code?: string, error?: string): void {
+export function useFinishLogin(
+  code?: string,
+  error?: string,
+  linkCode?: string,
+): void {
   const posthog = usePostHog();
+  const { session } = useSession();
   const { mutate: exchangeLoginCode } = useExchangeLoginCode();
+  const { mutate: confirmVerification } = useConfirmUsosVerification();
   const hasHandledCallback = useRef(false);
+  const isSignedIn = !!session;
 
   useEffect(() => {
     if (hasHandledCallback.current) {
       return;
     }
     hasHandledCallback.current = true;
+
+    // signed in, the USOS callback finishes verifying the account (Android; iOS confirms in the hook)
+    if (isSignedIn) {
+      if (linkCode) return confirmVerification(linkCode);
+      toast.error(i18n.t("verify.failed"));
+      router.dismissTo("/verify");
+      return;
+    }
 
     if (error || !code) {
       captureAction(posthog, "login_callback", "failed");
@@ -92,7 +122,15 @@ export function useFinishLogin(code?: string, error?: string): void {
     }
 
     exchangeLoginCode({ body: { code } });
-  }, [code, error, exchangeLoginCode, posthog]);
+  }, [
+    code,
+    error,
+    linkCode,
+    isSignedIn,
+    exchangeLoginCode,
+    confirmVerification,
+    posthog,
+  ]);
 }
 
 // USOS sign-in in the system browser: ASWebAuthenticationSession on iOS, a Chrome Custom Tab on
@@ -125,13 +163,66 @@ export function useUsosSignIn() {
   };
 }
 
-// a guest browses read-only: an action that needs a student asks them to sign in and returns true, so
-// the caller stops; `reasonKey` says what signing in unlocks, e.g. "guest.reasonReview"
-export function useGuestGate() {
+// a guest, or an unverified student (a Google/Apple account), browses read-only: an action that needs a
+// student asks the guest to sign in, or the unverified student to verify, and returns true, so the caller
+// stops; `reasonKey` says what signing in unlocks, e.g. "guest.reasonReview". Reporting passes
+// `allowUnverified`: an unverified account may report
+export function useStudentGate() {
   const { isGuest } = useSession();
-  return (reasonKey: string) => {
-    if (!isGuest) return false;
-    showGuestSheet(reasonKey);
+  const { data: profile } = useMyProfile();
+  return (reasonKey = "", allowUnverified = false) => {
+    if (isGuest) {
+      showGuestSheet(reasonKey);
+      return true;
+    }
+    if (allowUnverified || profile?.verified !== false) return false;
+    showVerifySheet();
     return true;
   };
+}
+
+// Google or Apple sign-in for the university picked on the login screen; a closed picker does nothing
+export function useSocialSignIn(method: "google" | "apple") {
+  const startSession = useStartSession(method);
+
+  return useMutation({
+    meta: { analyticsAction: `login_${method}` },
+    mutationFn: async (university: string) => {
+      if (method === "google") {
+        const idToken = await getGoogleIdToken();
+        return idToken ? logInWithGoogle({ idToken, university }) : null;
+      }
+      const credential = await getAppleCredential();
+      return credential ? logInWithApple({ ...credential, university }) : null;
+    },
+    onSuccess: (session) => (session ? startSession(session) : undefined),
+    onError: (error) =>
+      toast.error(i18n.t(apiErrorKey(error, "auth.signInError"))),
+  });
+}
+
+// links Google or Apple to a verified account, so the student can also log in with it
+export function useLinkAccount(method: "google" | "apple") {
+  return useMutation({
+    meta: { analyticsAction: `link_${method}` },
+    mutationFn: async () => {
+      if (method === "google") {
+        const idToken = await getGoogleIdToken();
+        if (!idToken) return false;
+        await linkMyGoogleAccount({ idToken });
+        return true;
+      }
+      const credential = await getAppleCredential();
+      if (!credential) return false;
+      await linkMyAppleAccount({
+        idToken: credential.idToken,
+        authorizationCode: credential.authorizationCode,
+      });
+      return true;
+    },
+    // the profile shows nothing linked, so the toast is the only sign it worked
+    onSuccess: (linked) =>
+      linked ? toast.success(i18n.t(`auth.linked_${method}`)) : undefined,
+    onError: (error) => toast.error(i18n.t(apiErrorKey(error))),
+  });
 }

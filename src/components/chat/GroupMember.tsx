@@ -15,6 +15,8 @@ import {
   staffAccessibilityName,
   UNIVERSITY_SHORT_NAMES,
 } from "@/utils";
+// the file, not the @/components/profile barrel: profile imports this feature back
+import { VerifiedTick } from "@/components/profile/VerifiedTick";
 
 type GroupMemberProps = {
   member: ApiChatMember;
@@ -52,7 +54,9 @@ export const GroupMember = ({
             roles={student.roles}
             size="rg"
             weight="semibold"
-          />
+          >
+            <VerifiedTick size="md" />
+          </UIStaffName>
         </View>
         {student.universityId ? (
           <View style={styles.university}>

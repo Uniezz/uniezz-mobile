@@ -10,6 +10,7 @@ import { ProfileHero } from "./ProfileHero";
 import { ProfilePhotos } from "./ProfilePhotos";
 import { ProgrammeCard } from "./ProgrammeCard";
 import { ProfileHeroSkeleton } from "./ProfileHeroSkeleton";
+import { VerifyCard } from "./VerifyCard";
 
 type ProfileOverviewProps = {
   profile: Profile | undefined;
@@ -84,6 +85,7 @@ export const ProfileOverview = ({
         avatar={pendingAvatarUri ?? profile.avatarUrl}
         name={authorName(profile) || t("apiState.student")}
         roles={profile.roles}
+        isVerified={profile.verified}
         subtitle={profile.email}
         universityId={profile.universityId}
         bannerUrl={pendingBannerUri ?? profile.bannerUrl}
@@ -107,6 +109,7 @@ export const ProfileOverview = ({
           <InterestChips interests={profile.interests} />
         ) : null}
       </ProfileHero>
+      {profile.verified ? null : <VerifyCard />}
       <ProfilePhotos
         photos={photos}
         onAddPress={onAddPhotos}

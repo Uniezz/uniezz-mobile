@@ -16,12 +16,15 @@ import {
 } from "@/ui";
 import { previewImages } from "@/utils";
 import { UniversityCard } from "./UniversityCard";
+import { VerifiedTick } from "./VerifiedTick";
 
 type ProfileHeroProps = {
   avatar?: string | null;
   name: string;
   /** the student's staff roles, for the tick beside the name */
   roles?: string[] | null;
+  /** a verified student, shown with a tick beside the name */
+  isVerified?: boolean;
   subtitle?: string | null;
   universityId: string;
   /** cover image above the identity, e.g. the student's banner */
@@ -43,6 +46,7 @@ export const ProfileHero = ({
   avatar,
   name,
   roles,
+  isVerified,
   subtitle,
   universityId,
   bannerUrl,
@@ -130,9 +134,12 @@ export const ProfileHero = ({
             />
           )}
           <View style={styles.text}>
-            <UIText size="xxl" weight="semibold" style={styles.onPhoto}>
-              {name}
-            </UIText>
+            <View style={styles.nameRow}>
+              <UIText size="xxl" weight="semibold" style={styles.onPhoto}>
+                {name}
+              </UIText>
+              {isVerified ? <VerifiedTick size="lg" /> : null}
+            </View>
             {subtitle ? (
               <UIText
                 size="body"
@@ -228,6 +235,11 @@ const styles = StyleSheet.create((theme) => ({
   text: {
     alignItems: "center",
     gap: theme.vs(8),
+  },
+  nameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(6),
   },
   onPhoto: {
     textAlign: "center",
