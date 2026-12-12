@@ -1,12 +1,15 @@
 import { useFeatureFlag } from "posthog-react-native";
 import type { LoginMethod } from "@/@types";
-import { AuthPage, AuthTerms, DrawnIcon } from "@/components";
+import {
+  AuthPage,
+  AuthTerms,
+  DrawnIcon,
+  SocialSignInButton,
+} from "@/components";
 import { getLastLoginMethod } from "@/store";
 import { UIButton, UIText } from "@/ui";
 import {
-  APPLE_ICON,
   DRAWN_ICON_TURN_MS,
-  GOOGLE_ICON,
   UNIVERSITY_ICON,
   isAppleSignInAvailable,
   isGoogleSignInConfigured,
@@ -66,39 +69,21 @@ export default function WelcomeScreen() {
             {t("auth.continueWithUniversity")}
           </UIText>
         </UIButton>
-        {/* Apple's logo and wording on a white-outlined dark button, as its guidelines allow; the same
-            size and weight as Google's, as App Review asks */}
         {showsApple ? (
-          <UIButton
-            type="secondary"
-            size="rg"
-            radius="sm"
+          <SocialSignInButton
+            provider="apple"
+            label={t("auth.continueWithApple")}
             onPress={handleApplePress}
-            style={styles.socialButton}
-          >
-            <DrawnIcon
-              icon={APPLE_ICON}
-              delayMs={DRAWN_ICON_TURN_MS}
-              uniProps={(theme) => ({ color: theme.colors.white })}
-            />
-            <UIText weight="semibold" size="md">
-              {t("auth.continueWithApple")}
-            </UIText>
-          </UIButton>
+            delayMs={DRAWN_ICON_TURN_MS}
+          />
         ) : null}
         {showsGoogle ? (
-          <UIButton
-            type="secondary"
-            size="rg"
-            radius="sm"
+          <SocialSignInButton
+            provider="google"
+            label={t("auth.continueWithGoogle")}
             onPress={handleGooglePress}
-            style={styles.socialButton}
-          >
-            <DrawnIcon icon={GOOGLE_ICON} delayMs={DRAWN_ICON_TURN_MS * 2} />
-            <UIText weight="semibold" size="md">
-              {t("auth.continueWithGoogle")}
-            </UIText>
-          </UIButton>
+            delayMs={DRAWN_ICON_TURN_MS * 2}
+          />
         ) : null}
         {/* last time with Google or Apple: the same way keeps their account */}
         {isSocialLoginEnabled &&
@@ -140,12 +125,5 @@ const styles = StyleSheet.create((theme) => ({
   row: {
     flexDirection: "row",
     gap: theme.s(10),
-  },
-  // see-through with a brighter outline than the secondary button's, as in the chosen mock-up
-  socialButton: {
-    flexDirection: "row",
-    gap: theme.s(10),
-    backgroundColor: "transparent",
-    borderColor: theme.colors.white20,
   },
 }));

@@ -4,7 +4,12 @@ import { useTranslation } from "react-i18next";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
 import type { LoginMethod } from "@/@types";
-import { AuthPage, AuthTerms, RowPicker } from "@/components";
+import {
+  AuthPage,
+  AuthTerms,
+  RowPicker,
+  SocialSignInButton,
+} from "@/components";
 import { useSocialSignIn, useUniversities, useUsosSignIn } from "@/hooks";
 import {
   Icon,
@@ -107,23 +112,34 @@ export default function UniversityScreen() {
         </UIFadeScrollView>
       )}
       <Animated.View entering={FadeInDown.duration(380).delay(200)}>
-        <UIButton
-          onPress={handleContinuePress}
-          disabled={!selectedUniversity}
-          loading={isOpeningUsos || isSocialSigningIn}
-          style={styles.continueButton}
-          size="rg"
-          radius="sm"
-        >
-          <Icon
-            name="shield-check"
-            size={20}
-            uniProps={(theme) => ({ color: theme.colors.ink })}
+        {/* Google and Apple keep the button they were picked with on the first step: their logo, not the shield */}
+        {isSocial ? (
+          <SocialSignInButton
+            provider={method === "apple" ? "apple" : "google"}
+            label={buttonText}
+            onPress={handleContinuePress}
+            loading={isSocialSigningIn}
+            disabled={!selectedUniversity}
           />
-          <UIText weight="semibold" size="md" color="black">
-            {buttonText}
-          </UIText>
-        </UIButton>
+        ) : (
+          <UIButton
+            onPress={handleContinuePress}
+            disabled={!selectedUniversity}
+            loading={isOpeningUsos}
+            style={styles.continueButton}
+            size="rg"
+            radius="sm"
+          >
+            <Icon
+              name="shield-check"
+              size={20}
+              uniProps={(theme) => ({ color: theme.colors.ink })}
+            />
+            <UIText weight="semibold" size="md" color="black">
+              {buttonText}
+            </UIText>
+          </UIButton>
+        )}
       </Animated.View>
       <UIButton
         type="ghost"
