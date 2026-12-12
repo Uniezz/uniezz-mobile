@@ -127,7 +127,6 @@ export const PostPage = ({
         data={post ? comments : []}
         keyExtractor={(comment) => comment.id}
         showsVerticalScrollIndicator={false}
-        keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.list(composerHeight)}
         onContentSizeChange={handleContentSizeChange}

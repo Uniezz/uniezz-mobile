@@ -283,7 +283,6 @@ export default function CourseScreen() {
         renderScrollComponent={CommentsScrollView}
         // FlashList forwards these to its scroll component; a typed prop for it doesn't exist
         overrideProps={{ freeze: isSheetOpen }}
-        keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         data={course ? comments : []}
         keyExtractor={(comment) => comment.id}
