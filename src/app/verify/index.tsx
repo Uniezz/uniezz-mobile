@@ -1,9 +1,10 @@
+import { type BottomSheetModal } from "@gorhom/bottom-sheet";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { AuthPage, RowPicker } from "@/components";
-import { StudentIdCard } from "@/components/verify";
+import { StudentIdCard, VerificationDeclinedSheet } from "@/components/verify";
 import {
   useMyProfile,
   useMyVerification,
@@ -14,6 +15,8 @@ import {
   Icon,
   UIButton,
   UIFadeScrollView,
+  UIPressable,
+  UISpinner,
   UIText,
   UIUniversityLogo,
 } from "@/ui";
@@ -24,7 +27,8 @@ import { UNIVERSITY_SHORT_NAMES, VERIFICATION_DECLINE_REASONS } from "@/utils";
 export default function VerifyScreen() {
   const { t } = useTranslation();
   const { data: profile } = useMyProfile();
-  const { data: verification } = useMyVerification();
+  const { data: verification, isPending: isVerificationPending } =
+    useMyVerification();
   const { data: universities = [], isPending } = useUniversities();
   const { mutate: startUsos, isPending: isOpeningUsos } =
     useStartUsosVerification();
@@ -45,6 +49,8 @@ export default function VerifyScreen() {
     bottomText: UNIVERSITY_SHORT_NAMES[id] ? name : undefined,
   }));
 
+  const declinedSheetRef = useRef<BottomSheetModal>(null);
+
   const handleBackPress = () => router.back();
   const handleUniversityPress = (index: number) =>
     setSelectedId(universities[index]?.id);
@@ -57,6 +63,20 @@ export default function VerifyScreen() {
     });
   };
   const handlePhotoPress = () => router.push("/verify/photo");
+  const handleDeclinedPress = () => declinedSheetRef.current?.present();
+  const handleDeclinedPhotoPress = () => {
+    declinedSheetRef.current?.dismiss();
+    handlePhotoPress();
+  };
+
+  // a request already sent shows its review, never the picker for a moment first
+  if (isVerificationPending) {
+    return (
+      <AuthPage topText={t("verify.title")} bottomText={t("verify.subtitle")}>
+        <UISpinner />
+      </AuthPage>
+    );
+  }
 
   if (profile?.verified || isUnderReview) {
     return (
@@ -81,10 +101,22 @@ export default function VerifyScreen() {
   return (
     <AuthPage topText={t("verify.title")} bottomText={t("verify.subtitle")}>
       {declineKey ? (
-        <UIText color="error" style={styles.declined}>
-          {t("verify.declined", { reason: t(declineKey) })}
-          {verification?.note ? `\n${verification.note}` : ""}
-        </UIText>
+        // one small line; the reason and the moderator's note open in a sheet
+        <UIPressable
+          accessibilityRole="button"
+          onPress={handleDeclinedPress}
+          hitSlop={8}
+          style={styles.declined}
+        >
+          <Icon
+            name="info"
+            size={16}
+            uniProps={(theme) => ({ color: theme.colors.red })}
+          />
+          <UIText size="sm" color="error" style={styles.declinedText}>
+            {t("verify.declined")}
+          </UIText>
+        </UIPressable>
       ) : null}
       {isPending ? (
         <UIText color="gray">{t("auth.loadingUniversities")}</UIText>
@@ -157,6 +189,14 @@ export default function VerifyScreen() {
           {t("app.back")}
         </UIText>
       </UIButton>
+      {declineKey ? (
+        <VerificationDeclinedSheet
+          ref={declinedSheetRef}
+          reason={t(declineKey)}
+          note={verification?.note}
+          onPhotoPress={handleDeclinedPhotoPress}
+        />
+      ) : null}
     </AuthPage>
   );
 }
@@ -177,7 +217,14 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.s(8),
   },
   declined: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: theme.s(6),
     marginBottom: theme.vs(12),
+  },
+  declinedText: {
+    textDecorationLine: "underline",
   },
   note: {
     textAlign: "center",

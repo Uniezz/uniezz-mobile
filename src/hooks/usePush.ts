@@ -138,7 +138,7 @@ export function useRegisterPushToken() {
 }
 
 // a tap on a push opens what it is about, also when it started the app: the chat, the post, the course,
-// or the profile of whoever did it; one that is also in the notification list leaves it.
+// the profile of whoever did it, or the student verification; one that is also in the notification list leaves it.
 export function useNotificationTaps(sessionToken: string | undefined) {
   const response = useLastNotificationResponse();
   // no segments: the splash route, which replaces itself with the feed when its intro ends and
@@ -155,7 +155,7 @@ export function useNotificationTaps(sessionToken: string | undefined) {
     )
       return;
     clearLastNotificationResponse();
-    const { conversationId, postId, courseId, userId, notificationId } =
+    const { conversationId, postId, courseId, userId, notificationId, event } =
       response.notification.request.content.data ?? {};
     if (typeof notificationId === "string") deleteNotification(notificationId);
     if (typeof conversationId === "string") {
@@ -166,6 +166,12 @@ export function useNotificationTaps(sessionToken: string | undefined) {
       router.push({ pathname: "/course/[id]", params: { id: courseId } });
     } else if (typeof userId === "string") {
       router.push({ pathname: "/student/[id]", params: { id: userId } });
+    } else if (
+      event === "verification_declined" ||
+      event === "verification_approved"
+    ) {
+      // the verify screen shows the decision: the reason to try again, or that it is done
+      router.push("/verify");
     }
   }, [sessionToken, isPastSplash, response, deleteNotification]);
 }
