@@ -84,7 +84,13 @@
           "supportedLocales": ["en", "pl", "uk", "ru", "be", "de", "es"]
         }
       ],
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#A855F7"
+        }
+      ],
       [
         "expo-font",
         {
