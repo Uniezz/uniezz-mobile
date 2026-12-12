@@ -618,12 +618,24 @@ export function useMarkChatRead(id: string) {
   const queryClient = useQueryClient();
   const { mutate } = $api.useMutation("put", "/chat/conversations/{id}/read", {
     meta: { analyticsAction: "chat_read" },
-    // the counts drop at once; the stream's read.updated confirms them, so nothing refetches
-    onMutate: ({ body }) => {
+    // the counts drop at once; the stream's read.updated confirms them, so nothing refetches. A list or
+    // badge already on its way (a reconnect refetches them) was asked for before the read and would
+    // land over it with the old counts: it is cancelled, then asked for again once the API has the read
+    onMutate: async ({ body }) => {
+      const listKeys = [chatKeys.conversations, chatKeys.unread];
+      const isRefetchCancelled = listKeys.some(
+        (queryKey) => queryClient.isFetching({ queryKey }) > 0,
+      );
+      await Promise.all(
+        listKeys.map((queryKey) => queryClient.cancelQueries({ queryKey })),
+      );
       if (!applyMyChatRead(queryClient, id, body.seq)) {
-        return refetchChatLists(queryClient);
+        await refetchChatLists(queryClient);
       }
+      return { isRefetchCancelled };
     },
+    onSuccess: (_data, _variables, { isRefetchCancelled }) =>
+      isRefetchCancelled ? refetchChatLists(queryClient) : undefined,
     onError: () => refetchChatLists(queryClient),
   });
   // fire and forget: a failed mark waits for the next message
