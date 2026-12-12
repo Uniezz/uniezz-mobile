@@ -1,8 +1,36 @@
+diff --git a/android/src/main/java/com/swmansion/gesturehandler/core/GestureHandlerOrchestrator.kt b/android/src/main/java/com/swmansion/gesturehandler/core/GestureHandlerOrchestrator.kt
+index 8d78aeac38a8aec8a2e19bafab2628ebfaa8a20e..ab62a61599dfdbd98af35c47305d4064afcf8d6b 100644
+--- a/android/src/main/java/com/swmansion/gesturehandler/core/GestureHandlerOrchestrator.kt
++++ b/android/src/main/java/com/swmansion/gesturehandler/core/GestureHandlerOrchestrator.kt
+@@ -370,6 +370,9 @@ class GestureHandlerOrchestrator(
+ 
+   fun isAnyHandlerActive() = gestureHandlers.any { it.state == GestureHandler.STATE_ACTIVE }
+ 
++  fun isNativeViewHandlerActive() =
++    gestureHandlers.any { it.state == GestureHandler.STATE_ACTIVE && it is NativeViewGestureHandler }
++
+   /**
+    * Transforms an event in the coordinates of wrapperView into the coordinate space of the received view.
+    *
+diff --git a/android/src/main/java/com/swmansion/gesturehandler/react/RNGestureHandlerRootHelper.kt b/android/src/main/java/com/swmansion/gesturehandler/react/RNGestureHandlerRootHelper.kt
+index 629c155117e17ce1b3a8a8285a63367cae9fde55..b72cd46c93f6355332d4c38d663c382271884940 100644
+--- a/android/src/main/java/com/swmansion/gesturehandler/react/RNGestureHandlerRootHelper.kt
++++ b/android/src/main/java/com/swmansion/gesturehandler/react/RNGestureHandlerRootHelper.kt
+@@ -121,6 +121,9 @@ class RNGestureHandlerRootHelper(private val context: ReactContext, wrappedView:
+     return shouldIntercept
+   }
+ 
++  // a native view's handler (a ScrollView's) feeds that view the touch itself; a cancel would reset its pointer
++  fun isNativeViewHandlerActive() = orchestrator?.isNativeViewHandlerActive() == true
++
+   private fun tryCancelAllHandlers() {
+     // In order to cancel handlers we activate handler that is hooked to the root view
+     jsGestureHandler?.apply {
 diff --git a/android/src/main/java/com/swmansion/gesturehandler/react/RNGestureHandlerRootView.kt b/android/src/main/java/com/swmansion/gesturehandler/react/RNGestureHandlerRootView.kt
-index 2801b8a0f58ce56febccb7f4588279263b314863..35137ee267214425debcacf924d331b549258089 100644
+index 2801b8a0f58ce56febccb7f4588279263b314863..93e2a653a491bc477e5e5d7b2aff4485e1c2b4d1 100644
 --- a/android/src/main/java/com/swmansion/gesturehandler/react/RNGestureHandlerRootView.kt
 +++ b/android/src/main/java/com/swmansion/gesturehandler/react/RNGestureHandlerRootView.kt
-@@ -34,10 +34,25 @@ class RNGestureHandlerRootView(context: Context?) : ReactViewGroup(context) {
+@@ -34,10 +34,26 @@ class RNGestureHandlerRootView(context: Context?) : ReactViewGroup(context) {
      rootHelper?.tearDown()
    }
  
@@ -22,7 +50,8 @@ index 2801b8a0f58ce56febccb7f4588279263b314863..35137ee267214425debcacf924d331b5
 +    }
 +    // the views below never learned the touch ended, so a native long press (a menu's) still fired;
 +    // cancel them once, as a ViewGroup does when it intercepts
-+    if (!childrenCancelled) {
++    // not while a ScrollView's own handler drives it: the cancel drops its pointer and it stops scrolling
++    if (!childrenCancelled && !rootHelper!!.isNativeViewHandlerActive()) {
 +      childrenCancelled = true
 +      val cancel = MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_CANCEL }
 +      super.dispatchTouchEvent(cancel)
