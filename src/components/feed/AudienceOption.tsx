@@ -8,7 +8,6 @@ type AudienceOptionProps = {
   onPress: () => void;
   icon: ReactNode;
   title: string;
-  subtitle: string;
 };
 
 export const AudienceOption = ({
@@ -16,7 +15,6 @@ export const AudienceOption = ({
   onPress,
   icon,
   title,
-  subtitle,
 }: AudienceOptionProps) => (
   <UIPressable
     accessibilityRole="radio"
@@ -25,12 +23,9 @@ export const AudienceOption = ({
     style={styles.option(selected)}
   >
     {icon}
-    <View style={styles.optionText}>
-      <UIText weight="semibold">{title}</UIText>
-      <UIText size="sm" color="secondary">
-        {subtitle}
-      </UIText>
-    </View>
+    <UIText weight="semibold" style={styles.title}>
+      {title}
+    </UIText>
     <View style={styles.radio(selected)}>
       {selected ? <View style={styles.radioDot} /> : null}
     </View>
@@ -48,9 +43,8 @@ const styles = StyleSheet.create((theme) => ({
     borderColor: selected ? theme.colors.white20 : "transparent",
     backgroundColor: selected ? theme.colors.white5 : "transparent",
   }),
-  optionText: {
+  title: {
     flex: 1,
-    gap: theme.vs(2),
   },
   radio: (selected: boolean) => ({
     width: theme.vs(22),

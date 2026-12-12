@@ -39,16 +39,12 @@ export const PostAudienceField = ({
             />
           }
           title={t("feed.allStudents")}
-          subtitle={t("postComposer.audienceAll")}
         />
         <AudienceOption
           selected={value === "university"}
           onPress={handleUniversityPress}
           icon={<UIUniversityLogo id={universityId} size="xs" />}
           title={universityName}
-          subtitle={t("postComposer.audienceUniversity", {
-            university: universityName,
-          })}
         />
       </UIGlass>
     </View>

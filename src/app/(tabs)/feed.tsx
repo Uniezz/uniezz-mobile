@@ -1,7 +1,7 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FlashList } from "@shopify/flash-list";
-import { router } from "expo-router";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
+import { router, useScrollToTop } from "expo-router";
 import { useFeatureFlag } from "posthog-react-native";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -124,6 +124,14 @@ export default function FeedScreen() {
     hasPreviousPage,
   } = useFeedPosts(feedFilters, { maxPages: FEED_MAX_CACHED_PAGES });
   const posts = data?.pages.flatMap((page) => page.items ?? []) ?? [];
+  const listRef = useRef<FlashListRef<(typeof posts)[number]>>(null);
+  // a second tap on the Feed tab jumps back to the newest post, without the long animated scroll (Android; iOS
+  // native tabs do it themselves). useScrollToTop always animates a list, but calls a scrollToTop it is given
+  const scrollToTopRef = useRef({
+    scrollToTop: () =>
+      listRef.current?.scrollToOffset({ offset: 0, animated: false }),
+  });
+  useScrollToTop(scrollToTopRef);
 
   const handleStartReached = () => {
     if (!isPlaceholderData && hasPreviousPage && !isFetching) {
@@ -195,6 +203,7 @@ export default function FeedScreen() {
         onLayout={handleHeaderLayout}
       />
       <FlashList
+        ref={listRef}
         onScroll={handleScroll}
         // Keep the visible post anchored while pages are prepended or evicted.
         maintainVisibleContentPosition={{ disabled: false }}
