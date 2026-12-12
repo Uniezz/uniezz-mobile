@@ -83,7 +83,12 @@
     "linkGoogle": "Падключыць Google",
     "linkApple": "Падключыць Apple",
     "linked_google": "Google падключаны. Цяпер можна ўваходзіць праз яго.",
-    "linked_apple": "Apple падключаны. Цяпер можна ўваходзіць праз яго."
+    "linked_apple": "Apple падключаны. Цяпер можна ўваходзіць праз яго.",
+    "chooseMethod": "Увайдзіце праз універсітэт, Apple або Google.",
+    "continueWithUniversity": "Увайсці праз універсітэт",
+    "continueWithApple": "Працягнуць з Apple",
+    "yourUniversity": "Ваш універсітэт",
+    "chooseUniversitySocial": "Выберыце, дзе вы вучыцеся. Статус студэнта пацвердзіце ў профілі."
   },
   "otp": {
     "sendCode": "Адправіць код",

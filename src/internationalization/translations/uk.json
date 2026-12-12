@@ -87,7 +87,12 @@
     "linkGoogle": "Під’єднати Google",
     "linkApple": "Під’єднати Apple",
     "linked_google": "Google під’єднано. Тепер можна входити через нього.",
-    "linked_apple": "Apple під’єднано. Тепер можна входити через нього."
+    "linked_apple": "Apple під’єднано. Тепер можна входити через нього.",
+    "chooseMethod": "Увійдіть через університет, Apple або Google.",
+    "continueWithUniversity": "Увійти через університет",
+    "continueWithApple": "Продовжити з Apple",
+    "yourUniversity": "Ваш університет",
+    "chooseUniversitySocial": "Виберіть, де ви навчаєтеся. Статус студента підтвердите в профілі."
   },
   "otp": {
     "provideUniversityEmail": "Вкажи університетську пошту",

@@ -87,7 +87,12 @@
     "linkGoogle": "Połącz z Google",
     "linkApple": "Połącz z Apple",
     "linked_google": "Połączono z Google. Możesz się nim teraz logować.",
-    "linked_apple": "Połączono z Apple. Możesz się nim teraz logować."
+    "linked_apple": "Połączono z Apple. Możesz się nim teraz logować.",
+    "chooseMethod": "Zaloguj się przez uczelnię, Apple lub Google.",
+    "continueWithUniversity": "Zaloguj się przez uczelnię",
+    "continueWithApple": "Kontynuuj z Apple",
+    "yourUniversity": "Twoja uczelnia",
+    "chooseUniversitySocial": "Wybierz, gdzie studiujesz. Status studenta potwierdzisz w profilu."
   },
   "otp": {
     "provideUniversityEmail": "Podaj e-mail uczelniany",

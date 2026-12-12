@@ -87,7 +87,12 @@
     "linkGoogle": "Link Google",
     "linkApple": "Link Apple",
     "linked_google": "Google linked. You can log in with it now.",
-    "linked_apple": "Apple linked. You can log in with it now."
+    "linked_apple": "Apple linked. You can log in with it now.",
+    "chooseMethod": "Log in with your university, Apple or Google.",
+    "continueWithUniversity": "Log in with your university",
+    "continueWithApple": "Continue with Apple",
+    "yourUniversity": "Your university",
+    "chooseUniversitySocial": "Pick where you study. You’ll verify you’re a student in your profile."
   },
   "otp": {
     "provideUniversityEmail": "Enter your university email",

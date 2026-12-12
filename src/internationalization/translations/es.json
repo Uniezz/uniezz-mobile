@@ -83,7 +83,12 @@
     "linkGoogle": "Vincular Google",
     "linkApple": "Vincular Apple",
     "linked_google": "Google vinculado. Ya puedes iniciar sesión con él.",
-    "linked_apple": "Apple vinculado. Ya puedes iniciar sesión con él."
+    "linked_apple": "Apple vinculado. Ya puedes iniciar sesión con él.",
+    "chooseMethod": "Inicia sesión con tu universidad, Apple o Google.",
+    "continueWithUniversity": "Entrar con tu universidad",
+    "continueWithApple": "Continuar con Apple",
+    "yourUniversity": "Tu universidad",
+    "chooseUniversitySocial": "Elige dónde estudias. Verificarás que eres estudiante en tu perfil."
   },
   "otp": {
     "sendCode": "Enviar código",

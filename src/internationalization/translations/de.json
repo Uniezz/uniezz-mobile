@@ -83,7 +83,12 @@
     "linkGoogle": "Google verknüpfen",
     "linkApple": "Apple verknüpfen",
     "linked_google": "Google verknüpft. Du kannst dich jetzt damit anmelden.",
-    "linked_apple": "Apple verknüpft. Du kannst dich jetzt damit anmelden."
+    "linked_apple": "Apple verknüpft. Du kannst dich jetzt damit anmelden.",
+    "chooseMethod": "Melde dich über deine Uni, Apple oder Google an.",
+    "continueWithUniversity": "Über die Uni anmelden",
+    "continueWithApple": "Weiter mit Apple",
+    "yourUniversity": "Deine Uni",
+    "chooseUniversitySocial": "Wähle, wo du studierst. Bestätigen kannst du es später im Profil."
   },
   "otp": {
     "sendCode": "Code senden",
