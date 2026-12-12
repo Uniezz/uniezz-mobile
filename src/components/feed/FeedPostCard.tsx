@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Platform, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiFeedPost, FeedFilters } from "@/@types";
-import { Icon, UIGlass, UIImage, UILinkText, UIPressable, UIText } from "@/ui";
+import { Icon, UIImage, UILinkText, UIPressable, UIText } from "@/ui";
 import { formatCompactCount, postDate } from "@/utils";
 import { AuthorRow } from "./AuthorRow";
 import { LikeButton } from "./LikeButton";
@@ -47,7 +47,8 @@ export const FeedPostCard = ({
       accessibilityLabel={`${t("app.viewPost")}: ${post.title}`}
       onPress={handlePress}
     >
-      <UIGlass radius={24} style={styles.card(hasCover)}>
+      {/* a plain View, not UIGlass: a blur per card made the feed scroll heavy on iOS */}
+      <View style={styles.card(hasCover)}>
         {cover ? (
           <>
             <UIImage
@@ -135,7 +136,7 @@ export const FeedPostCard = ({
             ) : null}
           </View>
         </View>
-      </UIGlass>
+      </View>
     </UIPressable>
   );
 };
@@ -148,6 +149,8 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.vs(16),
     padding: theme.s(16),
     overflow: "hidden",
+    borderRadius: theme.vs(24),
+    borderWidth: 1,
     borderColor: theme.colors.white14,
     backgroundColor: theme.colors.white3,
     experimental_backgroundImage: hasCover

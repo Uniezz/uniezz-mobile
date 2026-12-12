@@ -10,6 +10,12 @@ const colors = {
   white80: "rgba(255, 255, 255, 0.8)",
   white60: "rgba(255, 255, 255, 0.6)",
   white40: "rgba(255, 255, 255, 0.4)",
+  // the drawn student ID's text lines: bright, back side and faint
+  white55: "rgba(255, 255, 255, 0.55)",
+  white35: "rgba(255, 255, 255, 0.35)",
+  white25: "rgba(255, 255, 255, 0.25)",
+  // the light line along the top edge of glass without a blur (the Android tab bar)
+  white28: "rgba(255, 255, 255, 0.28)",
   white20: "rgba(255, 255, 255, 0.2)",
   white10: "rgba(255, 255, 255, 0.1)",
   white12: "rgba(255, 255, 255, 0.12)",
@@ -31,23 +37,32 @@ const colors = {
   ink0: "rgba(15, 6, 18, 0)",
   surface: "rgb(27, 17, 32)",
   surface85: "rgba(27, 17, 32, 0.85)",
+  // the Android tab bar: the feed shows through a little, with no blur
+  surface82: "rgba(27, 17, 32, 0.82)",
   surface60: "rgba(27, 17, 32, 0.6)",
   surface0: "rgba(27, 17, 32, 0)",
   black50: "rgba(0, 0, 0, 0.5)",
+  black45: "rgba(0, 0, 0, 0.45)",
   purple: "rgb(168, 85, 247)",
   // the student's own chat bubble: white text on purple reads at about 4:1, on this at about 7:1
   purpleDeep: "rgb(126, 34, 206)",
   // the web's pink, for the female sign beside a gender
   pink: "rgb(255, 111, 174)",
   purple40: "rgba(168, 85, 247, 0.4)",
+  purple80: "rgba(168, 85, 247, 0.8)",
   purple20: "rgba(168, 85, 247, 0.2)",
   purple0: "rgba(168, 85, 247, 0)",
   lavender: "rgb(216, 180, 254)",
+  // the drawn student ID (StudentIdCard): its rim and the photo's silhouette
+  lavender25: "rgba(216, 180, 254, 0.25)",
+  lavender55: "rgba(216, 180, 254, 0.55)",
   lavender15: "rgba(216, 180, 254, 0.15)",
   lavender5: "rgba(216, 180, 254, 0.05)",
   iconMuted: "#A8AEBE",
   violetDark: "rgb(76, 29, 149)",
   amber: "rgb(255, 194, 77)",
+  // the darker end of the drawn student ID's chip
+  amberDeep: "rgb(200, 144, 42)",
   amber30: "rgba(255, 194, 77, 0.3)",
   amber10: "rgba(255, 194, 77, 0.1)",
   green: "rgb(61, 214, 140)",

@@ -2,7 +2,7 @@ import type { Tabs } from "expo-router";
 import type { ComponentProps } from "react";
 import { Image, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { UIPressable, UIBadge, UIGlass, UIText } from "@/ui";
+import { UIPressable, UIBadge, UIText } from "@/ui";
 import { TAB_ICONS } from "@/utils";
 
 // expo-router passes its own vendored navigator types, so take the shape from `tabBar`
@@ -83,7 +83,7 @@ export const GlassTabBar = ({
   navigation,
 }: TabBarProps) => (
   <View pointerEvents="box-none" style={styles.slot}>
-    <UIGlass radius={26} style={styles.bar}>
+    <View style={styles.bar}>
       {state.routes.map((route, index) => (
         <GlassTabItem
           key={route.key}
@@ -94,7 +94,7 @@ export const GlassTabBar = ({
           navigation={navigation}
         />
       ))}
-    </UIGlass>
+    </View>
   </View>
 );
 
@@ -106,8 +106,13 @@ const styles = StyleSheet.create((theme, rt) => ({
     right: theme.s(16),
     bottom: rt.insets.bottom + theme.vs(8),
   },
+  // glass without a blur, which Android redraws on every frame the feed scrolls under it: a see-through fill,
+  // a light line along the top edge and a soft drop shadow
   bar: {
     flexDirection: "row",
+    borderRadius: theme.vs(26),
+    backgroundColor: theme.colors.surface82,
+    boxShadow: `inset 0 1px 0 ${theme.colors.white28}, 0 ${theme.vs(8)}px ${theme.vs(24)}px ${theme.colors.black45}`,
     alignItems: "center",
     padding: theme.vs(6),
     gap: theme.s(4),
@@ -121,7 +126,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     borderRadius: theme.vs(20),
   },
   selected: {
-    backgroundColor: theme.colors.white10,
+    backgroundColor: theme.colors.white12,
   },
   icon: (isFocused: boolean) => ({
     width: 22,
