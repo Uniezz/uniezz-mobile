@@ -27,6 +27,7 @@ export type LinkGoogleBody =
   components["schemas"]["LinkMyGoogleAccountInputBody"];
 export type LinkAppleBody =
   components["schemas"]["LinkMyAppleAccountInputBody"];
+export type LinkedLogins = components["schemas"]["LinkedLogins"];
 export type VerifyStudentEmailBody =
   components["schemas"]["VerifyMyStudentEmailInputBody"];
 export type VerificationRequest = components["schemas"]["VerificationRequest"];

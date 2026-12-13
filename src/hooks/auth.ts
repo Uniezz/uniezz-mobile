@@ -9,6 +9,7 @@ import {
 } from "@/utils";
 import {
   $api,
+  getMyLinkedLogins,
   linkMyAppleAccount,
   linkMyGoogleAccount,
   logInWithApple,
@@ -16,7 +17,7 @@ import {
   requestOtpCode,
   verifyOtpCode,
 } from "@/api";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { IssuedSession, LoginMethod } from "@/@types";
 import { useSession } from "@/contexts";
 import { router } from "expo-router";
@@ -201,8 +202,19 @@ export function useSocialSignIn(method: "google" | "apple") {
   });
 }
 
+// whether the student can log in with Google and with Apple
+export function useMyLinkedLogins() {
+  return useQuery({
+    staleTime: 5 * 60_000,
+    gcTime: 10 * 60_000,
+    queryKey: ["auth", "logins"],
+    queryFn: getMyLinkedLogins,
+  });
+}
+
 // links Google or Apple to a verified account, so the student can also log in with it
 export function useLinkAccount(method: "google" | "apple") {
+  const queryClient = useQueryClient();
   return useMutation({
     meta: { analyticsAction: `link_${method}` },
     mutationFn: async () => {
@@ -220,9 +232,11 @@ export function useLinkAccount(method: "google" | "apple") {
       });
       return true;
     },
-    // the profile shows nothing linked, so the toast is the only sign it worked
+    // the button turns into "linked" once the logins refetch, so no success toast
     onSuccess: (linked) =>
-      linked ? toast.success(i18n.t(`auth.linked_${method}`)) : undefined,
+      linked
+        ? queryClient.invalidateQueries({ queryKey: ["auth", "logins"] })
+        : undefined,
     onError: (error) => toast.error(i18n.t(apiErrorKey(error))),
   });
 }

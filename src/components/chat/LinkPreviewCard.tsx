@@ -46,7 +46,8 @@ export const LinkPreviewCard = ({ preview, isMine }: LinkPreviewCardProps) => {
             // expired one loads again with the thread's next fetch
             source={{ uri: preview.imageUrl, cacheKey: preview.url }}
             fallback={undefined}
-            contentFit="cover"
+            // whole, as Telegram shows it: a logo or a square picture is not cut to the 1.91:1 box
+            contentFit="contain"
             style={StyleSheet.absoluteFill}
           />
         </View>
@@ -62,6 +63,8 @@ const styles = StyleSheet.create((theme) => ({
     width: theme.s(232),
     gap: theme.vs(2),
     marginTop: theme.vs(6),
+    // room above the time and reactions, whose row reaches 2pt up beside chips
+    marginBottom: theme.vs(4),
     paddingLeft: theme.s(8),
     borderLeftWidth: 2,
     borderLeftColor: isMine ? theme.colors.white : theme.colors.purple,

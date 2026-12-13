@@ -4,20 +4,18 @@ import {
   type NativeActionEvent,
 } from "@react-native-menu/menu";
 import * as Clipboard from "expo-clipboard";
-import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import { memo, useRef, useState } from "react";
+import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, View } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import ReanimatedSwipeable, {
-  type SwipeableMethods,
-} from "react-native-gesture-handler/ReanimatedSwipeable";
 import { EaseView } from "react-native-ease";
+import Animated, {
+  type SharedValue,
+  useAnimatedStyle,
+} from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { ApiChatMessage, ChatReactionEmoji } from "@/@types";
-import { useHapticsStore } from "@/store";
 import {
   Icon,
   UIAvatar,
@@ -29,10 +27,7 @@ import {
 import {
   MESSAGE_HIGHLIGHT_IN,
   MESSAGE_HIGHLIGHT_OUT,
-  MESSAGE_REPLY_SWIPE,
-  MESSAGE_SWIPE_RIGHT_OFF,
   CHAT_REACTION_EMOJIS,
-  CHAT_QUICK_REACTION,
   CHAT_REACTION_ROWS,
   MESSAGE_BUMP_SCALE,
   MESSAGE_BUMP_TRANSITION,
@@ -51,11 +46,7 @@ import {
   shownChatReactions,
   CHAT_BUBBLE_WIDTH,
 } from "@/utils";
-import {
-  useCancelChatEvent,
-  useCloseChatPoll,
-  useReactToChatMessage,
-} from "@/hooks";
+import { useCancelChatEvent, useCloseChatPoll } from "@/hooks";
 import { LocationCard } from "./LocationCard";
 import { EventCard } from "./EventCard";
 import { LinkPreviewCard } from "./LinkPreviewCard";
@@ -110,11 +101,23 @@ type MessageProps = {
   onEdit: (message: ApiChatMessage) => void;
   /** the menu's Forward */
   onForward: (message: ApiChatMessage) => void;
+  /** a chip or the menu's emojis; null takes the viewer's reaction back */
+  onReact: (message: ApiChatMessage, emoji: ChatReactionEmoji | null) => void;
+  /** just reacted to: the bubble gives a short bump, then the caller drops it */
+  isBumped?: boolean;
+  onBumpEnd?: () => void;
+  /** a touch started on the row: the list's swipe and double tap act on this message (ChatThread) */
+  onTouch: (message: ApiChatMessage) => void;
+  /** the message the list's reply swipe holds, and how far it is swiped (ChatThread) */
+  swipeId: SharedValue<string | undefined>;
+  swipeX: SharedValue<number>;
 };
 
 // one message in a thread: a bubble with its album, text and time, or a centred system line.
 // A long press opens the native menu, as the profile's ⋯ menu does; from 2.3 the library lifts the
 // whole bubble as the menu's preview, where iOS 26 drew a glass lens over tall ones
+// The list handles the swipe to reply and the double tap for all messages (ChatThread), as Telegram
+// does, so a message mounts no gesture handlers of its own
 // memo: a FlashList renders every visible row again on each cache change, e.g. each reaction; only the
 // message whose props changed redraws
 export const Message = memo(function Message({
@@ -137,6 +140,12 @@ export const Message = memo(function Message({
   onForward,
   onEdit,
   onReactionsPress,
+  onReact,
+  isBumped = false,
+  onBumpEnd,
+  onTouch,
+  swipeId,
+  swipeX,
 }: MessageProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en";
@@ -161,7 +170,6 @@ export const Message = memo(function Message({
   const { cancelEvent, isPending: isCancellingEvent } = useCancelChatEvent(
     message.conversationId,
   );
-  const { react } = useReactToChatMessage(message.conversationId, message.id);
   const myEmoji = myChatReaction(message);
   const reactions = message.deletedAt ? [] : shownChatReactions(message);
   // shown before the API stored it, or while a delete, close or cancel is on the way: dimmed, and no menu
@@ -245,36 +253,16 @@ export const Message = memo(function Message({
       attributes: { destructive: true },
     },
   ];
-  // choosing the emoji the viewer already reacted with takes it back
-  // your own reaction gives the bubble a short bump, which settles back on its own
-  const [isBumped, setIsBumped] = useState(false);
-  const bumpReact = (emoji: ChatReactionEmoji | null) => {
-    setIsBumped(true);
-    react(emoji);
+  // choosing the emoji the viewer already reacted with takes it back; the bubble bumps (ChatThread)
+  const bumpReact = (emoji: ChatReactionEmoji | null) =>
+    onReact(message, emoji);
+  const handleBumpEnd = () => {
+    if (isBumped) onBumpEnd?.();
   };
-  const handleBumpEnd = () => setIsBumped(false);
-  // a double tap takes back your reaction, whichever it is, or reacts with the quick one
-  const handleDoubleTap = () => bumpReact(myEmoji ? null : CHAT_QUICK_REACTION);
-  // a tap on a chip belongs to the chip: there the bubble's double tap waits for this one to fail,
-  // which it does not, and the chip's own press still runs; off while there are no chips
-  const chipTap = Gesture.Tap()
-    .enabled(reactions.length > 0)
-    .cancelsTouchesInView(false);
-  // the list keeps the keyboard up only for a tap something claims; the double tap is a native gesture,
-  // so the bubble claims the touch itself, or the first tap closed the keyboard and moved the thread
-  // away from the second. Links, chips and quotes inside still get theirs first
+  // the list keeps the keyboard up only for a tap something claims; the message's row claims the touch
+  // itself, or a double tap's first tap closed the keyboard and moved the thread away from the second.
+  // Links, chips and quotes inside still get theirs first
   const handleClaimTouch = () => hasMenu;
-  // a poll's options are its own, as the chips are: a double tap there votes, it does not react
-  const pollOptionsTap = Gesture.Tap()
-    .enabled(Boolean(poll))
-    .cancelsTouchesInView(false);
-  // off on events and locations, whose buttons and links cover the bubble
-  const doubleTap = Gesture.Tap()
-    .enabled(!(event || location))
-    .numberOfTaps(2)
-    .requireExternalGestureToFail(chipTap, pollOptionsTap)
-    .runOnJS(true)
-    .onEnd(handleDoubleTap);
   // on iOS a reaction picked in the menu waits for it to close (onCloseMenu fires once the dismiss
   // animation ends, patches/@react-native-menu): set under that animation, the bubble jumped as the
   // menu's snapshot of it gave way to the resized one. Android's menu has no snapshot
@@ -315,23 +303,18 @@ export const Message = memo(function Message({
   };
   // pending and deleted messages have nothing to act on
   const hasMenu = !isPending && !message.deletedAt;
-  // a swipe to the left past the threshold answers the message and springs back, as in Telegram
-  const swipeRef = useRef<SwipeableMethods>(null);
-  const handleSwipeOpen = () => {
-    swipeRef.current?.close();
-    onReply(message);
-    if (useHapticsStore.getState().enabled)
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  // the row tells the list's swipe and double tap that a touch started on it: the capture runs on every
+  // row a touch starts in, even when a link or chip inside then takes it, and it takes nothing itself
+  const handleTouchCapture = () => {
+    if (hasMenu) onTouch(message);
+    return false;
   };
-  const renderReplyAction = () => (
-    <View style={styles.replyAction}>
-      <Icon
-        name="reply"
-        size={20}
-        uniProps={(theme) => ({ color: theme.colors.white60 })}
-      />
-    </View>
-  );
+  // the list's reply swipe moves only the message it holds; the reply icon follows at its right edge
+  const swipeStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: swipeId.value === message.id ? swipeX.value : 0 },
+    ],
+  }));
 
   // the student's own sent message, as in Telegram: one tick once sent, two once the other student read
   // it. A group has no read position, so it shows none
@@ -358,22 +341,18 @@ export const Message = memo(function Message({
           />
         ))
       : null;
-  // always wrapped, the chips' gesture off without chips: wrapping only with chips remounted the line
-  // and its gesture on each reaction, which taxed JS on quick repeated double taps
   const footer = (
-    <GestureDetector gesture={chipTap}>
-      <View style={styles.footer(Boolean(reactionChips))}>
-        {reactionChips ? (
-          <View style={styles.footerChips}>{reactionChips}</View>
-        ) : null}
-        <View style={styles.meta(Boolean(reactionChips))}>
-          <UIText size="xs" style={styles.time(isMine)}>
-            {time}
-          </UIText>
-          {ticks}
-        </View>
+    <View style={styles.footer(Boolean(reactionChips))}>
+      {reactionChips ? (
+        <View style={styles.footerChips}>{reactionChips}</View>
+      ) : null}
+      <View style={styles.meta(Boolean(reactionChips))}>
+        <UIText size="xs" style={styles.time(isMine)}>
+          {time}
+        </UIText>
+        {ticks}
       </View>
-    </GestureDetector>
+    </View>
   );
 
   const textContent = (
@@ -403,7 +382,6 @@ export const Message = memo(function Message({
       animate={{ scale: isBumped ? MESSAGE_BUMP_SCALE : 1 }}
       transition={MESSAGE_BUMP_TRANSITION}
       onTransitionEnd={handleBumpEnd}
-      onStartShouldSetResponder={handleClaimTouch}
       style={styles.bubble(isMine, hasPhotos, isPending)}
     >
       {/* a lighter layer under the content; from hidden on mount too, so a match whose cell appears
@@ -445,12 +423,7 @@ export const Message = memo(function Message({
       ) : null}
       {poll ? (
         <View style={styles.cardContent}>
-          <PollCard
-            message={message}
-            poll={poll}
-            isMine={isMine}
-            optionsGesture={pollOptionsTap}
-          />
+          <PollCard message={message} poll={poll} isMine={isMine} />
           {footer}
         </View>
       ) : null}
@@ -489,9 +462,7 @@ export const Message = memo(function Message({
             </View>
           )}
           {hasText || hasFiles || !reactionChips ? null : (
-            <GestureDetector gesture={chipTap}>
-              <View style={styles.photoReactions}>{reactionChips}</View>
-            </GestureDetector>
+            <View style={styles.photoReactions}>{reactionChips}</View>
           )}
         </View>
       ) : null}
@@ -513,7 +484,10 @@ export const Message = memo(function Message({
   );
 
   return (
-    <View style={styles.item}>
+    <View
+      onStartShouldSetResponderCapture={handleTouchCapture}
+      style={styles.item}
+    >
       {isNewDay ? (
         <UIText size="xs" weight="medium" color="secondary" style={styles.day}>
           {chatDay(createdAt, locale, t("feed.today"))}
@@ -526,15 +500,9 @@ export const Message = memo(function Message({
       ) : (
         <>
           {hasMenu ? (
-            <ReanimatedSwipeable
-              ref={swipeRef}
-              // right to left for every message, as in Telegram
-              renderRightActions={renderReplyAction}
-              rightThreshold={MESSAGE_REPLY_SWIPE}
-              dragOffsetFromLeftEdge={MESSAGE_SWIPE_RIGHT_OFF}
-              friction={2}
-              overshootRight={false}
-              onSwipeableWillOpen={handleSwipeOpen}
+            <Animated.View
+              onStartShouldSetResponder={handleClaimTouch}
+              style={swipeStyle}
             >
               <MenuView
                 shouldOpenOnLongPress
@@ -543,11 +511,17 @@ export const Message = memo(function Message({
                 actions={menuActions}
                 onPressAction={handleMenuAction}
                 onCloseMenu={handleMenuClose}
-                style={styles.menu(isMine)}
               >
-                <GestureDetector gesture={doubleTap}>{bubble}</GestureDetector>
+                {bubble}
               </MenuView>
-            </ReanimatedSwipeable>
+              <View style={styles.replyAction}>
+                <Icon
+                  name="reply"
+                  size={20}
+                  uniProps={(theme) => ({ color: theme.colors.white60 })}
+                />
+              </View>
+            </Animated.View>
           ) : (
             bubble
           )}
@@ -582,7 +556,12 @@ export const Message = memo(function Message({
 });
 
 const styles = StyleSheet.create((theme, rt) => ({
+  // past the row's right edge, slid in by the swipe
   replyAction: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    right: -theme.s(52),
     justifyContent: "center",
     paddingHorizontal: theme.s(16),
   },
@@ -643,10 +622,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingTop: theme.vs(6),
     paddingBottom: theme.vs(5),
   },
-  // the menu wraps the bubble, so it takes the bubble's side
-  menu: (mine: boolean) => ({
-    alignSelf: mine ? "flex-end" : "flex-start",
-  }),
   // a bubble with photos only frames them thinly; its text, if any, keeps its own padding
   bubble: (mine: boolean, hasPhotos: boolean, isPending: boolean) => ({
     alignSelf: mine ? "flex-end" : "flex-start",

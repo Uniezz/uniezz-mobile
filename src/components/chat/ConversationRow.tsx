@@ -75,9 +75,15 @@ export const ConversationRow = ({
   const isTyping = useChatTyping(conversation.id).some(
     (userId) => userId !== profile?.id,
   );
-  // an unsent draft replaces the last message, in red "Draft:", as in Telegram
-  const draft = useChatDraftStore(({ drafts }) =>
-    chatDraftPreview(drafts[conversation.id], t),
+  // an unsent draft replaces the last message, in red "Draft:", as in Telegram; the open chat's as it
+  // was when it opened, so typing there does not redraw this row
+  const draft = useChatDraftStore(({ drafts, openChat }) =>
+    chatDraftPreview(
+      openChat?.id === conversation.id
+        ? openChat.draft
+        : drafts[conversation.id],
+      t,
+    ),
   );
   // typing and a draft replace the last message and its icon
   const previewIcon =

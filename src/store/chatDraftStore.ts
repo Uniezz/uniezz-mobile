@@ -16,6 +16,10 @@ type ChatDraftState = {
   restoreDraft: (id: string, failed: ChatDraft) => void;
   /** on sign-out, so the next account never sees them */
   clearDrafts: () => void;
+  /** the chat on screen, with its draft as it was when it opened: the chat list under it shows that
+   * draft until the chat closes, so typing never redraws the list */
+  openChat?: { id: string; draft?: ChatDraft };
+  setOpenChat: (id?: string) => void;
 };
 
 // each chat's unsent text, photos and quote, as in Telegram. The text and quote survive a restart; the
@@ -39,6 +43,10 @@ export const useChatDraftStore = create<ChatDraftState>()(
           },
         })),
       clearDrafts: () => set({ drafts: {} }),
+      setOpenChat: (id) =>
+        set(({ drafts }) => ({
+          openChat: id ? { id, draft: drafts[id] } : undefined,
+        })),
     }),
     {
       name: "chat-drafts",

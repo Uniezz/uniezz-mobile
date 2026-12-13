@@ -949,8 +949,18 @@ export const chatReplyPreview = (message: ApiChatMessage): ApiReplyPreview =>
 // Message: how far a bubble is swiped to the left before it answers, in points
 export const MESSAGE_REPLY_SWIPE = 60;
 
-// Message: a rightward drag this far never activates the reply swipe, so iOS swipe-back keeps it
-export const MESSAGE_SWIPE_RIGHT_OFF = 10_000;
+// ChatThread: how far a finger moves left before the reply swipe takes a message, and right or up and
+// down before it lets go, so the scroll and iOS swipe-back keep theirs
+export const MESSAGE_SWIPE_START = 10;
+
+// ChatThread: the longest pause between the two taps of a double tap, in milliseconds; a single tap
+// on a row waits this long before it closes the keyboard
+export const MESSAGE_DOUBLE_TAP_DELAY = 250;
+
+// ChatThread: of the messages a touch can hold (stored, not deleted, not a system line: Message), those
+// the double tap reacts to: not polls, events or locations, whose buttons cover the bubble
+export const canDoubleTapChatMessage = (message: ApiChatMessage) =>
+  !message.poll && !message.event && !message.location;
 
 // the API edits the text of plain text messages only: not forwarded ones, polls, events, locations or
 // cards

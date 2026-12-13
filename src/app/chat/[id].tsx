@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import type { FlashListRef } from "@shopify/flash-list";
 import { useQueryClient } from "@tanstack/react-query";
@@ -194,6 +194,12 @@ export default function ConversationScreen() {
   // the composer is this chat's draft, as in Telegram: its text, photos and quote stay when the student
   // leaves, and a failed send goes back into it (src/store/chatDraftStore.ts)
   const setDraft = useChatDraftStore(({ setDraft }) => setDraft);
+  // the chat list under this chat keeps its draft as it was until the chat closes (ConversationRow)
+  const setOpenChat = useChatDraftStore(({ setOpenChat }) => setOpenChat);
+  useFocusEffect(() => {
+    setOpenChat(id);
+    return () => setOpenChat(undefined);
+  });
   // the message the next one answers, quoted above the composer
   const replyTo =
     useChatDraftStore(({ drafts }) => drafts[id]?.replyTo) ?? null;

@@ -368,33 +368,42 @@ export function useAnswerChatEvent(conversationId: string, messageId: string) {
 
 // a reaction works like a poll vote: shown at once, queued in one scope, and only the last one catches
 // up; null takes it back
-export function useReactToChatMessage(
-  conversationId: string,
-  messageId: string,
-) {
+export function useReactToChatMessage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [, , mutationKey] = chatChoiceKeys(messageId);
-  const { mutate } = useMutation({
-    meta: { analyticsAction: "chat_reaction" },
-    mutationKey,
-    scope: { id: `chat-reaction-${messageId}` },
-    mutationFn: (emoji: ChatReactionEmoji | null) =>
-      reactToChatMessage(messageId, emoji),
-    onMutate: async (emoji) => {
-      await queryClient.cancelQueries({
-        queryKey: chatKeys.messages(conversationId),
-      });
-      updateChatMessage(queryClient, conversationId, messageId, (message) =>
-        reactedMessage(message, emoji),
-      );
-    },
-    onError: (error) => toast.error(t(apiErrorKey(error))),
-    onSettled: () =>
-      queryClient.isMutating({ mutationKey }) === 1 &&
-      catchUpChatThread(queryClient, conversationId, messageId),
-  });
-  return { react: mutate };
+  // built per message, as useMutation does, so the thread's one handler reacts to any of them while
+  // each message keeps its own key and scope: its reactions run in order and it refetches once
+  const react = (message: ApiChatMessage, emoji: ChatReactionEmoji | null) => {
+    const { id: messageId, conversationId } = message;
+    const [, , mutationKey] = chatChoiceKeys(messageId);
+    return queryClient
+      .getMutationCache()
+      .build(queryClient, {
+        meta: { analyticsAction: "chat_reaction" },
+        mutationKey,
+        scope: { id: `chat-reaction-${messageId}` },
+        mutationFn: (choice: ChatReactionEmoji | null) =>
+          reactToChatMessage(messageId, choice),
+        onMutate: async (choice: ChatReactionEmoji | null) => {
+          await queryClient.cancelQueries({
+            queryKey: chatKeys.messages(conversationId),
+          });
+          updateChatMessage(queryClient, conversationId, messageId, (item) =>
+            reactedMessage(item, choice),
+          );
+        },
+        onError: (error: unknown) => toast.error(t(apiErrorKey(error))),
+        onSettled: () =>
+          queryClient.isMutating({ mutationKey }) === 1 &&
+          catchUpChatThread(queryClient, conversationId, messageId),
+      })
+      .execute(emoji)
+      .catch(() => undefined);
+  };
+  // a reaction to the message is still on its way, e.g. from the first tap of a double tap on a chip
+  const isReacting = (messageId: string) =>
+    queryClient.isMutating({ mutationKey: chatChoiceKeys(messageId)[2] }) > 0;
+  return { react, isReacting };
 }
 
 // the event's creator cancels it; answers are refused from then on

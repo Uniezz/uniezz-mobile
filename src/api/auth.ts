@@ -25,6 +25,11 @@ export async function linkMyAppleAccount(body: LinkAppleBody) {
   await api.PUT("/auth/me/apple", { body });
 }
 
+export async function getMyLinkedLogins() {
+  const { data } = await api.GET("/auth/me/logins");
+  return data!;
+}
+
 export async function verifyMyStudentEmail(body: VerifyStudentEmailBody) {
   await api.POST("/auth/me/otp", { body });
 }

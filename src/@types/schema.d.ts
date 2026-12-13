@@ -164,6 +164,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/auth/me/logins": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the Google and Apple logins linked to the logged-in student
+     * @description A login Apple removes, or one moved to another account, reads false at once.
+     */
+    get: operations["getMyLinkedLogins"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/auth/me/otp": {
     parameters: {
       query?: never;
@@ -4385,6 +4405,12 @@ export interface components {
        */
       url: string;
     };
+    LinkedLogins: {
+      /** @description The student can log in with an Apple account */
+      apple: boolean;
+      /** @description The student can log in with a Google account */
+      google: boolean;
+    };
     ListActionsOutputBody: {
       items: components["schemas"]["Action"][] | null;
       /** @description Pass as cursor to get the next page; null on the last page */
@@ -6665,6 +6691,44 @@ export interface operations {
       };
       /** @description Bad Gateway */
       502: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  getMyLinkedLogins: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LinkedLogins"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
         headers: {
           [name: string]: unknown;
         };

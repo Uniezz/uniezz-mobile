@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { DrawnIcon } from "@/components/auth/DrawnIcon";
-import { useLinkAccount } from "@/hooks";
+import { useLinkAccount, useMyLinkedLogins } from "@/hooks";
 import { UIButton, UIText } from "@/ui";
 import {
   APPLE_ICON,
@@ -14,6 +14,7 @@ import {
 // Apple and Google, to log in with later, on the login screen's buttons: a page of the settings sheet
 export const LinkAccountsPage = () => {
   const { t } = useTranslation();
+  const { data: logins } = useMyLinkedLogins();
   const { mutate: linkGoogle, isPending: isLinkingGoogle } =
     useLinkAccount("google");
   const { mutate: linkApple, isPending: isLinkingApple } =
@@ -29,6 +30,7 @@ export const LinkAccountsPage = () => {
           size="rg"
           radius="sm"
           loading={isLinkingApple}
+          disabled={logins?.apple}
           onPress={handleApplePress}
           style={styles.button}
         >
@@ -37,7 +39,7 @@ export const LinkAccountsPage = () => {
             uniProps={(theme) => ({ color: theme.colors.white })}
           />
           <UIText weight="semibold" size="md">
-            {t("auth.linkApple")}
+            {t(logins?.apple ? "auth.linked_apple" : "auth.linkApple")}
           </UIText>
         </UIButton>
       ) : null}
@@ -47,12 +49,13 @@ export const LinkAccountsPage = () => {
           size="rg"
           radius="sm"
           loading={isLinkingGoogle}
+          disabled={logins?.google}
           onPress={handleGooglePress}
           style={styles.button}
         >
           <DrawnIcon icon={GOOGLE_ICON} />
           <UIText weight="semibold" size="md">
-            {t("auth.linkGoogle")}
+            {t(logins?.google ? "auth.linked_google" : "auth.linkGoogle")}
           </UIText>
         </UIButton>
       ) : null}
