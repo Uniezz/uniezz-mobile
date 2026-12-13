@@ -1,4 +1,5 @@
-import { router } from "expo-router";
+import { router, useNavigation } from "expo-router";
+import { usePreventRemove } from "expo-router/react-navigation";
 import { useTranslation } from "react-i18next";
 import { LayoutChangeEvent, View, Platform } from "react-native";
 import { EaseView } from "react-native-ease";
@@ -10,6 +11,7 @@ import {
   UISpinner,
   UIText,
   UIBlur,
+  UIAlert,
 } from "@/ui";
 import { HEADER_TRANSITION } from "@/utils";
 
@@ -23,6 +25,8 @@ type ComposerHeaderProps = {
   /** form scrolled: blurred backdrop behind the header */
   isScrolled: boolean;
   onLayout: (event: LayoutChangeEvent) => void;
+  /** unsaved input: leaving, by X, swipe or Back, asks first */
+  isDirty: boolean;
 };
 
 // pinned over the form, with the same blurred backdrop as the profile header
@@ -35,8 +39,24 @@ export const ComposerHeader = ({
   onAction,
   isScrolled,
   onLayout,
+  isDirty,
 }: ComposerHeaderProps) => {
   const { t } = useTranslation();
+  const navigation = useNavigation();
+  usePreventRemove(isDirty, ({ data }) =>
+    UIAlert.show(
+      t("app.unsavedChangesTitle"),
+      t("app.discardChangesDescription"),
+      [
+        { text: t("postComposer.cancel"), style: "cancel" },
+        {
+          text: t("app.discardChanges"),
+          style: "destructive",
+          onPress: () => navigation.dispatch(data.action),
+        },
+      ],
+    ),
+  );
   return (
     <View style={styles.header} onLayout={onLayout}>
       <EaseView

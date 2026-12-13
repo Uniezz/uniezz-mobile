@@ -57,7 +57,7 @@ export default function NewPostScreen() {
     handleSubmit,
     getValues,
     setValue,
-    formState: { errors },
+    formState: { errors, isDirty, isSubmitting },
   } = useForm<NewPostFormValues>({
     resolver: zodResolver(newPostSchema),
     // a too short title or details says why once the student leaves the field, not only after pressing Post
@@ -156,6 +156,8 @@ export default function NewPostScreen() {
           !newPostSchema.shape.content.safeParse(content).success
         }
         loading={isPending}
+        // a published post leaves without asking
+        isDirty={isDirty && !isSubmitting}
         onAction={handleSubmitPress}
         isScrolled={isScrolled}
         onLayout={handleHeaderLayout}

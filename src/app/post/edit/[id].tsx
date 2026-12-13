@@ -28,7 +28,7 @@ export default function EditPostScreen() {
   const {
     control,
     handleSubmit,
-    formState: { errors, isDirty },
+    formState: { errors, isDirty, isSubmitting },
   } = useForm<EditPostFormValues>({
     resolver: zodResolver(editPostSchema),
     // a too short title or details says why once the student leaves the field, not only after pressing Post
@@ -74,6 +74,8 @@ export default function EditPostScreen() {
         actionLabel={t("apiState.save")}
         disabled={isSaving || !isDirty}
         loading={isSaving}
+        // saved edits leave without asking
+        isDirty={isDirty && !isSubmitting}
         onAction={handleSubmitPress}
         isScrolled={isScrolled}
         onLayout={handleHeaderLayout}
