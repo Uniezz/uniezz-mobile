@@ -47,14 +47,9 @@ export const GroupMember = ({
       <View style={styles.text}>
         <View
           accessible
-          accessibilityLabel={staffAccessibilityName(name, student.roles, t)}
+          accessibilityLabel={staffAccessibilityName(name, student, t)}
         >
-          <UIStaffName
-            name={name}
-            roles={student.roles}
-            size="rg"
-            weight="semibold"
-          >
+          <UIStaffName name={name} staff={student} size="rg" weight="semibold">
             <VerifiedTick size="md" />
           </UIStaffName>
         </View>

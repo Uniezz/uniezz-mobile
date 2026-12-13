@@ -49,7 +49,7 @@ export const AuthorRow = ({
   return (
     <UIPressable
       accessibilityRole="link"
-      accessibilityLabel={staffAccessibilityName(name, author.roles, t)}
+      accessibilityLabel={staffAccessibilityName(name, author, t)}
       onPress={handlePress}
       disabled={disabled}
       hitSlop={6}
@@ -70,7 +70,7 @@ export const AuthorRow = ({
           {nameOnly ? null : (
             <>
               <UIUniversityLogo id={author.universityId} size="xxs" />
-              <UIStaffBadge roles={author.roles} size="sm" />
+              <UIStaffBadge staff={author} size="sm" />
               <VerifiedTick />
             </>
           )}

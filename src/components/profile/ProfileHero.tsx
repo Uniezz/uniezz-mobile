@@ -14,6 +14,7 @@ import {
   UIStaffBadge,
   UIText,
 } from "@/ui";
+import type { StaffRole } from "@/@types";
 import { previewImages } from "@/utils";
 import { UniversityCard } from "./UniversityCard";
 import { VerifiedTick } from "./VerifiedTick";
@@ -21,8 +22,8 @@ import { VerifiedTick } from "./VerifiedTick";
 type ProfileHeroProps = {
   avatar?: string | null;
   name: string;
-  /** the student's staff roles, for the tick beside the name */
-  roles?: string[] | null;
+  /** the student's staff role, for the badge in the card's corner */
+  staff?: StaffRole;
   /** a verified student, shown with a tick beside the name */
   isVerified?: boolean;
   subtitle?: string | null;
@@ -45,7 +46,7 @@ type ProfileHeroProps = {
 export const ProfileHero = ({
   avatar,
   name,
-  roles,
+  staff,
   isVerified,
   subtitle,
   universityId,
@@ -88,7 +89,7 @@ export const ProfileHero = ({
         <View style={styles.identity}>
           {/* in the card's corner, so a long name keeps the whole centred line */}
           <View style={styles.staff}>
-            <UIStaffBadge roles={roles} size="lg" />
+            <UIStaffBadge staff={staff} size="lg" />
           </View>
           {onAvatarPress ? (
             <UIPressable

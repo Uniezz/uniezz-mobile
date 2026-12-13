@@ -245,7 +245,7 @@ export default function NewGroupScreen() {
                   item={{
                     leading: <UIAvatar imageSrc={student.avatarUrl} />,
                     topText: authorName(student) || t("apiState.student"),
-                    roles: student.roles,
+                    staff: student,
                     bottomLeading: (
                       <UIUniversityLogo id={student.universityId} size="xxs" />
                     ),

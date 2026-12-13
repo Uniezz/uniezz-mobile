@@ -151,19 +151,3 @@ export const discoverCardFacts = (card: DiscoverCard, t: TFunction) => {
 export const PROFILE_CAT = require("../../assets/profile-cat.png");
 // UIStaffBadge: the app's logo before the role
 export const STAFF_BADGE_LOGO = require("../../assets/images/staff-logo.png");
-
-// UIStaffBadge: the translation key of a student's staff role, the highest first; a role the app does
-// not know yet reads as the uniezz team
-export const staffRoleKey = (roles: string[]) =>
-  roles.includes("admin")
-    ? "common.roleAdmin"
-    : roles.includes("moderator")
-      ? "common.roleModerator"
-      : "common.staff";
-
-// a name as a screen reader says it: with the staff role after it, as UIStaffBadge shows it
-export const staffAccessibilityName = (
-  name: string,
-  roles: string[] | null | undefined,
-  t: TFunction,
-) => (roles?.length ? `${name}, ${t(staffRoleKey(roles))}` : name);

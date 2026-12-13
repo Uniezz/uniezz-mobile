@@ -2,19 +2,21 @@ import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet, type UnistylesVariants } from "react-native-unistyles";
-import { STAFF_BADGE_LOGO, staffRoleKey } from "@/utils";
+import type { StaffRole } from "@/@types";
+import { STAFF_BADGE_LOGO, staffRoleLabel } from "@/utils";
 import { UIText } from "./UIText";
 
 type UIStaffBadgeProps = UnistylesVariants<typeof styles> & {
-  /** the student's staff roles; nothing shows without one */
-  roles: string[] | null | undefined;
+  /** the student's staff role; nothing shows without one */
+  staff: StaffRole | null | undefined;
 };
 
 // the uniezz logo and the student's role, such as "Moderator", beside the name of someone from the team
-export const UIStaffBadge = ({ roles, size = "md" }: UIStaffBadgeProps) => {
+export const UIStaffBadge = ({ staff, size = "md" }: UIStaffBadgeProps) => {
   const { t } = useTranslation();
   styles.useVariants({ size });
-  if (!roles?.length) return null;
+  const role = staffRoleLabel(staff, t);
+  if (!role) return null;
   return (
     <View style={styles.badge}>
       <Image source={STAFF_BADGE_LOGO} style={styles.logo} />
@@ -24,7 +26,7 @@ export const UIStaffBadge = ({ roles, size = "md" }: UIStaffBadgeProps) => {
         color="link"
         numberOfLines={1}
       >
-        {t(staffRoleKey(roles))}
+        {role}
       </UIText>
     </View>
   );

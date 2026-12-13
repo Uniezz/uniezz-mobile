@@ -35,7 +35,7 @@ export const StudentRow = ({ student }: { student: ProfileSummary }) => {
   return (
     <UIPressable
       accessibilityRole="button"
-      accessibilityLabel={staffAccessibilityName(name, student.roles, t)}
+      accessibilityLabel={staffAccessibilityName(name, student, t)}
       onPress={handlePress}
       style={styles.row}
     >
@@ -43,7 +43,7 @@ export const StudentRow = ({ student }: { student: ProfileSummary }) => {
       <View style={styles.text}>
         <UIStaffName
           name={name}
-          roles={student.roles}
+          staff={student}
           weight="semibold"
           badgeSize="md"
         >

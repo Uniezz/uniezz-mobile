@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { type StyleProp, View, type ViewStyle } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import type { StaffRole } from "@/@types";
 import { UIStaffBadge } from "./UIStaffBadge";
 import { UIText } from "./UIText";
 
@@ -9,8 +10,8 @@ type UIStaffNameProps = Pick<
   "size" | "weight" | "color"
 > & {
   name: string;
-  /** the student's staff roles; without one this is just the name */
-  roles: string[] | null | undefined;
+  /** the student's staff role; without one this is just the name */
+  staff: StaffRole | null | undefined;
   badgeSize?: ComponentProps<typeof UIStaffBadge>["size"];
   style?: StyleProp<ViewStyle>;
   /** after the badge, e.g. the verified tick */
@@ -21,7 +22,7 @@ type UIStaffNameProps = Pick<
 // badge stays whole
 export const UIStaffName = ({
   name,
-  roles,
+  staff,
   badgeSize = "sm",
   size,
   weight,
@@ -39,7 +40,7 @@ export const UIStaffName = ({
     >
       {name}
     </UIText>
-    <UIStaffBadge roles={roles} size={badgeSize} />
+    <UIStaffBadge staff={staff} size={badgeSize} />
     {children}
   </View>
 );

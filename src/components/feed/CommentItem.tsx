@@ -53,7 +53,7 @@ export const CommentItem = ({
   const { mutateAsync: deleteComment, isPending: isDeleting } =
     useDeleteFeedComment();
   const name = authorName(comment.author) || t("apiState.student");
-  const nameLabel = staffAccessibilityName(name, comment.author?.roles, t);
+  const nameLabel = staffAccessibilityName(name, comment.author, t);
 
   const handleAuthorPress = () => {
     if (!comment.author) return;
@@ -118,7 +118,7 @@ export const CommentItem = ({
               {comment.author ? (
                 <UIUniversityLogo id={comment.author.universityId} size="xxs" />
               ) : null}
-              <UIStaffBadge roles={comment.author?.roles} size="sm" />
+              <UIStaffBadge staff={comment.author} size="sm" />
               {comment.author ? <VerifiedTick /> : null}
             </View>
             <UIText size="xs" color="secondary">

@@ -530,7 +530,7 @@ export const Message = memo(function Message({
               accessibilityRole="button"
               accessibilityLabel={staffAccessibilityName(
                 chatStudentName(message.sender, t),
-                message.sender.roles,
+                message.sender,
                 t,
               )}
               disabled={!message.sender.id}
@@ -540,7 +540,7 @@ export const Message = memo(function Message({
               <UIAvatar size="xs" imageSrc={message.sender.avatarUrl} />
               <UIStaffName
                 name={chatStudentName(message.sender, t)}
-                roles={message.sender.roles}
+                staff={message.sender}
                 size="xs"
                 weight="semibold"
                 color="secondary"

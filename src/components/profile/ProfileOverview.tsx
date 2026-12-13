@@ -86,7 +86,7 @@ export const ProfileOverview = ({
       <ProfileHero
         avatar={pendingAvatarUri ?? profile.avatarUrl}
         name={authorName(profile) || t("apiState.student")}
-        roles={profile.roles}
+        staff={profile}
         isVerified={profile.verified}
         subtitle={profile.email}
         universityId={profile.universityId}

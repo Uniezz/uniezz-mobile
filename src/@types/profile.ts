@@ -24,6 +24,9 @@ export type ProgrammeFormValues = { programmeId: string } & Pick<
 /** programmes sheet: a programme's id to edit it, "new" for an empty form, null for the list */
 export type ProgrammeSelection = Programme["id"] | "new" | null;
 export type ProfileSummary = components["schemas"]["ProfileSummary"];
+// a student's staff role as every profile shape carries it: built-in keys in roles, a role made in the
+// admin panel by its name
+export type StaffRole = Pick<Profile, "roles" | "roleName">;
 export type PublicProfile = components["schemas"]["PublicProfile"];
 export type FollowList = "followers" | "following";
 export type PublicProgramme = components["schemas"]["PublicProgramme"];

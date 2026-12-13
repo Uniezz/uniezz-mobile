@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import type { StaffRole } from "@/@types";
 import { UIPressable, UIGlass, UIStaffName, UIText } from "@/ui";
 import { View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -7,8 +8,8 @@ import { StyleSheet, UnistylesVariants } from "react-native-unistyles";
 export type RowItem = {
   leading?: ReactNode;
   topText: string;
-  /** a student's staff roles: a badge after `topText` */
-  roles?: string[] | null;
+  /** a student's staff role: a badge after `topText` */
+  staff?: StaffRole;
   bottomText?: string;
   /** sits before `bottomText`, e.g. a university logo */
   bottomLeading?: ReactNode;
@@ -55,7 +56,7 @@ export const RowPickerItem = ({
       <View style={styles.textContainer}>
         <UIStaffName
           name={item.topText}
-          roles={item.roles}
+          staff={item.staff}
           size="rg"
           weight="semibold"
         />

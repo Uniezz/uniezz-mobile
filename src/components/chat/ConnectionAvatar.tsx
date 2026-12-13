@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { Connection } from "@/@types";
 import { UIAvatar, UIPressable, UISpinner, UIStaffBadge, UIText } from "@/ui";
-import { CONNECTION_MATCH_WIDTH, staffRoleKey } from "@/utils";
+import { CONNECTION_MATCH_WIDTH, staffAccessibilityName } from "@/utils";
 
 type ConnectionAvatarProps = {
   connection: Connection;
@@ -31,11 +31,7 @@ export const ConnectionAvatar = ({
   return (
     <UIPressable
       accessibilityRole="button"
-      accessibilityLabel={
-        profile.roles?.length
-          ? `${name}, ${t(staffRoleKey(profile.roles))}`
-          : name
-      }
+      accessibilityLabel={staffAccessibilityName(name, profile, t)}
       accessibilityHint={t("connections.removeHint")}
       accessibilityState={{ busy: isBusy }}
       disabled={isBusy}
@@ -51,7 +47,7 @@ export const ConnectionAvatar = ({
         {/* no room beside the name here, so the role sits on the avatar's lower edge */}
         <View style={styles.staff}>
           <View style={styles.staffGround}>
-            <UIStaffBadge roles={profile.roles} size="sm" />
+            <UIStaffBadge staff={profile} size="sm" />
           </View>
         </View>
       </View>

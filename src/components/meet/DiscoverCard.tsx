@@ -51,7 +51,7 @@ export function DiscoverCard({
           >
             {card.student.firstName ?? t("apiState.student")}
           </UIText>
-          <UIStaffBadge roles={card.student.roles} />
+          <UIStaffBadge staff={card.student} />
           <VerifiedTick size="lg" />
         </View>
         <UIText size="body" weight="medium" color="soft">

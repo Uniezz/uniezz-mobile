@@ -547,7 +547,7 @@ export default function ConversationScreen() {
           {conversation || isDraft ? (
             <UIPressable
               accessibilityRole="button"
-              accessibilityLabel={staffAccessibilityName(title, peer?.roles, t)}
+              accessibilityLabel={staffAccessibilityName(title, peer, t)}
               onPress={handleHeaderPress}
               style={styles.identity}
             >
@@ -562,7 +562,7 @@ export default function ConversationScreen() {
               <View style={styles.who}>
                 <UIStaffName
                   name={title}
-                  roles={peer?.roles}
+                  staff={peer}
                   size="rg"
                   weight="semibold"
                 >
