@@ -32,6 +32,7 @@ import {
   CourseCommentItem,
   CourseFileTile,
   CourseFormSheet,
+  CourseFilesSheet,
   RatingInput,
   StudyDifficulty,
   StudyRating,
@@ -70,6 +71,10 @@ import {
   captureAction,
   apiErrorKey,
   projectRating,
+  previewImages,
+  canUploadCourseMaterial,
+  studyImageUrls,
+  STUDY_IMAGE_URL,
 } from "@/utils";
 
 // as on the post page: the keyboard pads the list instead of pushing it off screen, so all of it stays scrollable
@@ -92,6 +97,8 @@ export default function CourseScreen() {
     fetchNextPage: fetchMoreFiles,
     hasNextPage: hasMoreFiles,
     isFetchingNextPage: isFetchingMoreFiles,
+    isStale: areFilesStale,
+    refetch: refetchFiles,
   } = useCourseFiles(id);
   const { openFile, openingId } = useOpenStudyFile();
   const { data: profile } = useMyProfile();
@@ -131,6 +138,10 @@ export default function CourseScreen() {
     itemId: id,
   });
   const editRef = useRef<BottomSheetModal>(null);
+  const filesRef = useRef<BottomSheetModal>(null);
+  // any student of the course's university adds files, not only its author
+  const canAddFiles =
+    !!course && canUploadCourseMaterial(profile, course.universityId);
   // the picked stars show while the rating saves, then the API's
   const myRating = (isRating ? rating?.rating : course?.myRating) ?? 0;
   // the average and count follow the tap too, not the API's answer a moment later
@@ -146,6 +157,18 @@ export default function CourseScreen() {
   const isKeyboardVisible = useKeyboardState((state) => state.isVisible);
   const files = filePages?.pages.flatMap((page) => page.items ?? []) ?? [];
   const handleMoreFilesPress = () => fetchMoreFiles();
+  // a photo opens in the viewer with the course's other photos, as a chat album; a PDF in the preview
+  const openCourseFile = async (fileId: string, url: string | null) => {
+    if (!url || !STUDY_IMAGE_URL.test(url)) return openFile(fileId);
+    // links last 10 minutes on the API; the list goes stale after one, so a stale one is fetched again
+    const { data } = areFilesStale ? await refetchFiles() : { data: filePages };
+    const fresh = data?.pages.flatMap((page) => page.items ?? []) ?? [];
+    const index = fresh.findIndex((item) => item.id === fileId);
+    previewImages(
+      studyImageUrls(fresh),
+      Math.max(0, studyImageUrls(fresh.slice(0, index)).length),
+    );
+  };
   const comments =
     commentPages?.pages.flatMap((page) => page.items ?? []) ?? [];
   const {
@@ -191,6 +214,12 @@ export default function CourseScreen() {
     await KeyboardController.dismiss();
     setIsSheetOpen(true);
     editRef.current?.present();
+  };
+  const handleAddFilesPress = async () => {
+    if (studentGate("guest.reasonFile")) return;
+    await KeyboardController.dismiss();
+    setIsSheetOpen(true);
+    filesRef.current?.present();
   };
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     setIsHeaderCompact(
@@ -335,17 +364,29 @@ export default function CourseScreen() {
                   />
                 </View>
               </UIGlass>
-              {files.length ? (
+              {files.length || canAddFiles ? (
                 <View style={styles.section}>
-                  <UIText size="md" weight="semibold" style={styles.inset}>
-                    {t("study.files")}
-                  </UIText>
+                  <View style={styles.sectionHeader}>
+                    <UIText size="md" weight="semibold">
+                      {t("study.files")}
+                    </UIText>
+                    {canAddFiles ? (
+                      <UIIconButton
+                        accessibilityRole="button"
+                        accessibilityLabel={t("study.addFiles")}
+                        size="sm"
+                        onPress={handleAddFilesPress}
+                      >
+                        <Icon name="plus" size={18} />
+                      </UIIconButton>
+                    ) : null}
+                  </View>
                   <View style={styles.fileGrid}>
                     {files.map((file) => {
                       // a guest gets no file link: opening one needs a student
                       const handlePress = () =>
                         studentGate("guest.reasonFile", true) ||
-                        openFile(file.id);
+                        openCourseFile(file.id, file.url);
                       const handleFileSharePress = () =>
                         shareCard({ itemType: "notes", itemId: file.id });
                       const handleFileDeletePress = () => {
@@ -495,6 +536,13 @@ export default function CourseScreen() {
         targetType="course_comment"
         onDismiss={handleSheetDismiss}
       />
+      {canAddFiles ? (
+        <CourseFilesSheet
+          ref={filesRef}
+          courseId={id}
+          onDismiss={handleSheetDismiss}
+        />
+      ) : null}
       {course?.isMine ? (
         <CourseFormSheet
           ref={editRef}
@@ -534,6 +582,13 @@ const styles = StyleSheet.create((theme, rt) => ({
     justifyContent: "space-between",
   },
   section: { gap: theme.vs(4) },
+  // the files heading, with the add button at its end
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: theme.s(12),
+  },
   // two tiles a row, each 48% wide, the rest between them
   fileGrid: {
     flexDirection: "row",

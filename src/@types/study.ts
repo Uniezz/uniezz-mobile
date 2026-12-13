@@ -35,6 +35,12 @@ export type CourseFormValues = Omit<
   materialType: CourseFileType;
 };
 
+// the add-files sheet on a course page
+export type CourseFilesValues = Pick<
+  CourseFormValues,
+  "materials" | "materialType"
+>;
+
 export type MaterialTab = "reviews" | "professors" | "faq" | "dorms";
 
 // the study filters sheet's form: null means every university or faculty. Not undefined: React Hook

@@ -14,3 +14,4 @@ export { StudyDifficulty } from "./StudyDifficulty";
 export { StudyRating } from "./StudyRating";
 export { StudyUniversity } from "./StudyUniversity";
 export { CourseFileTile } from "./CourseFileTile";
+export { CourseFilesSheet } from "./CourseFilesSheet";

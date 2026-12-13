@@ -27,3 +27,10 @@ export const courseSchema = z.object({
     .max(10, "study.materialsHint"),
   materialType: z.enum(["exam", "colloquium", "lab", "notes"]),
 });
+
+// files added to an existing course: at least one, with one type for all of them
+export const courseFilesSchema = courseSchema
+  .pick({ materials: true, materialType: true })
+  .extend({
+    materials: courseSchema.shape.materials.min(1, "study.materialsHint"),
+  });
