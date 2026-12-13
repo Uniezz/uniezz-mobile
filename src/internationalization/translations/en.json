@@ -27,7 +27,7 @@
     "deleteAccount": "Delete account",
     "deleteAccountTitle": "Delete account?",
     "deleteAccountDescription": "Your profile, posts, study programmes, coins and matches will be deleted. This can’t be undone.",
-    "reauthenticateToDelete": "Sign in again, then try deleting your account.",
+    "reauthenticateToDelete": "For your security, log out, sign back in, then delete your account.",
     "usosSignInError": "Couldn’t sign in with USOS.",
     "signInError": "Couldn’t sign in.",
     "sessionSaveError": "Couldn’t save your session. Sign in again.",

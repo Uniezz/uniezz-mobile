@@ -62,7 +62,7 @@
     "logoutError": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
     "missingLoginCode": "Falta el código de inicio de sesión.",
     "noUniversities": "No hay universidades disponibles.",
-    "reauthenticateToDelete": "Vuelve a entrar y prueba de nuevo a eliminar tu cuenta.",
+    "reauthenticateToDelete": "Por seguridad, cierra sesión, vuelve a entrar y luego elimina tu cuenta.",
     "sessionSaveError": "No se pudo guardar la sesión. Vuelve a entrar.",
     "signInError": "No se pudo iniciar sesión.",
     "terms": "Al continuar, aceptas los <terms>Términos</terms> y la <privacy>Política de privacidad</privacy>.",

@@ -27,7 +27,7 @@
     "deleteAccount": "Usuń konto",
     "deleteAccountTitle": "Usunąć konto?",
     "deleteAccountDescription": "Stracisz monety i dopasowania. Usuniemy też profil, posty i kierunki studiów. Tego nie da się cofnąć.",
-    "reauthenticateToDelete": "Zaloguj się ponownie i znów spróbuj usunąć konto.",
+    "reauthenticateToDelete": "Ze względów bezpieczeństwa wyloguj się, zaloguj ponownie i wtedy usuń konto.",
     "usosSignInError": "Nie udało się zalogować przez USOS.",
     "signInError": "Nie udało się zalogować.",
     "sessionSaveError": "Nie udało się zapisać sesji. Zaloguj się ponownie.",
