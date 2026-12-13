@@ -4,12 +4,7 @@ import { useTranslation } from "react-i18next";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
 import type { LoginMethod } from "@/@types";
-import {
-  AuthPage,
-  AuthTerms,
-  RowPicker,
-  SocialSignInButton,
-} from "@/components";
+import { AuthPage, AuthTerms, RowPicker } from "@/components";
 import { useSocialSignIn, useUniversities, useUsosSignIn } from "@/hooks";
 import {
   Icon,
@@ -46,24 +41,11 @@ export default function UniversityScreen() {
     ? allUniversities
     : allUniversities.filter(({ authMethod }) => authMethod !== "DOCUMENT");
   const selectedUniversity = universities[selected];
-  const selectedAuthMethod = selectedUniversity?.authMethod;
   const items = universities.map(({ id, name }) => ({
     leading: <UIUniversityLogo id={id} size="sm" />,
     topText: UNIVERSITY_SHORT_NAMES[id] ?? name,
     bottomText: UNIVERSITY_SHORT_NAMES[id] ? name : undefined,
   }));
-  const buttonText = isSocial
-    ? t(
-        method === "apple"
-          ? "auth.continueWithApple"
-          : "auth.continueWithGoogle",
-      )
-    : t("auth.continueWith", {
-        method:
-          selectedAuthMethod === "OTP"
-            ? t("auth.emailCode")
-            : (selectedAuthMethod ?? t("auth.university")),
-      });
 
   const handleRetryPress = () => refetch();
   const handleBackPress = () => router.back();
@@ -113,34 +95,18 @@ export default function UniversityScreen() {
         </UIFadeScrollView>
       )}
       <Animated.View entering={FadeInDown.duration(380).delay(200)}>
-        {/* Google and Apple keep the button they were picked with on the first step: their logo, not the shield */}
-        {isSocial ? (
-          <SocialSignInButton
-            provider={method === "apple" ? "apple" : "google"}
-            label={buttonText}
-            onPress={handleContinuePress}
-            loading={isSocialSigningIn}
-            disabled={!selectedUniversity}
-          />
-        ) : (
-          <UIButton
-            onPress={handleContinuePress}
-            disabled={!selectedUniversity}
-            loading={isOpeningUsos}
-            style={styles.continueButton}
-            size="rg"
-            radius="sm"
-          >
-            <Icon
-              name="shield-check"
-              size={20}
-              uniProps={(theme) => ({ color: theme.colors.ink })}
-            />
-            <UIText weight="semibold" size="md" color="black">
-              {buttonText}
-            </UIText>
-          </UIButton>
-        )}
+        <UIButton
+          onPress={handleContinuePress}
+          disabled={!selectedUniversity}
+          loading={isOpeningUsos || isSocialSigningIn}
+          style={styles.continueButton}
+          size="rg"
+          radius="sm"
+        >
+          <UIText weight="semibold" size="md" color="black">
+            {t("auth.continue")}
+          </UIText>
+        </UIButton>
       </Animated.View>
       <UIButton
         type="ghost"

@@ -31,6 +31,7 @@
     },
     "login": {
       "continueWith": "Weiter mit {{provider}}",
+      "continue": "Weiter",
       "subtitle": "Wähle deine Hochschule. Anmeldung per USOS oder Code an deine Uni-E-Mail.",
       "title": "Anmelden",
       "notice": "Nur aktive Studierende Lubliner Hochschulen können ein Konto erstellen. Mitarbeitende und Ehemalige nicht.",
@@ -67,7 +68,6 @@
     "signInError": "Anmeldung fehlgeschlagen.",
     "terms": "Mit „Weiter“ akzeptierst du die <terms>AGB</terms> und die <privacy>Datenschutzerklärung</privacy>.",
     "universitiesLoadError": "Hochschulen nicht geladen. Versuch es noch mal.",
-    "university": "Hochschule",
     "usos": {
       "notice": "UMCS-Studierende melden sich über USOS an. Wir erhalten nur deine Identität von USOS.",
       "open": "USOS öffnen",

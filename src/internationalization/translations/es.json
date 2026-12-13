@@ -31,6 +31,7 @@
     },
     "login": {
       "continueWith": "Continuar con {{provider}}",
+      "continue": "Continuar",
       "subtitle": "Elige tu universidad para entrar con USOS o con un código por correo.",
       "title": "Iniciar sesión",
       "notice": "Solo los estudiantes actuales de las universidades de Lublin pueden crear una cuenta. Personal y exalumnos, no.",
@@ -67,7 +68,6 @@
     "signInError": "No se pudo iniciar sesión.",
     "terms": "Al continuar, aceptas los <terms>Términos</terms> y la <privacy>Política de privacidad</privacy>.",
     "universitiesLoadError": "No se pudieron cargar las universidades. Inténtalo de nuevo.",
-    "university": "universidad",
     "usos": {
       "notice": "Los estudiantes de UMCS entran con USOS. Solo recibimos la identidad que envía USOS.",
       "open": "Abrir USOS",
