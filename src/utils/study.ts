@@ -65,22 +65,30 @@ const sameText = (a: string, b: string) =>
 
 // a new course starts in the faculty of the student's primary programme, matched by name among the
 // university's faculties; an edited one keeps its own
+// the faculty of the student's main programme, matched by name in the university's list
+export const ownFacultyId = (profile?: Profile, faculties: Faculty[] = []) => {
+  const programmeFaculty = primaryProgramme(profile)?.faculty;
+  return programmeFaculty
+    ? faculties.find(({ name }) => sameText(name, programmeFaculty))?.id
+    : undefined;
+};
+
+// the student's own faculty first, the rest in the university's order
+export const ownFacultyFirst = (faculties: Faculty[], ownId?: string) => [
+  ...faculties.filter(({ id }) => id === ownId),
+  ...faculties.filter(({ id }) => id !== ownId),
+];
+
 export const toCourseValues = (
   profile?: Profile,
   course?: Course,
   faculties: Faculty[] = [],
 ): CourseFormValues => {
-  const programmeFaculty = primaryProgramme(profile)?.faculty;
   return {
     name: course?.name ?? "",
     description: course?.description ?? "",
     difficulty: course?.difficulty ?? 3,
-    facultyId:
-      course?.facultyId ??
-      (programmeFaculty
-        ? faculties.find(({ name }) => sameText(name, programmeFaculty))?.id
-        : undefined) ??
-      "",
+    facultyId: course?.facultyId ?? ownFacultyId(profile, faculties) ?? "",
     materials: [],
     materialType: "exam",
   };
@@ -110,4 +118,17 @@ export function projectRating(
 }
 
 // a study file's URL that is a photo, told by its extension: the file has no content type of its own
+// what a course file may be: any photo format (the upload converts it to JPEG) or a PDF
+export const COURSE_MATERIAL_TYPES = ["image/*", "application/pdf"];
+// files picked for a course at once, as the API's per-request limit
+export const MAX_COURSE_MATERIALS = 10;
+
 export const STUDY_IMAGE_URL = /\.(jpe?g|png|webp)(\?|#|$)/i;
+
+// a picked file's name as its course file title: the API wants 3 to 150 characters
+export const materialTitle = (name: string) =>
+  name.length < 3 ? `${name} file` : name.slice(0, 150);
+
+// the course's photos, in the grid's order, for the viewer to swipe through
+export const studyImageUrls = (files: { url: string | null }[]) =>
+  files.flatMap(({ url }) => (url && STUDY_IMAGE_URL.test(url) ? [url] : []));

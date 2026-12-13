@@ -1,38 +1,49 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
-import type { CourseFile } from "@/@types";
+import { StyleSheet, type UnistylesVariants } from "react-native-unistyles";
+import type { CourseFile, CourseFileType } from "@/@types";
 import { UIImage, UIPressable, UISpinner, UIText } from "@/ui";
 import { FILE_TYPES, STUDY_IMAGE_URL } from "@/utils";
 
 type CourseFileTileProps = {
-  file: CourseFile;
-  onPress: () => void;
+  /** a course's file, or a picked one before the upload (its local uri as url); no type, no badge */
+  file: Pick<CourseFile, "title" | "url"> & { type?: CourseFileType };
+  /** shows the url as a photo; by default, a url ending in a photo extension */
+  isImage?: boolean;
+  onPress?: () => void;
   /** the file is downloading for its preview: a spinner covers it, and taps wait */
-  isLoading: boolean;
+  isLoading?: boolean;
   /** over the preview's corner, e.g. send to chat and delete for the student's own file */
   actions?: ReactNode;
-};
+  /** the actions sit in the top corner instead of the bottom, e.g. a picked file's remove */
+  isActionsOnTop?: boolean;
+} & UnistylesVariants<typeof styles>;
 
 // one file in the course's two-column grid: a photo shows itself, a PDF its label, with the type on top
 export function CourseFileTile({
   file,
+  isImage = file.url !== null && STUDY_IMAGE_URL.test(file.url),
   onPress,
   isLoading,
   actions,
+  isActionsOnTop,
+  layout = "grid",
 }: CourseFileTileProps) {
+  styles.useVariants({ layout });
   const { t } = useTranslation();
-  const isImage = file.url !== null && STUDY_IMAGE_URL.test(file.url);
+  const label = file.type
+    ? `${file.title}, ${t(FILE_TYPES[file.type])}`
+    : file.title;
 
   return (
     <View style={styles.tile}>
       <View style={styles.previewBox}>
         <UIPressable
           accessibilityRole="button"
-          accessibilityLabel={`${file.title}, ${t(FILE_TYPES[file.type])}`}
+          accessibilityLabel={label}
           accessibilityState={{ busy: isLoading }}
-          disabled={isLoading}
+          disabled={isLoading || !onPress}
           onPress={onPress}
           style={styles.preview}
         >
@@ -48,14 +59,18 @@ export function CourseFileTile({
               PDF
             </UIText>
           )}
-          <View style={styles.type}>
-            <UIText size="xs" weight="semibold">
-              {t(FILE_TYPES[file.type])}
-            </UIText>
-          </View>
+          {file.type ? (
+            <View style={styles.type}>
+              <UIText size="xs" weight="semibold">
+                {t(FILE_TYPES[file.type])}
+              </UIText>
+            </View>
+          ) : null}
           {isLoading ? <UISpinner cover /> : null}
         </UIPressable>
-        {actions ? <View style={styles.actions}>{actions}</View> : null}
+        {actions ? (
+          <View style={styles.actions(isActionsOnTop)}>{actions}</View>
+        ) : null}
       </View>
       <UIText size="sm" weight="semibold" numberOfLines={2}>
         {file.title}
@@ -65,10 +80,16 @@ export function CourseFileTile({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  // half the row, less half the gap between the columns
   tile: {
-    width: "48%",
     gap: theme.vs(8),
+    variants: {
+      layout: {
+        // half the row, less half the gap between the columns
+        grid: { width: "48%" },
+        // a picked file in a row that scrolls sideways
+        row: { width: theme.vs(150) },
+      },
+    },
   },
   previewBox: {
     aspectRatio: 4 / 3,
@@ -94,12 +115,12 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.vs(999),
     backgroundColor: theme.colors.ink50,
   },
-  // over the preview's bottom right corner
-  actions: {
-    position: "absolute",
+  // over the preview's bottom right corner, or its top right one
+  actions: (isOnTop = false) => ({
+    position: "absolute" as const,
     right: theme.s(4),
-    bottom: theme.vs(4),
-    flexDirection: "row",
+    ...(isOnTop ? { top: theme.vs(4) } : { bottom: theme.vs(4) }),
+    flexDirection: "row" as const,
     gap: theme.s(4),
-  },
+  }),
 }));

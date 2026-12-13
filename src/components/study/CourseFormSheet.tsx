@@ -3,7 +3,6 @@ import {
   type BottomSheetModal,
 } from "@gorhom/bottom-sheet";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { getDocumentAsync } from "expo-document-picker";
 import { router } from "expo-router";
 import { usePostHog } from "posthog-react-native";
 import type { Ref } from "react";
@@ -25,14 +24,10 @@ import {
 } from "@/hooks";
 import { courseSchema } from "@/schemas";
 import {
-  UIPressable,
-  Icon,
-  UIButton,
   UIChip,
   UIFilterRow,
   UIFormSheet,
   UIInput,
-  UISpinner,
   UIText,
   UIUniversityLogo,
   UIAlert,
@@ -41,15 +36,15 @@ import {
   canUploadCourseMaterial,
   FILE_TYPES,
   toCourseValues,
+  materialTitle,
+  ownFacultyFirst,
+  ownFacultyId,
   captureAction,
   apiErrorKey,
-  takePhoto,
 } from "@/utils";
+import { RowPicker } from "@/components/RowPicker";
+import { CourseMaterialsPicker } from "./CourseMaterialsPicker";
 import { RatingInput } from "./RatingInput";
-
-// any photo format: the upload converts it to JPEG
-const MATERIAL_TYPES = ["image/*", "application/pdf"];
-const MAX_MATERIALS = 10;
 
 type CourseFormSheetProps = {
   ref: Ref<BottomSheetModal>;
@@ -65,7 +60,7 @@ export const CourseFormSheet = ({
   course,
   onDismiss,
 }: CourseFormSheetProps) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const posthog = usePostHog();
   const { dismiss } = useBottomSheetModal();
   const { data: profile } = useMyProfile();
@@ -74,6 +69,14 @@ export const CourseFormSheet = ({
   const university = universities.find(({ id }) => id === universityId);
   const universityName = university?.name ?? universityId;
   const faculties = university?.faculties ?? [];
+  // the student's own faculty leads the chips, already chosen
+  const facultyChips = ownFacultyFirst(
+    faculties,
+    ownFacultyId(profile, faculties),
+  );
+  const facultyItems = facultyChips.map(({ name }) => ({ topText: name }));
+  const facultyIndex = (id: string) =>
+    facultyChips.findIndex((faculty) => faculty.id === id);
   const { mutateAsync: create, isPending: isCreating } = useCreateCourse();
   const findSimilarCourses = useFindSimilarCourses();
   const { mutateAsync: update, isPending: isUpdating } = useUpdateCourse();
@@ -93,7 +96,6 @@ export const CourseFormSheet = ({
     resolver: zodResolver(courseSchema),
     values: toCourseValues(profile, course, faculties),
   });
-
   // the faculty's courses named like the new one come first; the student creates theirs only on purpose
   const confirmNewCourse = (similar: Course[]) =>
     new Promise<boolean>((resolve) =>
@@ -160,8 +162,7 @@ export const CourseFormSheet = ({
                 id: created.id,
                 body: {
                   mediaId: mediaIds[index] ?? "",
-                  // the API wants 3 to 150 characters
-                  title: name.length < 3 ? `${name} file` : name.slice(0, 150),
+                  title: materialTitle(name),
                   type: materialType,
                 },
               }),
@@ -231,101 +232,15 @@ export const CourseFormSheet = ({
         <Controller
           control={control}
           name="materials"
-          render={({ field, fieldState }) => {
-            const handlePickPress = async () => {
-              const result = await getDocumentAsync({
-                type: MATERIAL_TYPES,
-                multiple: true,
-                copyToCacheDirectory: true,
-              });
-              if (result.canceled) return;
-              const picked = result.assets.map(
-                ({ uri, name, mimeType, size }) => ({
-                  uri,
-                  name,
-                  mimeType,
-                  fileSize: size,
-                }),
-              );
-              field.onChange(
-                [...field.value, ...picked].slice(0, MAX_MATERIALS),
-              );
-            };
-            // a photo of notes or a board, named by when it was taken
-            const handleCameraPress = async () => {
-              const photo = await takePhoto();
-              if (!photo) return;
-              const name = `${t("study.notesPhoto")} ${new Intl.DateTimeFormat(
-                i18n.resolvedLanguage,
-                { dateStyle: "short", timeStyle: "short" },
-              ).format(new Date())}`;
-              field.onChange(
-                [...field.value, { ...photo, name }].slice(0, MAX_MATERIALS),
-              );
-            };
-            return (
-              <View style={styles.group}>
-                <UIText size="xs" weight="semibold" color="secondary">
-                  {t("study.materials")}
-                </UIText>
-                {field.value.map((file) => {
-                  const handleRemovePress = () =>
-                    field.onChange(
-                      field.value.filter((item) => item.uri !== file.uri),
-                    );
-                  return (
-                    <View key={file.uri} style={styles.file}>
-                      <UIText numberOfLines={1} style={styles.fileName}>
-                        {file.name}
-                      </UIText>
-                      {isUploading ? (
-                        <UISpinner />
-                      ) : (
-                        <UIPressable
-                          accessibilityRole="button"
-                          accessibilityLabel={t("study.removeMaterial")}
-                          hitSlop={12}
-                          onPress={handleRemovePress}
-                        >
-                          <Icon name="x" size={20} />
-                        </UIPressable>
-                      )}
-                    </View>
-                  );
-                })}
-                {field.value.length < MAX_MATERIALS ? (
-                  <View style={styles.pickRow}>
-                    <UIButton
-                      type="secondary"
-                      disabled={isSaving}
-                      onPress={handlePickPress}
-                      style={styles.pick}
-                    >
-                      <Icon name="upload" size={20} />
-                      <UIText weight="semibold">
-                        {t("study.chooseFiles")}
-                      </UIText>
-                    </UIButton>
-                    <UIButton
-                      type="secondary"
-                      disabled={isSaving}
-                      accessibilityLabel={t("app.takePhoto")}
-                      onPress={handleCameraPress}
-                      style={styles.camera}
-                    >
-                      <Icon name="camera" size={20} />
-                    </UIButton>
-                  </View>
-                ) : null}
-                <UIText
-                  size="xs"
-                  color={fieldState.error ? "error" : "secondary"}
-                >
-                  {t("study.materialsHint")}
-                </UIText>
-              </View>
-            );
-          }}
+          render={({ field, fieldState }) => (
+            <CourseMaterialsPicker
+              value={field.value}
+              onChange={field.onChange}
+              isUploading={isUploading}
+              disabled={isSaving}
+              hasError={!!fieldState.error}
+            />
+          )}
         />
       )}
       {course ? null : (
@@ -333,16 +248,21 @@ export const CourseFormSheet = ({
           control={control}
           name="materialType"
           render={({ field }) => (
-            <UIFilterRow label={t("study.materialType")}>
-              {Object.entries(FILE_TYPES).map(([type, label]) => (
-                <UIChip
-                  key={type}
-                  label={t(label)}
-                  selected={field.value === type}
-                  onPress={() => field.onChange(type)}
-                />
-              ))}
-            </UIFilterRow>
+            <View style={styles.typeRow}>
+              <UIFilterRow label={t("study.materialType")}>
+                {Object.entries(FILE_TYPES).map(([type, label]) => {
+                  const handleTypePress = () => field.onChange(type);
+                  return (
+                    <UIChip
+                      key={type}
+                      label={t(label)}
+                      selected={field.value === type}
+                      onPress={handleTypePress}
+                    />
+                  );
+                })}
+              </UIFilterRow>
+            </View>
           )}
         />
       )}
@@ -415,28 +335,29 @@ export const CourseFormSheet = ({
           <Controller
             control={control}
             name="facultyId"
-            render={({ field, fieldState }) => (
-              <View style={styles.group}>
-                <UIFilterRow label={t("study.faculty")}>
-                  {faculties.map(({ id, name }) => {
-                    const handleFacultyPress = () => field.onChange(id);
-                    return (
-                      <UIChip
-                        key={id}
-                        label={name}
-                        selected={field.value === id}
-                        onPress={handleFacultyPress}
-                      />
-                    );
-                  })}
-                </UIFilterRow>
-                {fieldState.error?.message ? (
-                  <UIText size="sm" color="error">
-                    {t(fieldState.error.message)}
+            render={({ field, fieldState }) => {
+              const handleFacultyPress = (index: number) =>
+                field.onChange(facultyChips[index]?.id ?? "");
+              return (
+                <View style={styles.group}>
+                  <UIText size="xs" weight="semibold" color="secondary">
+                    {t("study.faculty")}
                   </UIText>
-                ) : null}
-              </View>
-            )}
+                  {/* a list, as the study filters: long faculty names stay readable */}
+                  <RowPicker
+                    items={facultyItems}
+                    selectedItem={facultyIndex(field.value)}
+                    onItemPress={handleFacultyPress}
+                    appearance="inset"
+                  />
+                  {fieldState.error?.message ? (
+                    <UIText size="sm" color="error">
+                      {t(fieldState.error.message)}
+                    </UIText>
+                  ) : null}
+                </View>
+              );
+            }}
           />
         </>
       )}
@@ -448,15 +369,8 @@ const styles = StyleSheet.create((theme) => ({
   group: {
     gap: theme.vs(8),
   },
-  file: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.s(12),
-    paddingVertical: theme.vs(10),
-    paddingHorizontal: theme.s(14),
-    borderRadius: theme.vs(14),
-    backgroundColor: theme.colors.white5,
-  },
+  // the chips sit apart from the field below
+  typeRow: { paddingBottom: theme.vs(10) },
   fileName: {
     flex: 1,
   },
@@ -464,22 +378,6 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(8),
-  },
-  // the file picker takes the room left by the camera button beside it
-  pickRow: {
-    flexDirection: "row",
-    gap: theme.s(8),
-  },
-  // UIButton is full width by default; here the file picker takes what the camera button leaves
-  pick: {
-    flex: 1,
-    width: "auto",
-    flexDirection: "row",
-    gap: theme.s(8),
-  },
-  // a square as tall as the default button (47pt)
-  camera: {
-    width: theme.vs(47),
   },
   description: { height: theme.vs(150) },
   descriptionInput: { alignSelf: "stretch" },
