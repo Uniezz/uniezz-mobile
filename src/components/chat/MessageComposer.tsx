@@ -359,7 +359,15 @@ export const MessageComposer = ({
                     };
                     return (
                       <>
+                        {/* iOS keeps a multiline field's height when its text is set from code: a new field
+                            when an edit starts or ends fits the text, and focuses itself for the edit */}
                         <ThemedTextInput
+                          key={
+                            editing === undefined
+                              ? "message"
+                              : `edit:${editing}`
+                          }
+                          autoFocus={editing !== undefined}
                           ref={textField.ref}
                           allowFontScaling={false}
                           value={textField.value}

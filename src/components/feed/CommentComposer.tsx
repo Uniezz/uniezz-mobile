@@ -20,6 +20,8 @@ type CommentComposerProps = {
   /** above the field while replying to or editing a comment; leave out for a new comment */
   label?: string;
   onCancel?: () => void;
+  /** the comment being edited, whose text the field takes from code */
+  editingId?: string;
 };
 
 // the comment field under a post; also replies to or edits a picked comment
@@ -30,6 +32,7 @@ export const CommentComposer = ({
   onSendPress,
   label,
   onCancel,
+  editingId,
 }: CommentComposerProps) => {
   const { t } = useTranslation();
 
@@ -65,7 +68,11 @@ export const CommentComposer = ({
           name="content"
           render={({ field }) => (
             <View style={styles.field}>
+              {/* iOS keeps a multiline field's height when its text is set from code: a new field per edited
+                  comment fits the text, and focuses itself as the old one goes */}
               <ThemedTextInput
+                key={editingId ?? "new"}
+                autoFocus={Boolean(editingId)}
                 allowFontScaling={false}
                 ref={field.ref}
                 value={field.value}
@@ -75,7 +82,7 @@ export const CommentComposer = ({
                 autoCorrect={false}
                 maxLength={1000 * NATIVE_MAX_LENGTH_FACTOR}
                 multiline
-                style={styles.input}
+                style={styles.input(!field.value)}
               />
               {/* a composer shows the count only near the limit, not on every comment */}
               <View style={styles.counter}>
@@ -143,16 +150,18 @@ const styles = StyleSheet.create((theme) => ({
     right: theme.s(16),
     bottom: theme.vs(2),
   },
-  // a fixed line height fits an emoji line, so adding or removing emoji doesn't change the height
-  input: {
-    maxHeight: theme.vs(118),
+  // a fixed line height fits an emoji line, so adding or removing emoji doesn't change the height. A multiline
+  // TextInput cleared from code (after a send) keeps its old height on iOS, so an empty one is capped at one
+  // line, as in the chat composer
+  input: (isEmpty: boolean) => ({
+    maxHeight: isEmpty ? theme.vs(22) + theme.vs(12) * 2 + 4 : theme.vs(118),
     lineHeight: theme.vs(22),
     paddingTop: theme.vs(12),
     paddingBottom: theme.vs(12),
     color: theme.colors.white,
     fontFamily: theme.fonts.Geist,
     fontSize: theme.vs(16),
-  },
+  }),
   send: (isDisabled: boolean) => ({
     width: theme.vs(48),
     height: theme.vs(48),

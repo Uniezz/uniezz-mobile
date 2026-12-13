@@ -124,6 +124,9 @@ export function PersonalDetailsPage({
         name="bio"
         render={({ field, fieldState }) => (
           <UIInput
+            // iOS keeps a multiline field's height when its text is set from code (the saved bio comes
+            // back): a new field fits it
+            key={profile.bio ?? ""}
             isInSheet
             captionText={t("students.bio")}
             value={field.value}

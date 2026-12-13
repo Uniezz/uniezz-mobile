@@ -266,6 +266,9 @@ export default function GroupScreen() {
           name="description"
           render={({ field, fieldState }) => (
             <UIInput
+              // iOS keeps a multiline field's height when its text is set from code (the saved description
+              // comes back): a new field fits it
+              key={conversation?.description ?? ""}
               captionText={t("chat.groupDescription")}
               value={field.value}
               onChangeText={field.onChange}

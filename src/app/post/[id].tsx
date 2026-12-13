@@ -358,6 +358,7 @@ export default function PostScreen() {
               isSendDisabled={isSending || isUpdating || !isValid}
               isSending={isSending || isUpdating}
               onSendPress={handleSendPress}
+              editingId={editing?.id}
               label={
                 editing
                   ? t("apiState.editComment")
