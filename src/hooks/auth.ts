@@ -5,6 +5,7 @@ import {
   getAppleCredential,
   getGoogleIdToken,
   getUsosStartUrl,
+  isUniversityRequired,
   USOS_REDIRECT_URL,
 } from "@/utils";
 import {
@@ -27,7 +28,13 @@ import { openAuthSessionAsync } from "expo-web-browser";
 import { Platform } from "react-native";
 import i18n from "@/internationalization";
 import { useRegisterPushToken } from "./usePush";
-import { setLastLoginMethod, showGuestSheet, showVerifySheet } from "@/store";
+import {
+  setLastLoginMethod,
+  setPendingSocialLogin,
+  showGuestSheet,
+  showVerifySheet,
+  takePendingSocialLogin,
+} from "@/store";
 import { useMyProfile } from "./useMyProfile";
 import { useConfirmUsosVerification } from "./useVerification";
 
@@ -182,23 +189,39 @@ export function useStudentGate() {
   };
 }
 
-// Google or Apple sign-in for the university picked on the login screen; a closed picker does nothing
+// Google or Apple sign-in: first without a university, which signs in an existing account; a new one answers
+// university_required, keeps the credential and picks a university, then sends it again with it. A closed
+// picker does nothing
 export function useSocialSignIn(method: "google" | "apple") {
   const startSession = useStartSession(method);
 
   return useMutation({
     meta: { analyticsAction: `login_${method}` },
-    mutationFn: async (university: string) => {
-      if (method === "google") {
-        const idToken = await getGoogleIdToken();
-        return idToken ? logInWithGoogle({ idToken, university }) : null;
+    mutationFn: async (university?: string) => {
+      const credential =
+        (university && takePendingSocialLogin(method)) ||
+        (method === "google"
+          ? await getGoogleIdToken().then((idToken) =>
+              idToken ? { idToken } : null,
+            )
+          : await getAppleCredential());
+      if (!credential) return null;
+      try {
+        return await (method === "google"
+          ? logInWithGoogle({ idToken: credential.idToken, university })
+          : logInWithApple({ ...credential, university }));
+      } catch (error) {
+        if (!university && isUniversityRequired(error))
+          setPendingSocialLogin({ method, credential });
+        throw error;
       }
-      const credential = await getAppleCredential();
-      return credential ? logInWithApple({ ...credential, university }) : null;
     },
     onSuccess: (session) => (session ? startSession(session) : undefined),
+    // university_required is no failure: the login screen opens the university picker
     onError: (error) =>
-      toast.error(i18n.t(apiErrorKey(error, "auth.signInError"))),
+      isUniversityRequired(error)
+        ? undefined
+        : toast.error(i18n.t(apiErrorKey(error, "auth.signInError"))),
   });
 }
 

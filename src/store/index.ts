@@ -12,3 +12,4 @@ export * from "./alertStore";
 export * from "./photoViewerStore";
 export * from "./guestSheetStore";
 export * from "./lastLoginStore";
+export * from "./socialLoginStore";

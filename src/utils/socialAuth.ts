@@ -7,6 +7,8 @@ import {
   statusCodes,
 } from "@react-native-google-signin/google-signin";
 import { Platform } from "react-native";
+// a file, not the @/api barrel: api/client imports utils back, so the barrel cycles
+import { ApiRequestError } from "@/api/client";
 // a file, not the @/schemas barrel: schemas imports utils back, so the barrel cycles
 import { env } from "@/schemas/env";
 
@@ -21,6 +23,12 @@ if (isGoogleSignInConfigured) {
     iosClientId: env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
   });
 }
+
+// a Google or Apple sign-in without a university reached no account: the student picks one, then it is sent again
+export const isUniversityRequired = (error: unknown) =>
+  error instanceof ApiRequestError &&
+  (error.cause as { error?: string } | undefined)?.error ===
+    "university_required";
 
 // the Google ID token for the backend, or null when the student closes the picker
 export const getGoogleIdToken = async (): Promise<string | null> => {
