@@ -39,6 +39,7 @@ const system = (
     deleted,
     universityId: null,
     roles: null,
+    roleName: null,
   },
 });
 

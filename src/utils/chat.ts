@@ -629,6 +629,7 @@ export const pendingChatSender = (
   avatarUrl: me?.avatarUrl ?? null,
   universityId: me?.universityId ?? null,
   roles: me?.roles ?? null,
+  roleName: me?.roleName ?? null,
   deleted: false,
 });
 

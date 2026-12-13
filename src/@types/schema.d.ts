@@ -3358,6 +3358,11 @@ export interface components {
       id: string;
       /** @example Kowalski */
       lastName: string | null;
+      /**
+       * @description Name of the student's staff role as set in the admin panel; null for students without one
+       * @example FAQ editor
+       */
+      roleName: string | null;
       /** @description Staff roles of the student; empty for students without one. Set by Uniezz, never by the student */
       roles: string[] | null;
       /** @example umcs */
@@ -5306,6 +5311,11 @@ export interface components {
       };
       /** @description Study programmes, primary first; empty when the student has none */
       programmes: components["schemas"]["Programme"][] | null;
+      /**
+       * @description Name of the student's staff role as set in the admin panel; null for students without one
+       * @example FAQ editor
+       */
+      roleName: string | null;
       /** @description Staff roles of the student; empty for students without one */
       roles: string[] | null;
       /**
@@ -5342,6 +5352,11 @@ export interface components {
       id: string;
       /** @example Kowalski */
       lastName: string | null;
+      /**
+       * @description Name of the student's staff role as set in the admin panel; null for students without one
+       * @example FAQ editor
+       */
+      roleName: string | null;
       /** @description Staff roles of the student; empty for students without one. Set by Uniezz, never by the student */
       roles: string[] | null;
       /** @example umcs */
@@ -5444,6 +5459,11 @@ export interface components {
       photos: string[] | null;
       /** @description Primary first */
       programmes: components["schemas"]["PublicProgramme"][] | null;
+      /**
+       * @description Name of the student's staff role as set in the admin panel; null for students without one
+       * @example FAQ editor
+       */
+      roleName: string | null;
       /** @description Staff roles of the student; empty for students without one. Set by Uniezz, never by the student */
       roles: string[] | null;
       /** @description Link to the song the student associates with themselves. Null when unset. Always visible, with no privacy toggle. */
@@ -5920,6 +5940,11 @@ export interface components {
       id: string | null;
       /** @example Kowalski */
       lastName: string | null;
+      /**
+       * @description Name of the student's staff role as set in the admin panel; null for students without one and for deleted students
+       * @example FAQ editor
+       */
+      roleName: string | null;
       /** @description Staff roles of the student; empty for students without one and for deleted students. Set by Uniezz, never by the student */
       roles: string[] | null;
       /** @example umcs */
@@ -6223,6 +6248,11 @@ export interface components {
       };
       /** @description Study programmes, primary first; empty when the student has none */
       programmes: components["schemas"]["Programme"][] | null;
+      /**
+       * @description Name of the student's staff role as set in the admin panel; null for students without one
+       * @example FAQ editor
+       */
+      roleName: string | null;
       /** @description Staff roles of the student; empty for students without one */
       roles: string[] | null;
       /**
