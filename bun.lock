@@ -8,6 +8,7 @@
         "@formatjs/intl-locale": "^5.5.2",
         "@formatjs/intl-pluralrules": "^7.1.2",
         "@gorhom/bottom-sheet": "^5",
+        "@gorhom/portal": "1.0.14",
         "@hookform/resolvers": "^5.9.1",
         "@magrinj/expo-quick-look": "0.5.0",
         "@react-native-community/datetimepicker": "9.1.0",
@@ -102,6 +103,7 @@
   },
   "patchedDependencies": {
     "react-native-gesture-handler@2.32.0": "patches/react-native-gesture-handler@2.32.0.patch",
+    "react-native-keyboard-controller@1.24.0": "patches/react-native-keyboard-controller@1.24.0.patch",
     "react-native-ease-skeleton@0.7.0": "patches/react-native-ease-skeleton@0.7.0.patch",
     "@react-native-menu/menu@2.3.3": "patches/@react-native-menu%2Fmenu@2.3.3.patch",
   },

@@ -30,6 +30,7 @@ export * from "./UIFilterRow";
 export * from "./UIFilters";
 export * from "./UIFormSheet";
 export * from "./UISheetActions";
+export * from "./UISheetFooter";
 export * from "./UICollapsingHeader";
 export * from "./UISearchOverlay";
 export * from "./UIEmpty";

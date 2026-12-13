@@ -22,7 +22,7 @@ import {
   UIPressable,
   UIChip,
   UIFadeScrollView,
-  UISheetActions,
+  UISheetFooter,
   UISegmented,
   UISpinner,
   UIText,
@@ -220,7 +220,7 @@ export const ProgrammeForm = ({
           )}
         </UIPressable>
       ) : null}
-      <UISheetActions
+      <UISheetFooter
         actionLabel={programme ? t("apiState.save") : t("app.addProgramme")}
         isActionDisabled={
           !isDirty || !isValid || isReplacing || isAdding || isRemoving

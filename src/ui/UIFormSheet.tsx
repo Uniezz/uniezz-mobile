@@ -1,3 +1,4 @@
+import { PortalHost } from "@gorhom/portal";
 import {
   BottomSheetFooter,
   BottomSheetFooterProps,
@@ -7,11 +8,11 @@ import {
 } from "@gorhom/bottom-sheet";
 import type { ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { UIBottomSheet } from "./UIBottomSheet";
-import { UISheetActions, type UISheetActionsProps } from "./UISheetActions";
-import { SHEET_FOOTER_FADE } from "@/utils";
+import { type UISheetActionsProps } from "./UISheetActions";
+import { UISheetFooter } from "./UISheetFooter";
+import { SHEET_FOOTER_HOST } from "@/utils";
 import { UIAlert } from "./UIAlert";
 
 // the device inset, not the screen's: inside a tab, useSafeAreaInsets() also counts the tab bar the sheet covers
@@ -73,17 +74,19 @@ export const UIFormSheet = ({
   const handleBackPress =
     onBackPress &&
     (() => (isDirty ? confirmDiscard(onBackPress) : onBackPress()));
-  const renderFooter = (props: BottomSheetFooterProps) =>
+  // the sheet's own buttons and a page's UISheetFooter both show here
+  const renderFooter = (props: BottomSheetFooterProps) => (
+    <ThemedFooter {...props}>
+      <PortalHost name={SHEET_FOOTER_HOST} />
+    </ThemedFooter>
+  );
+  const footer =
     actionLabel && onActionPress ? (
-      <ThemedFooter {...props}>
-        <View style={styles.footer}>
-          <UISheetActions
-            actionLabel={actionLabel}
-            onActionPress={onActionPress}
-            {...actions}
-          />
-        </View>
-      </ThemedFooter>
+      <UISheetFooter
+        actionLabel={actionLabel}
+        onActionPress={onActionPress}
+        {...actions}
+      />
     ) : null;
 
   return (
@@ -96,17 +99,18 @@ export const UIFormSheet = ({
       enableDynamicSizing={!hasOwnScroll}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
-      footerComponent={actionLabel ? renderFooter : undefined}
+      footerComponent={renderFooter}
       onDismiss={onDismiss}
       onDismissAttempt={isDirty ? handleDismissAttempt : undefined}
       isDimmed={isDimmed}
     >
+      {footer}
       {hasOwnScroll ? (
         children
       ) : (
         <BottomSheetScrollView
-          // only under a footer: it replaces the content's bottom padding with the footer's height, 0 without one
-          enableFooterMarginAdjustment={Boolean(actionLabel)}
+          // adds the footer's height under the content, 0 while the footer is empty
+          enableFooterMarginAdjustment
           keyboardDismissMode="none"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -128,13 +132,4 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingTop: theme.vs(8),
     paddingBottom: hasFooter ? theme.vs(16) : rt.insets.bottom + theme.vs(16),
   }),
-  // fades the scrolled form out behind the button
-  footer: {
-    paddingHorizontal: theme.s(8),
-    paddingTop: theme.vs(SHEET_FOOTER_FADE),
-    // the fill runs on under the home indicator inset, so fields scrolled below the button stay hidden
-    paddingBottom: theme.vs(12) + rt.insets.bottom,
-    marginBottom: -rt.insets.bottom,
-    experimental_backgroundImage: `linear-gradient(to bottom, ${theme.colors.surface0}, ${theme.colors.surface} 40%)`,
-  },
 }));

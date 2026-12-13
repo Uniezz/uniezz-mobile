@@ -9,7 +9,7 @@ import { toast } from "sonner-native";
 import type { PersonalDetailsFormValues, Profile } from "@/@types";
 import { useUpdateMyProfile } from "@/hooks";
 import { personalDetailsSchema } from "@/schemas";
-import { UIChip, UIInput, UISheetActions, UIText } from "@/ui";
+import { UIChip, UIInput, UISheetFooter, UIText } from "@/ui";
 import { GenderIcon } from "./GenderIcon";
 import {
   GENDER_LABELS,
@@ -197,12 +197,15 @@ export function PersonalDetailsPage({
           </View>
         )}
       />
-      <UISheetActions
-        actionLabel={t("apiState.save")}
-        isActionDisabled={!isDirty || !isValid || isPending}
-        isActionLoading={isPending}
-        onActionPress={handleSavePress}
-      />
+      {/* Save shows once something changed, pinned above the keyboard */}
+      {isDirty ? (
+        <UISheetFooter
+          actionLabel={t("apiState.save")}
+          isActionDisabled={!isValid || isPending}
+          isActionLoading={isPending}
+          onActionPress={handleSavePress}
+        />
+      ) : null}
     </View>
   );
 }
