@@ -11,7 +11,12 @@ import {
   UIText,
   UIUniversityLogo,
 } from "@/ui";
-import { dormPriceRange, UNIVERSITY_SHORT_NAMES } from "@/utils";
+import {
+  DORM_ROW_UNIVERSITIES,
+  dormPriceRange,
+  formatCompactCount,
+  UNIVERSITY_SHORT_NAMES,
+} from "@/utils";
 
 type DormRowProps = {
   dorm: Dorm;
@@ -23,6 +28,8 @@ type DormRowProps = {
 export function DormRow({ dorm, onPress }: DormRowProps) {
   const { t } = useTranslation();
   const price = dormPriceRange(dorm, t);
+  const hiddenUniversities =
+    (dorm.universityIds?.length ?? 0) - DORM_ROW_UNIVERSITIES;
   const handlePress = () => onPress?.(dorm);
 
   return (
@@ -65,15 +72,22 @@ export function DormRow({ dorm, onPress }: DormRowProps) {
             {/* the universities it is near, as a logo and the short code */}
             {dorm.universityIds?.length ? (
               <View style={styles.universities}>
-                {dorm.universityIds.map((universityId) => (
-                  <View key={universityId} style={styles.university}>
-                    <UIUniversityLogo id={universityId} size="xxs" />
-                    <UIText size="xs" color="secondary">
-                      {UNIVERSITY_SHORT_NAMES[universityId] ??
-                        universityId.toUpperCase()}
-                    </UIText>
-                  </View>
-                ))}
+                {dorm.universityIds
+                  .slice(0, DORM_ROW_UNIVERSITIES)
+                  .map((universityId) => (
+                    <View key={universityId} style={styles.university}>
+                      <UIUniversityLogo id={universityId} size="xxs" />
+                      <UIText size="xs" color="secondary">
+                        {UNIVERSITY_SHORT_NAMES[universityId] ??
+                          universityId.toUpperCase()}
+                      </UIText>
+                    </View>
+                  ))}
+                {hiddenUniversities > 0 ? (
+                  <UIText size="xs" color="secondary">
+                    +{formatCompactCount(hiddenUniversities)}
+                  </UIText>
+                ) : null}
               </View>
             ) : null}
             {price ? (

@@ -11,3 +11,6 @@ export const dormPriceRange = (
     ? t("housing.price", { price: priceMin })
     : t("housing.priceRange", { min: priceMin, max: priceMax });
 };
+
+// universities shown on a dorm row; the rest are counted as +N so the row never cuts a name off
+export const DORM_ROW_UNIVERSITIES = 2;
