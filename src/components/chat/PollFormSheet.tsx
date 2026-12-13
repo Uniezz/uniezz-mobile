@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { Ref } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { Keyboard, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { PollFormValues } from "@/@types";
@@ -61,6 +61,8 @@ export const PollFormSheet = ({
       { onError: (error) => toast.error(t(apiErrorKey(error))) },
     );
     reset();
+    // else Android hands the keyboard to the message field under a thread that does not lift
+    Keyboard.dismiss();
     dismiss();
   });
   const handleAddOptionPress = () => append({ text: "" });

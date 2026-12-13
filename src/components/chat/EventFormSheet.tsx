@@ -5,6 +5,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Ref } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { Keyboard } from "react-native";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner-native";
 import type { EventFormValues } from "@/@types";
@@ -58,6 +59,8 @@ export const EventFormSheet = ({
       { onError: (error) => toast.error(t(apiErrorKey(error))) },
     );
     reset(eventFormDefaults());
+    // else Android hands the keyboard to the message field under a thread that does not lift
+    Keyboard.dismiss();
     dismiss();
   });
   // a closed sheet starts over next time, with a start that is still in the future
