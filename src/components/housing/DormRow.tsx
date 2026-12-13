@@ -114,8 +114,8 @@ const styles = StyleSheet.create((theme) => ({
     bottom: 0,
     right: 0,
     width: "45%",
-    // eased, through a middle stop, so it fades softly instead of ending in a dark band
-    experimental_backgroundImage: `linear-gradient(to right, ${theme.colors.surface0}, ${theme.colors.surface60} 55%, ${theme.colors.surface})`,
+    // wide and eased, through several stops, so the shade starts unnoticed instead of at a visible edge
+    experimental_backgroundImage: `linear-gradient(to right, ${theme.colors.surface0}, ${theme.colors.surface0} 10%, ${theme.colors.surface60} 60%, ${theme.colors.surface85} 82%, ${theme.colors.surface})`,
   },
   body: {
     flex: 1,
