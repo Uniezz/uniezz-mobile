@@ -140,6 +140,7 @@ export function useRegisterPushToken() {
 // a tap on a push opens what it is about, also when it started the app: the chat, the post, the course,
 // the profile of whoever did it, or the student verification; one that is also in the notification list leaves it.
 export function useNotificationTaps(sessionToken: string | undefined) {
+  const queryClient = useQueryClient();
   const response = useLastNotificationResponse();
   // no segments: the splash route, which replaces itself with the feed when its intro ends and
   // would replace a chat opened before that; the tap waits for it and opens on top of the feed
@@ -171,19 +172,22 @@ export function useNotificationTaps(sessionToken: string | undefined) {
       event === "verification_approved"
     ) {
       // the verify screen shows the decision: the reason to try again, or that it is done
+      refreshVerification(queryClient, event);
       router.push("/verify");
     }
-  }, [sessionToken, isPastSplash, response, deleteNotification]);
+  }, [sessionToken, isPastSplash, response, deleteNotification, queryClient]);
 }
 
 // pushes show in the open app too, as a banner, except a message to the chat on screen
 export function useForegroundNotifications() {
+  const queryClient = useQueryClient();
   const pathname = usePathname();
 
   useEffect(() => {
     setNotificationHandler({
       handleNotification: async ({ request }) => {
-        const { conversationId } = request.content.data ?? {};
+        const { conversationId, event } = request.content.data ?? {};
+        refreshVerification(queryClient, event);
         const show = pathname !== `/chat/${String(conversationId)}`;
         return {
           shouldShowBanner: show,
@@ -193,5 +197,16 @@ export function useForegroundNotifications() {
         };
       },
     });
-  }, [pathname]);
+  }, [pathname, queryClient]);
+}
+
+// a moderator's decision: the profile's verified flag and the request refetch, so the verify card leaves at once
+function refreshVerification(
+  queryClient: ReturnType<typeof useQueryClient>,
+  event: unknown,
+) {
+  if (event !== "verification_approved" && event !== "verification_declined")
+    return;
+  queryClient.invalidateQueries({ queryKey: ["profile", "me"] });
+  queryClient.invalidateQueries({ queryKey: ["verification", "me"] });
 }

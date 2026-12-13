@@ -7,6 +7,7 @@ import * as Updates from "expo-updates";
 import { usePostHog } from "posthog-react-native";
 import { toast } from "sonner-native";
 import i18n from "@/internationalization";
+import { ApiRequestError } from "@/api";
 import {
   apiErrorKey,
   createAnalyticsMutationCache,
@@ -48,6 +49,19 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
         return requestReviewOnce();
       }
     });
+    // a write refused with not_verified: a moderator took the verification back, so the profile refetches
+    // and the verify card and the gates come back without waiting for it to go stale
+    mutationCache.subscribe((event) => {
+      if (
+        event.type === "updated" &&
+        event.action.type === "error" &&
+        event.action.error instanceof ApiRequestError &&
+        event.action.error.translationKey === "verify.required"
+      ) {
+        queryClient.invalidateQueries({ queryKey: ["profile", "me"] });
+        queryClient.invalidateQueries({ queryKey: ["verification", "me"] });
+      }
+    });
     // a refetch that fails over data already on screen (pull to refresh offline) says so; a first
     // load shows its own error state
     const queryCache = new QueryCache({
@@ -56,7 +70,8 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
           toast.error(i18n.t(apiErrorKey(error)));
       },
     });
-    return new QueryClient({ mutationCache, queryCache });
+    const queryClient = new QueryClient({ mutationCache, queryCache });
+    return queryClient;
   });
 
   // a few queries are kept between launches, so those screens open at once; a new build or update

@@ -34,9 +34,7 @@ export const VERIFICATION_DECLINE_REASONS = {
   other: "verify.reasonOther",
 } as const;
 
-// how long the latest verification request stays fresh.
-// shortcut: the moderator's push is not read (its data has no type to tell it yet), so an approval shows when
-// the profile refetches (5 min stale); invalidate ["profile","me"] and ["verification","me"] on that push once it carries one
+// how long the latest verification request stays fresh; the moderator's push refetches it at once (usePush)
 export const VERIFICATION_STALE_TIME = 60_000;
 export const VERIFICATION_GC_TIME = 24 * 60 * 60_000;
 
