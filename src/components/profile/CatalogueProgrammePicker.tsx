@@ -9,6 +9,7 @@ import {
   UIChip,
   UIFadeScrollView,
   UIInput,
+  UIPressable,
   UIQueryError,
   UISpinner,
   UIText,
@@ -26,7 +27,8 @@ type CatalogueProgrammePickerProps = {
 };
 
 // the student's programme, picked from their university's catalogue: a search applied as they type and
-// level chips and one inset list of the first 10 matches by name
+// level chips and one inset list of the first 10 matches by name. A picked programme folds the search into
+// its one row, so the rest of the form fits; tapping the row searches again
 export const CatalogueProgrammePicker = ({
   universityId,
   value,
@@ -37,12 +39,13 @@ export const CatalogueProgrammePicker = ({
   const { t } = useTranslation();
   const [search, setSearch] = useState(initialSearch);
   const [level, setLevel] = useState<CatalogueProgramme["level"]>();
+  const [isSearching, setIsSearching] = useState(!value);
   // searched as the student types; React defers the value while it is busy, so fast typing skips requests
   const query = toSearchQuery(useDeferredValue(search));
   const { data, isPending, isError, refetch, hasNextPage } =
     useCatalogueProgrammes(universityId, query, level);
   const programmes = data?.pages.flatMap((page) => page.items ?? []) ?? [];
-  const items = programmes.map(({ name, faculty, level }) => {
+  const toItem = ({ name, faculty, level }: CatalogueProgramme) => {
     const levelLabel = STUDY_LEVELS.find(([id]) => id === level)?.[1];
     return {
       topText: name,
@@ -51,14 +54,47 @@ export const CatalogueProgrammePicker = ({
         .filter(Boolean)
         .join(" · "),
     };
-  });
+  };
+  const items = programmes.map(toItem);
+  // an edited programme is found by its name, the search it starts with; until it loads the search shows
+  const picked = programmes.find(({ id }) => id === value);
 
   const handleItemPress = (index: number) => {
-    const picked = programmes[index];
-    if (picked) onChange(picked.id);
+    const next = programmes[index];
+    if (!next) return;
+    onChange(next.id);
+    setIsSearching(false);
   };
+  const handlePickedPress = () => setIsSearching(true);
 
   const handleAllLevelsPress = () => setLevel(undefined);
+
+  if (!isSearching && picked) {
+    return (
+      <View style={styles.picker}>
+        <View style={styles.caption}>
+          <UIText size="xs" weight="semibold" color="secondary">
+            {t("app.programme")}
+          </UIText>
+          <UIPressable
+            hitSlop={8}
+            accessibilityRole="button"
+            onPress={handlePickedPress}
+          >
+            <UIText size="sm" weight="semibold" color="link">
+              {t("app.changeProgramme")}
+            </UIText>
+          </UIPressable>
+        </View>
+        <RowPicker
+          appearance="inset"
+          items={[toItem(picked)]}
+          selectedItem={0}
+          onItemPress={handlePickedPress}
+        />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.picker}>
@@ -128,6 +164,11 @@ export const CatalogueProgrammePicker = ({
 const styles = StyleSheet.create((theme) => ({
   picker: {
     gap: theme.vs(8),
+  },
+  caption: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   // the chip row runs edge to edge so chips scroll under the fades instead of being cut at the inset
   bleed: {
