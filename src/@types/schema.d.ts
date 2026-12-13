@@ -15,7 +15,7 @@ export interface paths {
     put?: never;
     /**
      * Log in with an Apple account
-     * @description Returns a session. A new account is created unverified: it can read and manage its own profile but gets 403 not_verified on other writes until the student verifies their status. A banned student gets 403 banned.
+     * @description Returns a session. A new account is created unverified: it can read and manage its own profile but gets 403 not_verified on other writes until the student verifies their status. Without university a new account gets 400 university_required and nothing is created, so the same token can be sent again with it; a banned student gets 403 banned.
      */
     post: operations["logInWithApple"];
     delete?: never;
@@ -75,7 +75,7 @@ export interface paths {
     put?: never;
     /**
      * Log in with a Google account
-     * @description Returns a session. A new account is created unverified: it can read and manage its own profile but gets 403 not_verified on other writes until the student verifies their status. A banned student gets 403 banned.
+     * @description Returns a session. A new account is created unverified: it can read and manage its own profile but gets 403 not_verified on other writes until the student verifies their status. Without university a new account gets 400 university_required and nothing is created, so the same token can be sent again with it; a banned student gets 403 banned.
      */
     post: operations["logInWithGoogle"];
     delete?: never;
@@ -3317,10 +3317,10 @@ export interface components {
        */
       lastName?: string;
       /**
-       * @description University of a new account; ignored when the Apple account is already registered
+       * @description University of a new account; ignored when the Apple account is already registered. Omit it to sign in only if the account exists
        * @example kul
        */
-      university: string;
+      university?: string;
     };
     AppleNotificationInputBody: {
       /** @description Signed event from Apple */
@@ -4450,10 +4450,10 @@ export interface components {
       /** @description ID token from Google Sign-In */
       idToken: string;
       /**
-       * @description University of a new account; ignored when the Google account is already registered
+       * @description University of a new account; ignored when the Google account is already registered. Omit it to sign in only if the account exists
        * @example kul
        */
-      university: string;
+      university?: string;
     };
     GoogleReview: {
       /** @example Clean rooms and a friendly reception. */
