@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { AppState } from "react-native";
-import { focusManager, QueryClient } from "@tanstack/react-query";
+import { focusManager, QueryCache, QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 import { usePostHog } from "posthog-react-native";
+import { toast } from "sonner-native";
+import i18n from "@/internationalization";
 import {
+  apiErrorKey,
   createAnalyticsMutationCache,
   PERSISTED_QUERY_MAX_AGE,
   REVIEW_ACTIONS,
@@ -45,7 +48,15 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
         return requestReviewOnce();
       }
     });
-    return new QueryClient({ mutationCache });
+    // a refetch that fails over data already on screen (pull to refresh offline) says so; a first
+    // load shows its own error state
+    const queryCache = new QueryCache({
+      onError: (error, query) => {
+        if (query.state.data !== undefined)
+          toast.error(i18n.t(apiErrorKey(error)));
+      },
+    });
+    return new QueryClient({ mutationCache, queryCache });
   });
 
   // a few queries are kept between launches, so those screens open at once; a new build or update
