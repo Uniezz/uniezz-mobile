@@ -29,7 +29,8 @@ export default function UniversityScreen() {
     referralCode?: string;
   }>();
   const isSocial = method !== "university";
-  const [selected, setSelected] = useState(0);
+  // none until the student taps one (-1), so nobody signs in at the first university by accident
+  const [selected, setSelected] = useState(-1);
   const signInWithUsos = useUsosSignIn();
   const [isOpeningUsos, setIsOpeningUsos] = useState(false);
   const { mutate: signInSocial, isPending: isSocialSigningIn } =

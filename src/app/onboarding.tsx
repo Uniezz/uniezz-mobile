@@ -37,7 +37,6 @@ import {
   UIAvatar,
   UIButton,
   UIGlass,
-  UIIconButton,
   UIInput,
   UIPage,
   UISpinner,
@@ -55,7 +54,7 @@ import {
 } from "@/utils";
 
 // first sign-in onboarding, as on web: photo, details, programmes, then an optional invite code. It shows until the profile's
-// onboardedAt is set; skipping or finishing sets it for good, on every device
+// onboardedAt is set; finishing sets it for good, on every device, and Skip passes over one step
 export default function OnboardingScreen() {
   const { t } = useTranslation();
   const posthog = usePostHog();
@@ -94,8 +93,11 @@ export default function OnboardingScreen() {
   const isLast = step === ONBOARDING_STEPS.length - 1;
   const programmes = profile.programmes ?? [];
   const isBusy = isSaving || isUploadingPhoto || isCompleting;
-  // skip doesn't save the form, so it waits for a saved name
-  const canSkip = Boolean(profile.firstName && profile.lastName);
+  // Skip moves on without saving, so the details step offers it only once a name is saved; the last step
+  // finishes instead
+  const canSkip =
+    !isLast &&
+    (key !== "details" || Boolean(profile.firstName && profile.lastName));
   // the API rejects changing a saved gender (gender_immutable)
   const isGenderLocked = Boolean(profile.gender);
 
@@ -132,6 +134,7 @@ export default function OnboardingScreen() {
     setStep(step + 1);
   };
   const handleBackPress = () => setStep(step - 1);
+  const handleSkipPress = () => setStep(step + 1);
   // a field's keyboard would cover the sheet
   const handleProgrammesPress = () => {
     Keyboard.dismiss();
@@ -140,9 +143,23 @@ export default function OnboardingScreen() {
 
   return (
     <AuthPage
-      isTopAligned
       topText={t(`onboarding.${key}.title`)}
       bottomText={t(`onboarding.${key}.description`)}
+      // Skip sits beside the title, where it is looked for, so the footer holds one choice
+      titleAction={
+        canSkip ? (
+          <UIPressable
+            hitSlop={12}
+            accessibilityRole="button"
+            disabled={isBusy}
+            onPress={handleSkipPress}
+          >
+            <UIText weight="semibold" color="secondary" style={styles.skip}>
+              {t("onboarding.skip")}
+            </UIText>
+          </UIPressable>
+        ) : null
+      }
     >
       <View onTouchStart={Keyboard.dismiss} style={styles.progress}>
         {ONBOARDING_STEPS.map((item, index) => (
@@ -345,29 +362,18 @@ export default function OnboardingScreen() {
         <UIBlur intensity={50} tint="dark" style={styles.footerBlur} />
         <View style={styles.actions}>
           {step > 0 ? (
-            <UIIconButton
+            <UIButton
+              type="secondary"
+              radius="sm"
               accessibilityRole="button"
               accessibilityLabel={t("app.back")}
               disabled={isBusy}
               onPress={handleBackPress}
               style={styles.back}
             >
-              <Icon name="chevron-left" size={24} />
-            </UIIconButton>
-          ) : null}
-          {isLast || !canSkip ? null : (
-            <UIButton
-              type="ghost"
-              radius="sm"
-              disabled={isBusy}
-              onPress={goToFeed}
-              style={styles.skip}
-            >
-              <UIText weight="semibold" color="secondary">
-                {t("onboarding.skip")}
-              </UIText>
+              <Icon name="chevron-left" size={22} />
             </UIButton>
-          )}
+          ) : null}
           <UIButton
             radius="sm"
             disabled={isBusy}
@@ -403,6 +409,10 @@ const styles = StyleSheet.create((theme, rt) => ({
   loading: {
     alignItems: "center",
     justifyContent: "center",
+  },
+  // a link, not a button
+  skip: {
+    textDecorationLine: "underline",
   },
   progress: {
     flexDirection: "row",
@@ -482,19 +492,14 @@ const styles = StyleSheet.create((theme, rt) => ({
     alignItems: "center",
     gap: theme.s(8),
   },
-  skip: {
-    flex: 1,
-    width: "auto",
-  },
   next: {
     flex: 1,
     width: "auto",
     flexDirection: "row",
     gap: theme.s(6),
   },
-  // the button's empty edge (40pt around a 20pt arrow) pulled into the inset, so the arrow lines up
-  // with the text below
+  // a square as tall as Next
   back: {
-    marginLeft: -theme.vs(10),
+    width: theme.vs(47),
   },
 }));

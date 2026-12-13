@@ -13,10 +13,12 @@ type AuthPageProps = {
   children: ReactNode;
   topText: string;
   bottomText: string;
+  /** beside the headline, on its right, e.g. Skip */
+  titleAction?: ReactNode;
+  /** an amber heads-up under the headline, e.g. the way the student signed in last time */
+  noticeText?: string;
   /** small caps line above the headline, e.g. onboarding's step */
   labelText?: string;
-  /** headline under the top bar and content filling the page, which then handles the keyboard itself (e.g. onboarding) */
-  isTopAligned?: boolean;
   /** lift the content above the keyboard, for a page with its own input (e.g. the email code) */
   avoidsKeyboard?: boolean;
   /** a picture centred in the free space between the headline and the buttons, e.g. the drawn student ID */
@@ -27,8 +29,9 @@ export const AuthPage = ({
   children,
   topText,
   bottomText,
+  noticeText,
+  titleAction,
   labelText,
-  isTopAligned,
   // off unless asked: the keyboard controller's view avoids the keyboard by default, so a page without
   // inputs rose when USOS's login closed with its keyboard still open
   avoidsKeyboard = false,
@@ -45,8 +48,7 @@ export const AuthPage = ({
         enabled={avoidsKeyboard}
         style={styles.body}
       >
-        {/* with a picture the headline leads, the picture fills the middle and the buttons stay at the bottom */}
-        <View style={isTopAligned || illustration ? styles.top : styles.grow} />
+        <View style={styles.top} />
         {/* a tap on the headline closes the keyboard, as it sits outside any scroll view */}
         <Animated.View
           entering={headlineEntering}
@@ -58,13 +60,22 @@ export const AuthPage = ({
               {labelText}
             </UIText>
           ) : null}
-          <UIText weight="bold" size="xxl">
-            {topText}
-          </UIText>
+          <View style={styles.titleRow}>
+            <UIText weight="bold" size="xxl" style={styles.title}>
+              {topText}
+            </UIText>
+            {titleAction}
+          </View>
           <UIText color="soft" style={styles.sub}>
             {bottomText}
           </UIText>
+          {noticeText ? (
+            <UIText size="sm" color="amber">
+              {noticeText}
+            </UIText>
+          ) : null}
         </Animated.View>
+        {/* a picture fills the middle, between the headline and the buttons */}
         {illustration ? (
           <View style={styles.illustration}>{illustration}</View>
         ) : null}
@@ -91,10 +102,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   top: {
     height: theme.vs(24),
   },
-  grow: {
-    flex: 1,
-    minHeight: theme.vs(24),
-  },
   illustration: {
     flex: 1,
     justifyContent: "center",
@@ -104,6 +111,17 @@ const styles = StyleSheet.create((theme, rt) => ({
     gap: theme.vs(8),
     paddingHorizontal: theme.s(4),
     paddingBottom: theme.vs(20),
+    // takes the free space below, so the buttons sit at the bottom; content that fills the page (flex: 1)
+    // leaves it none
+    marginBottom: "auto",
+  },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(12),
+  },
+  title: {
+    flex: 1,
   },
   label: {
     color: theme.colors.lavender,

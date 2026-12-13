@@ -57,6 +57,8 @@ const styles = StyleSheet.create((theme) => ({
         link: { color: theme.colors.lavender },
         error: { color: theme.colors.red },
         success: { color: theme.colors.green },
+        // a heads-up that is not an error, e.g. the last way the student signed in
+        amber: { color: theme.colors.amber },
         white: { color: theme.colors.white },
         black: { color: theme.colors.ink },
       },
