@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import {
+  type AccessibilityActionEvent,
+  type AccessibilityActionInfo,
+  type GestureResponderEvent,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { DiscoverCard as DiscoverCardData } from "@/@types";
 import { InterestChips } from "@/components/profile";
@@ -8,40 +15,62 @@ import { InterestChips } from "@/components/profile";
 import { VerifiedTick } from "@/components/profile/VerifiedTick";
 import {
   Icon,
-  UIFadeScrollView,
   UIIconButton,
   UIImage,
   UIPressable,
   UIStaffBadge,
   UIText,
 } from "@/ui";
-import { PROFILE_CAT, discoverCardFacts } from "@/utils";
+import { DISCOVER_ABOUT_BLUR, PROFILE_CAT, discoverCardFacts } from "@/utils";
 
 type DiscoverCardProps = {
   card: DiscoverCardData;
   onReportPress: () => void;
-  /** opens everything the card has no room for */
-  onDetailsPress: () => void;
+  /** what a screen reader may do with the card, e.g. like or pass, read with its name */
+  accessibilityActions?: AccessibilityActionInfo[];
+  onAccessibilityAction?: (event: AccessibilityActionEvent) => void;
 };
 
 // who the student is, as on Tinder: the photos fill the card, avatar first, a tap on the left or right
-// half flips back or forward; first name, facts and interests over the photo, the rest in a sheet
+// half flips back or forward; first name and facts over the photo. After the photos, a last slide holds
+// what they look for, their bio in full and their interests
 export function DiscoverCard({
   card,
   onReportPress,
-  onDetailsPress,
+  accessibilityActions,
+  onAccessibilityAction,
 }: DiscoverCardProps) {
   const { t } = useTranslation();
+  const { width } = useWindowDimensions();
   const [photoIndex, setPhotoIndex] = useState(0);
   const photos = card.photos ?? [];
+  // the photos (the cat without any), then the about slide when there is something to say
+  const hasAbout = Boolean(
+    card.intent ||
+    card.bio ||
+    card.interests?.length ||
+    card.sharedInterests?.length,
+  );
+  const slideCount = Math.max(photos.length, 1) + (hasAbout ? 1 : 0);
+  const isAbout = hasAbout && photoIndex === slideCount - 1;
   const handlePreviousPress = () => setPhotoIndex((i) => Math.max(i - 1, 0));
   const handleNextPress = () =>
-    setPhotoIndex((i) => Math.min(i + 1, photos.length - 1));
+    setPhotoIndex((i) => Math.min(i + 1, slideCount - 1));
+  const handleAboutPress = (event: GestureResponderEvent) =>
+    event.nativeEvent.pageX < width / 2
+      ? handlePreviousPress()
+      : handleNextPress();
 
   const header = (
     <View style={styles.top}>
       {/* lets a tap on the name over the photo still flip it */}
-      <View style={styles.facts} pointerEvents="none">
+      <View
+        style={styles.facts}
+        pointerEvents="none"
+        accessible={Boolean(accessibilityActions)}
+        accessibilityActions={accessibilityActions}
+        onAccessibilityAction={onAccessibilityAction}
+      >
         <View style={styles.name}>
           <UIText
             size="lg"
@@ -60,13 +89,6 @@ export function DiscoverCard({
       </View>
       <UIIconButton
         accessibilityRole="button"
-        accessibilityLabel={t("connections.showMore")}
-        onPress={onDetailsPress}
-      >
-        <Icon name="info" size={20} />
-      </UIIconButton>
-      <UIIconButton
-        accessibilityRole="button"
         accessibilityLabel={t("report.candidate")}
         onPress={onReportPress}
       >
@@ -79,7 +101,7 @@ export function DiscoverCard({
     </View>
   );
 
-  // the interests stay one sideways row each, so the photo keeps most of the card
+  // the about slide has the room, so every interest shows, wrapping onto new lines
   const renderChips = (
     label: string,
     interests: string[],
@@ -93,84 +115,130 @@ export function DiscoverCard({
       >
         {label}
       </UIText>
-      <UIFadeScrollView
-        horizontal
-        fadeColor="ink"
-        showsHorizontalScrollIndicator={false}
-        style={styles.chipsScroll}
-        contentContainerStyle={styles.chips}
-      >
-        <InterestChips interests={interests} appearance="glass" />
-      </UIFadeScrollView>
+      <InterestChips interests={interests} appearance="glass" />
     </View>
   );
 
-  const summary = (
-    <View style={styles.summary} pointerEvents="box-none">
-      {header}
+  const chips = (
+    <>
       {card.sharedInterests?.length
         ? renderChips(t("connections.inCommon"), card.sharedInterests, true)
         : null}
       {card.interests?.length
         ? renderChips(t("connections.interests"), card.interests, false)
         : null}
+    </>
+  );
+
+  const about = (
+    <View style={styles.about(photos.length > 0)} pointerEvents="box-none">
+      {/* the first photo, blurred and darkened behind the text; without photos, the plain surface */}
+      {/* none: a tap goes through to the halves under it, which flip the slides */}
+      {photos.length ? (
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          <UIImage
+            source={{ uri: photos[0] }}
+            fallback={undefined}
+            contentFit="cover"
+            blurRadius={DISCOVER_ABOUT_BLUR}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={styles.aboutScrim} />
+        </View>
+      ) : null}
+      {/* the interests right under the bio, scrolling when a full profile runs long; only the name
+          stays at the bottom. The scroll covers the halves, so a tap on it flips the slides itself */}
+      <ScrollView
+        style={styles.aboutScroll}
+        contentContainerStyle={styles.aboutText}
+        showsVerticalScrollIndicator={false}
+      >
+        <UIPressable
+          accessible={false}
+          onPress={handleAboutPress}
+          style={styles.aboutText}
+        >
+          {card.intent ? (
+            <View style={styles.section}>
+              <UIText size="xs" weight="semibold" color="link">
+                {t("connections.lookingFor")}
+              </UIText>
+              <UIText size="lg" weight="bold">
+                {card.intent}
+              </UIText>
+            </View>
+          ) : null}
+          {card.bio ? (
+            <UIText size="rg" color="soft" style={styles.bio}>
+              {card.bio}
+            </UIText>
+          ) : null}
+          {chips}
+        </UIPressable>
+      </ScrollView>
+      {header}
     </View>
   );
 
   return (
-    <View style={styles.card}>
+    <View style={styles.card(photos.length > 0)}>
+      {/* all stacked, only the current one shown, so a flip doesn't wait for a download */}
       {photos.length ? (
-        <View style={styles.photo}>
-          {/* all stacked, only the current one shown, so a flip doesn't wait for a download */}
-          {photos.map((url, index) => (
-            <UIImage
-              key={url}
-              source={{ uri: url }}
-              fallback={undefined}
-              contentFit="cover"
-              style={[
-                StyleSheet.absoluteFill,
-                styles.image(index === photoIndex),
-              ]}
-            />
-          ))}
-          <View style={styles.halves}>
-            <UIPressable
-              accessibilityRole="button"
-              accessibilityLabel={t("postComposer.previousPhoto")}
-              onPress={handlePreviousPress}
-              style={styles.half}
-            />
-            <UIPressable
-              accessibilityRole="button"
-              accessibilityLabel={t("postComposer.nextPhoto")}
-              onPress={handleNextPress}
-              style={styles.half}
-            />
-          </View>
-          {photos.length > 1 ? (
-            <View style={styles.bars} pointerEvents="none">
-              {photos.map((url, index) => (
-                <View key={url} style={styles.bar(index === photoIndex)} />
-              ))}
-            </View>
-          ) : null}
-          <View style={styles.overlay} pointerEvents="box-none">
-            {summary}
-          </View>
-        </View>
-      ) : (
-        <View style={styles.plain}>
+        photos.map((url, index) => (
           <UIImage
-            source={PROFILE_CAT}
+            key={url}
+            source={{ uri: url }}
             fallback={undefined}
-            contentFit="contain"
-            contentPosition="bottom"
-            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            style={[
+              StyleSheet.absoluteFill,
+              styles.image(!isAbout && index === photoIndex),
+            ]}
           />
-          {summary}
+        ))
+      ) : (
+        <UIImage
+          source={PROFILE_CAT}
+          fallback={undefined}
+          contentFit="contain"
+          contentPosition="bottom"
+          style={[StyleSheet.absoluteFill, styles.image(!isAbout)]}
+        />
+      )}
+      {slideCount > 1 ? (
+        <View style={styles.halves}>
+          <UIPressable
+            accessibilityRole="button"
+            accessibilityLabel={t("postComposer.previousPhoto")}
+            onPress={handlePreviousPress}
+            style={styles.half}
+          />
+          <UIPressable
+            accessibilityRole="button"
+            accessibilityLabel={t("postComposer.nextPhoto")}
+            onPress={handleNextPress}
+            style={styles.half}
+          />
+        </View>
+      ) : null}
+      {isAbout ? (
+        about
+      ) : (
+        <View
+          style={photos.length ? styles.overlay : styles.plain}
+          pointerEvents="box-none"
+        >
+          {header}
         </View>
       )}
+      {/* last, so the about slide's background never covers them */}
+      {slideCount > 1 ? (
+        <View style={styles.bars} pointerEvents="none">
+          {Array.from({ length: slideCount }, (_, index) => (
+            <View key={index} style={styles.bar(index === photoIndex)} />
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -185,23 +253,21 @@ const styles = StyleSheet.create((theme) => ({
   shrink: {
     flexShrink: 1,
   },
-  card: {
+  // without photos, the cat peeks up from the bottom edge over the same purple as its picture
+  card: (hasPhotos: boolean) => ({
     // fills the space between the modes and the actions, so the screen fits without scrolling
     flex: 1,
     borderRadius: theme.vs(16),
-    borderWidth: 1,
-    borderColor: theme.colors.white10,
-    backgroundColor: theme.colors.surface60,
+    backgroundColor: hasPhotos ? theme.colors.surface : theme.colors.purple,
     // the photo runs to the card's rounded edge
     overflow: "hidden",
-  },
+  }),
   top: {
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(8),
   },
   facts: { flex: 1, gap: theme.vs(2) },
-  photo: { flex: 1, backgroundColor: theme.colors.surface },
   image: (isCurrent: boolean) => ({ opacity: isCurrent ? 1 : 0 }),
   halves: { ...StyleSheet.absoluteFillObject, flexDirection: "row" },
   half: { flex: 1 },
@@ -229,17 +295,27 @@ const styles = StyleSheet.create((theme) => ({
     paddingTop: theme.vs(40),
     experimental_backgroundImage: `linear-gradient(to bottom, ${theme.colors.ink0}, ${theme.colors.ink70})`,
   },
-  // without photos the summary sits at the bottom, where it is over a photo
-  // the cat peeks up from the bottom edge, over the same purple as its picture
+  // without photos the name sits at the bottom, on the purple
   plain: {
-    flex: 1,
-    justifyContent: "flex-end",
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
     padding: theme.s(14),
-    backgroundColor: theme.colors.purple,
   },
-  summary: { gap: theme.vs(12) },
+  // the last slide: what they look for and the bio at the top, the name at the bottom as on the photos
+  about: (hasPhotos: boolean) => ({
+    ...StyleSheet.absoluteFillObject,
+    padding: theme.s(14),
+    paddingTop: theme.vs(28),
+    backgroundColor: hasPhotos ? theme.colors.ink : theme.colors.surface,
+  }),
+  aboutScrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: theme.colors.ink70,
+  },
+  aboutScroll: { flex: 1, marginBottom: theme.vs(12) },
+  aboutText: { gap: theme.vs(16) },
+  bio: { lineHeight: theme.vs(24) },
   section: { gap: theme.vs(6) },
-  // one row that scrolls sideways, edge to edge in the card
-  chipsScroll: { marginHorizontal: -theme.s(14) },
-  chips: { paddingHorizontal: theme.s(14) },
 }));

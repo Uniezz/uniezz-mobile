@@ -1,5 +1,4 @@
 import {
-  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -30,37 +29,57 @@ export function useDiscoverCards(filters: DiscoverFilters) {
     gcTime: 10 * 60_000,
     queryKey: ["connections", "discover", filters],
     queryFn: () => getDiscoverCards(filters),
-    placeholderData: keepPreviousData,
   });
 }
 
 export function useActOnCandidate(filters: DiscoverFilters) {
   const queryClient = useQueryClient();
-  const dropCard = (id: string) =>
-    queryClient.setQueryData<DiscoverDeck>(
-      ["connections", "discover", filters],
-      (deck) =>
-        deck && {
-          items: deck.items?.filter((card) => card.candidateId !== id) ?? null,
-        },
-    );
+  const queryKey = ["connections", "discover", filters];
 
   return useMutation({
     meta: { analyticsAction: "connection_act" },
     mutationFn: actOnCandidate,
-    onSuccess: (result, { id }) => {
-      dropCard(id);
+    // the swiped card is gone at once, so the next one swipes while the API answers; a like is counted
+    onMutate: ({ id, action }) => {
+      const card = queryClient
+        .getQueryData<DiscoverDeck>(queryKey)
+        ?.items?.find((item) => item.candidateId === id);
+      queryClient.setQueryData<DiscoverDeck>(
+        queryKey,
+        (deck) =>
+          deck && {
+            ...deck,
+            items:
+              deck.items?.filter((item) => item.candidateId !== id) ?? null,
+            likesRemaining: deck.likesRemaining - (action === "like" ? 1 : 0),
+          },
+      );
+      return { card };
+    },
+    onSuccess: (result) => {
       if (result.matched) {
         return queryClient.invalidateQueries({
           queryKey: ["connections", "list"],
         });
       }
     },
-    // an expired card cannot be acted on again
-    onError: (error, { id }) => {
-      if (error instanceof ApiRequestError && error.status === 404) {
-        dropCard(id);
-      }
+    // a refused action brings the card back on top and its like back; an expired card (404) cannot be
+    // acted on again, and the daily limit (429) leaves no likes
+    onError: (error, { action }, context) => {
+      const status = error instanceof ApiRequestError ? error.status : 0;
+      const card = status === 404 ? undefined : context?.card;
+      queryClient.setQueryData<DiscoverDeck>(
+        queryKey,
+        (deck) =>
+          deck && {
+            ...deck,
+            items: card ? [card, ...(deck.items ?? [])] : deck.items,
+            likesRemaining:
+              status === 429
+                ? 0
+                : deck.likesRemaining + (action === "like" ? 1 : 0),
+          },
+      );
     },
   });
 }

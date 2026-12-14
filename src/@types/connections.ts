@@ -5,6 +5,8 @@ export type Connection = components["schemas"]["Connection"];
 export type ConnectionMode = Connection["mode"];
 export type CandidateActionInput =
   components["schemas"]["ActOnCandidateInputBody"];
+// a swipe on a discover card: right likes, left passes
+export type CandidateAction = CandidateActionInput["action"];
 export type CandidateActionResult = components["schemas"]["ActionResult"];
 export type ConnectionPreferences = components["schemas"]["Preferences"];
 export type SaveConnectionPreferencesInput =

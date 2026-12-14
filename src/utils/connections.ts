@@ -110,3 +110,6 @@ export const toPreferencesValues = (
 ): ConnectionPreferencesFormValues => ({
   intent: preferences?.intent ?? "",
 });
+
+// how much a discover card's first photo blurs behind its about slide, so the text over it reads
+export const DISCOVER_ABOUT_BLUR = 30;

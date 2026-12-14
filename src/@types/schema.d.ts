@@ -1163,7 +1163,7 @@ export interface paths {
     };
     /**
      * Discover anonymous students
-     * @description A deck of up to limit cards, best match first, with no cursor: liked, hidden, blocked and connected students and those passed in the last 30 days are left out, so the next call shows the next cards. Both students must be open to the mode, and dating shows only adults. A card never contains the user id, name, photos, faculty, programme or year; issuing its candidateId is the only write.
+     * @description A deck of up to limit cards, best match first, with no cursor: liked, hidden, blocked and connected students and those passed in the last 30 days are left out, so the next call shows the next cards. Both students must be open to the mode, and dating shows only adults. A card never contains the user id, name, photos, faculty, programme or year; issuing its candidateId is the only write. likesRemaining and likesResetAt let a client stop a like the limit would refuse.
      */
     get: operations["discoverConnections"];
     put?: never;
@@ -4056,6 +4056,16 @@ export interface components {
     };
     DiscoverOutputBody: {
       items: components["schemas"]["Card"][] | null;
+      /**
+       * Format: int64
+       * @description Likes the viewer has left until likesResetAt; at 0 a like answers 429
+       */
+      likesRemaining: number;
+      /**
+       * Format: date-time
+       * @description When the like count starts over, at most 24 hours from now
+       */
+      likesResetAt: string;
     };
     Dorm: {
       /**

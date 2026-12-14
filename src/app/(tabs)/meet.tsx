@@ -12,14 +12,14 @@ import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import * as Haptics from "expo-haptics";
 import type {
+  CandidateAction,
   ConnectionFilterValues,
   ConnectionPreferencesFormValues,
 } from "@/@types";
 import {
   ConnectionFilters,
   ConnectionPreferencesForm,
-  DiscoverCard,
-  DiscoverDetailsSheet,
+  DiscoverDeck,
   MatchToast,
 } from "@/components/meet";
 import { ReportSheet } from "@/components/report";
@@ -28,20 +28,21 @@ import {
   useStudentGate,
   useConnectionPreferences,
   useDiscoverCards,
+  useMyProfile,
+  useOpenDirectChat,
   useUpdateConnectionPreferences,
 } from "@/hooks";
 import { ProfileButton } from "@/components/profile";
+import { useSession } from "@/contexts";
 import {
   UIPressable,
   Icon,
   UIEmpty,
   UIFormSheet,
-  UIGlass,
   UIIconButton,
   UIPage,
   UIQueryError,
   UISkeleton,
-  UISpinner,
   UIText,
   UITextReveal,
 } from "@/ui";
@@ -63,7 +64,6 @@ import { useHapticsStore } from "@/store/hapticsStore";
 export default function MeetScreen() {
   const { t } = useTranslation();
   const reportRef = useRef<BottomSheetModal>(null);
-  const detailsRef = useRef<BottomSheetModal>(null);
   const filtersRef = useRef<BottomSheetModal>(null);
   // the sheet edits the form; the deck uses `filterValues`, copied across when the sheet closes
   const [filterValues, setFilterValues] = useState(INITIAL_CONNECTION_FILTERS);
@@ -81,13 +81,7 @@ export default function MeetScreen() {
   const isFiltersDirty = Object.keys(dirtyFields).some((key) => key !== "mode");
   const { mode } = filterValues;
   const filters = toDiscoverFilters(filterValues);
-  const {
-    data: deck,
-    isPending,
-    isError,
-    refetch,
-    isPlaceholderData,
-  } = useDiscoverCards(filters);
+  const { data: deck, isPending, isError, refetch } = useDiscoverCards(filters);
   const { data: preferences } = useConnectionPreferences();
   const { dismiss } = useBottomSheetModal();
   const { mutateAsync: savePreferences, isPending: isSaving } =
@@ -100,14 +94,9 @@ export default function MeetScreen() {
     resolver: zodResolver(connectionPreferencesSchema),
     values: toPreferencesValues(preferences),
   });
-  const {
-    mutateAsync: act,
-    isPending: isActing,
-    variables: acting,
-  } = useActOnCandidate(filters);
+  const { mutateAsync: act } = useActOnCandidate(filters);
+  const { openChat } = useOpenDirectChat();
   const studentGate = useStudentGate();
-  // the tapped button spins, the other one dims, until the next card comes
-  const actingAction = isActing ? acting?.action : undefined;
   const card = deck?.items?.[0];
   const openTo = preferences?.openTo ?? [];
   // the server only deals cards for a mode the student is open to
@@ -143,25 +132,35 @@ export default function MeetScreen() {
     handleFiltersOpen();
     filtersRef.current?.present();
   };
-  const handleAction = async (action: "like" | "pass") => {
-    // an unverified account browses the cards; acting on one reaches the other student
-    if (!card || studentGate()) return;
+  // a guest or an unverified account browses the cards; acting on one reaches the other student,
+  // so its swipe springs back and the gate says why
+  const { isGuest } = useSession();
+  const { data: profile } = useMyProfile();
+  const canSwipe = !isGuest && profile?.verified !== false;
+  const canLike = (deck?.likesRemaining ?? 1) > 0;
+  const handleBlocked = (action: CandidateAction) => {
+    if (studentGate() || action !== "like" || !deck) return;
+    // the deck is never refetched on its own: once the count starts over, a fresh one brings the likes
+    if (Date.now() >= Date.parse(deck.likesResetAt)) return refetch();
+    toast.error(t("connections.likeLimit", { limit: DAILY_LIKE_LIMIT }));
+  };
+  const handleSwipe = async (action: CandidateAction) => {
+    if (!card) return;
     try {
       const { connection } = await act({ id: card.candidateId, mode, action });
       if (!connection) return;
       const { profile } = connection;
-      // the toast opens the chat tab, where the new match leads its row; a direct chat with someone
-      // new has no id yet, and asking the API for one would hold the screen
-      const handleOpenChats = () => router.navigate("/(tabs)/chat");
+      // the toast opens the chat with the new match, over the chat list, so Back leads to the list
+      const handleOpenChat = () => openChat(profile.id);
       toast.custom(
         <MatchToast
           name={authorName(profile) || t("apiState.student")}
           avatarUrl={profile.avatarUrl}
           title={t("app.connected")}
           actionLabel={t("tabs.chat")}
-          onPress={handleOpenChats}
+          onPress={handleOpenChat}
         />,
-        { duration: 8000, onPress: handleOpenChats },
+        { duration: 8000, onPress: handleOpenChat },
       );
       if (useHapticsStore.getState().enabled) {
         await Haptics.notificationAsync(
@@ -172,10 +171,7 @@ export default function MeetScreen() {
       showError(error);
     }
   };
-  const handlePassPress = () => handleAction("pass");
-  const handleConnectPress = () => handleAction("like");
   const handleReportPress = () => reportRef.current?.present();
-  const handleDetailsPress = () => detailsRef.current?.present();
 
   const emptyState = (
     <UIEmpty
@@ -242,64 +238,20 @@ export default function MeetScreen() {
         ) : isError ? (
           <UIQueryError message={t("apiState.error")} onRetry={refetch} />
         ) : card ? (
-          <>
-            <View style={styles.deck}>
-              <DiscoverCard
-                // a new card starts at its first photo
-                key={card.candidateId}
-                card={card}
-                onReportPress={handleReportPress}
-                onDetailsPress={handleDetailsPress}
-              />
-            </View>
-            <View style={styles.actions}>
-              <UIPressable
-                accessibilityRole="button"
-                accessibilityLabel={t("app.pass")}
-                accessibilityState={{ busy: actingAction === "pass" }}
-                disabled={isActing || isPlaceholderData}
-                onPress={handlePassPress}
-                style={styles.action(actingAction === "like")}
-              >
-                <UIGlass radius={32} style={styles.actionCircle}>
-                  {actingAction === "pass" ? (
-                    <UISpinner />
-                  ) : (
-                    <Icon
-                      name="x"
-                      size={26}
-                      uniProps={(theme) => ({ color: theme.colors.red })}
-                    />
-                  )}
-                </UIGlass>
-              </UIPressable>
-              <UIPressable
-                accessibilityRole="button"
-                accessibilityLabel={t("app.connect")}
-                accessibilityState={{ busy: actingAction === "like" }}
-                disabled={isActing || isPlaceholderData}
-                onPress={handleConnectPress}
-                style={styles.action(actingAction === "pass")}
-              >
-                <View style={[styles.actionCircle, styles.connect]}>
-                  {actingAction === "like" ? (
-                    <UISpinner tone="dark" />
-                  ) : (
-                    <Icon
-                      name="heart"
-                      size={26}
-                      uniProps={(theme) => ({ color: theme.colors.ink })}
-                    />
-                  )}
-                </View>
-              </UIPressable>
-            </View>
-          </>
+          <View style={styles.deck}>
+            <DiscoverDeck
+              cards={deck?.items ?? []}
+              canSwipe={canSwipe}
+              canLike={canLike}
+              onBlocked={handleBlocked}
+              onSwipe={handleSwipe}
+              onReportPress={handleReportPress}
+            />
+          </View>
         ) : null}
       </View>
       {/* a direct child of UIPage, so the cat centres like every other empty state */}
       {!isPending && !isError && !card ? emptyState : null}
-      {card ? <DiscoverDetailsSheet ref={detailsRef} card={card} /> : null}
       {card ? (
         <ReportSheet
           ref={reportRef}
@@ -344,21 +296,4 @@ const styles = StyleSheet.create((theme, rt) => ({
   // the card, or its skeleton while the deck loads, fills the space nearly edge to edge; 4pt keeps its
   // rounded corners off the screen's edge
   deck: { flex: 1, marginHorizontal: -theme.s(12) },
-  actions: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: theme.s(28),
-  },
-  actionCircle: {
-    width: theme.vs(64),
-    height: theme.vs(64),
-    borderRadius: theme.vs(32),
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  connect: {
-    backgroundColor: theme.colors.white,
-  },
-  action: (isDimmed: boolean) => ({ opacity: isDimmed ? 0.5 : 1 }),
 }));

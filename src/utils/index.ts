@@ -23,6 +23,7 @@ export * from "./study";
 export * from "./housing";
 export * from "./faq";
 export * from "./connections";
+export * from "./discoverSwipe";
 export * from "./analytics";
 export * from "./apiErrorKey";
 export * from "./apiErrors";
