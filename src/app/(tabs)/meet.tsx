@@ -8,6 +8,10 @@ import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Platform, View } from "react-native";
+import {
+  initialWindowMetrics,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import * as Haptics from "expo-haptics";
@@ -63,6 +67,12 @@ import { useHapticsStore } from "@/store/hapticsStore";
 
 export default function MeetScreen() {
   const { t } = useTranslation();
+  // inside a tab the bottom inset is the native tab bar's real height, which Display Zoom makes taller.
+  // Its first frame still holds the window's inset, so the deck waits a frame instead of jumping up
+  const { bottom: tabBarInset } = useSafeAreaInsets();
+  const isTabBarMeasured =
+    Platform.OS !== "ios" ||
+    tabBarInset > (initialWindowMetrics?.insets.bottom ?? 0);
   const reportRef = useRef<BottomSheetModal>(null);
   const filtersRef = useRef<BottomSheetModal>(null);
   // the sheet edits the form; the deck uses `filterValues`, copied across when the sheet closes
@@ -186,7 +196,7 @@ export default function MeetScreen() {
 
   return (
     <UIPage>
-      <View style={styles.page}>
+      <View style={styles.page(tabBarInset)}>
         <View style={styles.header}>
           <UIPressable
             accessibilityRole="button"
@@ -231,7 +241,7 @@ export default function MeetScreen() {
           </UIFormSheet>
           <ProfileButton />
         </View>
-        {isPending ? (
+        {!isTabBarMeasured ? null : isPending ? (
           <View style={styles.deck}>
             <UISkeleton height="100%" />
           </View>
@@ -265,16 +275,19 @@ export default function MeetScreen() {
 }
 
 const styles = StyleSheet.create((theme, rt) => ({
-  page: {
+  page: (tabBarInset: number) => ({
     flex: 1,
     paddingTop: theme.vs(4),
     paddingHorizontal: theme.s(16),
-    // the tab bar floats above this page's bottom (UIPage pads the home indicator); +12 keeps the actions just above it.
-    // iOS: the system bar reaches ~40pt; Android: GlassTabBar is 8 offset + 6 + 6 + 20 icon + 2 + ~14 label + 6 + 6 ≈ 68pt
-    paddingBottom: theme.vs(Platform.OS === "android" ? 80 : 52),
+    // the tab bar floats above this page's bottom (UIPage pads the home indicator); the card stops just above it.
+    // iOS: the native bar's real height; Android: GlassTabBar is 8 offset + 6 + 6 + 20 icon + 2 + ~14 label + 6 + 6 ≈ 68pt
+    paddingBottom:
+      Platform.OS === "ios"
+        ? Math.max(tabBarInset - rt.insets.bottom, 0) + theme.vs(8)
+        : theme.vs(80),
     // 12pt between the title row, the card and the actions
     gap: theme.vs(12),
-  },
+  }),
   header: {
     flexDirection: "row",
     alignItems: "center",

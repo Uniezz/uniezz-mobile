@@ -150,7 +150,7 @@ export function DiscoverCard({
           stays at the bottom. The scroll covers the halves, so a tap on it flips the slides itself */}
       <ScrollView
         style={styles.aboutScroll}
-        contentContainerStyle={styles.aboutText}
+        contentContainerStyle={styles.aboutContent}
         showsVerticalScrollIndicator={false}
       >
         <UIPressable
@@ -315,7 +315,9 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.ink70,
   },
   aboutScroll: { flex: 1, marginBottom: theme.vs(12) },
-  aboutText: { gap: theme.vs(16) },
+  // the tap area fills the slide even under a short bio, so a tap on the empty space below flips back too
+  aboutContent: { flexGrow: 1 },
+  aboutText: { flexGrow: 1, gap: theme.vs(16) },
   bio: { lineHeight: theme.vs(24) },
   section: { gap: theme.vs(6) },
 }));
