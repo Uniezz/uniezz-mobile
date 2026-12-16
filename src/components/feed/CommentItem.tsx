@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { KeyboardController } from "react-native-keyboard-controller";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { FeedComment } from "@/@types";
@@ -72,7 +73,9 @@ export const CommentItem = ({
     }
   };
 
-  const handleDeletePress = () =>
+  // the alert takes the field's focus and iOS gives it back after, so the keyboard would close and reopen
+  const handleDeletePress = async () => {
+    await KeyboardController.dismiss();
     UIAlert.show(
       t("apiState.deleteCommentTitle"),
       t("apiState.deleteCommentDescription"),
@@ -81,6 +84,7 @@ export const CommentItem = ({
         { text: t("app.remove"), style: "destructive", onPress: confirmDelete },
       ],
     );
+  };
 
   return (
     <View style={styles.item(isTopLevel)}>

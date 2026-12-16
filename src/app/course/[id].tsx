@@ -253,9 +253,11 @@ export default function CourseScreen() {
     },
     () => captureAction(posthog, "course_comment_form", "validation_failed"),
   );
-  const handleDeletePress = (comment: CourseComment) => {
+  // the alert takes the field's focus and iOS gives it back after, so the keyboard would close and reopen
+  const handleDeletePress = async (comment: CourseComment) => {
     // one at a time: the comment being deleted spins
     if (isDeletingComment) return;
+    await KeyboardController.dismiss();
     const confirmDelete = () =>
       deleteComment(comment.id).catch(() => toast.error(t("apiState.error")));
     UIAlert.show(t("study.deleteCommentTitle"), undefined, [
@@ -389,9 +391,10 @@ export default function CourseScreen() {
                         openCourseFile(file.id, file.url);
                       const handleFileSharePress = () =>
                         shareCard({ itemType: "notes", itemId: file.id });
-                      const handleFileDeletePress = () => {
+                      const handleFileDeletePress = async () => {
                         // one at a time: the file being deleted spins
                         if (isDeletingFile) return;
+                        await KeyboardController.dismiss();
                         const confirmDelete = async () => {
                           try {
                             await deleteFile(file.id);

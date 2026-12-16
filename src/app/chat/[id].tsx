@@ -361,9 +361,11 @@ export default function ConversationScreen() {
     setReportedMessageId(message.id);
     reportRef.current?.present();
   };
-  const handleDeleteMessage = (message: ApiChatMessage) => {
+  // the alert takes the field's focus and iOS gives it back after, so the keyboard would close and reopen
+  const handleDeleteMessage = async (message: ApiChatMessage) => {
     // one at a time: the message being deleted is dimmed and has no menu
     if (isDeletingMessage) return;
+    await KeyboardController.dismiss();
     const confirmDelete = async () => {
       try {
         await deleteMessage(message.id);

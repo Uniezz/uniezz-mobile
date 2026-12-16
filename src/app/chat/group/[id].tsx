@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import {
   KeyboardAwareScrollView,
+  KeyboardController,
   KeyboardStickyView,
 } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -137,9 +138,11 @@ export default function GroupScreen() {
   const handleAddPress = () =>
     router.push({ pathname: "/chat/new", params: { groupId: id } });
 
-  const handleRemovePress = (userId: string, name: string) => {
+  // the alert takes the field's focus and iOS gives it back after, so the keyboard would close and reopen
+  const handleRemovePress = async (userId: string, name: string) => {
     // one at a time: the member being removed spins
     if (isRemovingMember) return;
+    await KeyboardController.dismiss();
     const confirmRemove = async () => {
       try {
         await removeMember(userId);
@@ -154,7 +157,8 @@ export default function GroupScreen() {
   };
 
   // the oldest member takes over an owner who leaves; the last one out deletes the group
-  const handleLeavePress = () => {
+  const handleLeavePress = async () => {
+    await KeyboardController.dismiss();
     const confirmLeave = async () => {
       try {
         await leave();

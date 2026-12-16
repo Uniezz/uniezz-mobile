@@ -217,7 +217,9 @@ export default function PostScreen() {
       toast.error(t("apiState.error"));
     }
   };
-  const handleDeletePress = () =>
+  // the alert takes the field's focus and iOS gives it back after, so the keyboard would close and reopen
+  const handleDeletePress = async () => {
+    await KeyboardController.dismiss();
     UIAlert.show(
       t("apiState.deletePostTitle"),
       t("apiState.deletePostDescription"),
@@ -226,6 +228,7 @@ export default function PostScreen() {
         { text: t("app.remove"), style: "destructive", onPress: confirmDelete },
       ],
     );
+  };
 
   return (
     <UIPage>
