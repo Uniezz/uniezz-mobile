@@ -643,7 +643,7 @@ export interface paths {
     post?: never;
     /**
      * Leave a group conversation
-     * @description When the owner leaves, the longest-standing member becomes owner. The last member leaving deletes the group.
+     * @description When the owner leaves, the longest-standing member becomes owner. The last member leaving deletes the group, except a group students are put into automatically: whoever leaves it is not put back unless they add its programme again.
      */
     delete: operations["leaveChatConversation"];
     options?: never;
@@ -1062,7 +1062,7 @@ export interface paths {
     };
     /**
      * Open the live event stream of the logged-in student
-     * @description Server-Sent Events for every conversation of the student, without subscribing: ready, message.created, message.updated, conversation.updated, conversation.removed, read.updated, typing, presence.updated, reconnect and auth_expired, plus a ping comment every 20 seconds. The stream is not a delivery guarantee: after every (re)connect, catch up through listChatConversations and listChatMessages with changedAfter. A student has at most 5 streams; opening another closes the oldest.
+     * @description Server-Sent Events for every conversation of the student, without subscribing: ready, message.created, message.updated, conversation.updated, conversation.removed, read.updated, group.joined (only to the student who was put into a group chat automatically), typing, presence.updated, reconnect and auth_expired, plus a ping comment every 20 seconds. The stream is not a delivery guarantee: after every (re)connect, catch up through listChatConversations and listChatMessages with changedAfter. A student has at most 5 streams; opening another closes the oldest.
      */
     get: operations["openChatStream"];
     put?: never;
@@ -2544,7 +2544,7 @@ export interface paths {
     put?: never;
     /**
      * Add a study programme
-     * @description The programme must be one of the student's university in listProgrammes; any other id is invalid input.
+     * @description The programme must be one of the student's university in listProgrammes; any other id is invalid input. An onboarded student joins the programme's group chat, even one they left before.
      */
     post: operations["createMyProgramme"];
     delete?: never;
@@ -4963,7 +4963,7 @@ export interface components {
       linkPreview?: components["schemas"]["LinkPreview"];
       /** @description Set when kind is location and the message is not deleted */
       location?: components["schemas"]["Location"];
-      /** @description System messages: {event, actorId, params}; empty for others. Clients translate the event code: group_created, renamed, member_added, member_removed, member_left, owner_changed, avatar_changed, avatar_removed, description_changed, description_removed, or connected when the two students of a direct conversation became a Connection */
+      /** @description System messages: {event, actorId, params}; empty for others. Clients translate the event code: group_created, renamed, member_added, member_removed, member_left, member_joined, owner_changed, avatar_changed, avatar_removed, description_changed, description_removed, or connected when the two students of a direct conversation became a Connection */
       payload: {
         [key: string]: unknown;
       };
@@ -8973,15 +8973,6 @@ export interface operations {
           "application/json": components["schemas"]["ErrorBody"];
         };
       };
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorBody"];
-        };
-      };
       /** @description Not Found */
       404: {
         headers: {
@@ -9210,15 +9201,6 @@ export interface operations {
       };
       /** @description Unauthorized */
       401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorBody"];
-        };
-      };
-      /** @description Forbidden */
-      403: {
         headers: {
           [name: string]: unknown;
         };
@@ -9626,15 +9608,6 @@ export interface operations {
       };
       /** @description Unauthorized */
       401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorBody"];
-        };
-      };
-      /** @description Forbidden */
-      403: {
         headers: {
           [name: string]: unknown;
         };
