@@ -939,7 +939,7 @@
     "usernameTaken": "Це ім’я вже зайняте.",
     "usernameTooSoon": "Ім’я можна змінити раз на 30 днів.",
     "usernameReserved": "Це ім’я зарезервоване.",
-    "usernameRuleChars": "Лише літери a–z, цифри, _ і .",
+    "usernameRuleChars": "Лише a-z, 0-9, _ та .",
     "usernameRuleLength": "3–30 символів"
   },
   "follows": {

@@ -940,7 +940,7 @@
     "usernameTaken": "Гэта імя ўжо занятае.",
     "usernameTooSoon": "Імя можна змяніць раз на 30 дзён.",
     "usernameReserved": "Гэта імя зарэзерваванае.",
-    "usernameRuleChars": "Толькі літары a–z, лічбы, _ і .",
+    "usernameRuleChars": "Толькі a-z, 0-9, _ і .",
     "usernameRuleLength": "3–30 сімвалаў"
   },
   "follows": {

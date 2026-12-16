@@ -922,7 +922,7 @@
     "usernameTaken": "Este nombre de usuario ya está en uso.",
     "usernameTooSoon": "Puedes cambiar tu nombre de usuario una vez cada 30 días.",
     "usernameReserved": "Este nombre de usuario está reservado.",
-    "usernameRuleChars": "Solo letras a–z, números, _ y .",
+    "usernameRuleChars": "Solo a-z, 0-9, _ y .",
     "usernameRuleLength": "3–30 caracteres"
   },
   "follows": {

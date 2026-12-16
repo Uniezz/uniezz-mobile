@@ -19,6 +19,9 @@ export type PersonalDetailsFormValues = {
 };
 // onboarding's first step: the API requires a username before onboarding can finish
 export type UsernameFormValues = { username: string };
+// the personal details page of the settings, where the username can also change
+export type ProfileDetailsFormValues = PersonalDetailsFormValues &
+  UsernameFormValues;
 export type ProgrammeFormValues = { programmeId: string } & Pick<
   Programme,
   "yearOfStudy" | "modeOfStudies" | "status"

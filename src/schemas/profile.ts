@@ -9,15 +9,14 @@ import {
 } from "@/utils/username";
 
 export const personalDetailsSchema = z.object({
+  // optional: a student without a name shows as their @username; an empty string clears a saved one
   firstName: z
     .string()
     .trim()
-    .min(1, "app.required")
     .refine((text) => countChars(text) <= 100),
   lastName: z
     .string()
     .trim()
-    .min(1, "app.required")
     .refine((text) => countChars(text) <= 100),
   bio: z
     .string()
@@ -41,15 +40,20 @@ export const personalDetailsSchema = z.object({
     ),
 });
 
-export const usernameSchema = z.object({
-  username: z
-    .string()
-    .trim()
-    .regex(USERNAME_PATTERN, USERNAME_FORMAT_ERROR)
-    .refine(
-      (value) => !RESERVED_USERNAMES.includes(value),
-      "onboarding.usernameReserved",
-    ),
+const username = z
+  .string()
+  .trim()
+  .regex(USERNAME_PATTERN, USERNAME_FORMAT_ERROR)
+  .refine(
+    (value) => !RESERVED_USERNAMES.includes(value),
+    "onboarding.usernameReserved",
+  );
+
+export const usernameSchema = z.object({ username });
+
+// settings may stay without a username (one reset by a moderator mid-session), so the other fields still save
+export const profileDetailsSchema = personalDetailsSchema.extend({
+  username: z.literal("").or(username),
 });
 
 export const programmeSchema = z.object({

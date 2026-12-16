@@ -921,7 +921,7 @@
     "usernameTaken": "Dieser Benutzername ist vergeben.",
     "usernameTooSoon": "Du kannst deinen Benutzernamen alle 30 Tage ändern.",
     "usernameReserved": "Dieser Benutzername ist reserviert.",
-    "usernameRuleChars": "Nur Buchstaben a–z, Ziffern, _ und .",
+    "usernameRuleChars": "Nur a-z, 0-9, _ und .",
     "usernameRuleLength": "3–30 Zeichen"
   },
   "follows": {

@@ -6,14 +6,16 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
-import type { PersonalDetailsFormValues, Profile } from "@/@types";
+import type { ProfileDetailsFormValues, Profile } from "@/@types";
 import { useUpdateMyProfile } from "@/hooks";
-import { personalDetailsSchema } from "@/schemas";
+import { profileDetailsSchema } from "@/schemas";
 import { UIChip, UIInput, UISheetFooter, UIText } from "@/ui";
 import { GenderIcon } from "./GenderIcon";
+import { UsernameField } from "./UsernameField";
 import {
   GENDER_LABELS,
   GENDERS,
+  PROFILE_UPDATE_CODES,
   splitInterests,
   toDetailsValues,
   captureAction,
@@ -27,7 +29,7 @@ type PersonalDetailsPageProps = {
   onDirtyChange: (isDirty: boolean) => void;
 };
 
-// name, bio, interests, song and gender: a page of the settings sheet
+// username, name, bio, interests, song and gender: a page of the settings sheet
 export function PersonalDetailsPage({
   profile,
   onSaved,
@@ -39,28 +41,35 @@ export function PersonalDetailsPage({
   const {
     control,
     handleSubmit,
+    setError,
     formState: { isDirty, isValid },
-  } = useForm<PersonalDetailsFormValues>({
-    resolver: zodResolver(personalDetailsSchema),
+  } = useForm<ProfileDetailsFormValues>({
+    resolver: zodResolver(profileDetailsSchema),
     // follows the saved profile, so the next opening starts from it
-    values: toDetailsValues(profile),
+    values: { ...toDetailsValues(profile), username: profile.username ?? "" },
     mode: "onChange",
   });
   // the API rejects changing a saved gender (gender_immutable)
   const isGenderLocked = Boolean(profile.gender);
   const handleSavePress = handleSubmit(
-    async ({ interests, songUrl, gender, ...values }) => {
+    async ({ interests, songUrl, gender, username, ...values }) => {
       try {
         await updateProfile({
           ...values,
           interests: splitInterests(interests),
           songUrl: songUrl.trim(),
           ...(isGenderLocked || !gender ? {} : { gender }),
+          // sent only when set and changed: a username can change once every 30 days
+          ...(!username || username === profile.username ? {} : { username }),
         });
         toast.success(t("app.saved"));
         onSaved();
       } catch (error) {
-        toast.error(t(apiErrorKey(error, "apiState.profileSaveError")));
+        const errorKey = apiErrorKey(error, "apiState.profileSaveError");
+        // the field is at the top of the sheet, maybe scrolled away: the toast says it too
+        if (Object.values(PROFILE_UPDATE_CODES).includes(errorKey))
+          setError("username", { message: errorKey });
+        toast.error(t(errorKey));
       }
     },
     () => captureAction(posthog, "profile_form", "validation_failed"),
@@ -71,6 +80,19 @@ export function PersonalDetailsPage({
 
   return (
     <View style={styles.page}>
+      <Controller
+        control={control}
+        name="username"
+        render={({ field, fieldState }) => (
+          <UsernameField
+            isInSheet
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            errorKey={fieldState.error?.message}
+          />
+        )}
+      />
       <Controller
         control={control}
         name="firstName"

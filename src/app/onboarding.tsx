@@ -20,7 +20,7 @@ import {
   GenderIcon,
   ProgrammeCard,
   ProgrammesSheet,
-  UsernameRules,
+  UsernameField,
 } from "@/components/profile";
 import {
   useCompleteOnboarding,
@@ -50,7 +50,6 @@ import {
   GENDERS,
   ONBOARDING_STEPS,
   PROFILE_UPDATE_CODES,
-  USERNAME_FORMAT_ERROR,
   splitInterests,
   toDetailsValues,
   apiErrorKey,
@@ -88,6 +87,8 @@ export default function OnboardingScreen() {
     setError: setUsernameError,
   } = useForm<UsernameFormValues>({
     resolver: zodResolver(usernameSchema),
+    // the profile can arrive after the first render, and `values` lands an effect later: the field starts empty
+    defaultValues: { username: "" },
     values: profile && { username: profile.username ?? "" },
     resetOptions: { keepDirtyValues: true },
   });
@@ -99,19 +100,22 @@ export default function OnboardingScreen() {
       </UIPage>
     );
   }
-  // finished or skipped (here or on another device): straight to the feed
-  if (isError || profile.onboardedAt) return <Redirect href="/feed" />;
+  // finished or skipped (here or on another device), with a username: straight to the feed
+  if (isError || (profile.onboardedAt && profile.username))
+    return <Redirect href="/feed" />;
 
-  const key = ONBOARDING_STEPS[step]!;
-  const isLast = step === ONBOARDING_STEPS.length - 1;
+  // a student who onboarded before usernames existed gets only that step; once it is saved, the Redirect
+  // above takes over
+  const steps = profile.onboardedAt
+    ? (["username"] as const)
+    : ONBOARDING_STEPS;
+  const key = steps[step]!;
+  const isLast = step === steps.length - 1;
   const programmes = profile.programmes ?? [];
   const isBusy = isSaving || isUploadingPhoto || isCompleting;
-  // Skip moves on without saving, so the details step offers it only once a name is saved; the API needs
-  // the username before onboarding can finish, so that step has none; the last step finishes instead
-  const canSkip =
-    !isLast &&
-    key !== "username" &&
-    (key !== "details" || Boolean(profile.firstName && profile.lastName));
+  // Skip moves on without saving; the API needs the username before onboarding can finish, so that step
+  // has none, and the last step finishes instead
+  const canSkip = !isLast && key !== "username";
   // the API rejects changing a saved gender (gender_immutable)
   const isGenderLocked = Boolean(profile.gender);
 
@@ -155,8 +159,8 @@ export default function OnboardingScreen() {
     }
   });
   const handleNextPress = () => {
-    if (isLast) return goToFeed();
     if (key === "username") return saveUsername();
+    if (isLast) return goToFeed();
     if (key === "details") return saveDetails();
     setStep(step + 1);
   };
@@ -189,7 +193,7 @@ export default function OnboardingScreen() {
       }
     >
       <View onTouchStart={Keyboard.dismiss} style={styles.progress}>
-        {ONBOARDING_STEPS.map((item, index) => (
+        {steps.map((item, index) => (
           <View key={item} style={styles.segment(index <= step)} />
         ))}
       </View>
@@ -232,34 +236,14 @@ export default function OnboardingScreen() {
           <Controller
             control={usernameControl}
             name="username"
-            render={({ field, fieldState }) => {
-              // the API stores usernames in lowercase, so the field shows them that way
-              const handleChangeText = (text: string) =>
-                field.onChange(text.toLowerCase());
-              // a format error shows as the red rules below, not as a text
-              const errorKey = fieldState.error?.message;
-              return (
-                <View style={styles.group}>
-                  <UIInput
-                    captionText={t("onboarding.username.caption")}
-                    placeholder={t("onboarding.usernameHint")}
-                    value={field.value}
-                    onChangeText={handleChangeText}
-                    onBlur={field.onBlur}
-                    errorText={
-                      errorKey && errorKey !== USERNAME_FORMAT_ERROR
-                        ? t(errorKey)
-                        : undefined
-                    }
-                    maxChars={30}
-                  />
-                  <UsernameRules
-                    username={field.value}
-                    hasError={Boolean(fieldState.error)}
-                  />
-                </View>
-              );
-            }}
+            render={({ field, fieldState }) => (
+              <UsernameField
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                errorKey={fieldState.error?.message}
+              />
+            )}
           />
         ) : null}
         {key === "details" ? (

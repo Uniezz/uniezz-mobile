@@ -939,7 +939,7 @@
     "usernameTaken": "Ta nazwa jest już zajęta.",
     "usernameTooSoon": "Nazwę można zmienić raz na 30 dni.",
     "usernameReserved": "Ta nazwa jest zarezerwowana.",
-    "usernameRuleChars": "Tylko litery a–z, cyfry, _ i .",
+    "usernameRuleChars": "Tylko a-z, 0-9, _ oraz .",
     "usernameRuleLength": "3–30 znaków"
   },
   "follows": {

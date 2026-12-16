@@ -939,7 +939,7 @@
     "usernameTaken": "Это имя уже занято.",
     "usernameTooSoon": "Имя можно менять раз в 30 дней.",
     "usernameReserved": "Это имя зарезервировано.",
-    "usernameRuleChars": "Только буквы a–z, цифры, _ и .",
+    "usernameRuleChars": "Только a-z, 0-9, _ и .",
     "usernameRuleLength": "3–30 символов"
   },
   "follows": {
