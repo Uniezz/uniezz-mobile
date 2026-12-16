@@ -176,7 +176,7 @@ export default function PublicProfileScreen() {
         ListHeaderComponent={
           <View style={styles.page}>
             {isPending ? (
-              <ProfileHeroSkeleton />
+              <ProfileHeroSkeleton hasFollowButton />
             ) : isError || !profile ? (
               <UIQueryError message={t("apiState.error")} onRetry={refetch} />
             ) : (
