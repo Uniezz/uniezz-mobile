@@ -95,6 +95,9 @@ export default function PostScreen() {
   const commentReportRef = useRef<BottomSheetModal>(null);
   const [replyTo, setReplyTo] = useState<FeedComment | null>(null);
   const [editing, setEditing] = useState<FeedComment | null>(null);
+  const commentsRef = useRef<FlashListRef<FeedComment>>(null);
+  const scrollToFirstComment = () =>
+    commentsRef.current?.scrollToIndex({ index: 0, animated: true });
   // while a sheet is open its own field owns the keyboard, so the comments and composer behind stay put
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const handleSheetDismiss = () => setIsSheetOpen(false);
@@ -176,27 +179,34 @@ export default function PostScreen() {
     reset({ content: comment.content ?? "" }, { keepFieldsRef: true });
     setFocus("content");
   };
-  const handleSendPress = handleSubmit(
-    async ({ content }) => {
-      try {
-        if (editing) await updateComment({ id: editing.id, content });
-        else if (studentGate()) return;
-        else
-          await createComment({
-            id,
-            content,
-            replyToCommentId: replyTo?.id,
-          });
-        reset({ content: "" });
-        setEditing(null);
-        setReplyTo(null);
-        toast.success(t(editing ? "app.saved" : "apiState.commentSent"));
-      } catch (error) {
-        toast.error(t(apiErrorKey(error)));
+  const sendComment = async ({ content }: CommentFormValues) => {
+    try {
+      if (editing) await updateComment({ id: editing.id, content });
+      else if (studentGate()) return;
+      else {
+        await createComment({
+          id,
+          content,
+          replyToCommentId: replyTo?.id,
+        });
+        // a root comment goes first, at the top of the comments, maybe far above; a reply shows in its
+        // thread. With none before it, the list has no first row yet and the comment shows under the post
+        if (!replyTo && post?.commentsCount) scrollToFirstComment();
       }
-    },
-    () => captureAction(posthog, "comment_form", "validation_failed"),
-  );
+      reset({ content: "" });
+      setEditing(null);
+      setReplyTo(null);
+      // a new comment shows first in the list; a reply may land in a collapsed thread, an edit off screen
+      if (editing || replyTo)
+        toast.success(t(editing ? "app.saved" : "apiState.commentSent"));
+    } catch (error) {
+      toast.error(t(apiErrorKey(error)));
+    }
+  };
+  const handleSendPress = () =>
+    handleSubmit(sendComment, () =>
+      captureAction(posthog, "comment_form", "validation_failed"),
+    )();
 
   const confirmDelete = async () => {
     try {
@@ -340,6 +350,7 @@ export default function PostScreen() {
                   onEdit={handleEdit}
                   onReport={handleCommentReport}
                   onSharePress={isChatEnabled ? handleSharePress : undefined}
+                  listRef={item === id ? commentsRef : undefined}
                 />
               )}
             />

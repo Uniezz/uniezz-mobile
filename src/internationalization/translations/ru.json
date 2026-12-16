@@ -758,7 +758,6 @@
     "detailsError": "От 10 до 5000 символов.",
     "imageError": "Выберите JPG, PNG или WebP до 10 МБ.",
     "postDeleted": "Пост удалён",
-    "commentDeleted": "Комментарий удалён",
     "commentSent": "Комментарий добавлен",
     "contentNotAllowed": "В тексте есть запрещённые слова. Измените его и попробуйте снова.",
     "unavailable": "Контент недоступен"

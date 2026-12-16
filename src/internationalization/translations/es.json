@@ -733,7 +733,6 @@
     "detailsError": "Usa entre 10 y 5000 caracteres.",
     "imageError": "Elige una imagen JPG, PNG o WebP de menos de 10 MB.",
     "postDeleted": "Publicación eliminada",
-    "commentDeleted": "Comentario eliminado",
     "commentSent": "Comentario añadido",
     "loadedSearch": "Solo busca en lo cargado. Carga más para buscar publicaciones antiguas.",
     "contentNotAllowed": "El texto tiene palabras no permitidas. Cámbialo e inténtalo de nuevo.",

@@ -1,5 +1,5 @@
-import { FlashList } from "@shopify/flash-list";
-import { useState } from "react";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
+import { type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollViewProps, View } from "react-native";
 import { KeyboardChatScrollView } from "react-native-keyboard-controller";
@@ -50,6 +50,8 @@ type PostPageProps = {
   onReport: (comment: FeedComment) => void;
   /** Send to chat from the post's card; left out while chat is off */
   onSharePress?: () => void;
+  /** the page on screen's comments, which the route scrolls to the top after a send */
+  listRef?: Ref<FlashListRef<FeedComment>>;
 };
 
 // one post in the post pager: its card, then its comments
@@ -63,6 +65,7 @@ export const PostPage = ({
   onEdit,
   onReport,
   onSharePress,
+  listRef,
 }: PostPageProps) => {
   const { t } = useTranslation();
   const { data: post, isPending, isError, error, refetch } = useFeedPost(id);
@@ -78,8 +81,13 @@ export const PostPage = ({
     fetchNextPage,
     isFetchingNextPage,
   } = useFeedComments(id);
-  const comments =
-    commentPages?.pages.flatMap((page) => page.items ?? []) ?? [];
+  // a comment sent here goes first in the cache, and comes again on its own page once that loads
+  const comments = (
+    commentPages?.pages.flatMap((page) => page.items ?? []) ?? []
+  ).filter(
+    (comment, index, all) =>
+      all.findIndex(({ id }) => id === comment.id) === index,
+  );
   // plain numbers in, so nothing reads a shared value while rendering
   const [contentHeight, setContentHeight] = useState(0);
   const blankSpace = useDerivedValue(
@@ -121,6 +129,7 @@ export const PostPage = ({
   return (
     <View style={styles.page(width, height)}>
       <FlashList
+        ref={listRef}
         renderScrollComponent={renderScrollComponent}
         // FlashList forwards these to its scroll component; a typed prop for it doesn't exist
         overrideProps={{ freeze: !isCurrent }}

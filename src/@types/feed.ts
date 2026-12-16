@@ -40,6 +40,7 @@ export type EditPostFormValues = Pick<
 >;
 export type CommentFormValues = { content: string };
 export type FeedComment = components["schemas"]["Comment"];
+export type FeedCommentPage = components["schemas"]["ListCommentsOutputBody"];
 export type FeedFilterValues = {
   type: "all" | "announcement" | "question" | "event";
   university: string | null;

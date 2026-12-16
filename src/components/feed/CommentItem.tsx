@@ -66,8 +66,7 @@ export const CommentItem = ({
 
   const confirmDelete = async () => {
     try {
-      await deleteComment(comment.id);
-      toast.success(t("apiState.commentDeleted"));
+      await deleteComment(comment);
     } catch {
       toast.error(t("apiState.error"));
     }

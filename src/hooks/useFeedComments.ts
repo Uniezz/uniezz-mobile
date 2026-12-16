@@ -1,4 +1,10 @@
-import { idempotencyKey, patchFeedItem } from "@/utils";
+import type { FeedComment } from "@/@types";
+import {
+  addFeedComment,
+  idempotencyKey,
+  patchFeedItem,
+  removeFeedComment,
+} from "@/utils";
 import {
   useInfiniteQuery,
   useMutation,
@@ -49,13 +55,14 @@ export function useDeleteFeedComment() {
   const queryClient = useQueryClient();
   return useMutation({
     meta: { analyticsAction: "comment_delete" },
-    mutationFn: deleteFeedComment,
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["feed", "comments"] }),
-        queryClient.invalidateQueries({ queryKey: ["feed", "replies"] }),
-        queryClient.invalidateQueries({ queryKey: ["feed", "post"] }),
-      ]),
+    mutationFn: (comment: FeedComment) => deleteFeedComment(comment.id),
+    // in place, not refetched: a refetch would move the comments sent a moment ago from the top
+    onSuccess: (_data, comment) => {
+      removeFeedComment(queryClient, comment);
+      return queryClient.invalidateQueries({
+        queryKey: ["feed", "post", comment.postId],
+      });
+    },
   });
 }
 
@@ -66,19 +73,18 @@ export function useCreateComment() {
     meta: { analyticsAction: "comment_create" },
     mutationFn: createFeedComment,
     // the field clears once the new comment is in the list; the post's count and rewards refresh behind it
-    onSuccess: ({ coinsEarned }, { id, replyToCommentId }) => {
+    onSuccess: ({ coinsEarned, ...comment }, { id }) => {
       queryClient
         .invalidateQueries({ queryKey: ["feed", "post", id] })
         .catch(() => undefined);
       // a reply can pay coins and counts toward today's quests; neither needs a request
       applyCoinsEarned(queryClient, coinsEarned).catch(() => undefined);
-      return Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["feed", "comments", id] }),
-        replyToCommentId &&
-          queryClient.invalidateQueries({
-            queryKey: ["feed", "replies", replyToCommentId],
-          }),
-      ]);
+      addFeedComment(queryClient, comment);
+      // the thread itself refetches, oldest first as it reads; a reply to a reply joins its root's thread
+      if (comment.parentId)
+        return queryClient.invalidateQueries({
+          queryKey: ["feed", "replies", comment.parentId],
+        });
     },
   });
 

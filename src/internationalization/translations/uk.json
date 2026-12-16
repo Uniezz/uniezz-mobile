@@ -758,7 +758,6 @@
     "detailsError": "Від 10 до 5000 символів.",
     "imageError": "Обери фото JPG, PNG або WebP до 10 МБ.",
     "postDeleted": "Допис видалено",
-    "commentDeleted": "Коментар видалено",
     "commentSent": "Коментар додано",
     "contentNotAllowed": "У тексті є заборонені слова. Зміни його й спробуй ще раз.",
     "unavailable": "Вміст недоступний"

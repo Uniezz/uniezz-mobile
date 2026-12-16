@@ -761,7 +761,6 @@
     "detailsError": "10–5000 znaków.",
     "imageError": "Wybierz zdjęcie JPG, PNG lub WebP do 10 MB.",
     "postDeleted": "Post usunięty",
-    "commentDeleted": "Komentarz usunięty",
     "commentSent": "Dodano komentarz",
     "contentNotAllowed": "Tekst zawiera niedozwolone słowa. Popraw go.",
     "unavailable": "Treść niedostępna"
