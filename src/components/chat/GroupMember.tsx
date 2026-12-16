@@ -1,17 +1,21 @@
+import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatMember } from "@/@types";
+import { useMyProfile } from "@/hooks";
 import {
   Icon,
   UIAvatar,
   UIIconButton,
+  UIPressable,
   UIStaffName,
   UIText,
   UIUniversityLogo,
 } from "@/ui";
 import {
   chatStudentName,
+  profileHref,
   staffAccessibilityName,
   studentSubtitle,
 } from "@/utils";
@@ -27,7 +31,8 @@ type GroupMemberProps = {
   isRemoving?: boolean;
 };
 
-// one member of a group: avatar, name, university and the owner mark, a plain row like the chat list's
+// one member of a group: avatar, name, university and the owner mark, a plain row like the chat list's;
+// a tap opens their profile, or your own
 export const GroupMember = ({
   member,
   canRemove,
@@ -40,19 +45,22 @@ export const GroupMember = ({
   // a deleted account has no id, and nothing to remove
   const userId = student.id;
   const handleRemovePress = () => userId && onRemove(userId, name);
+  const { data: me } = useMyProfile();
+  const handlePress = () => userId && router.push(profileHref(userId, me?.id));
 
   return (
-    <View style={styles.row}>
+    <UIPressable
+      accessibilityRole="button"
+      accessibilityLabel={staffAccessibilityName(name, student, t)}
+      disabled={!userId}
+      onPress={handlePress}
+      style={styles.row}
+    >
       <UIAvatar imageSrc={student.avatarUrl} />
       <View style={styles.text}>
-        <View
-          accessible
-          accessibilityLabel={staffAccessibilityName(name, student, t)}
-        >
-          <UIStaffName name={name} staff={student} size="rg" weight="semibold">
-            <VerifiedTick size="md" />
-          </UIStaffName>
-        </View>
+        <UIStaffName name={name} staff={student} size="rg" weight="semibold">
+          <VerifiedTick size="md" />
+        </UIStaffName>
         {student.universityId ? (
           <View style={styles.university}>
             <UIUniversityLogo id={student.universityId} size="xxs" />
@@ -81,7 +89,7 @@ export const GroupMember = ({
           <Icon name="x" size={16} />
         </UIIconButton>
       ) : null}
-    </View>
+    </UIPressable>
   );
 };
 

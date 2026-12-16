@@ -61,8 +61,16 @@ export default function GroupScreen() {
   const { t } = useTranslation();
   const { data: profile } = useMyProfile();
   const { data: conversation } = useChatConversation(id);
-  const { data: memberPage, isPending, isError, refetch } = useChatMembers(id);
-  const members = memberPage?.items ?? [];
+  const {
+    data: memberPages,
+    isPending,
+    isError,
+    refetch,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useChatMembers(id);
+  const members = memberPages?.pages.flatMap((page) => page.items ?? []) ?? [];
   const isOwner = conversation?.myRole === "owner";
   const { update, isPending: isSaving } = useUpdateChatGroup(id);
   const {
@@ -96,6 +104,9 @@ export default function GroupScreen() {
 
   const { bottom: bottomInset } = useSafeAreaInsets();
   const handleBackPress = () => router.back();
+  const handleEndReached = () => {
+    if (hasNextPage && !isFetchingNextPage) return fetchNextPage();
+  };
   // the page scrolls under the header, which shrinks over it as on the other pages
   const [isHeaderCompact, setIsHeaderCompact] = useState(false);
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -166,7 +177,10 @@ export default function GroupScreen() {
     <View style={styles.membersHeading}>
       <View style={styles.grow}>
         <UIRollingNumber
-          value={t("chat.members", { count: members.length })}
+          // the whole group at once, before its members load; blocked and banned students are not listed
+          value={t("chat.members", {
+            count: conversation?.memberCount ?? members.length,
+          })}
           size="md"
           weight="semibold"
         />
@@ -307,6 +321,7 @@ export default function GroupScreen() {
         onScroll={handleScroll}
         scrollEventThrottle={16}
         data={members}
+        onEndReached={handleEndReached}
         keyExtractor={(member) => member.student.id ?? member.joinedAt}
         showsVerticalScrollIndicator={false}
         // a tap beside the fields closes the keyboard; scrolling keeps it, to read what was typed
