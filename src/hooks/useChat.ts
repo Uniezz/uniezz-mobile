@@ -565,7 +565,8 @@ export function useOpenDirectChat() {
     "/chat/conversations/direct",
     { meta: { analyticsAction: "chat_direct_open" } },
   );
-  const openChat = async (userId: string) => {
+  // isFromProfile: opened from that student's profile, so a draft's header goes back to it
+  const openChat = async (userId: string, isFromProfile = false) => {
     // a second tap while the chat is being found would push it twice
     if (isPending) return;
     const cached = findCachedConversation(
@@ -583,7 +584,11 @@ export function useOpenDirectChat() {
         return router.push({
           pathname: "/chat/[id]",
           // no conversation id exists yet; the screen opens as a draft for this student
-          params: { id: DRAFT_CHAT_ID, userId },
+          params: {
+            id: DRAFT_CHAT_ID,
+            userId,
+            ...(isFromProfile ? { fromProfile: "1" } : {}),
+          },
         });
       }
       toast.error(t(apiErrorKey(error)));

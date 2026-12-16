@@ -86,9 +86,11 @@ import { VerifiedTick } from "@/components/profile";
 
 export default function ConversationScreen() {
   // with a userId, a draft: no conversation exists until the first message goes out as a request
-  const { id, userId } = useLocalSearchParams<{
+  // fromProfile: a draft opened from the student's profile, which is the screen below it
+  const { id, userId, fromProfile } = useLocalSearchParams<{
     id: string;
     userId?: string;
+    fromProfile?: string;
   }>();
   const isDraft = Boolean(userId);
   const { t, i18n } = useTranslation();
@@ -507,6 +509,8 @@ export default function ConversationScreen() {
     if (conversation?.kind === "group") {
       return router.push({ pathname: "/chat/group/[id]", params: { id } });
     }
+    // back to the profile below; a push would move that profile up (one per student) and lose it from Back
+    if (fromProfile) return router.back();
     const peerId = conversation?.peer?.id ?? userId;
     // fromChat: the profile's Message button comes back here instead of opening this chat again
     if (peerId)

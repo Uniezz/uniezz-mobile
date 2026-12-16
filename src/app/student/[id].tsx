@@ -126,7 +126,8 @@ export default function PublicProfileScreen() {
       attributes: { destructive: true },
     },
   ];
-  const handleMessagePress = () => (fromChat ? router.back() : openChat(id));
+  const handleMessagePress = () =>
+    fromChat ? router.back() : openChat(id, true);
 
   // writing is a button of its own; the rest sits in the same native menu as the own profile's ellipsis
   const reportAction = profile ? (
