@@ -44,7 +44,7 @@ import {
   captureAction,
   isActiveChatStudent,
   toSearchQuery,
-  UNIVERSITY_SHORT_NAMES,
+  studentSubtitle,
 } from "@/utils";
 
 // creates a group, or with a groupId adds people to that group
@@ -249,9 +249,7 @@ export default function NewGroupScreen() {
                     bottomLeading: (
                       <UIUniversityLogo id={student.universityId} size="xxs" />
                     ),
-                    bottomText:
-                      UNIVERSITY_SHORT_NAMES[student.universityId] ??
-                      student.universityId.toUpperCase(),
+                    bottomText: studentSubtitle(student),
                   }}
                 />
               );

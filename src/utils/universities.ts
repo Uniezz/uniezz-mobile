@@ -1,3 +1,5 @@
+import { atUsername } from "./feed";
+
 export const UNIVERSITY_SHORT_NAMES: Record<string, string> = {
   umcs: "UMCS",
   umlub: "UM",
@@ -19,3 +21,18 @@ export const UNIVERSITY_LOGOS: Record<string, number> = {
   wspa: require("../../assets/images/universities/wspa.png"),
   wsei: require("../../assets/images/universities/wsei.png"),
 };
+
+// a student row's second line: the university code, then the @username unless the name above is already it
+export const studentSubtitle = (student: {
+  firstName: string | null;
+  lastName: string | null;
+  username?: string | null;
+  universityId: string;
+}) =>
+  [
+    UNIVERSITY_SHORT_NAMES[student.universityId] ??
+      student.universityId.toUpperCase(),
+    (student.firstName || student.lastName) && atUsername(student),
+  ]
+    .filter(Boolean)
+    .join(" · ");

@@ -16,7 +16,7 @@ import {
   authorName,
   profileHref,
   staffAccessibilityName,
-  UNIVERSITY_SHORT_NAMES,
+  studentSubtitle,
 } from "@/utils";
 // the file, not the @/components/profile barrel: profile imports this feature back
 import { VerifiedTick } from "@/components/profile/VerifiedTick";
@@ -25,10 +25,6 @@ import { VerifiedTick } from "@/components/profile/VerifiedTick";
 export const StudentRow = ({ student }: { student: ProfileSummary }) => {
   const { t } = useTranslation();
   const name = authorName(student) || t("apiState.student");
-  // the short code fits beside the logo; a full name like "Uniwersytet Marii Curie-Skłodowskiej" truncates
-  const university =
-    UNIVERSITY_SHORT_NAMES[student.universityId] ??
-    student.universityId.toUpperCase();
   const { data: me } = useMyProfile();
   const handlePress = () => router.push(profileHref(student.id, me?.id));
 
@@ -51,13 +47,9 @@ export const StudentRow = ({ student }: { student: ProfileSummary }) => {
         </UIStaffName>
         <View style={styles.university}>
           <UIUniversityLogo id={student.universityId} size="xxs" />
-          <UIText
-            size="sm"
-            color="secondary"
-            numberOfLines={1}
-            style={styles.universityName}
-          >
-            {university}
+          {/* wraps instead of cutting: a 30-character @username fills the line on a small phone */}
+          <UIText size="sm" color="secondary" style={styles.universityName}>
+            {studentSubtitle(student)}
           </UIText>
         </View>
       </View>

@@ -6,7 +6,7 @@ import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatReaction } from "@/@types";
 import { useMyProfile } from "@/hooks";
 import { UIAvatar, UIPressable, UIText, UIUniversityLogo } from "@/ui";
-import { chatStudentName, profileHref } from "@/utils";
+import { chatStudentName, profileHref, studentSubtitle } from "@/utils";
 
 type ReactionRowProps = {
   reaction: ApiChatReaction;
@@ -37,19 +37,17 @@ export const ReactionRow = ({ reaction }: ReactionRowProps) => {
     >
       <UIAvatar size="lg" imageSrc={student.avatarUrl} />
       <View style={styles.text}>
-        <UIText size="rg" weight="semibold" numberOfLines={1}>
+        <UIText size="rg" weight="semibold">
           {name}
         </UIText>
         {student.universityId ? (
           <View style={styles.university}>
             <UIUniversityLogo id={student.universityId} size="xxs" />
-            <UIText
-              size="sm"
-              color="secondary"
-              numberOfLines={1}
-              style={styles.universityCode}
-            >
-              {student.universityId.toUpperCase()}
+            <UIText size="sm" color="secondary" style={styles.universityCode}>
+              {studentSubtitle({
+                ...student,
+                universityId: student.universityId,
+              })}
             </UIText>
           </View>
         ) : null}

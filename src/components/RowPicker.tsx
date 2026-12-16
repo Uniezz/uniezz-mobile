@@ -63,12 +63,7 @@ export const RowPickerItem = ({
         {item.bottomText ? (
           <View style={styles.bottom}>
             {item.bottomLeading}
-            <UIText
-              size="sm"
-              color="secondary"
-              numberOfLines={1}
-              style={styles.bottomText}
-            >
+            <UIText size="sm" color="secondary" style={styles.bottomText}>
               {item.bottomText}
             </UIText>
           </View>

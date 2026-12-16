@@ -13,7 +13,7 @@ import {
 import {
   chatStudentName,
   staffAccessibilityName,
-  UNIVERSITY_SHORT_NAMES,
+  studentSubtitle,
 } from "@/utils";
 // the file, not the @/components/profile barrel: profile imports this feature back
 import { VerifiedTick } from "@/components/profile/VerifiedTick";
@@ -56,14 +56,11 @@ export const GroupMember = ({
         {student.universityId ? (
           <View style={styles.university}>
             <UIUniversityLogo id={student.universityId} size="xxs" />
-            <UIText
-              size="sm"
-              color="secondary"
-              numberOfLines={1}
-              style={styles.universityCode}
-            >
-              {UNIVERSITY_SHORT_NAMES[student.universityId] ??
-                student.universityId.toUpperCase()}
+            <UIText size="sm" color="secondary" style={styles.universityCode}>
+              {studentSubtitle({
+                ...student,
+                universityId: student.universityId,
+              })}
             </UIText>
           </View>
         ) : null}
