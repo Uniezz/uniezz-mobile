@@ -193,8 +193,8 @@ export const chatMessageTime = (createdAt: string, locale: string) =>
   }).format(Date.parse(createdAt));
 
 // a message as one line of text: its body, or what stands in for it. A system message names who did
-// what from its payload (backend chat/system_message.go); `names` resolves the ids it carries, e.g.
-// from the group's members, and an id it lacks reads as "someone"
+// what from its payload (backend chat/system_message.go): the doer is its sender, and the students it
+// was done to come only as ids, so it counts them instead of naming them
 type ApiEvent = NonNullable<ApiChatMessage["event"]>;
 
 // the answers to an event, in the order the card shows them
@@ -298,11 +298,7 @@ export const chatPreviewIcon = (message: ApiChatMessage) => {
     : ("notebook-pen" as const);
 };
 
-export const chatMessageText = (
-  message: ApiChatMessage,
-  t: TFunction,
-  names?: ReadonlyMap<string, string>,
-) => {
+export const chatMessageText = (message: ApiChatMessage, t: TFunction) => {
   if (message.deletedAt) return t("chat.deletedMessage");
   const card = shownChatCard(message);
   // the type, not the title: a stream event sends the card without it, as unavailable
@@ -334,8 +330,6 @@ export const chatMessageText = (
     params?: Record<string, unknown>;
   };
   const name = chatStudentName(message.sender, t);
-  const nameOf = (id: unknown) =>
-    (typeof id === "string" && names?.get(id)) || t("chat.someone");
   const title = typeof params?.name === "string" ? params.name : "";
   switch (event) {
     case "group_created":
@@ -350,24 +344,22 @@ export const chatMessageText = (
       return t("chat.systemDescriptionChanged", { name });
     case "description_removed":
       return t("chat.systemDescriptionRemoved", { name });
-    case "member_added": {
-      const ids = Array.isArray(params?.userIds) ? params.userIds : [];
+    case "member_added":
       return t("chat.systemMemberAdded", {
         name,
-        names: ids.map(nameOf).join(", "),
+        count: Array.isArray(params?.userIds) ? params.userIds.length : 1,
       });
-    }
     case "member_removed":
-      return t("chat.systemMemberRemoved", {
-        name,
-        target: nameOf(params?.userId),
-      });
+      return t("chat.systemMemberRemoved", { name });
     case "member_left":
       return t("chat.systemMemberLeft", { name });
+    // put into a programme's group automatically; the actor is the student who joined
+    case "member_joined":
+      return t("chat.systemMemberJoined", { name });
     case "connected":
       return t("chat.systemConnected");
     case "owner_changed":
-      return t("chat.systemOwnerChanged", { target: nameOf(params?.userId) });
+      return t("chat.systemOwnerChanged");
     default:
       return t("chat.systemOther");
   }

@@ -492,13 +492,19 @@ export const useChatReactions = (id: string, emoji?: ChatReactionEmoji) =>
     },
   );
 
-// owner first; one page holds a whole group, as both cap at 50
+// owner first, 50 a page; the rest load as the members list scrolls
 export const useChatMembers = (id: string, isEnabled = true) =>
-  $api.useQuery(
+  $api.useInfiniteQuery(
     "get",
     "/chat/conversations/{id}/members",
     { params: { path: { id }, query: { limit: 50 } } },
-    { enabled: isEnabled, staleTime: 60_000, gcTime: 10 * 60_000 },
+    {
+      enabled: isEnabled,
+      staleTime: 60_000,
+      gcTime: 10 * 60_000,
+      initialPageParam: null,
+      getNextPageParam: (page) => page.nextCursor,
+    },
   );
 
 // who the student may put in a group: their connections and mutual follows, found by name on the server;

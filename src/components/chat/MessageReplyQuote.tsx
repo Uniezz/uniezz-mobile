@@ -10,7 +10,6 @@ type MessageReplyQuoteProps = {
   /** the answered message when it is loaded: the quote reads from it, as the API may not send it */
   replied?: ApiChatMessage;
   isMine: boolean;
-  names?: ReadonlyMap<string, string>;
   /** scrolls to the answered message */
   onPress: (messageId: string) => void;
 };
@@ -21,13 +20,12 @@ export const MessageReplyQuote = ({
   preview,
   replied,
   isMine,
-  names,
   onPress,
 }: MessageReplyQuoteProps) => {
   const { t } = useTranslation();
   const sender = replied?.sender ?? preview.sender;
   const text = replied
-    ? chatMessageText(replied, t, names)
+    ? chatMessageText(replied, t)
     : preview.available
       ? (preview.body ?? t("chat.photo"))
       : t("chat.replyUnavailable");

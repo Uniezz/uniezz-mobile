@@ -3,7 +3,7 @@ import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import type { FlashListRef } from "@shopify/flash-list";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Keyboard, LayoutChangeEvent, View } from "react-native";
@@ -164,21 +164,14 @@ export default function ConversationScreen() {
     conversation?.peerLastReadSeq ?? 0,
     streamPeerReadSeq,
   );
-  // a group's system messages name its members by id
+  // who is typing in a group comes by id; the first page of members names them, anyone beyond it is "Student"
   const isGroup = conversation?.kind === "group";
-  const { data: memberPage } = useChatMembers(id, isGroup);
-  // useMemo, not the compiler's: passed on to chatMessageText below, the Map would be rebuilt with
-  // those calls on every render and change the names of every Message
-  const memberNames = useMemo(
-    () =>
-      new Map(
-        (memberPage?.items ?? []).flatMap(({ student }) =>
-          student.id
-            ? [[student.id, chatStudentName(student, t)] as const]
-            : [],
-        ),
-      ),
-    [memberPage, t],
+  const { data: memberPages } = useChatMembers(id, isGroup);
+  const memberNames = new Map(
+    (memberPages?.pages.flatMap((page) => page.items ?? []) ?? []).flatMap(
+      ({ student }) =>
+        student.id ? [[student.id, chatStudentName(student, t)] as const] : [],
+    ),
   );
   const queryClient = useQueryClient();
   const reportRef = useRef<BottomSheetModal>(null);
@@ -645,7 +638,6 @@ export default function ConversationScreen() {
             onLatestVisible={setIsLatestVisible}
             peerReadSeq={peerReadSeq}
             isGroup={isGroup}
-            names={memberNames}
             onDeleteMessage={handleDeleteMessage}
             onReplyMessage={handleReplyMessage}
             onReplyQuotePress={handleReplyQuotePress}
@@ -714,14 +706,12 @@ export default function ConversationScreen() {
                   replyTo
                     ? {
                         name: chatStudentName(replyTo.sender, t),
-                        text: chatMessageText(replyTo, t, memberNames),
+                        text: chatMessageText(replyTo, t),
                       }
                     : undefined
                 }
                 onReplyCancel={handleReplyCancel}
-                editing={
-                  editing ? chatMessageText(editing, t, memberNames) : undefined
-                }
+                editing={editing ? chatMessageText(editing, t) : undefined}
                 onEditCancel={handleEditCancel}
                 onPollPress={handlePollPress}
                 // the API takes events in groups only

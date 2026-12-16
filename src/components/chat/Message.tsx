@@ -72,8 +72,6 @@ type MessageProps = {
   isGroup: boolean;
   /** the other student has read this one: two ticks beside the time instead of one */
   isRead?: boolean;
-  /** names for the ids system messages carry, e.g. the group's members */
-  names?: ReadonlyMap<string, string>;
   /** the context menu's Delete, on the student's own message */
   onDelete: (message: ApiChatMessage) => void;
   /** the context menu's Report, on someone else's message */
@@ -127,7 +125,6 @@ export const Message = memo(function Message({
   isMine,
   isGroup,
   isRead = false,
-  names,
   onDelete,
   onReport,
   onPhotoError,
@@ -156,7 +153,7 @@ export const Message = memo(function Message({
   const files = attachments.filter((item) => !isChatImage(item));
   const hasPhotos = photos.length > 0;
   const hasFiles = files.length > 0;
-  const text = chatMessageText(message, t, names);
+  const text = chatMessageText(message, t);
   const sentAt = chatMessageTime(message.createdAt, locale);
   const time =
     message.editedAt && !message.deletedAt
@@ -416,7 +413,6 @@ export const Message = memo(function Message({
             preview={message.replyTo}
             replied={repliedMessage}
             isMine={isMine}
-            names={names}
             onPress={onReplyQuotePress}
           />
         </View>

@@ -44,21 +44,19 @@ const system = (
   },
 });
 
-const names = new Map([["b", "Bob"]]);
-
 test("system messages name who did what from their payload", () => {
   assert.equal(
-    chatMessageText(system("renamed", { name: "Study" }), t, names),
+    chatMessageText(system("renamed", { name: "Study" }), t),
     'chat.systemRenamed {"name":"Ana","title":"Study"}',
   );
-  // an id the members list lacks reads as "someone"
+  // the students it was done to come only as ids, so they are counted, not named
   assert.equal(
-    chatMessageText(system("member_added", { userIds: ["b", "x"] }), t, names),
-    'chat.systemMemberAdded {"name":"Ana","names":"Bob, chat.someone"}',
+    chatMessageText(system("member_added", { userIds: ["b", "x"] }), t),
+    'chat.systemMemberAdded {"name":"Ana","count":2}',
   );
   assert.equal(
-    chatMessageText(system("owner_changed", { userId: "b" }), t, names),
-    'chat.systemOwnerChanged {"target":"Bob"}',
+    chatMessageText(system("owner_changed", { userId: "b" }), t),
+    "chat.systemOwnerChanged",
   );
 });
 

@@ -35,6 +35,7 @@ const CHAT_EVENTS: ChatEventName[] = [
   "message.updated",
   "conversation.updated",
   "conversation.removed",
+  "group.joined",
   "read.updated",
   "location.updated",
   "typing",
@@ -169,6 +170,9 @@ export function useChatStream(isEnabled: boolean) {
         }
         case "conversation.removed":
           return forgetChatConversation(queryClient, event.data.conversationId);
+        // a group the list does not hold yet
+        case "group.joined":
+          return refetchChatLists(queryClient);
         case "typing":
           return useChatTypingStore
             .getState()

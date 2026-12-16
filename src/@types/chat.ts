@@ -86,6 +86,11 @@ export type ChatStreamEvent =
       data: { conversationId: string; changeSeq: number };
     }
   | { event: "conversation.removed"; data: { conversationId: string } }
+  // only to the student put into a group automatically, e.g. their programme's
+  | {
+      event: "group.joined";
+      data: { conversationId: string; name: string; scope: string };
+    }
   // someone else is typing; it is never stored, and it lapses CHAT_TYPING_TTL after the last one
   | { event: "typing"; data: { conversationId: string; userId: string } }
   | {

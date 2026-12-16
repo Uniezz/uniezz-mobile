@@ -63,8 +63,6 @@ type ChatThreadProps = {
   onLatestVisible: (visible: boolean) => void;
   /** a group chat names who wrote each run of messages from someone else */
   isGroup: boolean;
-  /** names for the ids system messages carry, e.g. the group's members */
-  names?: ReadonlyMap<string, string>;
   /** the other student's read position in a direct chat; the latest own message it covers shows "Read" */
   peerReadSeq?: number;
   /** the message menu's Delete and Report */
@@ -109,7 +107,6 @@ export function ChatThread({
   isFetchingNewer = false,
   onLatestVisible,
   isGroup,
-  names,
   peerReadSeq = 0,
   onDeleteMessage,
   onReportMessage,
@@ -259,7 +256,6 @@ export function ChatThread({
                 isRunEnd={endsChatRun(item, messages[index - 1])}
                 isMine={item.sender.id === myId}
                 isGroup={isGroup}
-                names={names}
                 isRead={item.seq <= peerReadSeq}
                 onDelete={onDeleteMessage}
                 onReport={onReportMessage}
