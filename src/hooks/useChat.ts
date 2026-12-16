@@ -725,6 +725,23 @@ export function usePickChatGroupPhoto(id: string) {
   };
 }
 
+// only the owner removes it; the default avatar shows itself, a failure says so
+export function useRemoveChatGroupPhoto(id: string) {
+  const queryClient = useQueryClient();
+  const { mutateAsync, isPending } = $api.useMutation(
+    "delete",
+    "/chat/conversations/{id}/avatar",
+    {
+      meta: { analyticsAction: "chat_group_avatar_remove" },
+      onSuccess: () => refetchChatConversation(queryClient, id),
+    },
+  );
+  return {
+    removePhoto: () => mutateAsync({ params: { path: { id } } }),
+    isPending,
+  };
+}
+
 // any member may add their own connections; the system messages arrive through the stream
 export function useAddChatMembers(id: string) {
   const queryClient = useQueryClient();

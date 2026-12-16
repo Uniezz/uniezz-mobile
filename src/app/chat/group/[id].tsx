@@ -1,5 +1,6 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { MenuView, type NativeActionEvent } from "@react-native-menu/menu";
 import { FlashList } from "@shopify/flash-list";
 import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
@@ -27,6 +28,7 @@ import {
   useLeaveChatGroup,
   useMyProfile,
   usePickChatGroupPhoto,
+  useRemoveChatGroupPhoto,
   useRemoveChatMember,
   useUpdateChatGroup,
 } from "@/hooks";
@@ -79,6 +81,8 @@ export default function GroupScreen() {
     isPending: isPhotoPending,
     pendingUri,
   } = usePickChatGroupPhoto(id);
+  const { removePhoto, isPending: isRemovingPhoto } =
+    useRemoveChatGroupPhoto(id);
   const reportRef = useRef<BottomSheetModal>(null);
   const {
     removeMember,
@@ -232,31 +236,59 @@ export default function GroupScreen() {
   );
 
   const avatarUrl = pendingUri ?? conversation?.avatarUrl;
+  const isPhotoBusy = isPhotoPending || isRemovingPhoto;
+  const handleRemovePhoto = async () => {
+    try {
+      await removePhoto();
+    } catch (error) {
+      toast.error(t(apiErrorKey(error)));
+    }
+  };
+  const handlePhotoMenuAction = ({ nativeEvent }: NativeActionEvent) =>
+    nativeEvent.event === "remove" ? handleRemovePhoto() : pickPhoto();
   const photo = (
     <View style={styles.photo}>
       <UIAvatar size="xxl" imageSrc={avatarUrl} />
     </View>
   );
+  const photoButton = (
+    <UIPressable
+      accessibilityRole="button"
+      accessibilityLabel={t("app.changePhoto")}
+      accessibilityState={{ busy: isPhotoBusy }}
+      disabled={isPhotoBusy}
+      onPress={pickPhoto}
+    >
+      {photo}
+      {/* the camera says the photo changes, as on your own profile; it spins while one uploads */}
+      <UIGlass radius={16} style={styles.photoBadge}>
+        {isPhotoBusy ? <UISpinner /> : <Icon name="camera" size={17} />}
+      </UIGlass>
+    </UIPressable>
+  );
 
   // the photo and fields scroll with the members, so a long description never pins the page
   const top = (
     <View style={styles.top}>
-      {/* the owner taps the photo to pick a new one; the others only see it */}
-      {isOwner ? (
-        <UIPressable
-          accessibilityRole="button"
-          accessibilityLabel={t("app.changePhoto")}
-          accessibilityState={{ busy: isPhotoPending }}
-          disabled={isPhotoPending}
-          onPress={pickPhoto}
+      {/* the owner changes the photo, or with one removes it from a menu; the others only see it */}
+      {isOwner && conversation?.avatarUrl && !isPhotoBusy ? (
+        <MenuView
+          actions={[
+            { id: "change", title: t("app.changePhoto") },
+            {
+              id: "remove",
+              title: t("students.removePhoto"),
+              attributes: { destructive: true },
+            },
+          ]}
+          onPressAction={handlePhotoMenuAction}
           style={styles.photoMenu}
         >
-          {photo}
-          {/* the camera says the photo changes, as on your own profile; it spins while one uploads */}
-          <UIGlass radius={16} style={styles.photoBadge}>
-            {isPhotoPending ? <UISpinner /> : <Icon name="camera" size={17} />}
-          </UIGlass>
-        </UIPressable>
+          {/* the menu takes the tap; the button only draws it */}
+          <View pointerEvents="none">{photoButton}</View>
+        </MenuView>
+      ) : isOwner ? (
+        <View style={styles.photoMenu}>{photoButton}</View>
       ) : (
         <View style={styles.photoMenu}>{photo}</View>
       )}
