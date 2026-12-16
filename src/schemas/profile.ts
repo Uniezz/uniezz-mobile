@@ -2,6 +2,11 @@ import * as z from "zod";
 import { countChars } from "@/utils/text";
 // a file, not the @/utils barrel: utils imports @/schemas back, so the barrel cycles
 import { splitInterests } from "@/utils/profile";
+import {
+  RESERVED_USERNAMES,
+  USERNAME_FORMAT_ERROR,
+  USERNAME_PATTERN,
+} from "@/utils/username";
 
 export const personalDetailsSchema = z.object({
   firstName: z
@@ -33,6 +38,17 @@ export const personalDetailsSchema = z.object({
         value === "" ||
         (z.url().safeParse(value).success && /^https?:\/\//i.test(value)),
       "students.songUrlError",
+    ),
+});
+
+export const usernameSchema = z.object({
+  username: z
+    .string()
+    .trim()
+    .regex(USERNAME_PATTERN, USERNAME_FORMAT_ERROR)
+    .refine(
+      (value) => !RESERVED_USERNAMES.includes(value),
+      "onboarding.usernameReserved",
     ),
 });
 

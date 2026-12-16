@@ -17,6 +17,8 @@ export type PersonalDetailsFormValues = {
   gender: Profile["gender"];
   songUrl: string;
 };
+// onboarding's first step: the API requires a username before onboarding can finish
+export type UsernameFormValues = { username: string };
 export type ProgrammeFormValues = { programmeId: string } & Pick<
   Programme,
   "yearOfStudy" | "modeOfStudies" | "status"

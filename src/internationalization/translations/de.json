@@ -911,7 +911,18 @@
     "invite": {
       "description": "Hat dich ein Freund eingeladen? Gib seinen Code ein: Du bekommst 50 Münzen, er 100. Du kannst das überspringen.",
       "title": "Einladungscode?"
-    }
+    },
+    "username": {
+      "caption": "Benutzername",
+      "description": "Darüber finden dich andere in uniezz. Du kannst ihn alle 30 Tage ändern.",
+      "title": "Wähle einen Benutzernamen."
+    },
+    "usernameHint": "z. B. anna.kowalska",
+    "usernameTaken": "Dieser Benutzername ist vergeben.",
+    "usernameTooSoon": "Du kannst deinen Benutzernamen alle 30 Tage ändern.",
+    "usernameReserved": "Dieser Benutzername ist reserviert.",
+    "usernameRuleChars": "Nur Buchstaben a–z, Ziffern, _ und .",
+    "usernameRuleLength": "3–30 Zeichen"
   },
   "follows": {
     "follow": "Folgen",

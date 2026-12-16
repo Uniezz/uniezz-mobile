@@ -929,7 +929,18 @@
     "invite": {
       "description": "Пришли от друга? Введите его код: вам 50 монет, ему 100. Этот шаг можно пропустить.",
       "title": "Есть код приглашения?"
-    }
+    },
+    "username": {
+      "caption": "Имя пользователя",
+      "description": "По нему тебя найдут в uniezz. Менять его можно раз в 30 дней.",
+      "title": "Выбери имя пользователя."
+    },
+    "usernameHint": "напр. anna.kowalska",
+    "usernameTaken": "Это имя уже занято.",
+    "usernameTooSoon": "Имя можно менять раз в 30 дней.",
+    "usernameReserved": "Это имя зарезервировано.",
+    "usernameRuleChars": "Только буквы a–z, цифры, _ и .",
+    "usernameRuleLength": "3–30 символов"
   },
   "follows": {
     "follow": "Подписаться",

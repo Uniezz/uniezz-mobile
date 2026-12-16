@@ -912,7 +912,18 @@
     "invite": {
       "description": "¿Te invitó un amigo? Escribe su código: tú ganas 50 monedas y él 100. Puedes saltar este paso.",
       "title": "¿Tienes un código?"
-    }
+    },
+    "username": {
+      "caption": "Nombre de usuario",
+      "description": "Con él te encontrarán en uniezz. Puedes cambiarlo una vez cada 30 días.",
+      "title": "Elige un nombre de usuario."
+    },
+    "usernameHint": "p. ej. anna.kowalska",
+    "usernameTaken": "Este nombre de usuario ya está en uso.",
+    "usernameTooSoon": "Puedes cambiar tu nombre de usuario una vez cada 30 días.",
+    "usernameReserved": "Este nombre de usuario está reservado.",
+    "usernameRuleChars": "Solo letras a–z, números, _ y .",
+    "usernameRuleLength": "3–30 caracteres"
   },
   "follows": {
     "follow": "Seguir",

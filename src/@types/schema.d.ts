@@ -1110,6 +1110,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/connections/blocks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List blocked students
+     * @description Newest blocks first, paginated by cursor.
+     */
+    get: operations["listBlockedStudents"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/connections/blocks/{id}": {
     parameters: {
       query?: never;
@@ -1163,7 +1183,7 @@ export interface paths {
     };
     /**
      * Discover anonymous students
-     * @description A deck of up to limit cards, best match first, with no cursor: liked, hidden, blocked and connected students and those passed in the last 30 days are left out, so the next call shows the next cards. Both students must be open to the mode, and dating shows only adults. A card never contains the user id, name, photos, faculty, programme or year; issuing its candidateId is the only write. likesRemaining and likesResetAt let a client stop a like the limit would refuse.
+     * @description A deck of up to limit cards, best match first, with no cursor: liked, hidden, blocked and connected students and those passed in the last 30 days are left out, so the next call shows the next cards. Both students must be open to the mode, and dating shows only adults. A card never contains the user id, name, photos, faculty, programme or year; issuing its candidateId is the only write. likesRemaining and likesResetAt let a client stop a like the limit would refuse. The bio comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written.
      */
     get: operations["discoverConnections"];
     put?: never;
@@ -1357,7 +1377,7 @@ export interface paths {
     };
     /**
      * List replies to a root comment
-     * @description Oldest first.
+     * @description Oldest first. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
      */
     get: operations["listFeedCommentReplies"];
     put?: never;
@@ -1377,7 +1397,7 @@ export interface paths {
     };
     /**
      * List feed posts
-     * @description Newest first by createdAt, then ID descending. All signed-in students can browse posts across universities. Keep the same search and filters when following a cursor; results reflect current data. Pass nextCursor as cursor to load older posts or previousCursor as beforeCursor to load newer posts.
+     * @description Newest first by createdAt, then ID descending. All signed-in students can browse posts across universities. Keep the same search and filters when following a cursor; results reflect current data. Pass nextCursor as cursor to load older posts or previousCursor as beforeCursor to load newer posts. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
      */
     get: operations["listFeedPosts"];
     put?: never;
@@ -1401,7 +1421,7 @@ export interface paths {
     };
     /**
      * Get featured feed posts
-     * @description Up to five posts visible in the regular feed, ranked by likes received during the current calendar week (Monday 00:00 to next Monday 00:00, Europe/Warsaw). Posts of any age and type qualify with at least one remaining like from that week and at least one ready image. Ties use createdAt and ID descending. Rankings update when likes are added or removed; posts leave on deletion, when outranked, when the last image is gone, or when the week changes. Every item has an image. An empty section returns items: [].
+     * @description Up to five posts visible in the regular feed, ranked by likes received during the current calendar week (Monday 00:00 to next Monday 00:00, Europe/Warsaw). Posts of any age and type qualify with at least one remaining like from that week and at least one ready image. Ties use createdAt and ID descending. Rankings update when likes are added or removed; posts leave on deletion, when outranked, when the last image is gone, or when the week changes. Every item has an image. An empty section returns items: []. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
      */
     get: operations["listFeaturedFeedPosts"];
     put?: never;
@@ -1421,7 +1441,7 @@ export interface paths {
     };
     /**
      * List posts liked by the signed-in student
-     * @description The caller's likes only, newest like first, then post ID descending. Each item is the same post as in the feed, including likedByMe and savedByMe. A deleted post, or a like that was removed, is absent. Keep the same limit when following a cursor.
+     * @description The caller's likes only, newest like first, then post ID descending. Each item is the same post as in the feed, including likedByMe and savedByMe. A deleted post, or a like that was removed, is absent. Keep the same limit when following a cursor. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
      */
     get: operations["listLikedFeedPosts"];
     put?: never;
@@ -1441,7 +1461,7 @@ export interface paths {
     };
     /**
      * List posts saved by the signed-in student
-     * @description The caller's saves only, newest save first, then post ID descending. Each item is the same post as in the feed, including likedByMe and savedByMe. A deleted post is absent. Keep the same limit when following a cursor.
+     * @description The caller's saves only, newest save first, then post ID descending. Each item is the same post as in the feed, including likedByMe and savedByMe. A deleted post is absent. Keep the same limit when following a cursor. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
      */
     get: operations["listSavedFeedPosts"];
     put?: never;
@@ -1461,7 +1481,7 @@ export interface paths {
     };
     /**
      * Get a feed post
-     * @description A post by a banned student or by a student blocked in either direction is not found.
+     * @description A post by a banned student or by a student blocked in either direction is not found. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
      */
     get: operations["getFeedPost"];
     put?: never;
@@ -1489,7 +1509,7 @@ export interface paths {
     };
     /**
      * List root comments of a post
-     * @description Oldest first. Replies are listed per root comment.
+     * @description Oldest first. Replies are listed per root comment. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
      */
     get: operations["listFeedComments"];
     put?: never;
@@ -1737,7 +1757,7 @@ export interface paths {
     };
     /**
      * List the student reviews of a dorm
-     * @description Newest first. Reviews of blocked students are left out. Open to guests without a session.
+     * @description Newest first, without reviews of blocked students. Open to guests without a session, who read pl. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
      */
     get: operations["listDormReviews"];
     put?: never;
@@ -2228,6 +2248,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/moderation/users/{id}/username": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Reset a student's username
+     * @description Clears the username so the student can choose another one. Staff usernames cannot be reset, as staff cannot be banned.
+     */
+    delete: operations["resetUsername"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/moderation/users/{id}/verification": {
     parameters: {
       query?: never;
@@ -2375,7 +2415,7 @@ export interface paths {
     head?: never;
     /**
      * Update the logged-in student's profile
-     * @description Changes only the fields that are present. Returns the updated profile. Setting birthDate for the first time pays 10 Uniezz coins once. The update that first fills first name, last name, gender, avatar, banner, bio, song link and interests pays 50 Uniezz coins once.
+     * @description Changes only the fields that are present. First and last name are optional; send an empty string to clear either. Username is unique without case sensitivity and can be changed once every 30 days. Setting birthDate for the first time pays 10 Uniezz coins once. Completing the profile pays 50 Uniezz coins once.
      */
     patch: operations["updateMyProfile"];
     trace?: never;
@@ -2430,10 +2470,14 @@ export interface paths {
     get?: never;
     /**
      * Mark the logged-in student's onboarding as finished
-     * @description Call it when the student finishes or skips onboarding; onboardedAt on the profile is set once and calling again changes nothing. Until then the student is left out of the student list.
+     * @description Call it when the student finishes or skips onboarding; it returns username_required until a username is set. onboardedAt is set once and calling again changes nothing. Until then the student is left out of the student list.
      */
     put: operations["completeMyOnboarding"];
-    post?: never;
+    /**
+     * Complete the logged-in student's onboarding
+     * @description Returns username_required until a username is set. onboardedAt is set once and calling again changes nothing.
+     */
+    post: operations["completeMyOnboardingPost"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2542,7 +2586,7 @@ export interface paths {
     };
     /**
      * List students
-     * @description Newest accounts first, paginated by cursor. Students who have not finished onboarding or have not set both a first and a last name are left out. Gender is included (null until set) and has no privacy toggle.
+     * @description Newest accounts first, paginated by cursor. Students who have not finished onboarding are left out; names are optional. Gender is included (null until set) and has no privacy toggle.
      */
     get: operations["listProfiles"];
     put?: never;
@@ -2582,7 +2626,7 @@ export interface paths {
     };
     /**
      * Get a student's public profile
-     * @description Fields the student hides through privacy settings are null. Gender is always included (null until set) and has no privacy toggle.
+     * @description Fields the student hides through privacy settings are null. Gender is always included (null until set) and has no privacy toggle. The bio comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; students always get their own original.
      */
     get: operations["getProfile"];
     put?: never;
@@ -2907,7 +2951,7 @@ export interface paths {
     };
     /**
      * List courses
-     * @description Newest first. Filters combine: a course must match every filter that is set. Open to guests without a session.
+     * @description Newest first. Filters combine: a course must match every filter that is set. Open to guests without a session. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready, otherwise as written; authors always get their own original.
      */
     get: operations["listCourses"];
     put?: never;
@@ -2931,7 +2975,7 @@ export interface paths {
     };
     /**
      * List courses of a faculty whose names are similar to a given name
-     * @description Up to 5 courses, most similar first, ignoring case, accents and small typos. Not paginated by design: it suggests existing courses before a student creates a new one. Open to guests without a session.
+     * @description Up to 5 courses, most similar first, ignoring case, accents and small typos. Not paginated by design: it suggests existing courses before a student creates a new one. Open to guests without a session. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready, otherwise as written; authors always get their own original.
      */
     get: operations["listSimilarCourses"];
     put?: never;
@@ -2951,7 +2995,7 @@ export interface paths {
     };
     /**
      * Get a course
-     * @description Returns the course with its average rating. Open to guests without a session.
+     * @description Returns the course with its average rating. Open to guests without a session. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready, otherwise as written; authors always get their own original.
      */
     get: operations["getCourse"];
     put?: never;
@@ -2979,7 +3023,7 @@ export interface paths {
     };
     /**
      * List the comments on a course
-     * @description Oldest first. Comments of blocked students are left out. Open to guests without a session.
+     * @description Oldest first. Comments of blocked students are left out. Open to guests without a session. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready, otherwise as written; authors always get their own original.
      */
     get: operations["listCourseComments"];
     put?: never;
@@ -3003,7 +3047,7 @@ export interface paths {
     };
     /**
      * List the files of a course
-     * @description Newest first. Files of blocked students are left out. Open to guests without a session, who get no author or download link.
+     * @description Newest first. Files of blocked students are left out. Open to guests without a session, who get no author or download link. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready, otherwise as written; authors always get their own original.
      */
     get: operations["listCourseFiles"];
     put?: never;
@@ -3028,7 +3072,7 @@ export interface paths {
     get?: never;
     /**
      * Rate a course
-     * @description One rating per student; rating again replaces the previous one. Returns the course with its new average.
+     * @description One rating per student; rating again replaces the previous one. Returns the course with its new average. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
      */
     put: operations["rateCourse"];
     post?: never;
@@ -3051,7 +3095,7 @@ export interface paths {
     };
     /**
      * Search files of all courses
-     * @description Newest first. Filters combine and apply to the course of the file. Files of blocked students are left out. Guests may call it without a session; they get no author or link, and mine=true gives them an empty list.
+     * @description Newest first. Filters combine and apply to the course of the file. Files of blocked students are left out. Guests may call it without a session; they get no author or link, and mine=true gives them an empty list. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready, otherwise as written; authors always get their own original.
      */
     get: operations["searchFiles"];
     put?: never;
@@ -3071,7 +3115,7 @@ export interface paths {
     };
     /**
      * Get a file
-     * @description A file of a blocked student is not found.
+     * @description A file of a blocked student is not found. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
      */
     get: operations["getFile"];
     put?: never;
@@ -3183,7 +3227,7 @@ export interface paths {
     };
     /**
      * List the reviews of a professor
-     * @description Newest first. Reviews of blocked students are left out. Open to guests without a session.
+     * @description Newest first. Reviews of blocked students are left out. Open to guests without a session. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready, otherwise as written; authors always get their own original.
      */
     get: operations["listProfessorReviews"];
     put?: never;
@@ -3240,7 +3284,7 @@ export interface components {
       reason: string | null;
       /** Format: uuid */
       targetId: string;
-      /** @description Reports are the target of review_report and dismiss_report, students of grant_moderator, revoke_moderator, ban, unban and the verification actions, and the named content of the remove actions */
+      /** @description Reports are the target of review_report and dismiss_report, students of grant_moderator, revoke_moderator, ban, unban, reset_username and the verification actions, and the named content of the remove actions */
       type: string;
     };
     ActionResult: {
@@ -3263,6 +3307,8 @@ export interface components {
        * @example Kowalska
        */
       lastName: string | null;
+      /** @description Shown when the student has no first or last name */
+      username: string | null;
     };
     AddChatMembersInputBody: {
       /** @description Students to add, each one of your own Connections or students you and they follow whose whoCanMessage lets you message them, not blocked; members already in the group are skipped */
@@ -3367,6 +3413,8 @@ export interface components {
       roles: string[] | null;
       /** @example umcs */
       universityId: string;
+      /** @description Shown when the author has no first or last name */
+      username: string | null;
     };
     Ban: {
       /**
@@ -3376,6 +3424,19 @@ export interface components {
       bannedAt: string | null;
       /** Format: uuid */
       userId: string;
+    };
+    BlockedStudent: {
+      avatarUrl: string | null;
+      /** Format: date-time */
+      blockedAt: string;
+      /** @example Jan */
+      firstName: string | null;
+      /** Format: uuid */
+      id: string;
+      /** @example Kowalski */
+      lastName: string | null;
+      /** @example umcs */
+      universityId: string;
     };
     Card: {
       /**
@@ -4584,6 +4645,11 @@ export interface components {
       /** @description Pass as cursor to get the next page; null on the last page */
       nextCursor: string | null;
     };
+    ListBlockedStudentsOutputBody: {
+      items: components["schemas"]["BlockedStudent"][] | null;
+      /** @description Pass as cursor to get the next page; null on the last page */
+      nextCursor: string | null;
+    };
     ListChallengesOutputBody: {
       items: components["schemas"]["Challenge"][] | null;
       /** @description Pass as cursor to get the next page; null on the last page */
@@ -4929,6 +4995,8 @@ export interface components {
       lastName: string | null;
       /** Format: uuid */
       userId: string;
+      /** @description Shown when the student has no first or last name */
+      username: string | null;
     };
     MyChallenge: {
       /** @description What counts. More values may be added. */
@@ -5335,6 +5403,8 @@ export interface components {
       songUrl: string | null;
       /** @example umcs */
       universityId: string;
+      /** @description Unique, case-insensitive handle; null until set */
+      username: string | null;
       /** @description Whether the student has verified their student status. Until then other students do not see them, and writes that reach others answer 403 not_verified. */
       verified: boolean;
     };
@@ -5371,6 +5441,8 @@ export interface components {
       roles: string[] | null;
       /** @example umcs */
       universityId: string;
+      /** @description Null until set; shown when the student has no first or last name */
+      username: string | null;
     };
     Programme: {
       /**
@@ -5480,6 +5552,8 @@ export interface components {
       songUrl: string | null;
       /** @example umcs */
       universityId: string;
+      /** @description Null until set; shown when the student has no first or last name */
+      username: string | null;
     };
     PublicProgramme: {
       /** @description Null when the student hides it */
@@ -5959,6 +6033,8 @@ export interface components {
       roles: string[] | null;
       /** @example umcs */
       universityId: string | null;
+      /** @description Shown when the student has no first or last name */
+      username: string | null;
     };
     TextsRequest: {
       /** @description By two-letter language code; en, pl, uk, ru, be, de and es are all required */
@@ -6125,6 +6201,7 @@ export interface components {
        * @description Set once; age must be 16 to 100
        */
       birthDate?: string;
+      /** @description Optional; an empty string or null clears it */
       firstName?: string;
       /**
        * @description Can be set only once: when a gender is already saved, returns 400 gender_immutable
@@ -6137,6 +6214,7 @@ export interface components {
       interests?: string[];
       /** @enum {string} */
       language?: "en" | "pl" | "uk" | "ru" | "be" | "de" | "es";
+      /** @description Optional; an empty string or null clears it */
       lastName?: string;
       openTo?: ("friends" | "studyBuddy" | "dating")[];
       /** @description Which profile fields other students see. A missing setting keeps its current value. */
@@ -6159,6 +6237,8 @@ export interface components {
       };
       /** @description http or https URL, up to 500 characters. An empty string clears it. Anything else returns 400 invalid_input and leaves the saved link unchanged. */
       songUrl?: string;
+      /** @description 3–30 letters, numbers, underscores or periods; unique without case sensitivity. Can be changed once every 30 days. */
+      username?: string;
     };
     UpdateMeOutputBody: {
       /** @description URL of the avatar image, null when the student has none */
@@ -6272,6 +6352,8 @@ export interface components {
       songUrl: string | null;
       /** @example umcs */
       universityId: string;
+      /** @description Unique, case-insensitive handle; null until set */
+      username: string | null;
       /** @description Whether the student has verified their student status. Until then other students do not see them, and writes that reach others answer 403 not_verified. */
       verified: boolean;
     };
@@ -8342,7 +8424,7 @@ export interface operations {
         cursor?: string;
         /** @description Maximum number of items in the page */
         limit?: number;
-        /** @description Up to 5 words of at least 3 characters; every word must appear in the group's name or the other student's name, case and accents ignored; blank means no search */
+        /** @description Up to 5 words of at least 3 characters; every word must appear in the group's name or the other student's name or username, case and accents ignored; blank means no search */
         q?: string;
         /** @description Only conversations of this kind; omitted for every kind */
         kind?: "direct" | "group";
@@ -9657,7 +9739,7 @@ export interface operations {
   listChatMemberCandidates: {
     parameters: {
       query?: {
-        /** @description Up to 5 words of at least 3 characters; every word must appear in the student's first or last name, case and accents ignored */
+        /** @description Up to 5 words of at least 3 characters; every word must appear in the student's name or username, case and accents ignored */
         q?: string;
         /** @description Leave out the members of this group; omitted when picking students for a new group. A conversation the caller is not in answers 404, a direct conversation 400 */
         conversationId?: string;
@@ -10727,7 +10809,7 @@ export interface operations {
         cursor?: string;
         /** @description Maximum number of items in the page */
         limit?: number;
-        /** @description Up to 5 words of at least 3 characters; every word must appear in the sender's name, case and accents ignored; blank means no search */
+        /** @description Up to 5 words of at least 3 characters; every word must appear in the sender's name or username, case and accents ignored; blank means no search */
         q?: string;
       };
       header?: never;
@@ -11255,6 +11337,67 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ListConnectionsOutputBody"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  listBlockedStudents: {
+    parameters: {
+      query?: {
+        /** @description nextCursor from the previous page; omit for the first page */
+        cursor?: string;
+        /** @description Maximum number of items in the page */
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListBlockedStudentsOutputBody"];
         };
       };
       /** @description Bad Request */
@@ -12518,7 +12661,7 @@ export interface operations {
         cursor?: string;
         /** @description Maximum number of items in the page */
         limit?: number;
-        /** @description Up to 5 words of at least 3 characters. Every word must match the title, content, author name or target university ID or name, ignoring case and accents; blank means no search */
+        /** @description Up to 5 words of at least 3 characters. Every word must match the title, content, author name or username, or target university ID or name, ignoring case and accents; blank means no search */
         q?: string;
         /** @description Only posts by this user */
         authorId?: string;
@@ -13350,7 +13493,7 @@ export interface operations {
   getFeedPostNavigation: {
     parameters: {
       query?: {
-        /** @description Up to 5 words of at least 3 characters. Every word must match the title, content, author name or target university ID or name, ignoring case and accents; blank means no search */
+        /** @description Up to 5 words of at least 3 characters. Every word must match the title, content, author name or username, or target university ID or name, ignoring case and accents; blank means no search */
         q?: string;
         /** @description Only posts by this user */
         authorId?: string;
@@ -16376,6 +16519,80 @@ export interface operations {
       };
     };
   };
+  resetUsername: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
   revokeVerification: {
     parameters: {
       query?: never;
@@ -16936,6 +17153,15 @@ export interface operations {
           "application/json": components["schemas"]["ErrorBody"];
         };
       };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
       /** @description Unprocessable Entity */
       422: {
         headers: {
@@ -17093,6 +17319,60 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  completeMyOnboardingPost: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
       };
       /** @description Unauthorized */
       401: {
@@ -17576,7 +17856,7 @@ export interface operations {
         limit?: number;
         /** @description Only students of this university */
         university?: string;
-        /** @description Up to 5 words of at least 3 characters. Every word must match the name, university, programme, faculty (unless hidden) or interests, ignoring case and accents. Students whose name matches every word come first. */
+        /** @description Up to 5 words of at least 3 characters. Every word must match the name, username, university, programme, faculty (unless hidden) or interests, ignoring case and accents. Students whose name or username matches every word come first. */
         q?: string;
       };
       header?: never;

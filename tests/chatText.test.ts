@@ -35,6 +35,7 @@ const system = (
     id: deleted ? null : "a",
     firstName: deleted ? null : "Ana",
     lastName: null,
+    username: null,
     avatarUrl: null,
     deleted,
     universityId: null,

@@ -13,13 +13,14 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
-import type { PersonalDetailsFormValues } from "@/@types";
+import type { PersonalDetailsFormValues, UsernameFormValues } from "@/@types";
 import { AuthPage } from "@/components/auth";
 import { RedeemInviteCard } from "@/components/rewards";
 import {
   GenderIcon,
   ProgrammeCard,
   ProgrammesSheet,
+  UsernameRules,
 } from "@/components/profile";
 import {
   useCompleteOnboarding,
@@ -28,7 +29,7 @@ import {
   useRequestNotificationPermission,
   useUpdateMyProfile,
 } from "@/hooks";
-import { personalDetailsSchema } from "@/schemas";
+import { personalDetailsSchema, usernameSchema } from "@/schemas";
 import { vs } from "@/theme/scale";
 import {
   UIPressable,
@@ -48,6 +49,8 @@ import {
   GENDER_LABELS,
   GENDERS,
   ONBOARDING_STEPS,
+  PROFILE_UPDATE_CODES,
+  USERNAME_FORMAT_ERROR,
   splitInterests,
   toDetailsValues,
   apiErrorKey,
@@ -78,6 +81,16 @@ export default function OnboardingScreen() {
     values: profile && toDetailsValues(profile),
     resetOptions: { keepDirtyValues: true },
   });
+  // its own form: the details form would also validate fields of a step not shown yet
+  const {
+    control: usernameControl,
+    handleSubmit: handleUsernameSubmit,
+    setError: setUsernameError,
+  } = useForm<UsernameFormValues>({
+    resolver: zodResolver(usernameSchema),
+    values: profile && { username: profile.username ?? "" },
+    resetOptions: { keepDirtyValues: true },
+  });
 
   if (isPending) {
     return (
@@ -93,10 +106,11 @@ export default function OnboardingScreen() {
   const isLast = step === ONBOARDING_STEPS.length - 1;
   const programmes = profile.programmes ?? [];
   const isBusy = isSaving || isUploadingPhoto || isCompleting;
-  // Skip moves on without saving, so the details step offers it only once a name is saved; the last step
-  // finishes instead
+  // Skip moves on without saving, so the details step offers it only once a name is saved; the API needs
+  // the username before onboarding can finish, so that step has none; the last step finishes instead
   const canSkip =
     !isLast &&
+    key !== "username" &&
     (key !== "details" || Boolean(profile.firstName && profile.lastName));
   // the API rejects changing a saved gender (gender_immutable)
   const isGenderLocked = Boolean(profile.gender);
@@ -121,16 +135,29 @@ export default function OnboardingScreen() {
             songUrl: songUrl.trim(),
             ...(isGenderLocked || !gender ? {} : { gender }),
           });
-        setStep(2);
+        setStep(step + 1);
       } catch (error) {
         toast.error(t(apiErrorKey(error, "apiState.profileSaveError")));
       }
     },
     () => captureAction(posthog, "profile_form", "validation_failed"),
   );
+  const saveUsername = handleUsernameSubmit(async ({ username }) => {
+    try {
+      // sent only when changed: a username can change once every 30 days
+      if (username !== profile.username) await updateProfile({ username });
+      setStep(step + 1);
+    } catch (error) {
+      const errorKey = apiErrorKey(error, "apiState.profileSaveError");
+      if (Object.values(PROFILE_UPDATE_CODES).includes(errorKey))
+        return setUsernameError("username", { message: errorKey });
+      toast.error(t(errorKey));
+    }
+  });
   const handleNextPress = () => {
     if (isLast) return goToFeed();
-    if (step === 1) return saveDetails();
+    if (key === "username") return saveUsername();
+    if (key === "details") return saveDetails();
     setStep(step + 1);
   };
   const handleBackPress = () => setStep(step - 1);
@@ -200,6 +227,40 @@ export default function OnboardingScreen() {
               {t("onboarding.photo.hint")}
             </UIText>
           </View>
+        ) : null}
+        {key === "username" ? (
+          <Controller
+            control={usernameControl}
+            name="username"
+            render={({ field, fieldState }) => {
+              // the API stores usernames in lowercase, so the field shows them that way
+              const handleChangeText = (text: string) =>
+                field.onChange(text.toLowerCase());
+              // a format error shows as the red rules below, not as a text
+              const errorKey = fieldState.error?.message;
+              return (
+                <View style={styles.group}>
+                  <UIInput
+                    captionText={t("onboarding.username.caption")}
+                    placeholder={t("onboarding.usernameHint")}
+                    value={field.value}
+                    onChangeText={handleChangeText}
+                    onBlur={field.onBlur}
+                    errorText={
+                      errorKey && errorKey !== USERNAME_FORMAT_ERROR
+                        ? t(errorKey)
+                        : undefined
+                    }
+                    maxChars={30}
+                  />
+                  <UsernameRules
+                    username={field.value}
+                    hasError={Boolean(fieldState.error)}
+                  />
+                </View>
+              );
+            }}
+          />
         ) : null}
         {key === "details" ? (
           <>

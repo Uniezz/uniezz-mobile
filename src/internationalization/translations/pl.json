@@ -929,7 +929,18 @@
     "invite": {
       "description": "Trafiłeś tu od znajomego? Wpisz jego kod: ty dostajesz 50 monet, on 100. Możesz to pominąć.",
       "title": "Masz kod zaproszenia?"
-    }
+    },
+    "username": {
+      "caption": "Nazwa użytkownika",
+      "description": "Po niej inni znajdą Cię w uniezz. Możesz ją zmienić raz na 30 dni.",
+      "title": "Wybierz nazwę użytkownika."
+    },
+    "usernameHint": "np. anna.kowalska",
+    "usernameTaken": "Ta nazwa jest już zajęta.",
+    "usernameTooSoon": "Nazwę można zmienić raz na 30 dni.",
+    "usernameReserved": "Ta nazwa jest zarezerwowana.",
+    "usernameRuleChars": "Tylko litery a–z, cyfry, _ i .",
+    "usernameRuleLength": "3–30 znaków"
   },
   "follows": {
     "follow": "Obserwuj",

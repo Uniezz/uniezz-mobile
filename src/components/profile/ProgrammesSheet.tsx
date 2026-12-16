@@ -21,10 +21,17 @@ export const ProgrammesSheet = ({
   universityId,
 }: ProgrammesSheetProps) => {
   const { t } = useTranslation();
-  const [selection, setSelection] = useState<ProgrammeSelection>(null);
+  // with no programme yet, the empty list is one tap too many: the sheet opens on the new programme's form
+  const startSelection: ProgrammeSelection = programmes.length ? null : "new";
+  const [selection, setSelection] =
+    useState<ProgrammeSelection>(startSelection);
   const [isDirty, setIsDirty] = useState(false);
   const handleListPress = () => {
     setSelection(null);
+    setIsDirty(false);
+  };
+  const handleDismiss = () => {
+    setSelection(startSelection);
     setIsDirty(false);
   };
 
@@ -32,10 +39,12 @@ export const ProgrammesSheet = ({
     <UIFormSheet
       ref={ref}
       title={t("app.studyProgrammes")}
-      onBackPress={selection === null ? undefined : handleListPress}
+      onBackPress={
+        selection === null || !programmes.length ? undefined : handleListPress
+      }
       backLabel={t("app.back")}
-      // a closed sheet opens on the list next time
-      onDismiss={handleListPress}
+      // a closed sheet starts over next time
+      onDismiss={handleDismiss}
       isDirty={isDirty}
     >
       <Animated.View key={selection ?? "list"} entering={FadeIn}>

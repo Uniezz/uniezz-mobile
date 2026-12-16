@@ -89,6 +89,8 @@ export const toDetailsValues = (
 
 // first sign-in onboarding, in web's order
 export const ONBOARDING_STEPS = [
+  // first: the API refuses to finish onboarding without one
+  "username",
   "photo",
   "details",
   "programmes",

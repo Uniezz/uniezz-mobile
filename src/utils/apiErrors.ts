@@ -13,6 +13,7 @@ import {
   CHAT_SEND_CODES,
 } from "./chatErrors";
 import { FAQ_PROPOSAL_ERRORS } from "./faq";
+import { PROFILE_UPDATE_CODES } from "./username";
 import { OTP_REQUEST_ERRORS, OTP_VERIFY_ERRORS } from "./otp";
 import { REDEEM_INVITE_CODES } from "./invites";
 import { REPORT_ERRORS } from "./report";
@@ -44,6 +45,7 @@ export const ENDPOINT_ERRORS: Partial<Record<string, EndpointErrors>> = {
     fallback: "otp.verifyFailed",
   },
   "/auth/invites/redeem": { statuses: {}, codes: REDEEM_INVITE_CODES },
+  "/profile/me": { statuses: {}, codes: PROFILE_UPDATE_CODES },
   "/auth/google": {
     statuses: {},
     codes: SOCIAL_LOGIN_CODES,

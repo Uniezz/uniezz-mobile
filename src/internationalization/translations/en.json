@@ -911,7 +911,18 @@
     "invite": {
       "description": "Came here from a friend? Enter their code: you get 50 coins, they get 100. You can skip this.",
       "title": "Got an invite code?"
-    }
+    },
+    "username": {
+      "caption": "Username",
+      "description": "Others will find you in uniezz by it. You can change it once every 30 days.",
+      "title": "Pick a username."
+    },
+    "usernameHint": "e.g. anna.kowalska",
+    "usernameTaken": "This username is taken.",
+    "usernameTooSoon": "You can change your username once every 30 days.",
+    "usernameReserved": "This username is reserved.",
+    "usernameRuleChars": "Only letters a–z, numbers, _ and .",
+    "usernameRuleLength": "3–30 characters"
   },
   "follows": {
     "follow": "Follow",

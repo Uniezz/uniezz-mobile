@@ -16,6 +16,7 @@ export { FollowButton } from "./FollowButton";
 export { CatalogueProgrammePicker } from "./CatalogueProgrammePicker";
 export { FollowsList } from "./FollowsList";
 export { GenderIcon } from "./GenderIcon";
+export { UsernameRules } from "./UsernameRules";
 export * from "./VerifyCard";
 export * from "./VerifiedTick";
 export { ProfileSettingsSheet } from "./ProfileSettingsSheet";

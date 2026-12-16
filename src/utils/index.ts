@@ -10,6 +10,7 @@ export * from "./feed";
 export * from "./patchFeed";
 export * from "./report";
 export * from "./profile";
+export * from "./username";
 export * from "./media";
 export * from "./splash";
 export * from "./sheet";

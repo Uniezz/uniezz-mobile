@@ -626,6 +626,7 @@ export const pendingChatSender = (
   id: me?.id ?? null,
   firstName: me?.firstName ?? null,
   lastName: me?.lastName ?? null,
+  username: me?.username ?? null,
   avatarUrl: me?.avatarUrl ?? null,
   universityId: me?.universityId ?? null,
   roles: me?.roles ?? null,

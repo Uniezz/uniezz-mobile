@@ -930,7 +930,18 @@
     "invite": {
       "description": "Прыйшлі ад сябра? Увядзіце яго код: вам 50 манет, яму 100. Гэты крок можна прапусціць.",
       "title": "Ёсць код запрашэння?"
-    }
+    },
+    "username": {
+      "caption": "Імя карыстальніка",
+      "description": "Па ім цябе знойдуць у uniezz. Змяніць яго можна раз на 30 дзён.",
+      "title": "Абяры імя карыстальніка."
+    },
+    "usernameHint": "напр. anna.kowalska",
+    "usernameTaken": "Гэта імя ўжо занятае.",
+    "usernameTooSoon": "Імя можна змяніць раз на 30 дзён.",
+    "usernameReserved": "Гэта імя зарэзерваванае.",
+    "usernameRuleChars": "Толькі літары a–z, лічбы, _ і .",
+    "usernameRuleLength": "3–30 сімвалаў"
   },
   "follows": {
     "follow": "Падпісацца",
