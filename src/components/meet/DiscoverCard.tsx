@@ -21,7 +21,12 @@ import {
   UIStaffBadge,
   UIText,
 } from "@/ui";
-import { DISCOVER_ABOUT_BLUR, PROFILE_CAT, discoverCardFacts } from "@/utils";
+import {
+  atUsername,
+  DISCOVER_ABOUT_BLUR,
+  PROFILE_CAT,
+  discoverCardFacts,
+} from "@/utils";
 
 type DiscoverCardProps = {
   card: DiscoverCardData;
@@ -78,7 +83,9 @@ export function DiscoverCard({
             numberOfLines={1}
             style={styles.shrink}
           >
-            {card.student.firstName ?? t("apiState.student")}
+            {card.student.firstName ||
+              atUsername(card.student) ||
+              t("apiState.student")}
           </UIText>
           <UIStaffBadge staff={card.student} />
           <VerifiedTick size="lg" />

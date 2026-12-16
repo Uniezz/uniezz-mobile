@@ -20,19 +20,26 @@ export const FEED_TYPE_LABELS = {
   event: "app.event",
 } as const;
 
-export const authorName = (author?: {
+type NamedStudent = {
   firstName: string | null;
   lastName: string | null;
-}) => [author?.firstName, author?.lastName].filter(Boolean).join(" ");
+  username?: string | null;
+};
 
-// the first name and the last name's initial, e.g. "Jan K.", where the whole name does not fit
-export const shortAuthorName = (author: {
-  firstName: string | null;
-  lastName: string | null;
-}) =>
+// a student's username, always with its @; empty without one
+export const atUsername = (student?: Pick<NamedStudent, "username">) =>
+  student?.username ? `@${student.username}` : "";
+
+// the full name, or the @username for a student without a name; empty without either
+export const authorName = (author?: NamedStudent) =>
+  [author?.firstName, author?.lastName].filter(Boolean).join(" ") ||
+  atUsername(author);
+
+// the first name and the last name's initial, e.g. "Jan K.", where the whole name does not fit; else the @username
+export const shortAuthorName = (author: NamedStudent) =>
   [author.firstName, author.lastName && `${author.lastName.charAt(0)}.`]
     .filter(Boolean)
-    .join(" ");
+    .join(" ") || atUsername(author);
 
 export const postDate = (
   post: { eventDate: string | null; createdAt: string },

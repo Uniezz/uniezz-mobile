@@ -15,13 +15,15 @@ import {
   UIText,
 } from "@/ui";
 import type { StaffRole } from "@/@types";
-import { previewImages } from "@/utils";
+import { atUsername, previewImages } from "@/utils";
 import { UniversityCard } from "./UniversityCard";
 import { VerifiedTick } from "./VerifiedTick";
 
 type ProfileHeroProps = {
   avatar?: string | null;
   name: string;
+  /** shown as @username under the name; a student without a name already shows it as the name */
+  username?: string | null;
   /** the student's staff role, for the badge in the card's corner */
   staff?: StaffRole;
   /** a verified student, shown with a tick beside the name */
@@ -46,6 +48,7 @@ type ProfileHeroProps = {
 export const ProfileHero = ({
   avatar,
   name,
+  username,
   staff,
   isVerified,
   subtitle,
@@ -58,6 +61,8 @@ export const ProfileHero = ({
   isBannerUploading,
   children,
 }: ProfileHeroProps) => {
+  // a student without a name already shows the @username as the name
+  const usernameLabel = atUsername({ username });
   const { t } = useTranslation();
   const handleAvatarPreviewPress = () => avatar && previewImages([avatar]);
   const handleSongPress = async () => {
@@ -141,6 +146,16 @@ export const ProfileHero = ({
               </UIText>
               {isVerified ? <VerifiedTick size="lg" /> : null}
             </View>
+            {usernameLabel && usernameLabel !== name ? (
+              <UIText
+                size="body"
+                weight="medium"
+                color="secondary"
+                style={styles.onPhoto}
+              >
+                {usernameLabel}
+              </UIText>
+            ) : null}
             {subtitle ? (
               <UIText
                 size="body"

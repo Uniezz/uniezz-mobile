@@ -1,7 +1,10 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { Author } from "@/@types";
 
-type AuthorPatch = Pick<Author, "firstName" | "lastName" | "avatarUrl">;
+type AuthorPatch = Pick<
+  Author,
+  "firstName" | "lastName" | "username" | "avatarUrl"
+>;
 
 const patchAuthorOnRecord = (
   item: unknown,

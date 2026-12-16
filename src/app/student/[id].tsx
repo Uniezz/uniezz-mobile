@@ -185,6 +185,7 @@ export default function PublicProfileScreen() {
                   avatar={profile.avatarUrl}
                   bannerUrl={profile.bannerUrl}
                   name={authorName(profile) || t("apiState.student")}
+                  username={profile.username}
                   staff={profile}
                   // other students see only verified students
                   isVerified

@@ -3,7 +3,11 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { Connection } from "@/@types";
 import { UIAvatar, UIPressable, UISpinner, UIStaffBadge, UIText } from "@/ui";
-import { CONNECTION_MATCH_WIDTH, staffAccessibilityName } from "@/utils";
+import {
+  atUsername,
+  CONNECTION_MATCH_WIDTH,
+  staffAccessibilityName,
+} from "@/utils";
 
 type ConnectionAvatarProps = {
   connection: Connection;
@@ -24,7 +28,8 @@ export const ConnectionAvatar = ({
 }: ConnectionAvatarProps) => {
   const { t } = useTranslation();
   const { profile, mode } = connection;
-  const name = profile.firstName ?? t("apiState.student");
+  const name =
+    profile.firstName || atUsername(profile) || t("apiState.student");
   const handlePress = () => onOpen(connection);
   const handleLongPress = () => onRemove(connection);
 

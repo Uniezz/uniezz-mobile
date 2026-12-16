@@ -89,6 +89,9 @@ export function useUpdateMyProfile() {
         ...(change.lastName !== undefined
           ? { lastName: profile.lastName }
           : {}),
+        ...(change.username !== undefined
+          ? { username: profile.username }
+          : {}),
         ...(change.avatarMediaId !== undefined
           ? { avatarUrl: profile.avatarUrl }
           : {}),
