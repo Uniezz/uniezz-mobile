@@ -296,7 +296,8 @@ export const ConversationRow = ({
                 ) : lastMessage ? (
                   chatMessageText(lastMessage, t)
                 ) : (
-                  ""
+                  // e.g. a programme group a student was put into, before anyone wrote
+                  t("chat.noMessages")
                 )}
               </UIText>
             </View>

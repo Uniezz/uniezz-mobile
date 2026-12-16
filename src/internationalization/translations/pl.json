@@ -182,6 +182,7 @@
     "systemMemberJoined": "{{name}} dołączył(a) do grupy",
     "systemOwnerChanged": "Grupa ma nowego właściciela",
     "systemOther": "Grupa zaktualizowana",
+    "noMessages": "Brak wiadomości",
     "systemConnected": "Teraz się znacie",
     "pinLimit": "Możesz przypiąć maksymalnie 3 czaty.",
     "attachmentsLimit": "Możesz dodać maksymalnie {{limit}} załączników.",

@@ -179,6 +179,7 @@
     "systemMemberJoined": "{{name}} присоединяется к группе",
     "systemOwnerChanged": "У группы новый владелец",
     "systemOther": "Группа обновлена",
+    "noMessages": "Пока нет сообщений",
     "systemConnected": "Теперь вы знакомы",
     "pinLimit": "Можно закрепить до 3 чатов.",
     "attachmentsLimit": "Можно добавить не больше {{limit}} вложений.",

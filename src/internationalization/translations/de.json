@@ -170,6 +170,7 @@
     "systemMemberJoined": "{{name}} ist der Gruppe beigetreten",
     "systemOwnerChanged": "Die Gruppe hat eine neue Leitung",
     "systemOther": "Gruppe aktualisiert",
+    "noMessages": "Noch keine Nachrichten",
     "systemConnected": "Ihr seid jetzt verbunden",
     "pinLimit": "Du kannst bis zu 3 Chats anheften.",
     "attachmentsLimit": "Du kannst höchstens {{limit}} Anhänge hinzufügen.",
