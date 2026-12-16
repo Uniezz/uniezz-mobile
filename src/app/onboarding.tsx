@@ -48,6 +48,9 @@ import {
   captureAction,
   GENDER_LABELS,
   GENDERS,
+  ONBOARDING_FOOTER_HEIGHT,
+  ONBOARDING_PHOTO_GLOW_BLUR,
+  ONBOARDING_PHOTO_GLOW_SPREAD,
   ONBOARDING_STEPS,
   PROFILE_UPDATE_CODES,
   splitInterests,
@@ -199,7 +202,7 @@ export default function OnboardingScreen() {
       </View>
       <KeyboardAwareScrollView
         // keeps the focused field above the footer, not just the keyboard
-        bottomOffset={vs(FOOTER_HEIGHT)}
+        bottomOffset={vs(ONBOARDING_FOOTER_HEIGHT)}
         style={styles.content}
         contentContainerStyle={styles.fields}
         keyboardShouldPersistTaps="handled"
@@ -445,11 +448,6 @@ export default function OnboardingScreen() {
   );
 }
 
-// the footer button and its padding
-const FOOTER_HEIGHT = 80;
-const PHOTO_GLOW_BLUR = 48;
-const PHOTO_GLOW_SPREAD = 8;
-
 const styles = StyleSheet.create((theme, rt) => ({
   loading: {
     alignItems: "center",
@@ -477,7 +475,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   // the footer floats over the end of the content
   fields: {
     gap: theme.vs(16),
-    paddingBottom: theme.vs(FOOTER_HEIGHT + 16),
+    paddingBottom: theme.vs(ONBOARDING_FOOTER_HEIGHT + 16),
   },
   group: {
     gap: theme.vs(8),
@@ -490,13 +488,15 @@ const styles = StyleSheet.create((theme, rt) => ({
   photoStep: {
     alignItems: "center",
     gap: theme.vs(20),
-    paddingTop: theme.vs(PHOTO_GLOW_BLUR + PHOTO_GLOW_SPREAD),
+    paddingTop: theme.vs(
+      ONBOARDING_PHOTO_GLOW_BLUR + ONBOARDING_PHOTO_GLOW_SPREAD,
+    ),
     paddingBottom: theme.vs(24),
   },
   // the purple glow around the photo, as on web
   photo: {
     borderRadius: theme.vs(999),
-    boxShadow: `0 0 ${theme.vs(PHOTO_GLOW_BLUR)}px ${theme.vs(PHOTO_GLOW_SPREAD)}px ${theme.colors.purple20}`,
+    boxShadow: `0 0 ${theme.vs(ONBOARDING_PHOTO_GLOW_BLUR)}px ${theme.vs(ONBOARDING_PHOTO_GLOW_SPREAD)}px ${theme.colors.purple20}`,
   },
   photoBadge: {
     position: "absolute",

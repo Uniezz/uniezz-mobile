@@ -1,11 +1,15 @@
 // a file without React Native imports: apiErrors and the schemas read it, and both run in bun tests
 // a username as the API accepts it (internal/profile/profile.go): 3–30 lowercase letters, digits, _ or .
 export const USERNAME_PATTERN = /^[a-z0-9_.]{3,30}$/;
+
+// the longest username, so the field stops there
+export const USERNAME_MAX_LENGTH = 30;
 // the format rules listed under the username field; together they are USERNAME_PATTERN
 export const USERNAME_RULES = [
   {
     key: "onboarding.usernameRuleLength",
-    test: (username: string) => username.length >= 3 && username.length <= 30,
+    test: (username: string) =>
+      username.length >= 3 && username.length <= USERNAME_MAX_LENGTH,
   },
   {
     key: "onboarding.usernameRuleChars",

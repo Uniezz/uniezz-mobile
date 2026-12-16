@@ -30,9 +30,6 @@ type RowPickerItemProps = {
   isMultiple?: boolean;
 } & UnistylesVariants<typeof styles>;
 
-const getRowEntering = (index: number) =>
-  FadeInDown.duration(380).delay(index * 70);
-
 // one row of the picker; exported so long lists (FlashList) can render the same rows
 export const RowPickerItem = ({
   item,
@@ -90,7 +87,10 @@ export const RowPicker = ({
           onItemPress(index);
         };
         return (
-          <Animated.View key={index} entering={getRowEntering(index)}>
+          <Animated.View
+            key={index}
+            entering={FadeInDown.duration(380).delay(index * 70)}
+          >
             <RowPickerItem
               item={item}
               isSelected={selectedItem === index}

@@ -2,7 +2,11 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Icon, UIInput, UIText } from "@/ui";
-import { USERNAME_FORMAT_ERROR, USERNAME_RULES } from "@/utils";
+import {
+  USERNAME_FORMAT_ERROR,
+  USERNAME_MAX_LENGTH,
+  USERNAME_RULES,
+} from "@/utils";
 
 type UsernameFieldProps = {
   value: string;
@@ -41,7 +45,7 @@ export const UsernameField = ({
             ? t(errorKey)
             : undefined
         }
-        maxChars={30}
+        maxChars={USERNAME_MAX_LENGTH}
       />
       <View style={styles.rules}>
         {USERNAME_RULES.map((rule) => {

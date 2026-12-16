@@ -153,3 +153,10 @@ export const discoverCardFacts = (card: DiscoverCard, t: TFunction) => {
 export const PROFILE_CAT = require("../../assets/profile-cat.png");
 // UIStaffBadge: the app's logo before the role
 export const STAFF_BADGE_LOGO = require("../../assets/images/staff-logo.png");
+
+// the onboarding footer: its button and padding, so the scroll content and keyboard clear it
+export const ONBOARDING_FOOTER_HEIGHT = 80;
+
+// the glow around the onboarding photo, and the room above it that keeps it uncut
+export const ONBOARDING_PHOTO_GLOW_BLUR = 48;
+export const ONBOARDING_PHOTO_GLOW_SPREAD = 8;
