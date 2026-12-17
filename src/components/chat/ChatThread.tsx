@@ -35,7 +35,16 @@ const ThreadScrollView = (
   props: ScrollViewProps & { extraContentPadding?: SharedValue<number> },
 ) => {
   const { bottom } = useSafeAreaInsets();
-  return <KeyboardChatScrollView {...props} inverted offset={bottom} />;
+  // scrolled up, the keyboard covers the bottom instead of lifting the thread, so a message replied to
+  // stays in view, as in Telegram; at the end the thread rises with it
+  return (
+    <KeyboardChatScrollView
+      {...props}
+      inverted
+      offset={bottom}
+      keyboardLiftBehavior="whenAtEnd"
+    />
+  );
 };
 
 type ChatThreadProps = {
