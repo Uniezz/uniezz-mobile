@@ -88,6 +88,8 @@ export const PollFormSheet = ({
         render={({ field, fieldState }) => (
           <UIInput
             isInSheet
+            // a long question grows the field instead of hiding behind an ellipsis
+            multiline
             captionText={t("chat.pollQuestion")}
             value={field.value}
             onChangeText={field.onChange}
@@ -109,6 +111,7 @@ export const PollFormSheet = ({
                   render={({ field, fieldState }) => (
                     <UIInput
                       isInSheet
+                      multiline
                       // a caption like the question's: UIInput keeps its caption row even when empty
                       captionText={t("chat.pollOption", { number: index + 1 })}
                       value={field.value}
