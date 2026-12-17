@@ -184,7 +184,7 @@ diff --git a/src/components/KeyboardChatScrollView/useExtraContentPadding/index.
    } = options;
  
    // used to calculate `base` (see explanation there)
-@@ -90,6 +100,32 @@ function useExtraContentPadding(options: UseExtraContentPaddingOptions): void {
+@@ -90,6 +100,35 @@ function useExtraContentPadding(options: UseExtraContentPaddingOptions): void {
      [scrollViewRef, contentOffsetY, scroll, lastCommanded, lastObservedScroll],
    );
  
@@ -203,10 +203,13 @@ diff --git a/src/components/KeyboardChatScrollView/useExtraContentPadding/index.
 +    }
 +
 +    const hold = () => {
-+      pinFrames.value = animating?.value ? 0 : pinFrames.value - 1;
++      // a moving keyboard scrolls the list itself: wait for it to stop, then put the list back at its end
++      if (!animating?.value) {
++        pinFrames.value -= 1;
++        safeScrollTo(scrollViewRef, 0, 0, false);
++      }
 +
 +      if (pinFrames.value > 0) {
-+        safeScrollTo(scrollViewRef, 0, 0, false);
 +        requestAnimationFrame(hold);
 +      }
 +    };
@@ -217,7 +220,7 @@ diff --git a/src/components/KeyboardChatScrollView/useExtraContentPadding/index.
    useAnimatedReaction(
      () => extraContentPadding.value,
      (current, previous) => {
-@@ -124,12 +160,22 @@ function useExtraContentPadding(options: UseExtraContentPaddingOptions): void {
+@@ -124,12 +163,22 @@ function useExtraContentPadding(options: UseExtraContentPaddingOptions): void {
          return;
        }
  
