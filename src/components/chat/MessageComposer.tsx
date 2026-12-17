@@ -124,6 +124,21 @@ export const MessageComposer = ({
     setIsTrayOpen(isOpen);
   };
   const trayStyle = useAnimatedStyle(() => ({ height: trayHeight.value }));
+  // the bar folds as the photos' row does (DraftPhotos): the thread's scroll after a send waits for the
+  // composer to shrink back, and a bar gone in one frame lost that scroll to the keyboard library's shift
+  const isBannerShown = banner !== undefined;
+  const bannerHeight = useSharedValue(0);
+  const bannerStyle = useAnimatedStyle(() => {
+    if (!bannerHeight.value) return isBannerShown ? {} : { height: 0 };
+    return {
+      height: withTiming(
+        isBannerShown ? bannerHeight.value : 0,
+        CHAT_TRAY_TIMING,
+      ),
+    };
+  });
+  const handleBannerLayout = (event: LayoutChangeEvent) =>
+    bannerHeight.set(event.nativeEvent.layout.height);
   // one glass behind the strip and the capsule: its top edge rises with the strip, so the two are one
   // shape that grows upwards instead of two pieces
   const glassStyle = useAnimatedStyle(() => ({ top: -trayHeight.value }));
@@ -292,40 +307,46 @@ export const MessageComposer = ({
               </Animated.View>
             )}
             <View style={styles.capsule}>
-              {banner ? (
-                <View style={styles.reply}>
-                  <Icon
-                    name={banner.icon}
-                    size={20}
-                    uniProps={(theme) => ({ color: theme.colors.lavender })}
-                  />
-                  <View style={styles.replyText}>
-                    <UIText
-                      size="xs"
-                      weight="semibold"
-                      color="link"
-                      numberOfLines={1}
-                    >
-                      {banner.title}
-                    </UIText>
-                    <UIText size="xs" color="soft" numberOfLines={1}>
-                      {banner.text}
-                    </UIText>
+              <Animated.View style={[styles.banner, bannerStyle]}>
+                {banner ? (
+                  <View onLayout={handleBannerLayout} style={styles.bannerRow}>
+                    <View style={styles.reply}>
+                      <Icon
+                        name={banner.icon}
+                        size={20}
+                        uniProps={(theme) => ({ color: theme.colors.lavender })}
+                      />
+                      <View style={styles.replyText}>
+                        <UIText
+                          size="xs"
+                          weight="semibold"
+                          color="link"
+                          numberOfLines={1}
+                        >
+                          {banner.title}
+                        </UIText>
+                        <UIText size="xs" color="soft" numberOfLines={1}>
+                          {banner.text}
+                        </UIText>
+                      </View>
+                      <UIPressable
+                        accessibilityRole="button"
+                        accessibilityLabel={banner.cancelLabel}
+                        hitSlop={8}
+                        onPress={banner.onCancel}
+                      >
+                        <Icon
+                          name="x"
+                          size={18}
+                          uniProps={(theme) => ({
+                            color: theme.colors.white60,
+                          })}
+                        />
+                      </UIPressable>
+                    </View>
                   </View>
-                  <UIPressable
-                    accessibilityRole="button"
-                    accessibilityLabel={banner.cancelLabel}
-                    hitSlop={8}
-                    onPress={banner.onCancel}
-                  >
-                    <Icon
-                      name="x"
-                      size={18}
-                      uniProps={(theme) => ({ color: theme.colors.white60 })}
-                    />
-                  </UIPressable>
-                </View>
-              ) : null}
+                ) : null}
+              </Animated.View>
               <DraftPhotos photos={photos} onRemove={handleRemovePhoto} />
               <View style={styles.row}>
                 {isAttachHidden ? null : (
@@ -432,11 +453,17 @@ const styles = StyleSheet.create((theme) => ({
     alignSelf: "flex-end",
     paddingBottom: theme.vs(14),
   },
+  banner: {
+    overflow: "hidden",
+  },
+  // the gap above the bar sits inside the measured row, so the fold takes it too
+  bannerRow: {
+    paddingTop: theme.vs(5),
+  },
   reply: {
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(10),
-    marginTop: theme.vs(5),
     marginHorizontal: theme.vs(5),
     paddingVertical: theme.vs(6),
     paddingHorizontal: theme.s(10),
