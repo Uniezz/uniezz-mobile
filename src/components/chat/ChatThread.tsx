@@ -233,6 +233,10 @@ export function ChatThread({
             renderScrollComponent={renderScrollComponent}
             data={messages}
             keyExtractor={(message) => message.clientId ?? message.id}
+            // a sent text never takes a cell an incoming photo left, which showed its emptied frame for a frame
+            getItemType={(message) =>
+              `${message.sender.id === myId}-${Boolean(message.attachments?.length)}`
+            }
             onEndReached={onEndReached}
             onStartReached={onStartReached}
             overrideProps={{
