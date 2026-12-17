@@ -19,6 +19,9 @@ export const MessageReaction = ({
 }: MessageReactionProps) => {
   const { emoji, count, mine } = reaction;
   const handlePress = () => onPress(mine ? null : (emoji as ChatReactionEmoji));
+  // a hold opens the message's menu; with a long press of its own the chip skips the tap on release,
+  // which on Android, whose menu leaves the touch alive, took the reaction back as the menu opened
+  const handleLongPress = () => undefined;
 
   return (
     <UIPressable
@@ -27,6 +30,7 @@ export const MessageReaction = ({
       accessibilityLabel={`${emoji} ${count}`}
       accessibilityState={{ selected: mine }}
       onPress={handlePress}
+      onLongPress={handleLongPress}
       style={styles.chip(mine, isOnMine)}
     >
       <UIText size="xxs" style={styles.line}>
