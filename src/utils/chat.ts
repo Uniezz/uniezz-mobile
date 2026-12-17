@@ -107,9 +107,6 @@ export const CHAT_ALBUM_ROWS: Record<number, number[]> = {
 // the API's limit of images per message
 export const MAX_CHAT_PHOTOS = 5;
 
-// the composer's action strip and its row of attachments opening or folding back
-export const CHAT_TRAY_TIMING = { duration: 250 };
-
 // a message that failed to send goes back into the composer without losing what was typed since: its
 // text first, its photos before the new ones (up to the limit), and its quote unless another was picked
 // photos already picked, then new ones not among them, up to the limit

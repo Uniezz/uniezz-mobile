@@ -17,6 +17,7 @@ export * from "./sheet";
 export * from "./header";
 export * from "./id";
 export * from "./chat";
+export * from "./chatTray";
 export * from "./chatPresence";
 export * from "./chatEvents";
 export * from "./chatErrors";
