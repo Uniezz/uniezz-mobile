@@ -62,12 +62,15 @@ export const startsChatDay = (
   !older ||
   !isSameDay(Date.parse(older.createdAt), Date.parse(message.createdAt));
 
-// a message ends its sender's run: the newer one is a system line, from someone else or another day
-export const endsChatRun = (message: ApiChatMessage, newer?: ApiChatMessage) =>
-  !newer ||
-  newer.kind === "system" ||
-  newer.sender.id !== message.sender.id ||
-  !isSameDay(Date.parse(newer.createdAt), Date.parse(message.createdAt));
+// a message starts its sender's run: the older one is a system line, from someone else or another day
+export const startsChatRun = (
+  message: ApiChatMessage,
+  older?: ApiChatMessage,
+) =>
+  !older ||
+  older.kind === "system" ||
+  older.sender.id !== message.sender.id ||
+  !isSameDay(Date.parse(older.createdAt), Date.parse(message.createdAt));
 
 // thread day separator: `todayLabel` for today, otherwise the date
 export const chatDay = (

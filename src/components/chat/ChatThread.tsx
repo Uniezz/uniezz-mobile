@@ -23,7 +23,7 @@ import {
   MESSAGE_REPLY_SWIPE,
   MESSAGE_SWIPE_START,
   canDoubleTapChatMessage,
-  endsChatRun,
+  startsChatRun,
   myChatReaction,
   startsChatDay,
 } from "@/utils";
@@ -257,7 +257,7 @@ export function ChatThread({
                 // the message shown above this one is the older one, next in the array
                 isNewDay={startsChatDay(item, messages[index + 1])}
                 // and the one below it is the newer one, before it
-                isRunEnd={endsChatRun(item, messages[index - 1])}
+                isRunStart={startsChatRun(item, messages[index + 1])}
                 isMine={item.sender.id === myId}
                 isGroup={isGroup}
                 isRead={item.seq <= peerReadSeq}

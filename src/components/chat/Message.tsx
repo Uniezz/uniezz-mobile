@@ -64,8 +64,9 @@ type MessageProps = {
   /** the first message of its day: it gets the date line. Flags, not the neighbours themselves, so a
    * change to a neighbour does not redraw this message */
   isNewDay: boolean;
-  /** the last of its sender's run: in a group, someone else's names the sender under it */
-  isRunEnd: boolean;
+  /** the first of its sender's run: in a group, someone else's names the sender above it, so the eye
+   * never gives the name to the next message */
+  isRunStart: boolean;
   /** sent by the signed-in student, on the right */
   isMine: boolean;
   /** a group chat names who wrote each run of messages from someone else */
@@ -121,7 +122,7 @@ type MessageProps = {
 export const Message = memo(function Message({
   message,
   isNewDay,
-  isRunEnd,
+  isRunStart,
   isMine,
   isGroup,
   isRead = false,
@@ -184,7 +185,7 @@ export const Message = memo(function Message({
   const hasText = !hasContent && Boolean(message.deletedAt || message.body);
   // in a group, the last of someone else's run (before another sender, a system line or a new day)
   // carries the sender's avatar and name under it
-  const isSenderShown = isGroup && !isMine && isRunEnd;
+  const isSenderShown = isGroup && !isMine && isRunStart;
 
   // a deleted account has no id, and no profile to open
   const handleSenderPress = () =>
@@ -495,6 +496,30 @@ export const Message = memo(function Message({
         </UIText>
       ) : (
         <>
+          {isSenderShown ? (
+            <UIPressable
+              accessibilityRole="button"
+              accessibilityLabel={staffAccessibilityName(
+                chatStudentName(message.sender, t),
+                message.sender,
+                t,
+              )}
+              disabled={!message.sender.id}
+              onPress={handleSenderPress}
+              style={styles.sender}
+            >
+              <UIAvatar size="xs" imageSrc={message.sender.avatarUrl} />
+              <UIStaffName
+                name={chatStudentName(message.sender, t)}
+                staff={message.sender}
+                size="xs"
+                weight="semibold"
+                color="secondary"
+              >
+                {message.sender.id ? <VerifiedTick /> : null}
+              </UIStaffName>
+            </UIPressable>
+          ) : null}
           {hasMenu ? (
             <Animated.View
               onStartShouldSetResponder={handleClaimTouch}
@@ -521,30 +546,6 @@ export const Message = memo(function Message({
           ) : (
             bubble
           )}
-          {isSenderShown ? (
-            <UIPressable
-              accessibilityRole="button"
-              accessibilityLabel={staffAccessibilityName(
-                chatStudentName(message.sender, t),
-                message.sender,
-                t,
-              )}
-              disabled={!message.sender.id}
-              onPress={handleSenderPress}
-              style={styles.sender}
-            >
-              <UIAvatar size="xs" imageSrc={message.sender.avatarUrl} />
-              <UIStaffName
-                name={chatStudentName(message.sender, t)}
-                staff={message.sender}
-                size="xs"
-                weight="semibold"
-                color="secondary"
-              >
-                {message.sender.id ? <VerifiedTick /> : null}
-              </UIStaffName>
-            </UIPressable>
-          ) : null}
         </>
       )}
     </View>
@@ -589,7 +590,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(6),
-    marginTop: theme.vs(4),
+    marginBottom: theme.vs(4),
   },
   // the bottom line of a bubble, as in Telegram: the reactions on the left, the time on the right.
   // The time never wraps with the chips: Android sized the bubble to fit both on one line, then
