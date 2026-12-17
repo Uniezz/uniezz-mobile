@@ -96,6 +96,9 @@ export function useUpdateMyProfile() {
           ? { avatarUrl: profile.avatarUrl }
           : {}),
       };
+      // the API translates posts, comments, courses and the rest into the profile's language: everything
+      // cached was read in the old one
+      if (change.language !== undefined) return queryClient.invalidateQueries();
       if (Object.keys(authorPatch).length > 0) {
         patchFeedAuthor(queryClient, profile.id, authorPatch);
       }
