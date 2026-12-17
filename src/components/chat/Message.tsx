@@ -276,10 +276,10 @@ export const Message = memo(function Message({
     else bumpReact(next);
   };
   // Android's menu drops its own long press at the slightest finger move, so a still finger was needed;
-  // this one allows the gesture handler's 10pt. iOS's menu has its own
+  // this one allows the gesture handler's 10pt. iOS's menu has its own, and there the detector, even
+  // with its gesture off, swallowed every tap inside the bubble (the reply quote, photos, cards)
   const menuRef = useRef<MenuComponentRef>(null);
   const menuLongPress = Gesture.LongPress()
-    .enabled(Platform.OS === "android")
     .runOnJS(true)
     .onStart(() => menuRef.current?.show());
   const handleMenuClose = () => {
@@ -488,6 +488,19 @@ export const Message = memo(function Message({
       ) : null}
     </EaseView>
   );
+  const menu = (
+    <MenuView
+      ref={menuRef}
+      shouldOpenOnLongPress
+      // Reply stays first even when the menu opens upward near the composer
+      preferredMenuElementOrder="fixed"
+      actions={menuActions}
+      onPressAction={handleMenuAction}
+      onCloseMenu={handleMenuClose}
+    >
+      {bubble}
+    </MenuView>
+  );
 
   return (
     <View
@@ -534,19 +547,13 @@ export const Message = memo(function Message({
               onStartShouldSetResponder={handleClaimTouch}
               style={swipeStyle}
             >
-              <GestureDetector gesture={menuLongPress}>
-                <MenuView
-                  ref={menuRef}
-                  shouldOpenOnLongPress
-                  // Reply stays first even when the menu opens upward near the composer
-                  preferredMenuElementOrder="fixed"
-                  actions={menuActions}
-                  onPressAction={handleMenuAction}
-                  onCloseMenu={handleMenuClose}
-                >
-                  {bubble}
-                </MenuView>
-              </GestureDetector>
+              {Platform.OS === "android" ? (
+                <GestureDetector gesture={menuLongPress}>
+                  {menu}
+                </GestureDetector>
+              ) : (
+                menu
+              )}
               <View style={styles.replyAction}>
                 <Icon
                   name="reply"
