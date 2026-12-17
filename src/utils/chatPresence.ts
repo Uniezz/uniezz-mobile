@@ -52,9 +52,9 @@ export const chatStatusLine = (
     if (typingIds.length > 1) {
       return t("chat.typingMany", { count: typingIds.length });
     }
-    return t("chat.typingName", {
-      name: names.get(firstTyping) ?? t("apiState.student"),
-    });
+    // a member not loaded yet, as in the chat list, which loads none: "typing…" rather than "Student typing…"
+    const name = names.get(firstTyping);
+    return name ? t("chat.typingName", { name }) : t("chat.typing");
   }
   if (conversation.kind === "group") {
     return t("chat.members", { count: conversation.memberCount ?? 0 });

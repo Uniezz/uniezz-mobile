@@ -59,6 +59,7 @@ import {
   apiErrorKey,
   authorName,
   chatMessageText,
+  chatMemberNames,
   chatStatusLine,
   chatStudentName,
   conversationTitle,
@@ -166,14 +167,12 @@ export default function ConversationScreen() {
     conversation?.peerLastReadSeq ?? 0,
     streamPeerReadSeq,
   );
-  // who is typing in a group comes by id; the first page of members names them, anyone beyond it is "Student"
+  // who is typing in a group comes by id; the first page of members names them
   const isGroup = conversation?.kind === "group";
   const { data: memberPages } = useChatMembers(id, isGroup);
-  const memberNames = new Map(
-    (memberPages?.pages.flatMap((page) => page.items ?? []) ?? []).flatMap(
-      ({ student }) =>
-        student.id ? [[student.id, chatStudentName(student, t)] as const] : [],
-    ),
+  const memberNames = chatMemberNames(
+    memberPages?.pages.flatMap((page) => page.items ?? []) ?? [],
+    t,
   );
   const queryClient = useQueryClient();
   const reportRef = useRef<BottomSheetModal>(null);

@@ -13,6 +13,7 @@ import { toast } from "sonner-native";
 import type { ApiConversation, ChatRowSwipe } from "@/@types";
 import {
   useDeleteChatConversation,
+  useChatMembers,
   useLeaveChatGroup,
   useMyProfile,
   useUpdateMyChatConversation,
@@ -23,6 +24,8 @@ import { Icon, UIAvatar, UIPressable, UISpinner, UIText, UIAlert } from "@/ui";
 import {
   apiErrorKey,
   chatDraftPreview,
+  chatMemberNames,
+  chatStatusLine,
   chatMessageText,
   chatTime,
   conversationTitle,
@@ -71,10 +74,13 @@ export const ConversationRow = ({
   const { updateMyConversation } = useUpdateMyChatConversation(conversation.id);
   const { lastMessage, unreadCount, muted, pinned } = conversation;
   const { data: profile } = useMyProfile();
-  // someone typing replaces the last message, as in Telegram
-  const isTyping = useChatTyping(conversation.id).some(
+  // someone typing replaces the last message, as in Telegram: in a group by name, or how many type. Names
+  // come from members already loaded by opening the group; the list loads none itself
+  const typingIds = useChatTyping(conversation.id).filter(
     (userId) => userId !== profile?.id,
   );
+  const isTyping = typingIds.length > 0;
+  const { data: memberPages } = useChatMembers(conversation.id, false);
   // an unsent draft replaces the last message, in red "Draft:", as in Telegram; the open chat's as it
   // was when it opened, so typing there does not redraw this row
   const draft = useChatDraftStore(({ drafts, openChat }) =>
@@ -285,7 +291,17 @@ export const ConversationRow = ({
                 style={styles.previewText}
               >
                 {isTyping ? (
-                  t("chat.typing")
+                  chatStatusLine(
+                    conversation,
+                    typingIds,
+                    chatMemberNames(
+                      memberPages?.pages.flatMap((page) => page.items ?? []) ??
+                        [],
+                      t,
+                    ),
+                    t,
+                    i18n.resolvedLanguage ?? "en",
+                  )
                 ) : draft ? (
                   <>
                     <UIText size="body" color="error">
