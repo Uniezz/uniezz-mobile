@@ -1,13 +1,15 @@
 import {
   type MenuAction,
+  type MenuComponentRef,
   MenuView,
   type NativeActionEvent,
 } from "@react-native-menu/menu";
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
-import { memo, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, View } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { EaseView } from "react-native-ease";
 import Animated, {
   type SharedValue,
@@ -273,6 +275,13 @@ export const Message = memo(function Message({
     if (Platform.OS === "ios") setPendingReaction(next);
     else bumpReact(next);
   };
+  // Android's menu drops its own long press at the slightest finger move, so a still finger was needed;
+  // this one allows the gesture handler's 10pt. iOS's menu has its own
+  const menuRef = useRef<MenuComponentRef>(null);
+  const menuLongPress = Gesture.LongPress()
+    .enabled(Platform.OS === "android")
+    .runOnJS(true)
+    .onStart(() => menuRef.current?.show());
   const handleMenuClose = () => {
     if (pendingReaction === undefined) return;
     bumpReact(pendingReaction);
@@ -525,16 +534,19 @@ export const Message = memo(function Message({
               onStartShouldSetResponder={handleClaimTouch}
               style={swipeStyle}
             >
-              <MenuView
-                shouldOpenOnLongPress
-                // Reply stays first even when the menu opens upward near the composer
-                preferredMenuElementOrder="fixed"
-                actions={menuActions}
-                onPressAction={handleMenuAction}
-                onCloseMenu={handleMenuClose}
-              >
-                {bubble}
-              </MenuView>
+              <GestureDetector gesture={menuLongPress}>
+                <MenuView
+                  ref={menuRef}
+                  shouldOpenOnLongPress
+                  // Reply stays first even when the menu opens upward near the composer
+                  preferredMenuElementOrder="fixed"
+                  actions={menuActions}
+                  onPressAction={handleMenuAction}
+                  onCloseMenu={handleMenuClose}
+                >
+                  {bubble}
+                </MenuView>
+              </GestureDetector>
               <View style={styles.replyAction}>
                 <Icon
                   name="reply"
