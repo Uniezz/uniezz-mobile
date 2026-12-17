@@ -1,7 +1,19 @@
 diff --git a/src/components/KeyboardChatScrollView/index.tsx b/src/components/KeyboardChatScrollView/index.tsx
 --- a/src/components/KeyboardChatScrollView/index.tsx
 +++ b/src/components/KeyboardChatScrollView/index.tsx
-@@ -57,6 +57,7 @@ const KeyboardChatScrollView: React.ForwardRefExoticComponent<
+@@ -1,6 +1,10 @@
+ import React, { forwardRef, useCallback, useMemo } from "react";
+ import { StyleSheet } from "react-native";
+-import { makeMutable, useAnimatedRef } from "react-native-reanimated";
++import {
++  makeMutable,
++  useAnimatedRef,
++  useSharedValue,
++} from "react-native-reanimated";
+ import Reanimated from "react-native-reanimated";
+ 
+ import { useAnimatedStyle, useDerivedValue } from "../../reanimated";
+@@ -57,6 +61,7 @@ const KeyboardChatScrollView: React.ForwardRefExoticComponent<
        size,
        onLayout: onLayoutInternal,
        onContentSizeChange: onContentSizeChangeInternal,
@@ -9,63 +21,34 @@ diff --git a/src/components/KeyboardChatScrollView/index.tsx b/src/components/Ke
      } = useChatKeyboard(scrollViewRef, {
        inverted,
        keyboardLiftBehavior,
-@@ -93,6 +94,7 @@ const KeyboardChatScrollView: React.ForwardRefExoticComponent<
+@@ -67,6 +72,9 @@ const KeyboardChatScrollView: React.ForwardRefExoticComponent<
+       initialContentOffsetY: rest.contentOffset?.y,
+     });
+ 
++    // Android: the list is held at its end while the extra padding changes
++    const pinFrames = useSharedValue(0);
++
+     useExtraContentPadding({
+       scrollViewRef,
+       extraContentPadding,
+@@ -79,6 +87,8 @@ const KeyboardChatScrollView: React.ForwardRefExoticComponent<
+       inverted,
+       keyboardLiftBehavior,
+       freeze: freezeSV,
++      animating,
++      pinFrames,
+     });
+ 
+     useFrozenPadding({
+@@ -93,6 +103,8 @@ const KeyboardChatScrollView: React.ForwardRefExoticComponent<
        size,
        inverted,
        onEndVisible,
 +      animating,
++      pinFrames,
      });
  
      // intentionally clamp `blankSpace` at one ScrollView viewport. The Android
-diff --git a/src/components/KeyboardChatScrollView/useEndVisible.ts b/src/components/KeyboardChatScrollView/useEndVisible.ts
---- a/src/components/KeyboardChatScrollView/useEndVisible.ts
-+++ b/src/components/KeyboardChatScrollView/useEndVisible.ts
-@@ -1,5 +1,5 @@
- import { useMemo } from "react";
--import { runOnJS } from "react-native-reanimated";
-+import { runOnJS, useSharedValue } from "react-native-reanimated";
- 
- import { useAnimatedReaction, useDerivedValue } from "../../reanimated";
- 
-@@ -15,6 +15,8 @@ type Options = {
-   size: SharedValue<{ width: number; height: number }>;
-   inverted: boolean;
-   onEndVisible?: EndVisibleCallback;
-+  /** the keyboard is moving (Android): the end is checked again once it stops */
-+  animating?: SharedValue<boolean>;
- };
- 
- const hasWorkletHash = (value: unknown): boolean =>
-@@ -27,6 +29,7 @@ export const useEndVisible = ({
-   size,
-   inverted,
-   onEndVisible,
-+  animating,
- }: Options) => {
-   const isWorklet = useMemo(() => hasWorkletHash(onEndVisible), [onEndVisible]);
- 
-@@ -46,13 +49,18 @@ export const useEndVisible = ({
-     );
-   });
- 
-+  // the last value told, so a value held back while the keyboard moved is told once it stops
-+  const reported = useSharedValue<boolean | null>(null);
-+
-   useAnimatedReaction(
--    () => isAtEnd.value,
--    (current, previous) => {
--      if (current === null || current === previous || !onEndVisible) {
-+    () => (animating?.value ? null : isAtEnd.value),
-+    (current) => {
-+      if (current === null || current === reported.value || !onEndVisible) {
-         return;
-       }
- 
-+      reported.value = current;
-+
-       if (isWorklet) {
-         onEndVisible(current);
-       } else {
 diff --git a/src/components/KeyboardChatScrollView/useChatKeyboard/index.ts b/src/components/KeyboardChatScrollView/useChatKeyboard/index.ts
 --- a/src/components/KeyboardChatScrollView/useChatKeyboard/index.ts
 +++ b/src/components/KeyboardChatScrollView/useChatKeyboard/index.ts
@@ -120,3 +103,146 @@ diff --git a/src/components/KeyboardChatScrollView/useChatKeyboard/types.ts b/sr
  };
  
  export type {
+diff --git a/src/components/KeyboardChatScrollView/useEndVisible.ts b/src/components/KeyboardChatScrollView/useEndVisible.ts
+--- a/src/components/KeyboardChatScrollView/useEndVisible.ts
++++ b/src/components/KeyboardChatScrollView/useEndVisible.ts
+@@ -1,5 +1,5 @@
+ import { useMemo } from "react";
+-import { runOnJS } from "react-native-reanimated";
++import { runOnJS, useSharedValue } from "react-native-reanimated";
+ 
+ import { useAnimatedReaction, useDerivedValue } from "../../reanimated";
+ 
+@@ -15,6 +15,10 @@ type Options = {
+   size: SharedValue<{ width: number; height: number }>;
+   inverted: boolean;
+   onEndVisible?: EndVisibleCallback;
++  /** the keyboard is moving (Android): the end is checked again once it stops */
++  animating?: SharedValue<boolean>;
++  /** the list is held at its end (Android): the offset is off it between the frames */
++  pinFrames: SharedValue<number>;
+ };
+ 
+ const hasWorkletHash = (value: unknown): boolean =>
+@@ -27,6 +31,8 @@ export const useEndVisible = ({
+   size,
+   inverted,
+   onEndVisible,
++  animating,
++  pinFrames,
+ }: Options) => {
+   const isWorklet = useMemo(() => hasWorkletHash(onEndVisible), [onEndVisible]);
+ 
+@@ -46,13 +52,18 @@ export const useEndVisible = ({
+     );
+   });
+ 
++  // the last value told, so a value held back while the keyboard moved is told once it stops
++  const reported = useSharedValue<boolean | null>(null);
++
+   useAnimatedReaction(
+-    () => isAtEnd.value,
+-    (current, previous) => {
+-      if (current === null || current === previous || !onEndVisible) {
++    () => (animating?.value || pinFrames.value > 0 ? null : isAtEnd.value),
++    (current) => {
++      if (current === null || current === reported.value || !onEndVisible) {
+         return;
+       }
+ 
++      reported.value = current;
++
+       if (isWorklet) {
+         onEndVisible(current);
+       } else {
+diff --git a/src/components/KeyboardChatScrollView/useExtraContentPadding/index.ts b/src/components/KeyboardChatScrollView/useExtraContentPadding/index.ts
+--- a/src/components/KeyboardChatScrollView/useExtraContentPadding/index.ts
++++ b/src/components/KeyboardChatScrollView/useExtraContentPadding/index.ts
+@@ -29,8 +29,16 @@ type UseExtraContentPaddingOptions = {
+   inverted: boolean;
+   keyboardLiftBehavior: KeyboardLiftBehavior;
+   freeze: SharedValue<boolean>;
++  /** Android only: the keyboard is moving, and owns the scroll position. */
++  animating?: SharedValue<boolean>;
++  /** Frames left to hold an inverted Android list at its end. */
++  pinFrames: SharedValue<number>;
+ };
+ 
++// the inset reaches the native view a frame or two after the padding changes; the last frame only waits
++// for the scroll event
++const PIN_FRAMES = 4;
++
+ const OS = Platform.OS;
+ 
+ /**
+@@ -60,6 +68,8 @@ function useExtraContentPadding(options: UseExtraContentPaddingOptions): void {
+     inverted,
+     keyboardLiftBehavior,
+     freeze,
++    animating,
++    pinFrames,
+   } = options;
+ 
+   // used to calculate `base` (see explanation there)
+@@ -90,6 +100,32 @@ function useExtraContentPadding(options: UseExtraContentPaddingOptions): void {
+     [scrollViewRef, contentOffsetY, scroll, lastCommanded, lastObservedScroll],
+   );
+ 
++  // Android's inset moves the content itself, so the end of an inverted list is always offset 0, and the
++  // native view adds each inset change to the offset after the padding changed: hold the end until then
++  const pinToEnd = useCallback(() => {
++    "worklet";
++
++    const isPinning = pinFrames.value > 0;
++
++    // eslint-disable-next-line react-compiler/react-compiler
++    pinFrames.value = PIN_FRAMES;
++
++    if (isPinning) {
++      return;
++    }
++
++    const hold = () => {
++      pinFrames.value = animating?.value ? 0 : pinFrames.value - 1;
++
++      if (pinFrames.value > 0) {
++        safeScrollTo(scrollViewRef, 0, 0, false);
++        requestAnimationFrame(hold);
++      }
++    };
++
++    requestAnimationFrame(hold);
++  }, [scrollViewRef, animating, pinFrames]);
++
+   useAnimatedReaction(
+     () => extraContentPadding.value,
+     (current, previous) => {
+@@ -124,12 +160,22 @@ function useExtraContentPadding(options: UseExtraContentPaddingOptions): void {
+         return;
+       }
+ 
+-      const atEnd = isScrollAtEnd(
+-        scroll.value,
+-        layout.value.height,
+-        size.value.height,
+-        inverted,
+-      );
++      const atEnd =
++        pinFrames.value > 0 ||
++        isScrollAtEnd(
++          scroll.value,
++          layout.value.height,
++          size.value.height,
++          inverted,
++        );
++
++      if (OS === "android" && inverted && atEnd) {
++        if (shouldShiftContent(keyboardLiftBehavior, atEnd)) {
++          pinToEnd();
++        }
++
++        return;
++      }
+ 
+       // "persistent": scroll on grow, hold position on shrink (unless at end)
+       if (
