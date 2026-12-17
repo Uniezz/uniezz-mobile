@@ -39,3 +39,11 @@ export function chatLinkLabel(link: string) {
     ? `${label.slice(0, CHAT_LINK_LABEL_LENGTH - 1)}…`
     : label;
 }
+
+// one emoji as a reader sees it: a flag, a keycap, or a pictograph with its skin tone and whatever it is
+// joined to, such as a family. ©, ® and ™ are pictographs to Unicode but text to a reader
+const EMOJI = String.raw`(?:\p{Regional_Indicator}{2}|[\d#*]\uFE0F?\u20E3|(?![©®™])\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?[\u{E0020}-\u{E007F}]*(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*)`;
+const ONE_OR_TWO_EMOJIS = new RegExp(`^\\s*(?:${EMOJI}\\s*){1,2}$`, "u");
+
+// a message of one or two emojis alone is drawn large and without a bubble, as in Telegram
+export const isEmojiMessage = (body: string) => ONE_OR_TWO_EMOJIS.test(body);

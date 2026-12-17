@@ -45,6 +45,7 @@ import {
   myChatReaction,
   shownChatCard,
   isChatImage,
+  isEmojiMessage,
   shownChatReactions,
   CHAT_BUBBLE_WIDTH,
 } from "@/utils";
@@ -185,6 +186,12 @@ export const Message = memo(function Message({
   // it; the card is drawn instead, so the body would repeat it
   const hasContent = Boolean(poll || event || location || card);
   const hasText = !hasContent && Boolean(message.deletedAt || message.body);
+  // one or two emojis alone stand large on the chat itself, without a bubble, as in Telegram
+  const isEmoji =
+    hasText &&
+    !message.deletedAt &&
+    attachments.length === 0 &&
+    isEmojiMessage(message.body ?? "");
   // in a group, the last of someone else's run (before another sender, a system line or a new day)
   // carries the sender's avatar and name under it
   const isSenderShown = isGroup && !isMine && isRunStart;
@@ -349,11 +356,13 @@ export const Message = memo(function Message({
         ))
       : null;
   const footer = (
-    <View style={styles.footer(Boolean(reactionChips))}>
+    <View style={styles.footer(Boolean(reactionChips), isEmoji, isMine)}>
       {reactionChips ? (
-        <View style={styles.footerChips}>{reactionChips}</View>
+        <View style={styles.footerChips(isEmoji && isMine)}>
+          {reactionChips}
+        </View>
       ) : null}
-      <View style={styles.meta(Boolean(reactionChips))}>
+      <View style={styles.meta(Boolean(reactionChips), isEmoji && !isMine)}>
         <UIText size="xs" style={styles.time(isMine)}>
           {time}
         </UIText>
@@ -364,7 +373,9 @@ export const Message = memo(function Message({
 
   const textContent = (
     <>
-      {message.body && !message.deletedAt ? (
+      {isEmoji ? (
+        <UIText style={styles.emoji(isMine)}>{message.body?.trim()}</UIText>
+      ) : message.body && !message.deletedAt ? (
         <UILinkText
           size="rg"
           color="white"
@@ -389,7 +400,7 @@ export const Message = memo(function Message({
       animate={{ scale: isBumped ? MESSAGE_BUMP_SCALE : 1 }}
       transition={MESSAGE_BUMP_TRANSITION}
       onTransitionEnd={handleBumpEnd}
-      style={styles.bubble(isMine, hasPhotos, isPending)}
+      style={styles.bubble(isMine, hasPhotos, isPending, isEmoji)}
     >
       {/* a lighter layer under the content; from hidden on mount too, so a match whose cell appears
           with the scroll still lights up */}
@@ -613,22 +624,25 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   // the bottom line of a bubble, as in Telegram: the reactions on the left, the time on the right.
   // The time never wraps with the chips: Android sized the bubble to fit both on one line, then
-  // wrapped the time off it by a rounding error, and it vanished
-  footer: (hasReactions: boolean) => ({
-    flexDirection: "row",
-    alignItems: "flex-end",
+  // wrapped the time off it by a rounding error, and it vanished.
+  // Under a large emoji the reactions stand above the time, both on the sender's side: no bubble holds
+  // them there, so a wider reply quote would leave them floating
+  footer: (hasReactions: boolean, isEmoji: boolean, mine: boolean) => ({
+    flexDirection: isEmoji ? "column" : "row",
+    alignItems: isEmoji && !mine ? "flex-start" : "flex-end",
     gap: theme.s(4),
     // a chip is 20pt, the time line 16: margins of 2 keep a row of chips at 16, so a first reaction
     // leaves the bubble's height, and the thread above it, exactly where they were
     marginVertical: hasReactions ? -theme.vs(2) : 0,
   }),
   // the chips wrap among themselves; the time stays beside their last line
-  footerChips: {
+  footerChips: (isRight: boolean) => ({
     flexShrink: 1,
     flexDirection: "row",
     flexWrap: "wrap",
+    justifyContent: isRight ? "flex-end" : "flex-start",
     gap: theme.s(4),
-  },
+  }),
   // under an album without text, whose time sits over the photos
   photoReactions: {
     flexDirection: "row",
@@ -639,12 +653,21 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingBottom: theme.vs(5),
   },
   // a bubble with photos only frames them thinly; its text, if any, keeps its own padding
-  bubble: (mine: boolean, hasPhotos: boolean, isPending: boolean) => ({
+  bubble: (
+    mine: boolean,
+    hasPhotos: boolean,
+    isPending: boolean,
+    isEmoji: boolean,
+  ) => ({
     alignSelf: mine ? "flex-end" : "flex-start",
     maxWidth: hasPhotos ? undefined : rt.screen.width * CHAT_BUBBLE_WIDTH,
     padding: hasPhotos ? theme.s(3) : 0,
     borderRadius: theme.vs(16),
-    backgroundColor: mine ? theme.colors.purpleDeep : theme.colors.surface,
+    backgroundColor: isEmoji
+      ? "transparent"
+      : mine
+        ? theme.colors.purpleDeep
+        : theme.colors.surface,
     opacity: isPending ? 0.6 : 1,
   }),
   // the time under files without text, at the text's insets
@@ -686,14 +709,20 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingHorizontal: theme.s(11),
     gap: theme.vs(2),
   }),
+  // larger than any text size; on its sender's side under a wider reply quote
+  emoji: (mine: boolean) => ({
+    fontSize: theme.vs(64),
+    lineHeight: theme.vs(76),
+    alignSelf: mine ? "flex-end" : "flex-start",
+  }),
   // the time and the ticks, pushed to the end of the line; lifted back over the footer's negative
   // margin beside chips
-  meta: (hasReactions: boolean) => ({
-    alignSelf: "flex-end",
+  meta: (hasReactions: boolean, isLeft: boolean) => ({
+    alignSelf: isLeft ? "flex-start" : "flex-end",
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(3),
-    marginLeft: "auto",
+    marginLeft: isLeft ? 0 : "auto",
     paddingLeft: theme.s(4),
     marginBottom: hasReactions ? theme.vs(2) : 0,
   }),
