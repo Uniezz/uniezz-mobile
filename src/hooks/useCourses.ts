@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   type InfiniteData,
   type QueryClient,
   useInfiniteQuery,
@@ -29,6 +30,8 @@ export function useCourses(
     gcTime: 10 * 60_000,
     queryKey: ["study", "courses", filters],
     queryFn: ({ pageParam }) => getCourses(filters, pageParam),
+    // keeps the current courses on screen while a filter change loads, instead of a skeleton flash
+    placeholderData: keepPreviousData,
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });

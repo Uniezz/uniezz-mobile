@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,6 +18,8 @@ export const useDorms = (universityId?: string) =>
     {
       staleTime: 10 * 60_000,
       gcTime: 30 * 60_000,
+      // keeps the current dorms on screen while another university's load, instead of a skeleton flash
+      placeholderData: keepPreviousData,
       initialPageParam: null,
       getNextPageParam: (page) => page.nextCursor,
     },

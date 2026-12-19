@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQueryClient,
@@ -19,6 +20,8 @@ export function useFaqEntries(search = "") {
     gcTime: 30 * 60_000,
     queryKey: ["faq", "entries", lang, q],
     queryFn: ({ pageParam }) => getFaqEntries(lang, q, pageParam),
+    // keeps the current answers on screen while a search loads, instead of a skeleton flash
+    placeholderData: keepPreviousData,
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });

@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   type InfiniteData,
   useInfiniteQuery,
   useMutation,
@@ -23,6 +24,8 @@ export function useProfessors(universityId?: string, search = "") {
     gcTime: 30 * 60_000,
     queryKey: ["study", "professors", universityId, query],
     queryFn: ({ pageParam }) => getProfessors(universityId, pageParam, query),
+    // keeps the current lecturers on screen while a filter or search loads, instead of a skeleton flash
+    placeholderData: keepPreviousData,
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
