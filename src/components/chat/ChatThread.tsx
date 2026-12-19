@@ -86,6 +86,8 @@ type ChatThreadProps = {
   onForwardMessage: (message: ApiChatMessage) => void;
   /** the menu's Edit: the composer takes the message's text */
   onEditMessage: (message: ApiChatMessage) => void;
+  /** a public poll's voter count: the sheet of who chose what */
+  onPollVotersPress: (message: ApiChatMessage) => void;
   /** the message menu's Reactions: the sheet of who reacted */
   onReactionsPress: (
     message: ApiChatMessage,
@@ -128,6 +130,7 @@ export function ChatThread({
   onReplyQuotePress,
   onForwardMessage,
   onEditMessage,
+  onPollVotersPress,
   onReactionsPress,
 }: ChatThreadProps) {
   // moved, not scrolled: a scroll that follows each frame of the tray falls behind and leaves the
@@ -285,6 +288,7 @@ export function ChatThread({
                 onReplyQuotePress={onReplyQuotePress}
                 onForward={onForwardMessage}
                 onEdit={onEditMessage}
+                onPollVotersPress={onPollVotersPress}
                 onReactionsPress={onReactionsPress}
                 onReact={handleReact}
                 isBumped={item.id === bumpedId}

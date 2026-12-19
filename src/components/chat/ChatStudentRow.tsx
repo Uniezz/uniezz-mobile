@@ -1,36 +1,35 @@
-import { useBottomSheetModal } from "@gorhom/bottom-sheet";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { ApiChatReaction } from "@/@types";
+import type { ApiChatStudent } from "@/@types";
 import { useMyProfile } from "@/hooks";
 import { UIAvatar, UIPressable, UIText, UIUniversityLogo } from "@/ui";
 import { chatStudentName, profileHref, studentSubtitle } from "@/utils";
 
-type ReactionRowProps = {
-  reaction: ApiChatReaction;
+type ChatStudentRowProps = {
+  student: ApiChatStudent;
+  /** their reaction, at the row's end */
+  emoji?: string;
 };
 
-// one student who reacted, laid out like a chat in the chat list: avatar, name, university and their
-// emoji, in the reactions sheet; a tap opens their profile
-export const ReactionRow = ({ reaction }: ReactionRowProps) => {
+// one student in a chat sheet (who reacted, who voted), laid out like a chat in the chat list: avatar,
+// name, university and their emoji if any; a tap opens their profile
+export const ChatStudentRow = ({ student, emoji }: ChatStudentRowProps) => {
   const { t } = useTranslation();
   const { data: me } = useMyProfile();
-  const { dismiss } = useBottomSheetModal();
-  const { student, emoji } = reaction;
   const name = chatStudentName(student, t);
-  // the sheet closes as the profile opens; a deleted account has no id, and no profile to open
+  // the sheet stays open under the profile, so Back returns to it; a deleted account has no id, and no
+  // profile to open
   const handlePress = () => {
     if (!student.id) return;
-    dismiss();
     router.push(profileHref(student.id, me?.id));
   };
 
   return (
     <UIPressable
       accessibilityRole="button"
-      accessibilityLabel={`${name} ${emoji}`}
+      accessibilityLabel={emoji ? `${name} ${emoji}` : name}
       disabled={!student.id}
       onPress={handlePress}
       style={styles.row}
@@ -52,7 +51,7 @@ export const ReactionRow = ({ reaction }: ReactionRowProps) => {
           </View>
         ) : null}
       </View>
-      <UIText size="lg">{emoji}</UIText>
+      {emoji ? <UIText size="lg">{emoji}</UIText> : null}
     </UIPressable>
   );
 };

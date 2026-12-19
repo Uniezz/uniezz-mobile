@@ -492,6 +492,34 @@ export const useChatReactions = (id: string, emoji?: ChatReactionEmoji) =>
     },
   );
 
+// each option of a public poll with its latest voters, in one request; runs while the sheet shows the options
+export const useChatPollVoters = (id: string, isEnabled = true) =>
+  $api.useQuery(
+    "get",
+    "/chat/messages/{id}/poll/voters",
+    { params: { path: { id } } },
+    {
+      enabled: Boolean(id) && isEnabled,
+      staleTime: 30_000,
+      gcTime: 5 * 60_000,
+    },
+  );
+
+// who chose one option of a public poll, latest first; runs once an option is picked
+export const useChatPollVotes = (id: string, optionId?: number) =>
+  $api.useInfiniteQuery(
+    "get",
+    "/chat/messages/{id}/poll/votes",
+    { params: { path: { id }, query: { optionId: optionId ?? 0, limit: 30 } } },
+    {
+      enabled: Boolean(id && optionId),
+      staleTime: 30_000,
+      gcTime: 5 * 60_000,
+      initialPageParam: null,
+      getNextPageParam: (page) => page.nextCursor,
+    },
+  );
+
 // owner first, 50 a page; the rest load as the members list scrolls
 export const useChatMembers = (id: string, isEnabled = true) =>
   $api.useInfiniteQuery(

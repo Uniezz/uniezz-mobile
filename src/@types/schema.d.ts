@@ -900,6 +900,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/chat/messages/{id}/poll/voters": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get each option's latest voters of a poll message
+     * @description Up to 3 latest voters per option, so all options show in one request; list one option's voters with listChatPollVotes. An anonymous poll refuses with 403 poll_anonymous. Students blocked either way or banned are left out.
+     */
+    get: operations["getChatPollVoters"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/chat/messages/{id}/poll/votes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List who chose an option of a poll message
+     * @description Latest vote first. An anonymous poll refuses with 403 poll_anonymous. Students blocked either way or banned are left out here but still counted in the option's votes.
+     */
+    get: operations["listChatPollVotes"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/chat/messages/{id}/reaction": {
     parameters: {
       query?: never;
@@ -4505,6 +4545,10 @@ export interface components {
        */
       longitude: number;
     };
+    GetChatPollVotersOutputBody: {
+      /** @description One entry per option, in the poll's order */
+      options: components["schemas"]["PollOptionVoters"][] | null;
+    };
     GetChatUnreadOutputBody: {
       /**
        * Format: int64
@@ -4675,6 +4719,11 @@ export interface components {
       /** @description Pass as cursor to get newer messages after a jump (aroundId); null when there are none or outside jump mode. Every page is still newest first */
       newerCursor: string | null;
       /** @description Pass as cursor to get older messages (or the next catch-up page); null when there are none */
+      nextCursor: string | null;
+    };
+    ListChatPollVotesOutputBody: {
+      items: components["schemas"]["PollVote"][] | null;
+      /** @description Pass as cursor to get earlier votes; null on the last page */
       nextCursor: string | null;
     };
     ListChatReactionsOutputBody: {
@@ -5172,6 +5221,12 @@ export interface components {
        */
       votes: number;
     };
+    PollOptionVoters: {
+      /** Format: int64 */
+      optionId: number;
+      /** @description Up to 3 latest students who chose this option */
+      voters: components["schemas"]["Student"][] | null;
+    };
     PollRequest: {
       /** @description Hide who voted for what */
       anonymous?: boolean;
@@ -5188,6 +5243,11 @@ export interface components {
        * @example Where do we study on Friday?
        */
       question: string;
+    };
+    PollVote: {
+      student: components["schemas"]["Student"];
+      /** Format: date-time */
+      votedAt: string;
     };
     Post: {
       author: components["schemas"]["Author"];
@@ -10363,6 +10423,156 @@ export interface operations {
       };
       /** @description Conflict */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  getChatPollVoters: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GetChatPollVotersOutputBody"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  listChatPollVotes: {
+    parameters: {
+      query: {
+        /** @description Only students who chose this option */
+        optionId: number;
+        /** @description nextCursor from the previous page; omit for the first page */
+        cursor?: string;
+        /** @description Maximum number of items in the page */
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListChatPollVotesOutputBody"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Not Found */
+      404: {
         headers: {
           [name: string]: unknown;
         };

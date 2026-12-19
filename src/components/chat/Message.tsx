@@ -101,6 +101,8 @@ type MessageProps = {
   ) => void;
   /** the menu's Edit, on the student's own text message */
   onEdit: (message: ApiChatMessage) => void;
+  /** a tap on a public poll's voter count: the sheet of who chose what */
+  onPollVotersPress: (message: ApiChatMessage) => void;
   /** the menu's Forward */
   onForward: (message: ApiChatMessage) => void;
   /** a chip or the menu's emojis; null takes the viewer's reaction back */
@@ -140,6 +142,7 @@ export const Message = memo(function Message({
   onReplyQuotePress,
   onForward,
   onEdit,
+  onPollVotersPress,
   onReactionsPress,
   onReact,
   isBumped = false,
@@ -440,7 +443,12 @@ export const Message = memo(function Message({
       ) : null}
       {poll ? (
         <View style={styles.cardContent}>
-          <PollCard message={message} poll={poll} isMine={isMine} />
+          <PollCard
+            message={message}
+            poll={poll}
+            isMine={isMine}
+            onVotersPress={onPollVotersPress}
+          />
           {footer}
         </View>
       ) : null}

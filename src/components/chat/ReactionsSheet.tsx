@@ -18,7 +18,7 @@ import {
   UISpinner,
 } from "@/ui";
 import { formatCompactCount } from "@/utils";
-import { ReactionRow } from "./ReactionRow";
+import { ChatStudentRow } from "./ChatStudentRow";
 
 // FlashList scrolls through the sheet's own scroll view, so the list and the sheet's drag work
 // together, as in ShareToChatSheet
@@ -122,7 +122,9 @@ export const ReactionsSheet = ({
             )
           }
           ListFooterComponent={isFetchingNextPage ? <UISpinner /> : null}
-          renderItem={({ item }) => <ReactionRow reaction={item} />}
+          renderItem={({ item }) => (
+            <ChatStudentRow student={item.student} emoji={item.emoji} />
+          )}
         />
       </View>
     </UIBottomSheet>

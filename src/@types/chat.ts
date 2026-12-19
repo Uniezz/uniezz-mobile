@@ -49,6 +49,10 @@ export type ApiSharedProfile = components["schemas"]["SharedProfile"];
 export type ApiChatReactionCount = components["schemas"]["ReactionCount"];
 // who reacted to a message, and with what
 export type ApiChatReaction = components["schemas"]["Reaction"];
+// who chose an option of a public poll, and when
+export type ApiChatPollVote = components["schemas"]["PollVote"];
+// one option of a public poll with its latest voters, for the poll votes sheet's options
+export type ApiChatPollOptionVoters = components["schemas"]["PollOptionVoters"];
 // the emojis a student can react with
 export type ChatReactionEmoji =
   components["schemas"]["ReactToChatMessageInputBody"]["emoji"];

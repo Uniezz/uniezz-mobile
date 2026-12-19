@@ -17,13 +17,20 @@ type PollCardProps = {
   poll: NonNullable<ApiChatMessage["poll"]>;
   /** on the student's own purple bubble the bars are white */
   isMine: boolean;
+  /** a tap on the voter count of a public poll: who chose what */
+  onVotersPress: (message: ApiChatMessage) => void;
 };
 
 // a poll in a chat: its question, how it works, and the options. A tap votes at once (one option, or
 // a set when several may be picked; tapping the chosen one again takes it back). As in Telegram, the
 // shares show once the viewer voted or the poll closed, so they do not sway the vote; they keep their
 // place before, so voting never changes the card's size
-export const PollCard = ({ message, poll, isMine }: PollCardProps) => {
+export const PollCard = ({
+  message,
+  poll,
+  isMine,
+  onVotersPress,
+}: PollCardProps) => {
   const { t } = useTranslation();
   const { mutate: vote } = useVoteChatPoll(message.conversationId, message.id);
   const myVote = poll.myVote ?? [];
@@ -37,6 +44,10 @@ export const PollCard = ({ message, poll, isMine }: PollCardProps) => {
   ]
     .filter(Boolean)
     .join(" · ");
+  // an anonymous poll never lists its voters
+  const hasVoterList =
+    !poll.anonymous && poll.totalVoters > 0 && !isPendingChatMessage(message);
+  const handleVotersPress = () => onVotersPress(message);
 
   return (
     <View style={styles.poll}>
@@ -65,7 +76,7 @@ export const PollCard = ({ message, poll, isMine }: PollCardProps) => {
               key={option.id}
               accessibilityRole={poll.multipleChoice ? "checkbox" : "radio"}
               accessibilityState={{ checked: isChosen, disabled: isDisabled }}
-              accessibilityLabel={`${option.text}, ${t("chat.pollVotes", { count: option.votes })}`}
+              accessibilityLabel={`${option.text}, ${t("chat.pollVotes", { count: option.votes, formatted: String(option.votes) })}`}
               disabled={isDisabled}
               onPress={handlePress}
               style={styles.option}
@@ -108,27 +119,34 @@ export const PollCard = ({ message, poll, isMine }: PollCardProps) => {
           );
         })}
       </View>
-      <UIRollingNumber
-        size="xs"
-        color="soft"
-        accessibilityLabel={
-          poll.totalVoters
-            ? // the exact count, as the text shows it compact
-              t("chat.pollVoters", {
-                count: poll.totalVoters,
-                formatted: String(poll.totalVoters),
-              })
-            : undefined
-        }
-        value={
-          poll.totalVoters
-            ? t("chat.pollVoters", {
-                count: poll.totalVoters,
-                formatted: formatCompactCount(poll.totalVoters),
-              })
-            : t("chat.pollNoVoters")
-        }
-      />
+      <UIPressable
+        accessibilityRole={hasVoterList ? "button" : undefined}
+        disabled={!hasVoterList}
+        onPress={handleVotersPress}
+        style={styles.voters}
+      >
+        <UIRollingNumber
+          size="xs"
+          color="soft"
+          accessibilityLabel={
+            poll.totalVoters
+              ? // the exact count, as the text shows it compact
+                t("chat.pollVoters", {
+                  count: poll.totalVoters,
+                  formatted: String(poll.totalVoters),
+                })
+              : undefined
+          }
+          value={
+            poll.totalVoters
+              ? t("chat.pollVoters", {
+                  count: poll.totalVoters,
+                  formatted: formatCompactCount(poll.totalVoters),
+                })
+              : t("chat.pollNoVoters")
+          }
+        />
+      </UIPressable>
     </View>
   );
 };
@@ -170,6 +188,10 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.vs(2),
     backgroundColor: theme.colors.white10,
     overflow: "hidden",
+  },
+  // the count's own width, so a tap beside it still votes nothing and opens nothing
+  voters: {
+    alignSelf: "flex-start",
   },
   bar: (isMine: boolean) => ({
     width: "100%",

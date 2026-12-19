@@ -1,6 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import type { BottomSheetModal } from "@gorhom/bottom-sheet";
+import {
+  BottomSheetModalProvider,
+  type BottomSheetModal,
+} from "@gorhom/bottom-sheet";
 import type { FlashListRef } from "@shopify/flash-list";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -34,6 +37,7 @@ import {
   EventFormSheet,
   MessageComposer,
   PollFormSheet,
+  PollVotesSheet,
   ReactionsSheet,
   ShareToChatSheet,
 } from "@/components/chat";
@@ -185,6 +189,10 @@ export default function ConversationScreen() {
   // the message whose reactions the sheet lists, and the emoji chip picked there
   const [reactionsMessageId, setReactionsMessageId] = useState("");
   const [reactionsEmoji, setReactionsEmoji] = useState<ChatReactionEmoji>();
+  const pollVotesRef = useRef<BottomSheetModal>(null);
+  // the poll whose votes the sheet lists, and the option opened there
+  const [pollVotesMessageId, setPollVotesMessageId] = useState("");
+  const [pollVotesOptionId, setPollVotesOptionId] = useState<number>();
   // the composer is this chat's draft, as in Telegram: its text, photos and quote stay when the student
   // leaves, and a failed send goes back into it (src/store/chatDraftStore.ts)
   const setDraft = useChatDraftStore(({ setDraft }) => setDraft);
@@ -336,6 +344,13 @@ export default function ConversationScreen() {
     setReactionsMessageId(message.id);
     setReactionsEmoji(emoji);
     reactionsRef.current?.present();
+  };
+  // opens on the poll's options; a tap on one shows who chose it
+  const handlePollVotersPress = (message: ApiChatMessage) => {
+    Keyboard.dismiss();
+    setPollVotesMessageId(message.id);
+    setPollVotesOptionId(undefined);
+    pollVotesRef.current?.present();
   };
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const handleSheetDismiss = () => setIsSheetOpen(false);
@@ -530,272 +545,292 @@ export default function ConversationScreen() {
   };
 
   return (
-    <UIPage>
-      <View style={styles.page}>
-        <View style={styles.header}>
-          <UIIconButton
-            size="lg"
-            accessibilityRole="button"
-            accessibilityLabel={t("app.back")}
-            onPress={handleBackPress}
-            style={styles.back}
-          >
-            <Icon name="chevron-left" size={24} />
-          </UIIconButton>
-          {conversation || isDraft ? (
-            <UIPressable
-              accessibilityRole="button"
-              accessibilityLabel={staffAccessibilityName(title, peer, t)}
-              onPress={handleHeaderPress}
-              style={styles.identity}
-            >
-              <UIAvatar
-                size="sm"
-                imageSrc={
-                  conversation?.avatarUrl ??
-                  conversation?.peer?.avatarUrl ??
-                  student?.avatarUrl
-                }
-              />
-              <View style={styles.who}>
-                <UIStaffName
-                  name={title}
-                  staff={peer}
-                  size="rg"
-                  weight="semibold"
-                >
-                  {peer ? <VerifiedTick size="md" /> : null}
-                </UIStaffName>
-                {statusLine ? (
-                  <View style={styles.status}>
-                    {typingIds.length ? <TypingDots /> : null}
-                    <UIText
-                      size="xs"
-                      color={
-                        typingIds.length || conversation?.presence?.online
-                          ? "link"
-                          : "secondary"
-                      }
-                      numberOfLines={1}
-                      style={styles.statusText}
-                    >
-                      {statusLine}
-                    </UIText>
-                  </View>
-                ) : null}
-              </View>
-            </UIPressable>
-          ) : (
-            // the avatar and the name, until the conversation loads
-            <View style={styles.identity}>
-              <UISkeleton width={32} height={32} borderRadius={16} />
-              <UISkeleton width={140} height={16} borderRadius={8} />
-            </View>
-          )}
-          {conversation ? (
+    // its own sheet layer, inside this screen: a sheet stays open under a profile opened from it and is
+    // there as it was on the way back, instead of drawing over the next screen
+    <BottomSheetModalProvider>
+      <UIPage>
+        <View style={styles.page}>
+          <View style={styles.header}>
             <UIIconButton
               size="lg"
               accessibilityRole="button"
-              accessibilityLabel={t("chat.threadSearch")}
-              onPress={handleSearchPress}
+              accessibilityLabel={t("app.back")}
+              onPress={handleBackPress}
+              style={styles.back}
             >
-              <Icon name="search" size={20} />
+              <Icon name="chevron-left" size={24} />
             </UIIconButton>
-          ) : null}
-        </View>
-        {searchQuery ? (
-          <ChatSearchBar
-            query={searchQuery}
-            index={matchIndex}
-            count={matchCount}
-            hasMore={hasOlderMatches}
-            isBusy={isSearchFetching}
-            errorMessage={
-              searchError
-                ? t(apiErrorKey(searchError))
-                : isMatchDeleted
-                  ? t("chat.deletedMessage")
-                  : undefined
-            }
-            onOlder={showOlderMatch}
-            onNewer={showNewerMatch}
-            onClose={handleSearchClear}
-          />
-        ) : null}
-        {isError ? (
-          <UIQueryError message={t("apiState.error")} onRetry={refetch} />
-        ) : isAroundMatch && aroundError ? (
-          <UIQueryError message={t("apiState.error")} onRetry={refetchAround} />
-        ) : !isDraft && areMessagesPending ? (
-          <ChatThreadSkeleton composerHeight={composerHeight} />
-        ) : (
-          <ChatThread
-            ref={threadRef}
-            messages={messages}
-            myId={profile?.id}
-            composerHeight={composerHeight}
-            composerGrowth={composerGrowth}
-            trayHeight={trayHeight}
-            onEndReached={loadOlder}
-            isFetchingOlder={isFetchingOlder}
-            onStartReached={isAroundMatch ? loadNewer : undefined}
-            isFetchingNewer={isFetchingNewer}
-            onLatestVisible={setIsLatestVisible}
-            peerReadSeq={peerReadSeq}
-            isGroup={isGroup}
-            onDeleteMessage={handleDeleteMessage}
-            onReplyMessage={handleReplyMessage}
-            onReplyQuotePress={handleReplyQuotePress}
-            onForwardMessage={handleForwardMessage}
-            onEditMessage={handleEditMessage}
-            onReactionsPress={handleReactionsPress}
-            deletingId={deletingId}
-            onReportMessage={handleReportMessage}
-            onPhotoError={handlePhotoError}
-            isKeyboardFrozen={isSearching || isSheetOpen}
-            highlightedId={highlightedId}
-            onHighlightEnd={handleHighlightEnd}
-          />
-        )}
-        {isError ? null : (
-          // over the list's bottom, so messages scroll on under it; the inverted thread keeps its newest
-          // message above it. UIPage already lifts it off the home indicator; above the keyboard that gap is dropped
-          <KeyboardStickyView
-            // search or a sheet owns the keyboard; the composer behind stays put
-            enabled={!isSearching && !isSheetOpen}
-            offset={{ opened: bottomInset }}
-            style={styles.composer}
-            ref={composerRef}
-            onLayout={handleComposerLayout}
-          >
-            {isLatestVisible && !isAroundMatch ? null : (
-              // rises with the composer as its tray opens
-              <Animated.View style={[styles.latest, latestStyle]}>
-                <UIPressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t("chat.latestMessages")}
-                  onPress={handleLatestPress}
-                  style={styles.latestButton}
-                >
-                  <UIGlass radius={22} style={styles.latestGlass}>
-                    <Icon
-                      name="chevron-down"
-                      size={22}
-                      uniProps={(theme) => ({ color: theme.colors.white80 })}
-                    />
-                  </UIGlass>
-                </UIPressable>
-              </Animated.View>
-            )}
-            {!conversation && !isDraft ? (
-              // the composer's 44pt field, until the conversation loads
-              <UISkeleton height={44} borderRadius={22} />
-            ) : conversation && isRequestBlocking ? (
-              <ChatRequestBar conversation={conversation} />
+            {conversation || isDraft ? (
+              <UIPressable
+                accessibilityRole="button"
+                accessibilityLabel={staffAccessibilityName(title, peer, t)}
+                onPress={handleHeaderPress}
+                style={styles.identity}
+              >
+                <UIAvatar
+                  size="sm"
+                  imageSrc={
+                    conversation?.avatarUrl ??
+                    conversation?.peer?.avatarUrl ??
+                    student?.avatarUrl
+                  }
+                />
+                <View style={styles.who}>
+                  <UIStaffName
+                    name={title}
+                    staff={peer}
+                    size="rg"
+                    weight="semibold"
+                  >
+                    {peer ? <VerifiedTick size="md" /> : null}
+                  </UIStaffName>
+                  {statusLine ? (
+                    <View style={styles.status}>
+                      {typingIds.length ? <TypingDots /> : null}
+                      <UIText
+                        size="xs"
+                        color={
+                          typingIds.length || conversation?.presence?.online
+                            ? "link"
+                            : "secondary"
+                        }
+                        numberOfLines={1}
+                        style={styles.statusText}
+                      >
+                        {statusLine}
+                      </UIText>
+                    </View>
+                  ) : null}
+                </View>
+              </UIPressable>
             ) : (
-              <MessageComposer
-                control={control}
-                // a request's first message is text only
-                // and an edit changes the text alone
-                isAttachHidden={isDraft || Boolean(editing)}
-                isSendDisabled={
-                  !isMessageValid || isCreatingRequest || isEditingMessage
-                }
-                isSending={isCreatingRequest || isEditingMessage}
-                onSendPress={handleSendPress}
-                // a draft has no conversation to type into yet
-                // an edit changes an old message: the others see no "typing…" for it
-                onTyping={isDraft || editing ? undefined : notifyTyping}
-                onDraftChange={editing ? undefined : handleDraftChange}
-                replyTo={
-                  replyTo
-                    ? {
-                        name: chatStudentName(replyTo.sender, t),
-                        text: chatMessageText(replyTo, t),
-                      }
-                    : undefined
-                }
-                onReplyCancel={handleReplyCancel}
-                editing={editing ? chatMessageText(editing, t) : undefined}
-                onEditCancel={handleEditCancel}
-                onPollPress={handlePollPress}
-                // the API takes events in groups only
-                onEventPress={isGroup ? handleEventPress : undefined}
-                trayHeight={trayHeight}
-              />
+              // the avatar and the name, until the conversation loads
+              <View style={styles.identity}>
+                <UISkeleton width={32} height={32} borderRadius={16} />
+                <UISkeleton width={140} height={16} borderRadius={8} />
+              </View>
             )}
-          </KeyboardStickyView>
-        )}
-      </View>
-      {/* a direct child of UIPage, so the cat centres like every other empty state;
-          the keyboard shrinks the area, so the composer riding up on it never covers the message */}
-      {/* a draft's messages never load, so it shows the request's rule instead */}
-      {!isError && (isDraft || !areMessagesPending) && messages.length === 0 ? (
-        <KeyboardAvoidingView
-          behavior="padding"
-          // search owns the keyboard and the composer stays down, so the cat stays put as well
-          enabled={!isSearching && !isSheetOpen}
-          pointerEvents="box-none"
-          style={styles.empty}
-        >
-          <View pointerEvents="box-none" style={styles.emptyArea}>
-            <UIEmpty
-              isScreenCentred
-              message={
-                isDraft
-                  ? t("chat.requestFirstMessage", { name: title })
-                  : t("app.empty")
-              }
-            />
+            {conversation ? (
+              <UIIconButton
+                size="lg"
+                accessibilityRole="button"
+                accessibilityLabel={t("chat.threadSearch")}
+                onPress={handleSearchPress}
+              >
+                <Icon name="search" size={20} />
+              </UIIconButton>
+            ) : null}
           </View>
-        </KeyboardAvoidingView>
-      ) : null}
-      <Controller
-        control={searchControl}
-        name="search"
-        render={({ field: { value, onChange } }) => (
-          <UISearchOverlay
-            isOpen={isSearching}
-            value={value}
-            onChangeText={onChange}
-            onSubmit={handleSearchSubmit}
-            onClose={handleSearchBlur}
-            placeholder={t("chat.threadSearch")}
-            submitLabel={t("topbar.search")}
-          />
-        )}
-      />
-      <PollFormSheet
-        ref={pollRef}
-        conversationId={id}
-        onDismiss={handleSheetDismiss}
-      />
-      <EventFormSheet
-        ref={eventRef}
-        conversationId={id}
-        onDismiss={handleSheetDismiss}
-      />
-      <ShareToChatSheet
-        ref={forwardRef}
-        content={{ forwardOfId: forwardedMessageId }}
-      />
-      <ReactionsSheet
-        ref={reactionsRef}
-        messageId={reactionsMessageId}
-        // the counts follow the thread, so a reaction arriving meanwhile shows on its chip
-        reactions={shownChatReactions(
-          messages.find(({ id: shownId }) => shownId === reactionsMessageId),
-        )}
-        emoji={reactionsEmoji}
-        onEmojiChange={setReactionsEmoji}
-      />
-      <ReportSheet
-        ref={reportRef}
-        targetId={reportedMessageId}
-        targetType="message"
-        onDismiss={handleSheetDismiss}
-      />
-    </UIPage>
+          {searchQuery ? (
+            <ChatSearchBar
+              query={searchQuery}
+              index={matchIndex}
+              count={matchCount}
+              hasMore={hasOlderMatches}
+              isBusy={isSearchFetching}
+              errorMessage={
+                searchError
+                  ? t(apiErrorKey(searchError))
+                  : isMatchDeleted
+                    ? t("chat.deletedMessage")
+                    : undefined
+              }
+              onOlder={showOlderMatch}
+              onNewer={showNewerMatch}
+              onClose={handleSearchClear}
+            />
+          ) : null}
+          {isError ? (
+            <UIQueryError message={t("apiState.error")} onRetry={refetch} />
+          ) : isAroundMatch && aroundError ? (
+            <UIQueryError
+              message={t("apiState.error")}
+              onRetry={refetchAround}
+            />
+          ) : !isDraft && areMessagesPending ? (
+            <ChatThreadSkeleton composerHeight={composerHeight} />
+          ) : (
+            <ChatThread
+              ref={threadRef}
+              messages={messages}
+              myId={profile?.id}
+              composerHeight={composerHeight}
+              composerGrowth={composerGrowth}
+              trayHeight={trayHeight}
+              onEndReached={loadOlder}
+              isFetchingOlder={isFetchingOlder}
+              onStartReached={isAroundMatch ? loadNewer : undefined}
+              isFetchingNewer={isFetchingNewer}
+              onLatestVisible={setIsLatestVisible}
+              peerReadSeq={peerReadSeq}
+              isGroup={isGroup}
+              onDeleteMessage={handleDeleteMessage}
+              onReplyMessage={handleReplyMessage}
+              onReplyQuotePress={handleReplyQuotePress}
+              onForwardMessage={handleForwardMessage}
+              onEditMessage={handleEditMessage}
+              onReactionsPress={handleReactionsPress}
+              onPollVotersPress={handlePollVotersPress}
+              deletingId={deletingId}
+              onReportMessage={handleReportMessage}
+              onPhotoError={handlePhotoError}
+              isKeyboardFrozen={isSearching || isSheetOpen}
+              highlightedId={highlightedId}
+              onHighlightEnd={handleHighlightEnd}
+            />
+          )}
+          {isError ? null : (
+            // over the list's bottom, so messages scroll on under it; the inverted thread keeps its newest
+            // message above it. UIPage already lifts it off the home indicator; above the keyboard that gap is dropped
+            <KeyboardStickyView
+              // search or a sheet owns the keyboard; the composer behind stays put
+              enabled={!isSearching && !isSheetOpen}
+              offset={{ opened: bottomInset }}
+              style={styles.composer}
+              ref={composerRef}
+              onLayout={handleComposerLayout}
+            >
+              {isLatestVisible && !isAroundMatch ? null : (
+                // rises with the composer as its tray opens
+                <Animated.View style={[styles.latest, latestStyle]}>
+                  <UIPressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t("chat.latestMessages")}
+                    onPress={handleLatestPress}
+                    style={styles.latestButton}
+                  >
+                    <UIGlass radius={22} style={styles.latestGlass}>
+                      <Icon
+                        name="chevron-down"
+                        size={22}
+                        uniProps={(theme) => ({ color: theme.colors.white80 })}
+                      />
+                    </UIGlass>
+                  </UIPressable>
+                </Animated.View>
+              )}
+              {!conversation && !isDraft ? (
+                // the composer's 44pt field, until the conversation loads
+                <UISkeleton height={44} borderRadius={22} />
+              ) : conversation && isRequestBlocking ? (
+                <ChatRequestBar conversation={conversation} />
+              ) : (
+                <MessageComposer
+                  control={control}
+                  // a request's first message is text only
+                  // and an edit changes the text alone
+                  isAttachHidden={isDraft || Boolean(editing)}
+                  isSendDisabled={
+                    !isMessageValid || isCreatingRequest || isEditingMessage
+                  }
+                  isSending={isCreatingRequest || isEditingMessage}
+                  onSendPress={handleSendPress}
+                  // a draft has no conversation to type into yet
+                  // an edit changes an old message: the others see no "typing…" for it
+                  onTyping={isDraft || editing ? undefined : notifyTyping}
+                  onDraftChange={editing ? undefined : handleDraftChange}
+                  replyTo={
+                    replyTo
+                      ? {
+                          name: chatStudentName(replyTo.sender, t),
+                          text: chatMessageText(replyTo, t),
+                        }
+                      : undefined
+                  }
+                  onReplyCancel={handleReplyCancel}
+                  editing={editing ? chatMessageText(editing, t) : undefined}
+                  onEditCancel={handleEditCancel}
+                  onPollPress={handlePollPress}
+                  // the API takes events in groups only
+                  onEventPress={isGroup ? handleEventPress : undefined}
+                  trayHeight={trayHeight}
+                />
+              )}
+            </KeyboardStickyView>
+          )}
+        </View>
+        {/* a direct child of UIPage, so the cat centres like every other empty state;
+          the keyboard shrinks the area, so the composer riding up on it never covers the message */}
+        {/* a draft's messages never load, so it shows the request's rule instead */}
+        {!isError &&
+        (isDraft || !areMessagesPending) &&
+        messages.length === 0 ? (
+          <KeyboardAvoidingView
+            behavior="padding"
+            // search owns the keyboard and the composer stays down, so the cat stays put as well
+            enabled={!isSearching && !isSheetOpen}
+            pointerEvents="box-none"
+            style={styles.empty}
+          >
+            <View pointerEvents="box-none" style={styles.emptyArea}>
+              <UIEmpty
+                isScreenCentred
+                message={
+                  isDraft
+                    ? t("chat.requestFirstMessage", { name: title })
+                    : t("app.empty")
+                }
+              />
+            </View>
+          </KeyboardAvoidingView>
+        ) : null}
+        <Controller
+          control={searchControl}
+          name="search"
+          render={({ field: { value, onChange } }) => (
+            <UISearchOverlay
+              isOpen={isSearching}
+              value={value}
+              onChangeText={onChange}
+              onSubmit={handleSearchSubmit}
+              onClose={handleSearchBlur}
+              placeholder={t("chat.threadSearch")}
+              submitLabel={t("topbar.search")}
+            />
+          )}
+        />
+        <PollFormSheet
+          ref={pollRef}
+          conversationId={id}
+          onDismiss={handleSheetDismiss}
+        />
+        <EventFormSheet
+          ref={eventRef}
+          conversationId={id}
+          onDismiss={handleSheetDismiss}
+        />
+        <ShareToChatSheet
+          ref={forwardRef}
+          content={{ forwardOfId: forwardedMessageId }}
+        />
+        <ReactionsSheet
+          ref={reactionsRef}
+          messageId={reactionsMessageId}
+          // the counts follow the thread, so a reaction arriving meanwhile shows on its chip
+          reactions={shownChatReactions(
+            messages.find(({ id: shownId }) => shownId === reactionsMessageId),
+          )}
+          emoji={reactionsEmoji}
+          onEmojiChange={setReactionsEmoji}
+        />
+        <PollVotesSheet
+          ref={pollVotesRef}
+          messageId={pollVotesMessageId}
+          poll={
+            messages.find(({ id: shownId }) => shownId === pollVotesMessageId)
+              ?.poll
+          }
+          optionId={pollVotesOptionId}
+          onOptionChange={setPollVotesOptionId}
+        />
+        <ReportSheet
+          ref={reportRef}
+          targetId={reportedMessageId}
+          targetType="message"
+          onDismiss={handleSheetDismiss}
+        />
+      </UIPage>
+    </BottomSheetModalProvider>
   );
 }
 
