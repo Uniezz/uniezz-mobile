@@ -8,6 +8,7 @@ export const UNIVERSITY_SHORT_NAMES: Record<string, string> = {
   pollub: "POLLUB",
   wspa: "WSPA",
   wsei: "WSEI",
+  answp: "ANS WP",
 };
 
 // Bundled logos by university id; ids without one fall back to letters.
@@ -20,6 +21,7 @@ export const UNIVERSITY_LOGOS: Record<string, number> = {
   pollub: require("../../assets/images/universities/pollub.png"),
   wspa: require("../../assets/images/universities/wspa.png"),
   wsei: require("../../assets/images/universities/wsei.png"),
+  answp: require("../../assets/images/universities/answp.png"),
 };
 
 // a student row's second line: the university code, then the @username unless the name above is already it
