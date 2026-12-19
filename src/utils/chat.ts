@@ -688,9 +688,10 @@ export const chatChoiceKeys = (messageId: string) => [
   ["chat", "reaction", messageId],
 ];
 
-const hasQueuedChoice = (queryClient: QueryClient, messageId: string) =>
-  chatChoiceKeys(messageId).some(
-    (mutationKey) => queryClient.isMutating({ mutationKey }) > 0,
+const queuedChoiceCount = (queryClient: QueryClient, messageId: string) =>
+  chatChoiceKeys(messageId).reduce(
+    (count, mutationKey) => count + queryClient.isMutating({ mutationKey }),
+    0,
   );
 
 // a stream event leaves out what only the viewer sees: their reaction, vote and answer, the voters and
@@ -785,9 +786,10 @@ export const mergeChatMessages = (
         // a vote, an answer or a reaction still queued keeps the poll, event or reactions as the
         // student left it, as the follow button does: the server's in-between state would flip it back
         // until the last one lands. Its changeSeq stays too, so the catch-up after the last one fetches
-        // it again
-        return message.id !== settledId &&
-          hasQueuedChoice(queryClient, message.id)
+        // it again. The settled one still counts while its catch-up runs (onSettled is awaited), so a
+        // tap made during that catch-up keeps it from flipping the chip back
+        return queuedChoiceCount(queryClient, message.id) >
+          (message.id === settledId ? 1 : 0)
           ? {
               ...fresh,
               poll: message.poll,
