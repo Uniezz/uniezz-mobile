@@ -12,7 +12,8 @@ export function useUniversities() {
   return useQuery({
     staleTime: 24 * 60 * 60_000,
     gcTime: PERSISTED_QUERY_MAX_AGE,
-    queryKey: ["universities"],
+    // a new key, so a list saved on the phone before DOCUMENT universities were included is not shown for a day
+    queryKey: ["universities", "withDocument"],
     queryFn: getUniversities,
   });
 }

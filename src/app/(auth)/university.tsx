@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
+import { toast } from "sonner-native";
 import type { LoginMethod } from "@/@types";
 import { AuthPage, AuthTerms, RowPicker } from "@/components";
 import { useSocialSignIn, useUniversities, useUsosSignIn } from "@/hooks";
@@ -13,7 +14,7 @@ import {
   UIText,
   UIUniversityLogo,
 } from "@/ui";
-import { UNIVERSITY_SHORT_NAMES } from "@/utils";
+import { isAppleSignInAvailable, UNIVERSITY_SHORT_NAMES } from "@/utils";
 
 // the university to sign in with: through USOS or an email code, or, for Google and Apple, the university
 // a new account starts at (the student verifies it later in the profile)
@@ -36,10 +37,7 @@ export default function UniversityScreen() {
     isError,
     refetch,
   } = useUniversities();
-  // DOCUMENT universities have neither USOS nor a student email: only Google and Apple reach them
-  const universities = isSocial
-    ? allUniversities
-    : allUniversities.filter(({ authMethod }) => authMethod !== "DOCUMENT");
+  const universities = allUniversities;
   const selectedUniversity = universities[selected];
   const items = universities.map(({ id, name }) => ({
     leading: <UIUniversityLogo id={id} size="sm" />,
@@ -47,6 +45,27 @@ export default function UniversityScreen() {
     bottomText: UNIVERSITY_SHORT_NAMES[id] ? name : undefined,
   }));
 
+  // DOCUMENT universities have neither USOS nor a student email: only Google and Apple reach them, so here
+  // a tap says so instead of picking one
+  const handleUniversityPress = (index: number) => {
+    const university = universities[index];
+    if (!isSocial && university?.authMethod === "DOCUMENT") {
+      return toast.error(
+        // Apple sign-in is offered only on iOS
+        t(
+          isAppleSignInAvailable
+            ? "auth.documentUniversity"
+            : "auth.documentUniversityGoogle",
+          {
+            university:
+              UNIVERSITY_SHORT_NAMES[university.id] ?? university.name,
+          },
+        ),
+        { id: "document-university" },
+      );
+    }
+    setSelected(index);
+  };
   const handleRetryPress = () => refetch();
   const handleBackPress = () => router.back();
   const handleContinuePress = () => {
@@ -88,7 +107,7 @@ export default function UniversityScreen() {
         >
           <RowPicker
             appearance="inset"
-            onItemPress={setSelected}
+            onItemPress={handleUniversityPress}
             items={items}
             selectedItem={selected}
           />

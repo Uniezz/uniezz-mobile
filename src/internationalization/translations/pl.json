@@ -93,7 +93,9 @@
     "yourUniversity": "Twoja uczelnia",
     "chooseUniversitySocial": "Wybierz, gdzie studiujesz. Publikować i pisać mogą tylko zweryfikowani studenci, więc wszyscy tu są prawdziwi.",
     "backToSignIn": "Powrót do logowania",
-    "linkAccounts": "Połącz konto"
+    "linkAccounts": "Połącz konto",
+    "documentUniversity": "{{university}} nie ma USOS ani uczelnianej poczty. Wróć i zaloguj się przez Google lub Apple.",
+    "documentUniversityGoogle": "{{university}} nie ma USOS ani uczelnianej poczty. Wróć i zaloguj się przez Google."
   },
   "otp": {
     "provideUniversityEmail": "Podaj e-mail uczelniany",

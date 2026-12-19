@@ -89,7 +89,9 @@
     "yourUniversity": "Deine Uni",
     "chooseUniversitySocial": "Wähle, wo du studierst. Nur bestätigte Studierende können posten und schreiben, so ist hier jeder echt.",
     "backToSignIn": "Zurück zur Anmeldung",
-    "linkAccounts": "Konto verknüpfen"
+    "linkAccounts": "Konto verknüpfen",
+    "documentUniversity": "{{university}} hat kein USOS und keine Hochschul-E-Mail. Geh zurück und melde dich mit Google oder Apple an.",
+    "documentUniversityGoogle": "{{university}} hat kein USOS und keine Hochschul-E-Mail. Geh zurück und melde dich mit Google an."
   },
   "otp": {
     "sendCode": "Code senden",

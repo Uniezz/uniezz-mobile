@@ -93,7 +93,9 @@
     "yourUniversity": "Your university",
     "chooseUniversitySocial": "Pick where you study. Only verified students can post and message, so everyone here is real.",
     "backToSignIn": "Back to sign-in",
-    "linkAccounts": "Link an account"
+    "linkAccounts": "Link an account",
+    "documentUniversity": "{{university}} has no USOS or student email. Go back and sign in with Google or Apple.",
+    "documentUniversityGoogle": "{{university}} has no USOS or student email. Go back and sign in with Google."
   },
   "otp": {
     "provideUniversityEmail": "Enter your university email",

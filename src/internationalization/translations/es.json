@@ -89,7 +89,9 @@
     "yourUniversity": "Tu universidad",
     "chooseUniversitySocial": "Elige dónde estudias. Solo los estudiantes verificados pueden publicar y escribir, así todos aquí son reales.",
     "backToSignIn": "Volver al inicio de sesión",
-    "linkAccounts": "Vincular una cuenta"
+    "linkAccounts": "Vincular una cuenta",
+    "documentUniversity": "{{university}} no tiene USOS ni correo universitario. Vuelve e inicia sesión con Google o Apple.",
+    "documentUniversityGoogle": "{{university}} no tiene USOS ni correo universitario. Vuelve e inicia sesión con Google."
   },
   "otp": {
     "sendCode": "Enviar código",

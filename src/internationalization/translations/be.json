@@ -89,7 +89,9 @@
     "yourUniversity": "Ваш універсітэт",
     "chooseUniversitySocial": "Выберыце, дзе вы вучыцеся. Публікаваць і пісаць могуць толькі пацверджаныя студэнты, таму тут усе сапраўдныя.",
     "backToSignIn": "Назад да ўваходу",
-    "linkAccounts": "Падключыць акаўнт"
+    "linkAccounts": "Падключыць акаўнт",
+    "documentUniversity": "У {{university}} няма USOS і пошты ўніверсітэта. Вярніся і ўвайдзі праз Google або Apple.",
+    "documentUniversityGoogle": "У {{university}} няма USOS і пошты ўніверсітэта. Вярніся і ўвайдзі праз Google."
   },
   "otp": {
     "sendCode": "Адправіць код",
