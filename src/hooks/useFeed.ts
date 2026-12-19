@@ -73,11 +73,14 @@ export function useFeedLike(id: string) {
       likesCount: number;
       kind: "post" | "comment";
     }) => setFeedLike({ id, ...like }),
-    onMutate: ({ liked, likesCount }) =>
+    // a feed refetch already on its way would land the heart as it was before the tap
+    onMutate: async ({ liked, likesCount }) => {
+      await queryClient.cancelQueries({ queryKey: ["feed"] });
       patchFeedItem(queryClient, id, {
         likedByMe: liked,
         likesCount: likesCount + (liked ? 1 : -1),
-      }),
+      });
+    },
     onError: (_, { liked, likesCount }) => {
       toast.error(t("apiState.error"));
       if (isLast()) {
@@ -121,7 +124,10 @@ export function useFeedSave(id: string) {
     mutationKey,
     scope: { id: `feed-save-${id}` },
     mutationFn: (saved: boolean) => setFeedSave({ id, saved }),
-    onMutate: (saved) => patchFeedItem(queryClient, id, { savedByMe: saved }),
+    onMutate: async (saved) => {
+      await queryClient.cancelQueries({ queryKey: ["feed"] });
+      patchFeedItem(queryClient, id, { savedByMe: saved });
+    },
     onError: (_, saved) => {
       toast.error(t("apiState.error"));
       if (isLast()) patchFeedItem(queryClient, id, { savedByMe: !saved });
