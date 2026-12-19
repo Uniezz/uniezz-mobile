@@ -11,7 +11,8 @@ import { Stack, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import * as SystemUI from "expo-system-ui";
 import { dismissAllNotificationsAsync } from "expo-notifications";
-import { AppState, LogBox, Platform } from "react-native";
+import { AppState, Image as NativeImage, LogBox, Platform } from "react-native";
+import { Image } from "expo-image";
 import { useEffect } from "react";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StyleSheet } from "react-native-unistyles";
@@ -28,12 +29,16 @@ import {
   stackScreenOptions,
   screenIdParam,
   IGNORED_DEV_LOGS,
+  PROFILE_CAT,
 } from "@/utils";
 
 // must run before the first render: iOS hides the splash as soon as any RN content appears,
 // unless prevent was already called. The splash route hides it once its logo is laid out.
 LogBox.ignoreLogs(IGNORED_DEV_LOGS);
 SplashScreen.preventAutoHideAsync();
+
+// the cat of a card without photos, decoded into memory now, so it shows with the card instead of a moment after
+Image.prefetch(NativeImage.resolveAssetSource(PROFILE_CAT).uri, "memory");
 
 // the window behind the navigator is white by default and shows through during push transitions
 SystemUI.setBackgroundColorAsync(darkTheme.colors.ink);

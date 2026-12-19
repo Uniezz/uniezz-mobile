@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { useSharedValue } from "react-native-reanimated";
+import { LayoutAnimationConfig, useSharedValue } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
 import type { CandidateAction, DiscoverCard } from "@/@types";
 import { DiscoverDeckCard } from "./DiscoverDeckCard";
@@ -35,23 +35,28 @@ export function DiscoverDeck({
   };
   return (
     <View style={styles.deck}>
-      {cards
-        .slice(0, 2)
-        .reverse()
-        .map((card, index, shown) => (
-          <DiscoverDeckCard
-            key={card.candidateId}
-            card={card}
-            isTop={index === shown.length - 1}
-            nextId={cards[1]?.candidateId}
-            uncoveredId={uncoveredId}
-            returnFrom={
-              lastThrow?.id === card.candidateId ? lastThrow.action : undefined
-            }
-            onSwipe={handleSwipe}
-            {...cardProps}
-          />
-        ))}
+      {/* the cards shown as the tab opens are there at once; only a card coming up after a swipe fades in */}
+      <LayoutAnimationConfig skipEntering>
+        {cards
+          .slice(0, 2)
+          .reverse()
+          .map((card, index, shown) => (
+            <DiscoverDeckCard
+              key={card.candidateId}
+              card={card}
+              isTop={index === shown.length - 1}
+              nextId={cards[1]?.candidateId}
+              uncoveredId={uncoveredId}
+              returnFrom={
+                lastThrow?.id === card.candidateId
+                  ? lastThrow.action
+                  : undefined
+              }
+              onSwipe={handleSwipe}
+              {...cardProps}
+            />
+          ))}
+      </LayoutAnimationConfig>
     </View>
   );
 }

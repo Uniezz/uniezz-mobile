@@ -207,6 +207,8 @@ export function DiscoverCard({
         <UIImage
           source={PROFILE_CAT}
           fallback={undefined}
+          // decoded at launch (app/_layout), so it is read from memory
+          cachePolicy="memory"
           contentFit="contain"
           contentPosition="bottom"
           style={[StyleSheet.absoluteFill, styles.image(!isAbout)]}

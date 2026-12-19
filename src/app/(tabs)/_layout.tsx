@@ -10,11 +10,14 @@ import {
   useChatStream,
   useChatUnread,
   useConnectionPreferences,
+  useDiscoverCards,
 } from "@/hooks";
 import type { ConnectionPreferences } from "@/@types";
 import {
   GUEST_TAB_REASONS,
+  INITIAL_CONNECTION_FILTERS,
   TAB_ICONS,
+  toDiscoverFilters,
   tabsHostNativeProps,
   unreadBadge,
 } from "@/utils";
@@ -47,6 +50,12 @@ export default function TabLayout() {
   const queryClient = useQueryClient();
   const { data: preferences, isPending } = useConnectionPreferences();
   const isBirthDateMissing = !isPending && !preferences?.birthDate;
+  // the deck loads with the tabs, so Znajomi opens on its cards instead of a skeleton; nothing is read
+  // here, so a swipe does not re-render the tabs
+  useDiscoverCards(
+    toDiscoverFilters(INITIAL_CONNECTION_FILTERS),
+    !isGuest && Boolean(preferences?.birthDate),
+  );
 
   // a guest sees every tab, but only Nauka opens; the others say why and offer to sign in. An unverified
   // account opens every tab and is asked to verify only when it acts (useStudentGate)

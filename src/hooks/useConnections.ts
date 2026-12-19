@@ -22,8 +22,9 @@ import {
 import { removeFromLists } from "@/utils";
 import { invalidateRewards } from "./useRewards";
 
-export function useDiscoverCards(filters: DiscoverFilters) {
+export function useDiscoverCards(filters: DiscoverFilters, isEnabled = true) {
   return useQuery({
+    enabled: isEnabled,
     // a deck has no cursor; each fetch issues new candidate ids, so it is not refetched on focus
     staleTime: Infinity,
     gcTime: 10 * 60_000,
