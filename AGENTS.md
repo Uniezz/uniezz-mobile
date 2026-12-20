@@ -73,5 +73,12 @@
 ## Store assets and marketing
 
 - Never show a real person's name, face or photo in store screenshots, promo videos, ads or social posts without their consent (RODO, art. 81 of the Polish copyright law). This includes students, lecturers with their ratings, and group or chat names that identify people. Record them on test accounts with made-up names, cat avatars and stock photos, or edit those details out before anything is published.
+- Demo mode for recording ads is local only and never committed. When asked to record, add it again, then remove it:
+  - `src/api/demo.ts`: an openapi-fetch `onResponse` middleware that rewrites every JSON body. An object with `firstName` gets a made-up first and last name, the same for the same real name, and `username` follows it. An object with `degree` and `name`, a professor, gets a made-up `name`. `avatarUrl` and `bannerUrl` become null, so the cat avatar shows. `photos` becomes `[]`. `mediaUrls` becomes null, so posts become text posts: stock photos under unrelated posts looked wrong. `imageUrl` (stories) and `url` of an `image/*` attachment become `https://picsum.photos/id/<id>/1080/1080` with an id from 10, 11, 15, 16, 28, 29, 48, 76, 96, 101, 119, 133, 145, 152, 164, checked to show no people. Copy the headers without `Content-Length`.
+  - `src/api/client.ts`: register it after `apiMiddleware`, so it runs first: `if (env.EXPO_PUBLIC_DEMO) api.use(demoMiddleware);`
+  - `src/schemas/env.ts`: `EXPO_PUBLIC_DEMO: z.literal("1").optional()`.
+  - Run: `EXPO_PUBLIC_DEMO=1 bun start:production --clear` (`--clear`, or Metro serves the old bundle).
+  - Set the language to Polski in the profile first: posts come translated into the profile's language. Do not open or save "Dane osobowe" in demo mode: the form is filled with the made-up name.
+  - Do not film the chat (real message previews) or "Poznaj" when its cards have run out. Record with `xcrun simctl io <udid> recordVideo`: Argent's recording adds its watermark over the tab bar.
 - Before publishing or uploading any marketing or store asset, check every frame for real names, faces and lecturer names, including small text in tilted mockups and text seen through the tab bar.
 - App Store screenshots change only with a new version sent for review; Google Play store listing changes go through "Przegląd publikowanych zmian". Update every listing version (default and custom), not only the default one.
