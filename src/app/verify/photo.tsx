@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import type { PickedImage } from "@/@types";
-import { AuthPage } from "@/components";
+import { AuthPage, AuthTerms } from "@/components";
 import { StudentIdCamera, StudentIdCard } from "@/components/verify";
 import { useRequestVerification } from "@/hooks";
 import { Icon, UIButton, UIText } from "@/ui";
@@ -71,6 +71,7 @@ export default function VerifyPhotoScreen() {
       <UIText size="sm" color="secondary" style={styles.note}>
         {t("verify.photoNote")}
       </UIText>
+      <AuthTerms />
       <StudentIdCamera
         side={front ? "back" : "front"}
         isVisible={isCameraOpen}

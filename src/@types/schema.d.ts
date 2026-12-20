@@ -1223,7 +1223,7 @@ export interface paths {
     };
     /**
      * Discover anonymous students
-     * @description A deck of up to limit cards, best match first, with no cursor: liked, hidden, blocked and connected students and those passed in the last 30 days are left out, so the next call shows the next cards. Both students must be open to the mode, and dating shows only adults. A card never contains the user id, name, photos, faculty, programme or year; issuing its candidateId is the only write. likesRemaining and likesResetAt let a client stop a like the limit would refuse. The bio comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written.
+     * @description A deck of up to limit cards, best match first, with no cursor: liked, hidden, blocked and connected students and those passed in the last 30 days are left out, so the next call shows the next cards. Both students must be open to the mode, and dating shows only adults. A card never contains the user id, name, photos, faculty, programme or year; issuing its candidateId is the only write. likesRemaining and likesResetAt let a client stop a like the limit would refuse. The bio comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready and translateContent is on, otherwise as written.
      */
     get: operations["discoverConnections"];
     put?: never;
@@ -1417,7 +1417,7 @@ export interface paths {
     };
     /**
      * List replies to a root comment
-     * @description Oldest first. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description Oldest first. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     get: operations["listFeedCommentReplies"];
     put?: never;
@@ -1437,7 +1437,7 @@ export interface paths {
     };
     /**
      * List feed posts
-     * @description Newest first by createdAt, then ID descending. All signed-in students can browse posts across universities. Keep the same search and filters when following a cursor; results reflect current data. Pass nextCursor as cursor to load older posts or previousCursor as beforeCursor to load newer posts. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description Newest first by createdAt, then ID descending. All signed-in students can browse posts across universities. Keep the same search and filters when following a cursor; results reflect current data. Pass nextCursor as cursor to load older posts or previousCursor as beforeCursor to load newer posts. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     get: operations["listFeedPosts"];
     put?: never;
@@ -1461,7 +1461,7 @@ export interface paths {
     };
     /**
      * Get featured feed posts
-     * @description Up to five posts visible in the regular feed, ranked by likes received during the current calendar week (Monday 00:00 to next Monday 00:00, Europe/Warsaw). Posts of any age and type qualify with at least one remaining like from that week and at least one ready image. Ties use createdAt and ID descending. Rankings update when likes are added or removed; posts leave on deletion, when outranked, when the last image is gone, or when the week changes. Every item has an image. An empty section returns items: []. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description Up to five posts visible in the regular feed, ranked by likes received during the current calendar week (Monday 00:00 to next Monday 00:00, Europe/Warsaw). Posts of any age and type qualify with at least one remaining like from that week and at least one ready image. Ties use createdAt and ID descending. Rankings update when likes are added or removed; posts leave on deletion, when outranked, when the last image is gone, or when the week changes. Every item has an image. An empty section returns items: []. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     get: operations["listFeaturedFeedPosts"];
     put?: never;
@@ -1481,7 +1481,7 @@ export interface paths {
     };
     /**
      * List posts liked by the signed-in student
-     * @description The caller's likes only, newest like first, then post ID descending. Each item is the same post as in the feed, including likedByMe and savedByMe. A deleted post, or a like that was removed, is absent. Keep the same limit when following a cursor. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description The caller's likes only, newest like first, then post ID descending. Each item is the same post as in the feed, including likedByMe and savedByMe. A deleted post, or a like that was removed, is absent. Keep the same limit when following a cursor. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     get: operations["listLikedFeedPosts"];
     put?: never;
@@ -1501,7 +1501,7 @@ export interface paths {
     };
     /**
      * List posts saved by the signed-in student
-     * @description The caller's saves only, newest save first, then post ID descending. Each item is the same post as in the feed, including likedByMe and savedByMe. A deleted post is absent. Keep the same limit when following a cursor. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description The caller's saves only, newest save first, then post ID descending. Each item is the same post as in the feed, including likedByMe and savedByMe. A deleted post is absent. Keep the same limit when following a cursor. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     get: operations["listSavedFeedPosts"];
     put?: never;
@@ -1521,7 +1521,7 @@ export interface paths {
     };
     /**
      * Get a feed post
-     * @description A post by a banned student or by a student blocked in either direction is not found. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description A post by a banned student or by a student blocked in either direction is not found. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     get: operations["getFeedPost"];
     put?: never;
@@ -1549,7 +1549,7 @@ export interface paths {
     };
     /**
      * List root comments of a post
-     * @description Oldest first. Replies are listed per root comment. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description Oldest first. Replies are listed per root comment. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     get: operations["listFeedComments"];
     put?: never;
@@ -1797,7 +1797,7 @@ export interface paths {
     };
     /**
      * List the student reviews of a dorm
-     * @description Newest first, without reviews of blocked students. Open to guests without a session, who read pl. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description Newest first, without reviews of blocked students. Open to guests without a session, who read pl. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     get: operations["listDormReviews"];
     put?: never;
@@ -2666,7 +2666,7 @@ export interface paths {
     };
     /**
      * Get a student's public profile
-     * @description Fields the student hides through privacy settings are null. Gender is always included (null until set) and has no privacy toggle. The bio comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; students always get their own original.
+     * @description Fields the student hides through privacy settings are null. Gender is always included (null until set) and has no privacy toggle. The bio comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready and translateContent is on, otherwise as written; students always get their own original.
      */
     get: operations["getProfile"];
     put?: never;
@@ -2991,7 +2991,7 @@ export interface paths {
     };
     /**
      * List courses
-     * @description Newest first. Filters combine: a course must match every filter that is set. Open to guests without a session. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description Newest first. Filters combine: a course must match every filter that is set. Open to guests without a session. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     get: operations["listCourses"];
     put?: never;
@@ -3015,7 +3015,7 @@ export interface paths {
     };
     /**
      * List courses of a faculty whose names are similar to a given name
-     * @description Up to 5 courses, most similar first, ignoring case, accents and small typos. Not paginated by design: it suggests existing courses before a student creates a new one. Open to guests without a session. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description Up to 5 courses, most similar first, ignoring case, accents and small typos. Not paginated by design: it suggests existing courses before a student creates a new one. Open to guests without a session. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     get: operations["listSimilarCourses"];
     put?: never;
@@ -3035,7 +3035,7 @@ export interface paths {
     };
     /**
      * Get a course
-     * @description Returns the course with its average rating. Open to guests without a session. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description Returns the course with its average rating. Open to guests without a session. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     get: operations["getCourse"];
     put?: never;
@@ -3063,7 +3063,7 @@ export interface paths {
     };
     /**
      * List the comments on a course
-     * @description Oldest first. Comments of blocked students are left out. Open to guests without a session. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description Oldest first. Comments of blocked students are left out. Open to guests without a session. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     get: operations["listCourseComments"];
     put?: never;
@@ -3087,7 +3087,7 @@ export interface paths {
     };
     /**
      * List the files of a course
-     * @description Newest first. Files of blocked students are left out. Open to guests without a session, who get no author or download link. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description Newest first. Files of blocked students are left out. Open to guests without a session, who get no author or download link. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     get: operations["listCourseFiles"];
     put?: never;
@@ -3112,7 +3112,7 @@ export interface paths {
     get?: never;
     /**
      * Rate a course
-     * @description One rating per student; rating again replaces the previous one. Returns the course with its new average. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description One rating per student; rating again replaces the previous one. Returns the course with its new average. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     put: operations["rateCourse"];
     post?: never;
@@ -3135,7 +3135,7 @@ export interface paths {
     };
     /**
      * Search files of all courses
-     * @description Newest first. Filters combine and apply to the course of the file. Files of blocked students are left out. Guests may call it without a session; they get no author or link, and mine=true gives them an empty list. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description Newest first. Filters combine and apply to the course of the file. Files of blocked students are left out. Guests may call it without a session; they get no author or link, and mine=true gives them an empty list. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     get: operations["searchFiles"];
     put?: never;
@@ -3155,7 +3155,7 @@ export interface paths {
     };
     /**
      * Get a file
-     * @description A file of a blocked student is not found. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description A file of a blocked student is not found. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     get: operations["getFile"];
     put?: never;
@@ -3267,7 +3267,7 @@ export interface paths {
     };
     /**
      * List the reviews of a professor
-     * @description Newest first. Reviews of blocked students are left out. Open to guests without a session. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready, otherwise as written; authors always get their own original.
+     * @description Newest first. Reviews of blocked students are left out. Open to guests without a session. Text comes in the reader's profile language (pl, en, uk or ru; be reads ru, others en; guests pl) once a translation is ready and translateContent is on, otherwise as written; authors always get their own original.
      */
     get: operations["listProfessorReviews"];
     put?: never;
@@ -5461,6 +5461,8 @@ export interface components {
        * @example https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
        */
       songUrl: string | null;
+      /** @description Whether other students' posts, comments, reviews and bios come translated into the interface language; true by default. When false they come as written. */
+      translateContent: boolean;
       /** @example umcs */
       universityId: string;
       /** @description Unique, case-insensitive handle; null until set */
@@ -6297,6 +6299,8 @@ export interface components {
       };
       /** @description http or https URL, up to 500 characters. An empty string clears it. Anything else returns 400 invalid_input and leaves the saved link unchanged. */
       songUrl?: string;
+      /** @description False shows other students' text as written instead of translated */
+      translateContent?: boolean;
       /** @description 3–30 letters, numbers, underscores or periods; unique without case sensitivity. Can be changed once every 30 days. */
       username?: string;
     };
@@ -6410,6 +6414,8 @@ export interface components {
        * @example https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT
        */
       songUrl: string | null;
+      /** @description Whether other students' posts, comments, reviews and bios come translated into the interface language; true by default. When false they come as written. */
+      translateContent: boolean;
       /** @example umcs */
       universityId: string;
       /** @description Unique, case-insensitive handle; null until set */

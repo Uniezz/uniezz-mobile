@@ -2,11 +2,13 @@ import * as Haptics from "expo-haptics";
 import { useFeatureFlag } from "posthog-react-native";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { toast } from "sonner-native";
 import type {
   Profile,
   ProfileSettingsAction,
   ProfileSettingsPage,
 } from "@/@types";
+import { useUpdateMyProfile } from "@/hooks";
 import { useHapticsStore } from "@/store/hapticsStore";
 import { LANGUAGE_OPTIONS } from "@/store/languageStore";
 import {
@@ -24,7 +26,7 @@ type SettingsRootPageProps = {
   onPagePress: (page: ProfileSettingsPage) => void;
 };
 
-// the settings list: the language and haptics, the sections that open in place, the route's actions, then the
+// the settings list: the language, translation and haptics, the sections that open in place, the route's actions, then the
 // account page with the red ones
 export const SettingsRootPage = ({
   profile,
@@ -40,6 +42,16 @@ export const SettingsRootPage = ({
     useFeatureFlag("social_login") === true &&
     profile.verified &&
     (isAppleSignInAvailable || isGoogleSignInConfigured);
+  const {
+    mutate: updateProfile,
+    isPending: isTranslationSaving,
+    variables,
+  } = useUpdateMyProfile();
+  // the switch moves at once: while the change is on its way it shows the value sent
+  const translateContent =
+    isTranslationSaving && variables.translateContent !== undefined
+      ? variables.translateContent
+      : profile.translateContent;
   const language = LANGUAGE_OPTIONS.find(
     ({ code }) => code === i18n.resolvedLanguage,
   );
@@ -47,6 +59,11 @@ export const SettingsRootPage = ({
   const handleLanguagePress = () => onPagePress("language");
   const handleLinkPress = () => onPagePress("link");
   const handleAccountPress = () => onPagePress("account");
+  const handleTranslationChange = () =>
+    updateProfile(
+      { translateContent: !translateContent },
+      { onError: () => toast.error(t("apiState.profileSaveError")) },
+    );
   const handleHapticsChange = () => {
     toggleHaptics();
     if (useHapticsStore.getState().enabled) void Haptics.selectionAsync();
@@ -65,6 +82,15 @@ export const SettingsRootPage = ({
         detail={language ? `${language.flag} ${language.label}` : undefined}
         onPress={handleLanguagePress}
       />
+      {/* an API without the setting yet leaves it out of the profile */}
+      {"translateContent" in profile ? (
+        <SettingsRow
+          icon="message-square"
+          label={t("app.translateContent")}
+          switchValue={translateContent}
+          onPress={handleTranslationChange}
+        />
+      ) : null}
       <SettingsRow
         icon="sparkles"
         label={t("app.haptics")}
