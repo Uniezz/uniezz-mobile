@@ -668,7 +668,8 @@ const styles = StyleSheet.create((theme, rt) => ({
     isEmoji: boolean,
   ) => ({
     alignSelf: mine ? "flex-end" : "flex-start",
-    maxWidth: hasPhotos ? undefined : rt.screen.width * CHAT_BUBBLE_WIDTH,
+    // with photos too: a one-line reply quote or forward label would otherwise stretch it to the screen
+    maxWidth: rt.screen.width * CHAT_BUBBLE_WIDTH,
     padding: hasPhotos ? theme.s(3) : 0,
     borderRadius: theme.vs(16),
     backgroundColor: isEmoji
