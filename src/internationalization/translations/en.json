@@ -1017,7 +1017,7 @@
     "photoStart": "Photo of your student ID",
     "frontTitle": "Front of your student ID",
     "backTitle": "Back of your student ID",
-    "photoTips": "Take it in good light, without glare, with all four corners in the frame. Cover your PESEL number with a finger: we don't need it.",
+    "photoTips": "Take it in good light, without glare, with all four corners in the frame. Cover your PESEL number with a finger, a piece of paper or anything else: we don't need it.",
     "takePhoto": "Take photo",
     "cameraHint": "Fit the card into the frame, corners on the corners.",
     "cardLabel": "LEGITYMACJA STUDENCKA"
