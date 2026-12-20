@@ -69,3 +69,9 @@
   - Build: `doppler run -p mobile -c prd -- eas build --profile production --platform ios --local`
   - OTA update: `doppler run -p mobile -c prd -- eas update --channel production`
 - An OTA update reaches only builds with the same `version` in `app.json` (`runtimeVersion` policy `appVersion`). After a native change (a new native package, a config plugin, permissions), raise `version` and ship a new store build instead of an update.
+
+## Store assets and marketing
+
+- Never show a real person's name, face or photo in store screenshots, promo videos, ads or social posts without their consent (RODO, art. 81 of the Polish copyright law). This includes students, lecturers with their ratings, and group or chat names that identify people. Record them on test accounts with made-up names, cat avatars and stock photos, or edit those details out before anything is published.
+- Before publishing or uploading any marketing or store asset, check every frame for real names, faces and lecturer names, including small text in tilted mockups and text seen through the tab bar.
+- App Store screenshots change only with a new version sent for review; Google Play store listing changes go through "Przegląd publikowanych zmian". Update every listing version (default and custom), not only the default one.
