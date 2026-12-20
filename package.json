@@ -1,7 +1,7 @@
 {
   "main": "index.ts",
   "name": "uniezz",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "scripts": {
     "ios": "doppler run -p mobile -c stg -- bun run expo run:ios",
     "android": "doppler run -p mobile -c stg -- bun run expo run:android",
