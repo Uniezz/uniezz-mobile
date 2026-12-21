@@ -1,0 +1,41 @@
+diff --git a/android/src/main/java/expo/modules/camera/ExpoCameraView.kt b/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
+index 999a22c6a679042e144acb6caa764c9929103966..4e2200d6a04a22a0d86c3e3a694d43b354c78106 100644
+--- a/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
++++ b/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
+@@ -117,7 +117,8 @@ class ExpoCameraView(
+         }
+ 
+         imageAnalysisUseCase?.targetRotation = rotation
+-        imageCaptureUseCase?.targetRotation = rotation
++        // uniezz: the app is locked to portrait, so photos keep the display's rotation, as CameraX advises,
++        // instead of following the phone's tilt, which turns a photo taken over a table sideways
+       }
+     }
+   }
+diff --git a/ios/Current/CameraPhotoCapture.swift b/ios/Current/CameraPhotoCapture.swift
+index fc9a9bb63c8a51eb0c9bbaf8e73f89c6a1d0fe9e..2ace21f952ee5a32fa6adbd3ea1b65e38e6d6a46 100644
+--- a/ios/Current/CameraPhotoCapture.swift
++++ b/ios/Current/CameraPhotoCapture.swift
+@@ -66,14 +66,19 @@ class CameraPhotoCapture: NSObject, AVCapturePhotoCaptureDelegate {
+       throw CameraNotReadyException()
+     }
+ 
++    // uniezz: without responsive orientation the photo follows the screen, not the phone's physical tilt,
++    // so it matches the preview the student framed; the screen is read on the main thread
++    let delegate = captureDelegate
++    let interfaceOrientation = await MainActor.run { delegate?.deviceOrientation ?? .portrait }
++
+     return try await withCheckedThrowingContinuation { continuation in
+       photoCapturedContinuation = continuation
+       photoCaptureOptions = options
+ 
+       let connection = photoOutput.connection(with: .video)
+-      let orientation = captureDelegate?.responsiveWhenOrientationLocked == true ?
+-        captureDelegate?.physicalOrientation ?? .unknown : UIDevice.current.orientation
+-      connection?.videoOrientation = ExpoCameraUtils.videoOrientation(for: orientation)
++      connection?.videoOrientation = captureDelegate?.responsiveWhenOrientationLocked == true ?
++        ExpoCameraUtils.videoOrientation(for: captureDelegate?.physicalOrientation ?? .unknown) :
++        ExpoCameraUtils.videoOrientation(for: interfaceOrientation)
+ 
+       // options.mirror is deprecated but should continue to work until removed
+       connection?.isVideoMirrored = captureDelegate?.presetCamera == .front &&
