@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Toaster } from "sonner-native";
 import { UIAlert, UIPhotoViewer } from "@/ui";
 import { GuestSignInSheet } from "@/components/auth";
+import { SplashOverlay } from "@/components/splash";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { QueryProvider, SessionProvider, useSession } from "@/contexts";
 import { Stack, useSegments } from "expo-router";
@@ -33,7 +34,7 @@ import {
 } from "@/utils";
 
 // must run before the first render: iOS hides the splash as soon as any RN content appears,
-// unless prevent was already called. The splash route hides it once its logo is laid out.
+// unless prevent was already called. The splash overlay hides it once its logo is laid out.
 LogBox.ignoreLogs(IGNORED_DEV_LOGS);
 SplashScreen.preventAutoHideAsync();
 
@@ -52,7 +53,7 @@ AppState.addEventListener(
 );
 
 function RootNavigator(): React.JSX.Element {
-  const { session, isGuest } = useSession();
+  const { session, isGuest, isLoading } = useSession();
   const chatEnabled = useFeatureFlag("chat") === true;
   const coinsEnabled = useFeatureFlag("coins") !== false;
   const segments = useSegments();
@@ -60,55 +61,60 @@ function RootNavigator(): React.JSX.Element {
   useNotificationTaps(session?.token);
   useForegroundNotifications();
 
-  // a cold start on any other route (USOS callback, deep link) never mounts the splash route
-  useEffect(() => {
-    if (segments.length > 0) SplashScreen.hide();
-  }, [segments.length]);
-
   // once per launch: a newer store build is offered with each platform's native update UI
   useEffect(() => {
     void promptAppUpdate();
   }, []);
 
   return (
-    <Stack
-      screenOptions={stackScreenOptions}
-      unstable_nativeProps={stackHostNativeProps}
-    >
-      <Stack.Screen name="index" />
-      <Stack.Screen name="finish" />
-      <Stack.Screen name="invite/[code]" options={{ animation: "fade" }} />
-      <Stack.Protected guard={!session}>
-        <Stack.Screen name="(auth)" options={{ animation: "fade" }} />
-      </Stack.Protected>
-      <Stack.Protected guard={!!session || isGuest}>
-        <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
-        <Stack.Screen name="course/[id]" dangerouslySingular={screenIdParam} />
-        <Stack.Screen
-          name="professor/[id]"
-          dangerouslySingular={screenIdParam}
-        />
-        <Stack.Screen name="dorm/[id]" dangerouslySingular={screenIdParam} />
-      </Stack.Protected>
-      <Stack.Protected guard={!!session}>
-        <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
-        <Stack.Protected guard={chatEnabled}>
-          <Stack.Screen name="chat" />
+    <>
+      <Stack
+        screenOptions={stackScreenOptions}
+        unstable_nativeProps={stackHostNativeProps}
+      >
+        <Stack.Screen name="index" />
+        <Stack.Screen name="finish" />
+        <Stack.Screen name="invite/[code]" options={{ animation: "fade" }} />
+        <Stack.Protected guard={!session}>
+          <Stack.Screen name="(auth)" options={{ animation: "fade" }} />
         </Stack.Protected>
-        {/* one of each profile in the stack: profile → follows → your own row moves it up, not a copy */}
-        <Stack.Screen name="profile" dangerouslySingular />
-        <Stack.Screen name="verify" dangerouslySingular />
-        <Stack.Screen name="feed" />
-        <Stack.Screen name="post" />
-        <Stack.Screen name="student/[id]" dangerouslySingular={screenIdParam} />
-        <Stack.Screen name="students" dangerouslySingular />
-        <Stack.Screen name="notifications" dangerouslySingular />
-        <Stack.Screen name="follows" dangerouslySingular={screenIdParam} />
-        <Stack.Protected guard={coinsEnabled}>
-          <Stack.Screen name="rewards" dangerouslySingular />
+        <Stack.Protected guard={!!session || isGuest}>
+          <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
+          <Stack.Screen
+            name="course/[id]"
+            dangerouslySingular={screenIdParam}
+          />
+          <Stack.Screen
+            name="professor/[id]"
+            dangerouslySingular={screenIdParam}
+          />
+          <Stack.Screen name="dorm/[id]" dangerouslySingular={screenIdParam} />
         </Stack.Protected>
-      </Stack.Protected>
-    </Stack>
+        <Stack.Protected guard={!!session}>
+          <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
+          <Stack.Protected guard={chatEnabled}>
+            <Stack.Screen name="chat" />
+          </Stack.Protected>
+          {/* one of each profile in the stack: profile → follows → your own row moves it up, not a copy */}
+          <Stack.Screen name="profile" dangerouslySingular />
+          <Stack.Screen name="verify" dangerouslySingular />
+          <Stack.Screen name="feed" />
+          <Stack.Screen name="post" />
+          <Stack.Screen
+            name="student/[id]"
+            dangerouslySingular={screenIdParam}
+          />
+          <Stack.Screen name="students" dangerouslySingular />
+          <Stack.Screen name="notifications" dangerouslySingular />
+          <Stack.Screen name="follows" dangerouslySingular={screenIdParam} />
+          <Stack.Protected guard={coinsEnabled}>
+            <Stack.Screen name="rewards" dangerouslySingular />
+          </Stack.Protected>
+        </Stack.Protected>
+      </Stack>
+      {/* every cold start, a deep link's too: the first screen is chosen once the session and a route are known */}
+      {!isLoading && segments.length > 0 ? null : <SplashOverlay />}
+    </>
   );
 }
 
