@@ -132,6 +132,26 @@ test("accepts a 204 for endpoints that allow no content", async () => {
   assert.equal(result.response.status, 204);
 });
 
+test("accepts the 204 from deleting a chat, also for both students", async () => {
+  handleFetch = async () => new Response(null, { status: 204 });
+
+  const result = await api.DELETE("/chat/conversations/{id}", {
+    params: { path: { id: "chat-1" }, query: { forEveryone: true } },
+  });
+
+  assert.equal(result.response.status, 204);
+});
+
+test("accepts the 204 from declining a chat request", async () => {
+  handleFetch = async () => new Response(null, { status: 204 });
+
+  const result = await api.DELETE("/chat/requests/{id}", {
+    params: { path: { id: "chat-1" } },
+  });
+
+  assert.equal(result.response.status, 204);
+});
+
 test("accepts the empty 201 from adding a profile photo", async () => {
   handleFetch = async () => new Response(null, { status: 201 });
 

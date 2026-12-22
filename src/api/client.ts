@@ -94,6 +94,8 @@ const apiMiddleware: Middleware = {
               "/profile/me",
               "/profile/programmes/{id}",
               "/profile/photos/{id}",
+              "/chat/conversations/{id}",
+              "/chat/requests/{id}",
               "/chat/conversations/{id}/members/me",
               "/chat/conversations/{id}/members/{userId}",
               "/chat/messages/{id}",
