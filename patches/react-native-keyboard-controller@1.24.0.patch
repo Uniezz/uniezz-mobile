@@ -339,7 +339,7 @@ index 01fbe0843aaac23f6bb5c7ae962603bdfa081d06..4b9444e47c47504de20855a42ebdfc34
          onEndVisible(current);
        } else {
 diff --git a/src/components/KeyboardChatScrollView/useExtraContentPadding/index.ts b/src/components/KeyboardChatScrollView/useExtraContentPadding/index.ts
-index 78fe7cf88b110c955a36d8df2ee5b90c088d4228..4a6c9cfa132c69d80613e2fb0f8dc74997f49a33 100644
+index 78fe7cf88b110c955a36d8df2ee5b90c088d4228..004465cdaaf9db01f76878747713e41d6c5112dd 100644
 --- a/src/components/KeyboardChatScrollView/useExtraContentPadding/index.ts
 +++ b/src/components/KeyboardChatScrollView/useExtraContentPadding/index.ts
 @@ -1,6 +1,5 @@
@@ -388,7 +388,7 @@ index 78fe7cf88b110c955a36d8df2ee5b90c088d4228..4a6c9cfa132c69d80613e2fb0f8dc749
    const scrollToTarget = useCallback(
      (target: number) => {
        "worklet";
-@@ -90,6 +102,35 @@ function useExtraContentPadding(options: UseExtraContentPaddingOptions): void {
+@@ -90,6 +102,67 @@ function useExtraContentPadding(options: UseExtraContentPaddingOptions): void {
      [scrollViewRef, contentOffsetY, scroll, lastCommanded, lastObservedScroll],
    );
  
@@ -421,10 +421,42 @@ index 78fe7cf88b110c955a36d8df2ee5b90c088d4228..4a6c9cfa132c69d80613e2fb0f8dc749
 +    requestAnimationFrame(hold);
 +  }, [scrollViewRef, animating, pinFrames]);
 +
++  // Android: the keyboard's padding reaches the native view after it, which then scrolls by the change to
++  // keep the content in place; a keyboard that jumps without animation (Gboard sends 48, then its full
++  // height with duration 0) left no frame to bring the list back, so it stayed under the keyboard
++  useAnimatedReaction(
++    () => keyboardPadding.value,
++    (current, previous) => {
++      if (
++        OS !== "android" ||
++        !inverted ||
++        freeze.value ||
++        previous === null ||
++        current === previous
++      ) {
++        return;
++      }
++
++      const atEnd =
++        pinFrames.value > 0 ||
++        isScrollAtEnd(
++          scroll.value,
++          layout.value.height,
++          size.value.height,
++          inverted,
++        );
++
++      if (shouldShiftContent(keyboardLiftBehavior, atEnd)) {
++        pinToEnd();
++      }
++    },
++    [inverted, keyboardLiftBehavior],
++  );
++
    useAnimatedReaction(
      () => extraContentPadding.value,
      (current, previous) => {
-@@ -124,12 +165,22 @@ function useExtraContentPadding(options: UseExtraContentPaddingOptions): void {
+@@ -124,12 +197,22 @@ function useExtraContentPadding(options: UseExtraContentPaddingOptions): void {
          return;
        }
  
