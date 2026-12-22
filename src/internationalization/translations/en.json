@@ -351,7 +351,12 @@
     "birthDateInvalid": "Enter a valid birth date. You must be 16 or older.",
     "birthDateOnce": "Enter your real birth date. You can set it only once.",
     "birthDateImmutable": "Your birth date is set and can't be changed.",
-    "pickBirthDate": "Choose a date"
+    "pickBirthDate": "Choose a date",
+    "superLike": "Superlike",
+    "superLikeLimit": "You've used today's superlikes. Try again tomorrow.",
+    "superLikeMessage": "They will see that it was you, and your card comes first. Price in coins: {{price}}.",
+    "superLikeSend": "Send",
+    "superLikedYou": "Superliked you"
   },
   "exams": {
     "nextExam": "Your next exam",
@@ -646,7 +651,9 @@
     "takePhoto": "Take photo",
     "photoLibrary": "Photo library",
     "cameraDenied": "Allow camera access in Settings to take a photo.",
-    "ok": "OK"
+    "ok": "OK",
+    "emailNews": "News by email",
+    "pushCampaigns": "News from uniezz"
   },
   "postComposer": {
     "audience": "Who can see it",
@@ -881,11 +888,9 @@
     "earned": "Coins: +{{count}}",
     "earnTab": "Earn",
     "spendTab": "Spend",
-    "shopSoonTitle": "Shop coming soon",
-    "shopSoonDescription": "Soon you can spend coins here. Keep earning!",
     "invitePitch": "Join me on Uniezz",
     "redeemTitle": "Got an invite code?",
-    "redeemHint": "Enter a friend’s code in your first 7 days. You get 50 coins, they get 100.",
+    "redeemHint": "Enter a friend’s code in your first 7 days.",
     "redeemSubmit": "Apply",
     "redeemApplied": "Code applied.",
     "redeemInvalid": "Invalid code. Check it and try again.",
@@ -894,7 +899,54 @@
     "challengesTitle": "Challenges",
     "challengeDaily": "Daily",
     "challengeWeekly": "Weekly",
-    "challengeEnds": "Until {{date}}"
+    "challengeEnds": "Until {{date}}",
+    "badgeName": "Badge {{badge}}",
+    "badges": "Badges by your name",
+    "frames": "Avatar frames",
+    "perks": "Extras",
+    "colors": "Colours",
+    "colorSample": "Hey!",
+    "buy": "Buy",
+    "owned": "Yours",
+    "wear": "Put on",
+    "takeOff": "Take off",
+    "until": "Until {{date}}",
+    "nameColor": "Name colour",
+    "nameColorHint": "Everyone in the app sees this colour. Each change costs coins, removing it is free.",
+    "chatColor": "Message colour",
+    "chatColorHint": "Your messages take this colour in every chat, and everyone sees it. Each change costs coins, removing it is free.",
+    "chatColorPreview": "Your messages will look like this",
+    "postFrame": "Post frame",
+    "postFrameHint": "Makes the post stand out in the feed",
+    "removeColor": "Remove",
+    "removeColorTitle": "Remove the colour?",
+    "removeColorMessage": "Getting it back will cost coins again.",
+    "itemForever": "Bought once, yours forever. You can take it off and put it back on for free.",
+    "gifAvatar": "GIF avatar",
+    "gifAvatarHint": "Set a GIF up to 2 MB as your avatar, as often as you like. It plays on your profile; elsewhere it stays still. You will find it in the profile settings.",
+    "gifAvatarSet": "Set a GIF avatar",
+    "gifError": "Choose a GIF up to 2 MB.",
+    "giftTitle": "Send a gift",
+    "giftMessage": "For: {{name}}. Price in coins: {{price}}.",
+    "giftSend": "Send",
+    "giftSent": "Gift sent",
+    "giftAccountTooNew": "You can send gifts once your account is 7 days old.",
+    "giftAlreadyOwned": "They already have this. Choose something else.",
+    "itemGone": "This is no longer on sale.",
+    "notEnoughCoins": "Not enough coins.",
+    "priceChanged": "The price has changed. Check it and try again.",
+    "spendItem": "Bought in the shop",
+    "spendGift": "Gift",
+    "spendsTitle": "Spent",
+    "spendsEmpty": "You haven't spent any coins yet",
+    "frame": {
+      "cat": "Cat ears",
+      "neon": "Neon",
+      "fire": "Fire",
+      "flowers": "Flowers",
+      "exams": "Exam session"
+    },
+    "redeemAmounts": "Coins: {{joined}} for you, {{inviter}} for your friend."
   },
   "onboarding": {
     "details": {
@@ -914,7 +966,7 @@
     },
     "skip": "Skip",
     "invite": {
-      "description": "Came here from a friend? Enter their code: you get 50 coins, they get 100. You can skip this.",
+      "description": "Came here from a friend? Enter their code. You can skip this.",
       "title": "Got an invite code?"
     },
     "username": {
@@ -951,7 +1003,9 @@
     "referral": "{{who}} joined with your invite",
     "new": "New notifications",
     "clearAll": "Clear all",
-    "clearAllTitle": "Clear all notifications?"
+    "clearAllTitle": "Clear all notifications?",
+    "gift": "{{who}} sent you a gift",
+    "super_like": "{{who}} sent you a superlike"
   },
   "housing": {
     "tab": "Dorms",

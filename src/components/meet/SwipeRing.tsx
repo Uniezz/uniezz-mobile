@@ -8,7 +8,7 @@ import Svg, { Circle } from "react-native-svg";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { CandidateAction } from "@/@types";
 import { Icon } from "@/ui";
-import { SWIPE_RING } from "@/utils";
+import { SWIPE_RING, SWIPE_RING_LOOK } from "@/utils";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 // the arc draws in currentColor, so the theme sets it once
@@ -20,9 +20,9 @@ type SwipeRingProps = {
   progress: SharedValue<number>;
 };
 
-// a heart or a cross in a ring that fills as the card is dragged: full, letting go likes or passes
+// a heart, a star or a cross in a ring that fills as the card moves: full, letting go likes or passes
 export function SwipeRing({ action, progress }: SwipeRingProps) {
-  const isLike = action === "like";
+  const { icon, color } = SWIPE_RING_LOOK[action];
   const boxStyle = useAnimatedStyle(() => ({
     opacity: Math.min(progress.value * 4, 1),
     transform: [{ scale: 0.8 + Math.min(progress.value, 1) * 0.2 }],
@@ -33,14 +33,15 @@ export function SwipeRing({ action, progress }: SwipeRingProps) {
   }));
 
   return (
-    <Animated.View style={[styles.ring(isLike), boxStyle]} pointerEvents="none">
+    <Animated.View
+      style={[styles.ring(action !== "pass"), boxStyle]}
+      pointerEvents="none"
+    >
       <ThemedSvg
         width={SWIPE_RING.size}
         height={SWIPE_RING.size}
         style={styles.arc}
-        uniProps={(theme) => ({
-          color: isLike ? theme.colors.green : theme.colors.red,
-        })}
+        uniProps={(theme) => ({ color: theme.colors[color] })}
       >
         <AnimatedCircle
           cx={SWIPE_RING.size / 2}
@@ -58,11 +59,9 @@ export function SwipeRing({ action, progress }: SwipeRingProps) {
       </ThemedSvg>
       <View style={styles.icon}>
         <Icon
-          name={isLike ? "heart-filled" : "x"}
+          name={icon}
           size={24}
-          uniProps={(theme) => ({
-            color: isLike ? theme.colors.green : theme.colors.red,
-          })}
+          uniProps={(theme) => ({ color: theme.colors[color] })}
         />
       </View>
     </Animated.View>
@@ -71,10 +70,10 @@ export function SwipeRing({ action, progress }: SwipeRingProps) {
 
 const styles = StyleSheet.create((theme) => ({
   // in the top corner the card moves away from, on a dark disc with a faint track under the arc
-  ring: (isLike: boolean) => ({
+  ring: (isOnLeft: boolean) => ({
     position: "absolute",
     top: theme.vs(16),
-    ...(isLike ? { left: theme.s(16) } : { right: theme.s(16) }),
+    ...(isOnLeft ? { left: theme.s(16) } : { right: theme.s(16) }),
     width: SWIPE_RING.size,
     height: SWIPE_RING.size,
     borderRadius: SWIPE_RING.size / 2,

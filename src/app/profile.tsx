@@ -2,6 +2,7 @@ import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import {
   HEADER_COMPACT_OFFSET,
   apiErrorKey,
+  GIF_AVATAR_PERK,
   MAX_PROFILE_PHOTOS,
 } from "@/utils";
 import type { FlashListRef } from "@shopify/flash-list";
@@ -35,6 +36,7 @@ import {
   useMyProfile,
   useMyProfilePhotos,
   useDeleteMyPushToken,
+  useMyShopItems,
   usePickProfileImage,
   usePickProfilePhotos,
   useMyNotifications,
@@ -53,6 +55,7 @@ export default function ProfileScreen() {
     useDeleteMyProfile();
   const {
     pickImage: handleChangePhotoPress,
+    pickGif: handleGifAvatarPress,
     isPending: isAvatarPending,
     pendingUri: pendingAvatarUri,
   } = usePickProfileImage("avatar");
@@ -83,6 +86,11 @@ export default function ProfileScreen() {
   const { mutateAsync: deletePushToken } = useDeleteMyPushToken();
   const { clearSession } = useSession();
   const coinsEnabled = useFeatureFlag("coins") !== false;
+  // the perks are a handful, so the first page holds the GIF right
+  const { data: perkPages } = useMyShopItems("perk", coinsEnabled);
+  const hasGifAvatar = perkPages?.pages[0]?.items?.some(
+    ({ value, owned }) => value === GIF_AVATAR_PERK && owned,
+  );
   const settingsRef = useRef<BottomSheetModal>(null);
   const isChatEnabled = useFeatureFlag("chat") === true;
   const shareRef = useRef<BottomSheetModal>(null);
@@ -234,6 +242,7 @@ export default function ProfileScreen() {
 
   const handleSettingsPress = () => settingsRef.current?.present();
   const handleSettingsAction = (id: string) => {
+    if (id === "gifAvatar") return handleGifAvatarPress();
     if (id === "removePhoto") return handleRemovePhotoPress();
     if (id === "changeBanner") return handleChangeBannerPress();
     if (id === "removeBanner") return handleRemoveBannerPress();
@@ -247,6 +256,16 @@ export default function ProfileScreen() {
       icon: "image",
       isLoading: isUploadingBanner,
     },
+    ...(hasGifAvatar
+      ? [
+          {
+            id: "gifAvatar",
+            label: t("rewards.gifAvatarSet"),
+            icon: "sparkles" as const,
+            isLoading: isAvatarPending,
+          },
+        ]
+      : []),
     ...(profile?.avatarUrl && !isRemovingPhoto
       ? [
           {

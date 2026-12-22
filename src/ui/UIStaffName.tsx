@@ -3,14 +3,15 @@ import { type StyleProp, View, type ViewStyle } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { StaffRole } from "@/@types";
 import { UIStaffBadge } from "./UIStaffBadge";
-import { UIText } from "./UIText";
+import { UIStudentName } from "./UIStudentName";
+import type { UIText } from "./UIText";
 
 type UIStaffNameProps = Pick<
   ComponentProps<typeof UIText>,
   "size" | "weight" | "color"
 > & {
   name: string;
-  /** the student's staff role; without one this is just the name */
+  /** the student, for their staff role and the colour and badge they bought; without them just the name */
   staff: StaffRole | null | undefined;
   badgeSize?: ComponentProps<typeof UIStaffBadge>["size"];
   style?: StyleProp<ViewStyle>;
@@ -18,7 +19,7 @@ type UIStaffNameProps = Pick<
   children?: ReactNode;
 };
 
-// a student's name on one line with their staff badge after it; a long name ends in an ellipsis, the
+// a student's name on one line, as they bought it, with their staff badge after it; a long name ends in an ellipsis, the
 // badge stays whole
 export const UIStaffName = ({
   name,
@@ -31,15 +32,15 @@ export const UIStaffName = ({
   children,
 }: UIStaffNameProps) => (
   <View style={[styles.row, style]}>
-    <UIText
+    <UIStudentName
+      name={name}
+      look={staff?.style}
       size={size}
       weight={weight}
       color={color}
       numberOfLines={1}
       style={styles.name}
-    >
-      {name}
-    </UIText>
+    />
     <UIStaffBadge staff={staff} size={badgeSize} />
     {children}
   </View>

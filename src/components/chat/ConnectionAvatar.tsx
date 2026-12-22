@@ -2,7 +2,14 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { Connection } from "@/@types";
-import { UIAvatar, UIPressable, UISpinner, UIStaffBadge, UIText } from "@/ui";
+import {
+  UIAvatar,
+  UIPressable,
+  UISpinner,
+  UIStaffBadge,
+  UIStudentName,
+  UIText,
+} from "@/ui";
 import {
   atUsername,
   CONNECTION_MATCH_WIDTH,
@@ -45,10 +52,16 @@ export const ConnectionAvatar = ({
       style={styles.match}
     >
       <View>
-        <View style={styles.avatar}>
-          <UIAvatar size="lg" imageSrc={profile.avatarUrl} />
-          {isBusy ? <UISpinner cover /> : null}
-        </View>
+        <UIAvatar
+          size="lg"
+          imageSrc={profile.avatarUrl}
+          frame={profile.style?.frame}
+        />
+        {isBusy ? (
+          <View style={styles.busy}>
+            <UISpinner cover />
+          </View>
+        ) : null}
         {/* no room beside the name here, so the role sits on the avatar's lower edge */}
         <View style={styles.staff}>
           <View style={styles.staffGround}>
@@ -56,9 +69,15 @@ export const ConnectionAvatar = ({
           </View>
         </View>
       </View>
-      <UIText size="xs" numberOfLines={1}>
-        {name}
-      </UIText>
+      <View style={styles.name}>
+        <UIStudentName
+          name={name}
+          look={profile.style}
+          size="xs"
+          numberOfLines={1}
+          style={styles.shrink}
+        />
+      </View>
       <UIText size="xs" color="secondary" numberOfLines={1}>
         {t(`app.${mode}`)}
       </UIText>
@@ -87,5 +106,16 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.vs(2),
   },
-  avatar: { borderRadius: theme.vs(999), overflow: "hidden" },
+  // rounds the spinner's cover; around the avatar itself it would cut a bought frame
+  busy: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: theme.vs(999),
+    overflow: "hidden",
+  },
+  name: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(2),
+  },
+  shrink: { flexShrink: 1 },
 }));

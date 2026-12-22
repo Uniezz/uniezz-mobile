@@ -35,7 +35,11 @@ export const StudentRow = ({ student }: { student: ProfileSummary }) => {
       onPress={handlePress}
       style={styles.row}
     >
-      <UIAvatar imageSrc={student.avatarUrl} style={styles.avatar} />
+      <UIAvatar
+        imageSrc={student.avatarUrl}
+        frame={student.style?.frame}
+        style={styles.avatar}
+      />
       <View style={styles.text}>
         <UIStaffName
           name={name}

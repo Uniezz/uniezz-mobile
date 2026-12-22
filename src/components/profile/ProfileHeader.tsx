@@ -3,10 +3,12 @@ import { useTranslation } from "react-i18next";
 import { LayoutChangeEvent, View, Platform } from "react-native";
 import { EaseView } from "react-native-ease";
 import { StyleSheet } from "react-native-unistyles";
+import type { StudentStyle } from "@/@types";
 import {
   Icon,
   UIAvatar,
   UIIconButton,
+  UIStudentName,
   UIText,
   UIUniversityLogo,
   UIBlur,
@@ -22,6 +24,8 @@ type ProfileHeaderProps = {
   /** shown instead of the title once scrolled; without it, e.g. on your own profile, the title stays */
   name?: string;
   avatarUrl?: string | null;
+  /** the colour, badge and frame the student bought */
+  look?: StudentStyle;
   /** shown with its logo under the name */
   universityId?: string;
   /** list scrolled: blurred backdrop, name instead of the title */
@@ -37,6 +41,7 @@ export const ProfileHeader = ({
   title,
   name,
   avatarUrl,
+  look,
   universityId,
   isScrolled,
   action,
@@ -85,11 +90,17 @@ export const ProfileHeader = ({
             transition={HEADER_TRANSITION}
             style={[styles.title, styles.person]}
           >
-            <UIAvatar size="sm" imageSrc={avatarUrl} />
+            <UIAvatar size="sm" imageSrc={avatarUrl} frame={look?.frame} />
             <View style={styles.personText}>
-              <UIText weight="semibold" numberOfLines={1}>
-                {name}
-              </UIText>
+              <View style={styles.name}>
+                <UIStudentName
+                  name={name}
+                  look={look}
+                  weight="semibold"
+                  numberOfLines={1}
+                  style={styles.nameText}
+                />
+              </View>
               {universityId ? (
                 <View style={styles.university}>
                   <UIUniversityLogo id={universityId} size="xxs" />
@@ -155,6 +166,12 @@ const styles = StyleSheet.create((theme, rt) => ({
     alignItems: "center",
     gap: theme.s(10),
   },
+  name: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(4),
+  },
+  nameText: { flexShrink: 1 },
   // flex: 1 bounds the width so long names and universities end with "…"
   personText: {
     flex: 1,

@@ -12,7 +12,7 @@ import { UISwitch, UIText, UIAlert } from "@/ui";
 import { PUSH_CATEGORIES, apiErrorKey } from "@/utils";
 
 // which pushes reach the student: every one, then one switch per category, off while every one is off.
-// Each switch saves at once, as a toggle does; no Save button. A page of the settings sheet
+// News by email is apart from them: it needs no permission of the phone. Each switch saves at once, as a toggle does; no Save button. A page of the settings sheet
 export const NotificationSettingsPage = () => {
   const { t } = useTranslation();
   const { isEnabled: areNotificationsEnabled, canAsk: canAskNotifications } =
@@ -60,6 +60,14 @@ export const NotificationSettingsPage = () => {
     }
   };
 
+  const handleEmailNewsChange = async (emailNews: boolean) => {
+    try {
+      await updatePushSettings({ body: { emailNews } });
+    } catch (error) {
+      toast.error(t(apiErrorKey(error)));
+    }
+  };
+
   return (
     <View>
       <View style={styles.row(false)}>
@@ -100,6 +108,17 @@ export const NotificationSettingsPage = () => {
           </View>
         );
       })}
+      <View style={styles.row(true)}>
+        <UIText weight="medium" style={styles.label}>
+          {t("app.emailNews")}
+        </UIText>
+        <UISwitch
+          accessibilityLabel={t("app.emailNews")}
+          disabled={!pushSettings}
+          value={Boolean(pushSettings?.emailNews)}
+          onValueChange={handleEmailNewsChange}
+        />
+      </View>
     </View>
   );
 };

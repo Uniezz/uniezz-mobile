@@ -42,6 +42,8 @@ export * from "./UIPhotoSourceMenu";
 export * from "./UISpinner";
 export * from "./UIStaffBadge";
 export * from "./UIStaffName";
+export * from "./UIStudentName";
+export * from "./UIHueSlider";
 export * from "./UILinkText";
 export { openLink } from "./UILink";
 export * from "./UIAlert";

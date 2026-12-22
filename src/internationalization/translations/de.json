@@ -347,7 +347,12 @@
     "removeDescription": "Ihr seht dann beide nicht mehr das volle Profil des anderen.",
     "removeHint": "Lang drücken zum Entfernen",
     "removeTitle": "Match entfernen?",
-    "pickBirthDate": "Datum wählen"
+    "pickBirthDate": "Datum wählen",
+    "superLike": "Superlike",
+    "superLikeLimit": "Deine Superlikes für heute sind aufgebraucht. Versuch es morgen wieder.",
+    "superLikeMessage": "Die Person sieht, dass du es warst, und deine Karte kommt zuerst. Preis in Münzen: {{price}}.",
+    "superLikeSend": "Senden",
+    "superLikedYou": "Hat dir ein Superlike geschickt"
   },
   "exams": {
     "action": "Hochladen",
@@ -637,7 +642,9 @@
     "takePhoto": "Foto aufnehmen",
     "photoLibrary": "Mediathek",
     "cameraDenied": "Erlaube den Kamerazugriff in den Einstellungen, um ein Foto aufzunehmen.",
-    "ok": "OK"
+    "ok": "OK",
+    "emailNews": "Neuigkeiten per E-Mail",
+    "pushCampaigns": "Neuigkeiten von uniezz"
   },
   "postComposer": {
     "duplicatePhoto": "Foto schon hinzugefügt.",
@@ -876,11 +883,9 @@
     "earned": "Münzen: +{{count}}",
     "earnTab": "Verdienen",
     "spendTab": "Ausgeben",
-    "shopSoonTitle": "Shop kommt bald",
-    "shopSoonDescription": "Bald gibst du hier Münzen aus. Sammle weiter!",
     "invitePitch": "Komm zu Uniezz",
     "redeemTitle": "Einladungscode?",
-    "redeemHint": "Gib in deinen ersten 7 Tagen einen Code ein. Du bekommst 50 Münzen, dein Freund 100.",
+    "redeemHint": "Gib in den ersten 7 Tagen den Code eines Freundes ein.",
     "redeemSubmit": "Einlösen",
     "redeemApplied": "Code eingelöst.",
     "redeemInvalid": "Code gibt es nicht. Prüf ihn.",
@@ -889,7 +894,54 @@
     "challengesTitle": "Challenges",
     "challengeDaily": "Täglich",
     "challengeWeekly": "Wöchentlich",
-    "challengeEnds": "Bis {{date}}"
+    "challengeEnds": "Bis {{date}}",
+    "badgeName": "Abzeichen {{badge}}",
+    "badges": "Abzeichen neben dem Namen",
+    "frames": "Avatar-Rahmen",
+    "perks": "Extras",
+    "colors": "Farben",
+    "colorSample": "Hey!",
+    "buy": "Kaufen",
+    "owned": "Gehört dir",
+    "wear": "Anlegen",
+    "takeOff": "Ablegen",
+    "until": "Bis {{date}}",
+    "nameColor": "Namensfarbe",
+    "nameColorHint": "Alle in der App sehen diese Farbe. Jede Änderung kostet Münzen, das Entfernen ist kostenlos.",
+    "chatColor": "Nachrichtenfarbe",
+    "chatColorHint": "Deine Nachrichten haben in allen Chats diese Farbe, und alle sehen sie. Jede Änderung kostet Münzen, das Entfernen ist kostenlos.",
+    "chatColorPreview": "So sehen deine Nachrichten aus",
+    "postFrame": "Beitragsrahmen",
+    "postFrameHint": "Hebt den Beitrag im Feed hervor",
+    "removeColor": "Entfernen",
+    "removeColorTitle": "Farbe entfernen?",
+    "removeColorMessage": "Um sie zurückzubekommen, zahlst du wieder Münzen.",
+    "itemForever": "Einmal gekauft, für immer deins. An- und Ablegen ist kostenlos.",
+    "gifAvatar": "GIF-Avatar",
+    "gifAvatarHint": "Nutze GIFs bis 2 MB als Avatar, so oft du willst. Auf deinem Profil bewegt es sich, sonst steht es still. Du findest es in den Profileinstellungen.",
+    "gifAvatarSet": "GIF-Avatar festlegen",
+    "gifError": "Wähle ein GIF bis 2 MB.",
+    "giftTitle": "Etwas schenken",
+    "giftMessage": "Für: {{name}}. Preis in Münzen: {{price}}.",
+    "giftSend": "Schenken",
+    "giftSent": "Geschenk verschickt",
+    "giftAccountTooNew": "Schenken geht, sobald dein Konto 7 Tage alt ist.",
+    "giftAlreadyOwned": "Das hat die Person schon. Wähle etwas anderes.",
+    "itemGone": "Das ist nicht mehr im Verkauf.",
+    "notEnoughCoins": "Nicht genug Münzen.",
+    "priceChanged": "Der Preis hat sich geändert. Prüf ihn und versuch es noch einmal.",
+    "spendItem": "Im Shop gekauft",
+    "spendGift": "Geschenk",
+    "spendsTitle": "Ausgegeben",
+    "spendsEmpty": "Du hast noch keine Münzen ausgegeben",
+    "frame": {
+      "cat": "Katzenohren",
+      "neon": "Neon",
+      "fire": "Feuer",
+      "flowers": "Blumen",
+      "exams": "Prüfungszeit"
+    },
+    "redeemAmounts": "Münzen: {{joined}} für dich, {{inviter}} für die andere Person."
   },
   "guide": {
     "action": "Ort vorschlagen",
@@ -914,7 +966,7 @@
     },
     "skip": "Überspringen",
     "invite": {
-      "description": "Hat dich ein Freund eingeladen? Gib seinen Code ein: Du bekommst 50 Münzen, er 100. Du kannst das überspringen.",
+      "description": "Hat dich jemand eingeladen? Gib den Code ein. Du kannst das überspringen.",
       "title": "Einladungscode?"
     },
     "username": {
@@ -951,7 +1003,9 @@
     "referral": "{{who}} ist über deine Einladung beigetreten",
     "new": "Neue Mitteilungen",
     "clearAll": "Alle löschen",
-    "clearAllTitle": "Alle Mitteilungen löschen?"
+    "clearAllTitle": "Alle Mitteilungen löschen?",
+    "gift": "{{who}} hat dir etwas geschenkt",
+    "super_like": "{{who}} hat dir ein Superlike geschickt"
   },
   "housing": {
     "tab": "Wohnheime",

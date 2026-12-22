@@ -1,4 +1,5 @@
 import * as Haptics from "expo-haptics";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   type AccessibilityActionEvent,
@@ -24,6 +25,7 @@ import type {
   DiscoverCard as DiscoverCardData,
 } from "@/@types";
 import { hasSeenSwipeHint, markSwipeHintSeen, useHapticsStore } from "@/store";
+import { UIAlert } from "@/ui";
 import { DISCOVER_CARD_REVEAL, DISCOVER_SWIPE } from "@/utils";
 import { DiscoverCard } from "./DiscoverCard";
 import { SwipeRing } from "./SwipeRing";
@@ -42,6 +44,10 @@ type DiscoverDeckCardProps = {
   returnFrom?: CandidateAction;
   /** false once the daily likes are used up: a like springs back, a pass still goes */
   canLike: boolean;
+  /** false once the daily superlikes, or the likes they also take, are used up */
+  canSuperLike: boolean;
+  /** what a superlike costs; without it there is no button */
+  superLikePrice?: number;
   /** a throw was refused, e.g. to show why */
   onBlocked: (action: CandidateAction) => void;
   /** the card has flown off */
@@ -58,6 +64,8 @@ export function DiscoverDeckCard({
   isTop,
   canSwipe,
   canLike,
+  canSuperLike,
+  superLikePrice,
   nextId,
   uncoveredId,
   returnFrom,
@@ -69,9 +77,10 @@ export function DiscoverDeckCard({
   const { candidateId } = card;
   const { width } = useWindowDimensions();
   const x = useSharedValue(
-    returnFrom ? (returnFrom === "like" ? 1 : -1) * width * 1.5 : 0,
+    returnFrom ? (returnFrom === "pass" ? -1 : 1) * width * 1.5 : 0,
   );
   const y = useSharedValue(0);
+  const [isSuperLiking, setIsSuperLiking] = useState(false);
   // held in the top half, the card tilts as if hinged below it; in the bottom half, above it
   const tilt = useSharedValue(1);
   const height = useSharedValue(0);
@@ -79,14 +88,18 @@ export function DiscoverDeckCard({
   // decided on the UI thread, so a busy JS thread never holds the card where it was let go
   const throwCard = (action: CandidateAction, velocityX = 0, velocityY = 0) => {
     "worklet";
-    if (!canSwipe || (action === "like" && !canLike)) {
+    if (
+      !canSwipe ||
+      (action === "like" && !canLike) ||
+      (action === "superLike" && !canSuperLike)
+    ) {
       x.value = withSpring(0, { velocity: velocityX });
       y.value = withSpring(0, { velocity: velocityY });
       scheduleOnRN(onBlocked, action);
       return;
     }
     uncoveredId.set(nextId ?? "");
-    const direction = action === "like" ? 1 : -1;
+    const direction = action === "pass" ? -1 : 1;
     x.value = withTiming(direction * width * 1.5, {
       duration: DISCOVER_SWIPE.flyMs,
     });
@@ -100,7 +113,8 @@ export function DiscoverDeckCard({
   };
 
   const pan = Gesture.Pan()
-    .enabled(isTop)
+    // a paid superlike on its way is not caught by a finger
+    .enabled(isTop && !isSuperLiking)
     // a tap still flips the photo; a sideways drag takes the card
     .activeOffsetX([-10, 10])
     .onBegin((event) => {
@@ -184,6 +198,33 @@ export function DiscoverDeckCard({
       duration: DISCOVER_SWIPE.flyMs,
     }),
   }));
+  const handleSuperLikeConfirm = () => {
+    setIsSuperLiking(true);
+    x.set(
+      withTiming(
+        width * DISCOVER_SWIPE.distance,
+        { duration: DISCOVER_SWIPE.superLikeMs },
+        (finished) => {
+          if (finished) throwCard("superLike");
+        },
+      ),
+    );
+  };
+  // it costs coins, so it asks first; one that would be refused says why without asking
+  const handleSuperLikePress = () => {
+    if (!canSwipe || !canSuperLike) return onBlocked("superLike");
+    UIAlert.show(
+      t("connections.superLike"),
+      t("connections.superLikeMessage", { price: superLikePrice }),
+      [
+        { text: t("postComposer.cancel"), style: "cancel" },
+        {
+          text: t("connections.superLikeSend"),
+          onPress: handleSuperLikeConfirm,
+        },
+      ],
+    );
+  };
   // VoiceOver and TalkBack cannot drag: the card offers both as actions
   const accessibilityActions = [
     { name: "like", label: t("app.connect") },
@@ -209,12 +250,18 @@ export function DiscoverDeckCard({
         <DiscoverCard
           card={card}
           onReportPress={onReportPress}
+          onSuperLikePress={
+            superLikePrice === undefined ? undefined : handleSuperLikePress
+          }
           accessibilityActions={accessibilityActions}
           onAccessibilityAction={handleAccessibilityAction}
         />
         {isTop ? (
           <>
-            <SwipeRing action="like" progress={likeProgress} />
+            <SwipeRing
+              action={isSuperLiking ? "superLike" : "like"}
+              progress={likeProgress}
+            />
             <SwipeRing action="pass" progress={passProgress} />
           </>
         ) : (

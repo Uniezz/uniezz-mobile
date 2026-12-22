@@ -12,6 +12,7 @@ import {
   UIImage,
   UISpinner,
   UIStaffBadge,
+  UIStudentName,
   UIText,
 } from "@/ui";
 import type { StaffRole } from "@/@types";
@@ -24,7 +25,7 @@ type ProfileHeroProps = {
   name: string;
   /** shown as @username under the name; a student without a name already shows it as the name */
   username?: string | null;
-  /** the student's staff role, for the badge in the card's corner */
+  /** the student, for their staff badge in the card's corner and the colour, badge and frame they bought */
   staff?: StaffRole;
   /** a verified student, shown with a tick beside the name */
   isVerified?: boolean;
@@ -108,7 +109,8 @@ export const ProfileHero = ({
                 size="xxl"
                 color="borderless"
                 imageSrc={avatar}
-                style={styles.avatar}
+                frame={staff?.style?.frame}
+                isAnimated
               />
               <UIGlass radius={16} style={styles.badge}>
                 {isAvatarUploading ? (
@@ -128,7 +130,8 @@ export const ProfileHero = ({
                 size="xxl"
                 color="borderless"
                 imageSrc={avatar}
-                style={styles.avatar}
+                frame={staff?.style?.frame}
+                isAnimated
               />
             </UIPressable>
           ) : (
@@ -136,14 +139,18 @@ export const ProfileHero = ({
               size="xxl"
               color="borderless"
               imageSrc={avatar}
-              style={styles.avatar}
+              frame={staff?.style?.frame}
             />
           )}
           <View style={styles.text}>
             <View style={styles.nameRow}>
-              <UIText size="xxl" weight="semibold" style={styles.onPhoto}>
-                {name}
-              </UIText>
+              <UIStudentName
+                name={name}
+                look={staff?.style}
+                size="xxl"
+                weight="semibold"
+                style={[styles.onPhoto, styles.name]}
+              />
               {isVerified ? <VerifiedTick size="lg" /> : null}
             </View>
             {usernameLabel && usernameLabel !== name ? (
@@ -236,9 +243,6 @@ const styles = StyleSheet.create((theme) => ({
     borderColor: theme.colors.lavender15,
     backgroundColor: theme.colors.lavender5,
   },
-  avatar: {
-    overflow: "hidden",
-  },
   badge: {
     position: "absolute",
     right: 0,
@@ -257,6 +261,8 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.s(6),
   },
+  // a long name wraps beside its badge and tick
+  name: { flexShrink: 1 },
   onPhoto: {
     textAlign: "center",
     textShadowColor: theme.colors.ink50,

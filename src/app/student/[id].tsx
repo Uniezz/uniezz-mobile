@@ -31,11 +31,13 @@ import {
 import { ShareToChatSheet } from "@/components/chat";
 import { FeedPostCard, PostCardSkeleton } from "@/components/feed";
 import { ReportSheet } from "@/components/report";
+import { GiftSheet } from "@/components/rewards";
 import {
   useBlockStudent,
   useFeedPosts,
   useOpenDirectChat,
   usePublicProfile,
+  useStudentGate,
 } from "@/hooks";
 import {
   Icon,
@@ -56,9 +58,11 @@ export default function PublicProfileScreen() {
   }>();
   const { t } = useTranslation();
   const chatEnabled = useFeatureFlag("chat") === true;
+  const areCoinsEnabled = useFeatureFlag("coins") !== false;
   const { data: profile, isPending, isError, refetch } = usePublicProfile(id);
   const reportRef = useRef<BottomSheetModal>(null);
   const shareRef = useRef<BottomSheetModal>(null);
+  const giftRef = useRef<BottomSheetModal>(null);
   // the post whose share button was pressed; one sheet serves every card
   const [sharedPostId, setSharedPostId] = useState("");
   const handleSharePress = (postId: string) => {
@@ -95,6 +99,10 @@ export default function PublicProfileScreen() {
     setHeaderHeight(event.nativeEvent.layout.height);
   };
   const handleBackPress = () => router.back();
+  const studentGate = useStudentGate();
+  const handleGiftPress = () => {
+    if (!studentGate()) giftRef.current?.present();
+  };
   const handleReportPress = () => reportRef.current?.present();
   const confirmBlock = async () => {
     try {
@@ -115,10 +123,12 @@ export default function PublicProfileScreen() {
       },
     ]);
   const handleMenuAction = ({ nativeEvent }: NativeActionEvent) => {
+    if (nativeEvent.event === "gift") return handleGiftPress();
     if (nativeEvent.event === "report") return handleReportPress();
     if (nativeEvent.event === "block") return handleBlockPress();
   };
   const menuActions: MenuAction[] = [
+    ...(areCoinsEnabled ? [{ id: "gift", title: t("rewards.giftTitle") }] : []),
     { id: "report", title: t("report.user") },
     {
       id: "block",
@@ -164,6 +174,7 @@ export default function PublicProfileScreen() {
         title={t("students.profile")}
         name={profile ? authorName(profile) || t("apiState.student") : ""}
         avatarUrl={profile?.avatarUrl}
+        look={profile?.style}
         universityId={profile?.universityId}
         isScrolled={isScrolled}
         action={reportAction}
@@ -282,6 +293,13 @@ export default function PublicProfileScreen() {
         )}
       />
       <ReportSheet ref={reportRef} targetId={id} targetType="user" />
+      {areCoinsEnabled && profile ? (
+        <GiftSheet
+          ref={giftRef}
+          studentId={id}
+          name={authorName(profile) || t("apiState.student")}
+        />
+      ) : null}
       {chatEnabled ? (
         <ShareToChatSheet
           ref={shareRef}

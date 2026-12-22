@@ -1,35 +1,34 @@
 import { FlashList } from "@shopify/flash-list";
-import * as Clipboard from "expo-clipboard";
-import { router } from "expo-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  Platform,
-  Share,
   View,
 } from "react-native";
 import PagerView, {
   type PagerViewOnPageSelectedEvent,
 } from "react-native-pager-view";
 import { StyleSheet } from "react-native-unistyles";
-import { toast } from "sonner-native";
 import {
   ChallengesCard,
   CoinBalance,
   GrantRow,
+  InviteCard,
   QuestCard,
   RedeemInviteCard,
   RewardsPinnedBar,
-  ShopPreview,
+  Shop,
 } from "@/components/rewards";
 import {
+  invalidateRewards,
   useMyChallenges,
   useMyCoinGrants,
+  useMyCoinSpends,
   useMyDailyQuests,
-  useMyInviteCode,
   useMyProfile,
 } from "@/hooks";
 import {
@@ -40,20 +39,28 @@ import {
   UISkeleton,
   UISubTabs,
   UIText,
-  UIPressable,
-  Icon,
   UISkeletonText,
 } from "@/ui";
-import { canRedeemInvite, HEADER_COMPACT_OFFSET, inviteUrl } from "@/utils";
+import {
+  canRedeemInvite,
+  COIN_GRANT_REASON_LABELS,
+  COIN_SPEND_REASON_LABELS,
+  HEADER_COMPACT_OFFSET,
+} from "@/utils";
+import type { CoinHistoryEntry } from "@/@types";
 
 export default function RewardsScreen() {
   const { t } = useTranslation();
   // the header floats over the list; the list starts below it and turns the header compact once scrolled
   const [headerHeight, setHeaderHeight] = useState(0);
   const [isHeaderCompact, setIsHeaderCompact] = useState(false);
-  // 0: earn (quests and history), 1: spend (a blurred preview until there is a shop).
+  // 0: earn (quests and history), 1: spend (the shop and what was bought).
   // The tabs and a swipe both change the page, as on FAQ
-  const [tab, setTab] = useState(0);
+  const { tab: linkedTab } = useLocalSearchParams<{ tab?: string }>();
+  const initialTab = linkedTab === "spend" ? 1 : 0;
+  const [tab, setTab] = useState(initialTab);
+  // the spend page loads its history and shop once it is first shown, not with the earn page
+  const [isSpendShown, setIsSpendShown] = useState(initialTab === 1);
   const pagerRef = useRef<PagerView>(null);
   const scrollOffsets = useRef<number[]>([0, 0]);
   const [refreshing, setRefreshing] = useState(false);
@@ -63,12 +70,6 @@ export default function RewardsScreen() {
   const [isInvitePinned, setIsInvitePinned] = useState(false);
   const [areQuestsPinned, setAreQuestsPinned] = useState(false);
   const { data: profile } = useMyProfile();
-  const {
-    data: invite,
-    isPending: isInvitePending,
-    isError: isInviteError,
-    refetch: refetchInvite,
-  } = useMyInviteCode();
   const {
     data: quests,
     isPending: isQuestsPending,
@@ -81,22 +82,38 @@ export default function RewardsScreen() {
     refetch: refetchChallenges,
   } = useMyChallenges();
   const challenges = challengePage?.items ?? [];
-  const {
-    data,
-    isPending,
-    isError,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useMyCoinGrants();
-  const grants = data?.pages.flatMap((page) => page.items ?? []) ?? [];
+  const queryClient = useQueryClient();
+  const grantsQuery = useMyCoinGrants();
+  const spendsQuery = useMyCoinSpends(isSpendShown);
+  const grants: CoinHistoryEntry[] =
+    grantsQuery.data?.pages.flatMap((page) =>
+      (page.items ?? []).map(({ reason, createdAt, amount }) => ({
+        label: t(COIN_GRANT_REASON_LABELS[reason] ?? "rewards.reasonOther"),
+        createdAt,
+        amount,
+      })),
+    ) ?? [];
+  const spends: CoinHistoryEntry[] =
+    spendsQuery.data?.pages.flatMap((page) =>
+      (page.items ?? []).map(
+        ({ reason, createdAt, amount, itemKind, itemValue }) => ({
+          label: [
+            t(COIN_SPEND_REASON_LABELS[reason] ?? "rewards.reasonOther"),
+            itemKind === "badge" ? itemValue : null,
+          ]
+            .filter(Boolean)
+            .join(" "),
+          createdAt,
+          amount: -amount,
+        }),
+      ),
+    ) ?? [];
 
   const handleBackPress = () => router.back();
   // the header and the pinned lines follow the page on screen
   const showOffset = (index: number, offset: number) => {
     setIsHeaderCompact(offset > HEADER_COMPACT_OFFSET);
-    setIsInvitePinned(inviteBottom > 0 && offset > inviteBottom);
+    setIsInvitePinned(index === 0 && inviteBottom > 0 && offset > inviteBottom);
     setAreQuestsPinned(
       index === 0 && questsBottom > 0 && offset > questsBottom,
     );
@@ -110,6 +127,7 @@ export default function RewardsScreen() {
   const handlePageSelected = (event: PagerViewOnPageSelectedEvent) => {
     const index = event.nativeEvent.position;
     setTab(index);
+    if (index === 1) setIsSpendShown(true);
     showOffset(index, scrollOffsets.current[index] ?? 0);
   };
   const handleInviteLayout = (event: LayoutChangeEvent) => {
@@ -126,43 +144,28 @@ export default function RewardsScreen() {
   };
   const handleRefresh = () => {
     setRefreshing(true);
-    return Promise.all([
-      refetch(),
-      refetchQuests(),
-      refetchChallenges(),
-    ]).finally(() => setRefreshing(false));
-  };
-  const handleInvitePress = () => {
-    if (!invite) return;
-    const link = inviteUrl(invite.code);
-    // iOS gets the link as its own item, so the share sheet and messengers build the preview card from it;
-    // Android shares one text, and the messenger previews the link inside it
-    return Share.share(
-      Platform.OS === "ios"
-        ? { message: t("rewards.invitePitch"), url: link }
-        : {
-            message: t("rewards.inviteMessage", { link }),
-            title: t("rewards.inviteFriends"),
-          },
-    );
-  };
-  const handleCopyPress = () => {
-    if (!invite) return;
-    return Clipboard.setStringAsync(invite.code).then(() =>
-      toast.success(t("chat.copied")),
-    );
-  };
-  const handleEndReached = () => {
-    if (hasNextPage && !isFetchingNextPage) return fetchNextPage();
+    // both pages: the quests, the prices, the items and the histories
+    return invalidateRewards(queryClient).finally(() => setRefreshing(false));
   };
 
   // one page of the pager; both show the balance and the invite above their own content
   const renderPage = (index: number) => {
     const isEarn = index === 0;
+    const {
+      isPending,
+      isError,
+      refetch,
+      fetchNextPage,
+      hasNextPage,
+      isFetchingNextPage,
+    } = isEarn ? grantsQuery : spendsQuery;
+    const handleEndReached = () => {
+      if (hasNextPage && !isFetchingNextPage) return fetchNextPage();
+    };
     return (
       <FlashList
-        data={isEarn ? grants : []}
-        keyExtractor={(grant, position) => `${grant.createdAt}-${position}`}
+        data={isEarn ? grants : spends}
+        keyExtractor={(entry, position) => `${entry.createdAt}-${position}`}
         onScroll={handlePageScroll(index)}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
@@ -170,44 +173,12 @@ export default function RewardsScreen() {
         contentContainerStyle={styles.list(headerHeight)}
         onRefresh={handleRefresh}
         refreshing={refreshing}
-        onEndReached={isEarn ? handleEndReached : undefined}
+        onEndReached={handleEndReached}
         ListHeaderComponent={
-          <View style={styles.header(isEarn)}>
-            {isInvitePending ? (
-              <UISkeleton height={116} />
-            ) : isInviteError ? (
-              <UIQueryError
-                message={t("apiState.error")}
-                onRetry={refetchInvite}
-              />
-            ) : invite ? (
-              // the whole card shares the link, amber, the coins' colour, as the call to earn them;
-              // the icon copies just the code. The pinned line repeats it
-              <UIPressable
-                style={styles.invite}
-                accessibilityRole="button"
-                accessibilityLabel={t("rewards.inviteFriends")}
-                onPress={handleInvitePress}
-                onLayout={handleInviteLayout}
-              >
-                <UIText weight="semibold" color="black" style={styles.grow}>
-                  {invite.code}
-                </UIText>
-                <UIPressable
-                  hitSlop={12}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${t("chat.copy")}: ${invite.code}`}
-                  onPress={handleCopyPress}
-                >
-                  <Icon
-                    name="copy"
-                    size={20}
-                    uniProps={(theme) => ({ color: theme.colors.ink })}
-                  />
-                </UIPressable>
-              </UIPressable>
-            ) : null}
-            {profile && canRedeemInvite(profile.createdAt) ? (
+          <View style={styles.header}>
+            {/* inviting earns coins, so it stays on the earn tab */}
+            {isEarn ? <InviteCard onLayout={handleInviteLayout} /> : null}
+            {isEarn && profile && canRedeemInvite(profile.createdAt) ? (
               <RedeemInviteCard />
             ) : null}
             {isEarn ? (
@@ -232,17 +203,17 @@ export default function RewardsScreen() {
                 ) : challenges.length ? (
                   <ChallengesCard challenges={challenges} />
                 ) : null}
-                <UIText weight="semibold" style={styles.inset}>
-                  {t("rewards.historyTitle")}
-                </UIText>
               </>
+            ) : isSpendShown ? (
+              <Shop />
             ) : null}
+            <UIText weight="semibold" style={styles.inset}>
+              {t(isEarn ? "rewards.historyTitle" : "rewards.spendsTitle")}
+            </UIText>
           </View>
         }
         ListEmptyComponent={
-          !isEarn ? (
-            <ShopPreview />
-          ) : isPending ? (
+          isPending ? (
             <View style={styles.inset}>
               <UISkeletonText count={5} />
             </View>
@@ -250,11 +221,15 @@ export default function RewardsScreen() {
             <UIQueryError message={t("apiState.error")} onRetry={refetch} />
           ) : (
             // under the quests, not screen-centred: the header above fills the screen
-            <UIEmpty message={t("rewards.historyEmpty")} />
+            <UIEmpty
+              message={t(
+                isEarn ? "rewards.historyEmpty" : "rewards.spendsEmpty",
+              )}
+            />
           )
         }
         ListFooterComponent={
-          isEarn && isFetchingNextPage ? (
+          isFetchingNextPage ? (
             <View style={styles.inset}>
               <UISkeletonText />
             </View>
@@ -262,7 +237,7 @@ export default function RewardsScreen() {
         }
         renderItem={({ item }) => (
           <View style={styles.inset}>
-            <GrantRow grant={item} />
+            <GrantRow entry={item} />
           </View>
         )}
       />
@@ -291,7 +266,7 @@ export default function RewardsScreen() {
       <PagerView
         ref={pagerRef}
         style={styles.pager}
-        initialPage={0}
+        initialPage={initialTab}
         onPageSelected={handlePageSelected}
       >
         <View key="earn" style={styles.pager}>
@@ -303,9 +278,6 @@ export default function RewardsScreen() {
       </PagerView>
       <View style={styles.pinned(headerHeight)}>
         <RewardsPinnedBar
-          inviteCode={invite?.code}
-          onInvitePress={handleInvitePress}
-          onCopyPress={handleCopyPress}
           isInviteShown={isInvitePinned}
           quests={quests}
           areQuestsShown={areQuestsPinned}
@@ -336,18 +308,9 @@ const styles = StyleSheet.create((theme, rt) => ({
   // rows, section titles and their skeletons stay 16pt from the screen edges, as plain rows do
   inset: { paddingHorizontal: theme.s(12) },
 
-  // Earn ends on the history title, close to its rows; Spend's shop preview keeps the cards' gap
-  header: (isEarn: boolean) => ({
+  // ends on the history title, close to its rows
+  header: {
     gap: theme.vs(16),
-    paddingBottom: theme.vs(isEarn ? 4 : 16),
-  }),
-  invite: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.s(10),
-    padding: theme.s(16),
-    borderRadius: theme.vs(16),
-    backgroundColor: theme.colors.amber,
+    paddingBottom: theme.vs(4),
   },
-  grow: { flex: 1 },
 }));

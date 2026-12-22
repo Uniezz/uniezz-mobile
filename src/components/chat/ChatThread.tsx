@@ -72,6 +72,9 @@ type ChatThreadProps = {
   onLatestVisible: (visible: boolean) => void;
   /** a group chat names who wrote each run of messages from someone else */
   isGroup: boolean;
+  /** the colour the chat bought for the messages on the right */
+  /** the viewer's own message colour, so a message on its way shows it too */
+  myColorHue?: number | null;
   /** the other student's read position in a direct chat; the latest own message it covers shows "Read" */
   peerReadSeq?: number;
   /** the message menu's Delete and Report */
@@ -118,6 +121,7 @@ export function ChatThread({
   isFetchingNewer = false,
   onLatestVisible,
   isGroup,
+  myColorHue,
   peerReadSeq = 0,
   onDeleteMessage,
   onReportMessage,
@@ -272,6 +276,11 @@ export function ChatThread({
                 isRunStart={startsChatRun(item, messages[index + 1])}
                 isMine={item.sender.id === myId}
                 isGroup={isGroup}
+                colorHue={
+                  item.sender.id === myId
+                    ? myColorHue
+                    : item.sender.style?.messageHue
+                }
                 isRead={item.seq <= peerReadSeq}
                 onDelete={onDeleteMessage}
                 onReport={onReportMessage}

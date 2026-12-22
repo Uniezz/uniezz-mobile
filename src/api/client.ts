@@ -4,7 +4,7 @@ import createQueryClient from "openapi-react-query";
 // load React Native (tests can't) and utils/apiErrorKey imports this file back
 import type { paths } from "@/@types/schema";
 import { env } from "@/schemas/env";
-import { ENDPOINT_ERRORS } from "@/utils/apiErrors";
+import { ENDPOINT_ERRORS, PURCHASE_ERRORS } from "@/utils/apiErrors";
 
 export const API_BASE_URL = env.EXPO_PUBLIC_API_URL;
 
@@ -83,6 +83,8 @@ const apiMiddleware: Middleware = {
               "/profile/photos",
               "/profiles/{id}/follow",
               "/push/tokens/me",
+              "/rewards/me/items/{id}/worn",
+              "/campaigns/{id}/opened",
             ].includes(schemaPath)) ||
           (request.method === "DELETE" &&
             [
@@ -112,6 +114,9 @@ const apiMiddleware: Middleware = {
               "/profiles/{id}/follow",
               "/chat/conversations/{id}/avatar",
               "/housing/dorms/{id}/review",
+              "/rewards/me/items/{id}/worn",
+              "/rewards/me/name-color",
+              "/rewards/me/message-color",
             ].includes(schemaPath));
         if (!allowsNoContent) {
           throw apiError(`${request.method} ${schemaPath}`, response);
@@ -155,6 +160,8 @@ const apiMiddleware: Middleware = {
         : undefined) ??
       // every write that reaches other students refuses an unverified account with this code
       (code === "not_verified" ? "verify.required" : undefined) ??
+      // every purchase refuses a short balance or an old price with these codes
+      (code ? PURCHASE_ERRORS[code] : undefined) ??
       (code ? errors?.codes?.[code] : undefined) ??
       errors?.statuses[response.status] ??
       errors?.fallback;

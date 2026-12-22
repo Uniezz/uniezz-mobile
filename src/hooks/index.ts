@@ -21,6 +21,7 @@ export * from "./useReports";
 export * from "./useScreenTracking";
 export * from "./useStudyFiles";
 export * from "./useRewards";
+export * from "./useInviteShare";
 export * from "./usePush";
 export * from "./useChatThread";
 export * from "./useVerification";

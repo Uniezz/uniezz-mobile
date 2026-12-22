@@ -1,6 +1,10 @@
 import type { components } from "./schema";
 
-export type UploadKind = components["schemas"]["CreateUploadInputBody"]["kind"];
+// a campaign's picture is uploaded in the admin panel, never here
+export type UploadKind = Exclude<
+  components["schemas"]["CreateUploadInputBody"]["kind"],
+  "campaign"
+>;
 export type UploadContentType =
   components["schemas"]["CreateUploadInputBody"]["contentType"];
 
@@ -8,6 +12,8 @@ export type PickedImage = {
   uri: string;
   mimeType?: string | null;
   fileSize?: number | null;
+  /** uploaded as it is, so it keeps moving: a GIF avatar */
+  isGif?: boolean;
   /** a document picked for a chat carries its file name; a photo has none */
   name?: string;
 };

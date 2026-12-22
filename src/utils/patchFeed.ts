@@ -3,7 +3,7 @@ import type { Author, FeedComment, FeedCommentPage } from "@/@types";
 
 type AuthorPatch = Pick<
   Author,
-  "firstName" | "lastName" | "username" | "avatarUrl"
+  "firstName" | "lastName" | "username" | "avatarUrl" | "style"
 >;
 
 const patchAuthorOnRecord = (

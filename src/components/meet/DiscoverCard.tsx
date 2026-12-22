@@ -19,6 +19,7 @@ import {
   UIImage,
   UIPressable,
   UIStaffBadge,
+  UIStudentName,
   UIText,
 } from "@/ui";
 import {
@@ -31,6 +32,8 @@ import {
 type DiscoverCardProps = {
   card: DiscoverCardData;
   onReportPress: () => void;
+  /** the star button beside the report flag; without it there is none */
+  onSuperLikePress?: () => void;
   /** what a screen reader may do with the card, e.g. like or pass, read with its name */
   accessibilityActions?: AccessibilityActionInfo[];
   onAccessibilityAction?: (event: AccessibilityActionEvent) => void;
@@ -42,6 +45,7 @@ type DiscoverCardProps = {
 export function DiscoverCard({
   card,
   onReportPress,
+  onSuperLikePress,
   accessibilityActions,
   onAccessibilityAction,
 }: DiscoverCardProps) {
@@ -76,17 +80,31 @@ export function DiscoverCard({
         accessibilityActions={accessibilityActions}
         onAccessibilityAction={onAccessibilityAction}
       >
+        {card.superLiked ? (
+          <View style={styles.name}>
+            <Icon
+              name="star-filled"
+              size={16}
+              uniProps={(theme) => ({ color: theme.colors.amber })}
+            />
+            <UIText size="sm" weight="semibold" color="amber">
+              {t("connections.superLikedYou")}
+            </UIText>
+          </View>
+        ) : null}
         <View style={styles.name}>
-          <UIText
+          <UIStudentName
+            name={
+              card.student.firstName ||
+              atUsername(card.student) ||
+              t("apiState.student")
+            }
+            look={card.student.style}
             size="lg"
             weight="bold"
             numberOfLines={1}
             style={styles.shrink}
-          >
-            {card.student.firstName ||
-              atUsername(card.student) ||
-              t("apiState.student")}
-          </UIText>
+          />
           <UIStaffBadge staff={card.student} />
           <VerifiedTick size="lg" />
         </View>
@@ -94,6 +112,19 @@ export function DiscoverCard({
           {discoverCardFacts(card, t)}
         </UIText>
       </View>
+      {onSuperLikePress ? (
+        <UIIconButton
+          accessibilityRole="button"
+          accessibilityLabel={t("connections.superLike")}
+          onPress={onSuperLikePress}
+        >
+          <Icon
+            name="star-filled"
+            size={20}
+            uniProps={(theme) => ({ color: theme.colors.amber })}
+          />
+        </UIIconButton>
+      ) : null}
       <UIIconButton
         accessibilityRole="button"
         accessibilityLabel={t("report.candidate")}
@@ -197,6 +228,8 @@ export function DiscoverCard({
             source={{ uri: url }}
             fallback={undefined}
             contentFit="cover"
+            // a GIF avatar plays only on its owner's profile
+            autoplay={false}
             style={[
               StyleSheet.absoluteFill,
               styles.image(!isAbout && index === photoIndex),

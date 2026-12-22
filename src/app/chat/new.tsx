@@ -243,7 +243,12 @@ export default function NewGroupScreen() {
                   isLast={isLast}
                   onPress={handleRowPress}
                   item={{
-                    leading: <UIAvatar imageSrc={student.avatarUrl} />,
+                    leading: (
+                      <UIAvatar
+                        imageSrc={student.avatarUrl}
+                        frame={student.style?.frame}
+                      />
+                    ),
                     topText: authorName(student) || t("apiState.student"),
                     staff: student,
                     bottomLeading: (

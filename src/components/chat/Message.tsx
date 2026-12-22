@@ -44,6 +44,7 @@ import {
   isPendingChatMessage,
   myChatReaction,
   shownChatCard,
+  chatBubbleColor,
   isChatImage,
   isEmojiMessage,
   shownChatReactions,
@@ -72,6 +73,8 @@ type MessageProps = {
   isRunStart: boolean;
   /** sent by the signed-in student, on the right */
   isMine: boolean;
+  /** the colour the chat bought for the messages on the right */
+  colorHue?: number | null;
   /** a group chat names who wrote each run of messages from someone else */
   isGroup: boolean;
   /** the other student has read this one: two ticks beside the time instead of one */
@@ -129,6 +132,7 @@ export const Message = memo(function Message({
   isNewDay,
   isRunStart,
   isMine,
+  colorHue = null,
   isGroup,
   isRead = false,
   onDelete,
@@ -403,7 +407,7 @@ export const Message = memo(function Message({
       animate={{ scale: isBumped ? MESSAGE_BUMP_SCALE : 1 }}
       transition={MESSAGE_BUMP_TRANSITION}
       onTransitionEnd={handleBumpEnd}
-      style={styles.bubble(isMine, hasPhotos, isPending, isEmoji)}
+      style={styles.bubble(isMine, hasPhotos, isPending, isEmoji, colorHue)}
     >
       {/* a lighter layer under the content; from hidden on mount too, so a match whose cell appears
           with the scroll still lights up */}
@@ -549,7 +553,11 @@ export const Message = memo(function Message({
               onPress={handleSenderPress}
               style={styles.sender}
             >
-              <UIAvatar size="xs" imageSrc={message.sender.avatarUrl} />
+              <UIAvatar
+                size="xs"
+                imageSrc={message.sender.avatarUrl}
+                frame={message.sender.style?.frame}
+              />
               <UIStaffName
                 name={chatStudentName(message.sender, t)}
                 staff={message.sender}
@@ -666,6 +674,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     hasPhotos: boolean,
     isPending: boolean,
     isEmoji: boolean,
+    colorHue: number | null,
   ) => ({
     alignSelf: mine ? "flex-end" : "flex-start",
     // with photos too: a one-line reply quote or forward label would otherwise stretch it to the screen
@@ -674,9 +683,11 @@ const styles = StyleSheet.create((theme, rt) => ({
     borderRadius: theme.vs(16),
     backgroundColor: isEmoji
       ? "transparent"
-      : mine
-        ? theme.colors.purpleDeep
-        : theme.colors.surface,
+      : colorHue !== null
+        ? chatBubbleColor(colorHue)
+        : mine
+          ? theme.colors.purpleDeep
+          : theme.colors.surface,
     opacity: isPending ? 0.6 : 1,
   }),
   // the time under files without text, at the text's insets

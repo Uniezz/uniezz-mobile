@@ -19,6 +19,7 @@ import type {
 import { getChatMessageChanges } from "@/api/chat";
 import { $api } from "@/api/client";
 import { authorName } from "./feed";
+import { NO_STYLE } from "./style";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -634,6 +635,7 @@ export const pendingChatSender = (
   universityId: me?.universityId ?? null,
   roles: me?.roles ?? null,
   roleName: me?.roleName ?? null,
+  style: me?.style ?? NO_STYLE,
   deleted: false,
 });
 

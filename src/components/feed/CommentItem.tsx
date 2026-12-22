@@ -13,6 +13,7 @@ import {
   UISpinner,
   UILinkText,
   UIStaffBadge,
+  UIStudentName,
   UIText,
   UIUniversityLogo,
   UIAlert,
@@ -99,6 +100,7 @@ export const CommentItem = ({
           <UIAvatar
             size={isTopLevel ? "sm" : "xs"}
             imageSrc={comment.author?.avatarUrl}
+            frame={comment.author?.style?.frame}
           />
         </UIPressable>
         <View style={styles.content}>
@@ -110,14 +112,14 @@ export const CommentItem = ({
             style={styles.top}
           >
             <View style={styles.nameLine}>
-              <UIText
+              <UIStudentName
+                name={name}
+                look={comment.author?.style}
                 size="body"
                 weight="semibold"
                 numberOfLines={1}
                 style={styles.name}
-              >
-                {name}
-              </UIText>
+              />
               {comment.author ? (
                 <UIUniversityLogo id={comment.author.universityId} size="xxs" />
               ) : null}

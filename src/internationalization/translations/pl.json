@@ -367,7 +367,12 @@
     "birthDateInvalid": "Podaj poprawną datę. Musisz mieć min. 16 lat.",
     "birthDateOnce": "Podaj prawdziwą datę urodzenia — ustawisz ją tylko raz.",
     "birthDateImmutable": "Data urodzenia jest już ustawiona i nie da się jej zmienić.",
-    "pickBirthDate": "Wybierz datę"
+    "pickBirthDate": "Wybierz datę",
+    "superLike": "Superlajk",
+    "superLikeLimit": "Dzisiejsze superlajki się skończyły. Spróbuj jutro.",
+    "superLikeMessage": "Ta osoba zobaczy, że to Ty, a Twoja karta będzie pierwsza. Cena w monetach: {{price}}.",
+    "superLikeSend": "Wyślij",
+    "superLikedYou": "Masz superlajka"
   },
   "exams": {
     "nextExam": "Najbliższy egzamin",
@@ -664,7 +669,9 @@
     "takePhoto": "Zrób zdjęcie",
     "photoLibrary": "Galeria",
     "cameraDenied": "Zezwól na dostęp do aparatu w Ustawieniach, aby zrobić zdjęcie.",
-    "ok": "OK"
+    "ok": "OK",
+    "emailNews": "Nowości e-mailem",
+    "pushCampaigns": "Nowości od uniezz"
   },
   "postComposer": {
     "audience": "Kto to zobaczy",
@@ -901,11 +908,9 @@
     "earned": "Monety: +{{count}}",
     "earnTab": "Zdobywaj",
     "spendTab": "Wydawaj",
-    "shopSoonTitle": "Sklep już wkrótce",
-    "shopSoonDescription": "Wkrótce wydasz tu monety. Zbieraj dalej!",
     "invitePitch": "Dołącz do Uniezz",
     "redeemTitle": "Masz kod zaproszenia?",
-    "redeemHint": "Wpisz kod znajomego w ciągu 7 dni. Ty dostajesz 50 monet, on 100.",
+    "redeemHint": "Wpisz kod znajomej osoby w ciągu 7 dni.",
     "redeemSubmit": "Użyj",
     "redeemApplied": "Kod użyty.",
     "redeemInvalid": "Nie ma takiego kodu. Sprawdź go.",
@@ -914,7 +919,54 @@
     "challengesTitle": "Wyzwania",
     "challengeDaily": "Codziennie",
     "challengeWeekly": "Co tydzień",
-    "challengeEnds": "Do {{date}}"
+    "challengeEnds": "Do {{date}}",
+    "badgeName": "Znaczek {{badge}}",
+    "badges": "Znaczki przy nicku",
+    "frames": "Ramki awatara",
+    "perks": "Dodatki",
+    "colors": "Kolory",
+    "colorSample": "Hej!",
+    "buy": "Kup",
+    "owned": "Twoje",
+    "wear": "Załóż",
+    "takeOff": "Zdejmij",
+    "until": "Do {{date}}",
+    "nameColor": "Kolor nicku",
+    "nameColorHint": "Ten kolor widzą wszyscy w aplikacji. Każda zmiana kosztuje monety, usunięcie jest darmowe.",
+    "chatColor": "Kolor wiadomości",
+    "chatColorHint": "Twoje wiadomości we wszystkich czatach będą w tym kolorze i widzą go wszyscy. Każda zmiana kosztuje monety, usunięcie jest darmowe.",
+    "chatColorPreview": "Tak będą wyglądać Twoje wiadomości",
+    "postFrame": "Ramka posta",
+    "postFrameHint": "Wyróżnia post na tablicy",
+    "removeColor": "Usuń",
+    "removeColorTitle": "Usunąć kolor?",
+    "removeColorMessage": "Aby go przywrócić, trzeba będzie znów zapłacić monetami.",
+    "itemForever": "Kupujesz raz, zostaje na zawsze. Możesz zdejmować i zakładać za darmo.",
+    "gifAvatar": "Awatar GIF",
+    "gifAvatarHint": "Ustawiaj GIF do 2 MB jako awatar, ile razy chcesz. Rusza się na Twoim profilu, w innych miejscach jest nieruchomy. Opcję znajdziesz w ustawieniach profilu.",
+    "gifAvatarSet": "Ustaw GIF jako awatar",
+    "gifError": "Wybierz GIF do 2 MB.",
+    "giftTitle": "Podaruj prezent",
+    "giftMessage": "Dla: {{name}}. Cena w monetach: {{price}}.",
+    "giftSend": "Podaruj",
+    "giftSent": "Prezent wysłany",
+    "giftAccountTooNew": "Prezenty można wysyłać, gdy konto ma co najmniej 7 dni.",
+    "giftAlreadyOwned": "Ta osoba już to ma. Wybierz coś innego.",
+    "itemGone": "Tego nie ma już w sprzedaży.",
+    "notEnoughCoins": "Za mało monet.",
+    "priceChanged": "Cena się zmieniła. Sprawdź ją i spróbuj ponownie.",
+    "spendItem": "Zakup w sklepie",
+    "spendGift": "Prezent",
+    "spendsTitle": "Wydane",
+    "spendsEmpty": "Nie wydano jeszcze żadnych monet",
+    "frame": {
+      "cat": "Kocie uszy",
+      "neon": "Neon",
+      "fire": "Ogień",
+      "flowers": "Kwiaty",
+      "exams": "Sesja"
+    },
+    "redeemAmounts": "Monety: {{joined}} dla Ciebie, {{inviter}} dla tej osoby."
   },
   "onboarding": {
     "details": {
@@ -934,7 +986,7 @@
     },
     "skip": "Pomiń",
     "invite": {
-      "description": "Trafiłeś tu od znajomego? Wpisz jego kod: ty dostajesz 50 monet, on 100. Możesz to pominąć.",
+      "description": "Ktoś Cię tu zaprosił? Wpisz kod tej osoby. Możesz to pominąć.",
       "title": "Masz kod zaproszenia?"
     },
     "username": {
@@ -973,7 +1025,9 @@
     "referral": "{{who}}: rejestracja z Twojego zaproszenia",
     "new": "Nowe powiadomienia",
     "clearAll": "Wyczyść wszystkie",
-    "clearAllTitle": "Wyczyścić wszystkie powiadomienia?"
+    "clearAllTitle": "Wyczyścić wszystkie powiadomienia?",
+    "gift": "{{who}} – masz od tej osoby prezent",
+    "super_like": "{{who}} – masz od tej osoby superlajka"
   },
   "housing": {
     "tab": "Akademiki",

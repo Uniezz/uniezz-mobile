@@ -574,6 +574,7 @@ export default function ConversationScreen() {
                     conversation?.peer?.avatarUrl ??
                     student?.avatarUrl
                   }
+                  frame={peer?.style?.frame}
                 />
                 <View style={styles.who}>
                   <UIStaffName
@@ -664,6 +665,7 @@ export default function ConversationScreen() {
               onLatestVisible={setIsLatestVisible}
               peerReadSeq={peerReadSeq}
               isGroup={isGroup}
+              myColorHue={profile?.style?.messageHue}
               onDeleteMessage={handleDeleteMessage}
               onReplyMessage={handleReplyMessage}
               onReplyQuotePress={handleReplyQuotePress}

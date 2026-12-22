@@ -11,6 +11,10 @@ type DiscoverDeckProps = {
   canSwipe: boolean;
   /** false once the daily likes are used up: a like springs back, a pass still goes */
   canLike: boolean;
+  /** false once the daily superlikes, or the likes they also take, are used up */
+  canSuperLike: boolean;
+  /** what a superlike costs; without it there is no button */
+  superLikePrice?: number;
   onBlocked: (action: CandidateAction) => void;
   onSwipe: (action: CandidateAction) => void;
   onReportPress: () => void;

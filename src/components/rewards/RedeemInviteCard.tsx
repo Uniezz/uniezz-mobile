@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { RedeemInviteFormValues } from "@/@types";
-import { useRedeemInvite } from "@/hooks";
+import { useCoinRate, useRedeemInvite } from "@/hooks";
 import { redeemInviteSchema } from "@/schemas";
 import { UIButton, UIGlass, UIInput, UIText } from "@/ui";
 import { apiErrorKey } from "@/utils";
@@ -21,6 +21,8 @@ export const RedeemInviteCard = ({
 }: RedeemInviteCardProps) => {
   const { t } = useTranslation();
   const { mutateAsync: redeem, isPending } = useRedeemInvite();
+  const { data: joined } = useCoinRate("referral_joined");
+  const { data: inviter } = useCoinRate("referral");
   const {
     control,
     handleSubmit,
@@ -45,6 +47,11 @@ export const RedeemInviteCard = ({
 
   const form = (
     <View style={styles.form}>
+      {joined === undefined || inviter === undefined ? null : (
+        <UIText size="sm" color="secondary">
+          {t("rewards.redeemAmounts", { joined, inviter })}
+        </UIText>
+      )}
       <Controller
         control={control}
         name="code"
