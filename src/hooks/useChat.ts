@@ -576,9 +576,10 @@ export function useSendChatTyping(id: string) {
 }
 
 // a conversation opens over the Chat tab, not over the screen it was opened from, so Back leads to the
-// list and a chat already open is not stacked again
+// list and a chat already open is not stacked again. dismissTo("/(tabs)/chat") alone leaves the tab that was open
 export const openConversation = (id: string) => {
-  router.dismissTo("/(tabs)/chat");
+  if (router.canDismiss()) router.dismissAll();
+  router.navigate("/(tabs)/chat");
   router.push({ pathname: "/chat/[id]", params: { id } });
 };
 

@@ -215,8 +215,10 @@ export function useNotificationTaps(sessionToken: string | undefined) {
     } else if (event === "nudge") {
       router.push("/students");
     } else if (event === "likes_waiting") {
-      // whoever liked the student is in the decks; the Meet tab is already mounted under this screen
-      router.dismissTo("/(tabs)/meet");
+      // whoever liked the student is in the decks. dismissTo("/(tabs)/meet") alone only sets the tabs' params,
+      // which the tabs ignore: close what is over the tabs (the stack's first screen), then switch the tab
+      if (router.canDismiss()) router.dismissAll();
+      router.navigate("/(tabs)/meet");
     } else if (event === "quests_waiting" || event === "weekly_digest") {
       router.push("/rewards");
     } else if (typeof conversationId === "string") {
