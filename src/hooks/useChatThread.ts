@@ -103,14 +103,15 @@ export const useChatThreadMessages = (
   const isAroundMatch = Boolean(aroundId) && !isMatchDeleted;
   const thread = isAroundMatch ? around : live;
   // messages the student deleted for themselves on another device, while this one was away, can still
-  // sit in the cache: the catch-up asks only for changes, so they are dropped here
+  // sit in the cache: the catch-up asks only for changes, so they are dropped here. So is a deleted message:
+  // the history leaves it out, and the tombstone a catch-up or the stream brings only takes it away
   const { data: conversation } = useChatConversation(id, isEnabled);
   const clearedSeq = conversation?.clearedSeq ?? 0;
   const messages = (
     isAroundMatch
       ? (around.data?.pages.flatMap((page) => page.items ?? []) ?? [])
       : liveMessages
-  ).filter(({ seq }) => seq > clearedSeq);
+  ).filter(({ seq, deletedAt }) => seq > clearedSeq && !deletedAt);
 
   // the inverted thread's end is its top, where older pages load
   const loadOlder = () => {
