@@ -691,8 +691,8 @@ const queuedChoiceCount = (queryClient: QueryClient, messageId: string) =>
   );
 
 // a stream event leaves out what only the viewer sees: their reaction, vote and answer, the voters and
-// attendees, and the quote of a replied message and a shared card, which the API resolves per viewer and
-// sends as unavailable; the cached message keeps them until a fetch brings the real ones
+// attendees, and the quote of a replied message, a shared card and a forward's author, which the API
+// resolves per viewer and sends as unavailable; the cached message keeps them until a fetch brings them
 export const withViewerState = (
   event: ApiChatMessage,
   cached: ApiChatMessage,
@@ -708,6 +708,10 @@ export const withViewerState = (
       event.card && !event.card.available && cached.card
         ? cached.card
         : event.card,
+    forward:
+      event.forward && !event.forward.available && cached.forward
+        ? cached.forward
+        : event.forward,
     reactions:
       event.reactions?.map((reaction) => ({
         ...reaction,
