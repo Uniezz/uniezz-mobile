@@ -489,7 +489,8 @@ export default function ConversationScreen() {
     // the last frames of the shrink land within a point of the measure
     if (isScrollAfterSendRef.current && growth < 1) {
       isScrollAfterSendRef.current = false;
-      scrollToLatest(0);
+      // a frame later: started in the shrink's own frame, the scroll landed short by the shrink (KeyboardChatScrollView)
+      requestAnimationFrame(() => scrollToLatest(0));
     }
   };
   const latestStyle = useAnimatedStyle(() => ({
