@@ -7,8 +7,6 @@ type UIAvatarProps = UnistylesVariants<typeof styles> & {
   imageSrc?: string | number | null;
   /** the key of the frame the student bought; it fills the avatar's square and the photo shrinks inside it */
   frame?: string | null;
-  /** a GIF plays; elsewhere it shows its first frame */
-  isAnimated?: boolean;
 } & ViewProps;
 
 const FALLBACK_AVATAR = require("../../assets/profile-cat.png");
@@ -20,7 +18,6 @@ export const UIAvatar = ({
   style,
   rounded,
   frame,
-  isAnimated = false,
   ...props
 }: UIAvatarProps) => {
   styles.useVariants({ size, color, rounded });
@@ -32,7 +29,6 @@ export const UIAvatar = ({
         cachePolicy={"memory-disk"}
         recyclingKey={typeof imageSrc === "string" ? imageSrc : undefined}
         contentFit="cover"
-        autoplay={isAnimated}
         source={
           !imageSrc
             ? FALLBACK_AVATAR

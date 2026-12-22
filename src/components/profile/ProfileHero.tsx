@@ -110,7 +110,6 @@ export const ProfileHero = ({
                 color="borderless"
                 imageSrc={avatar}
                 frame={staff?.style?.frame}
-                isAnimated
               />
               <UIGlass radius={16} style={styles.badge}>
                 {isAvatarUploading ? (
@@ -131,7 +130,6 @@ export const ProfileHero = ({
                 color="borderless"
                 imageSrc={avatar}
                 frame={staff?.style?.frame}
-                isAnimated
               />
             </UIPressable>
           ) : (

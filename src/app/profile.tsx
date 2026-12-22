@@ -240,9 +240,17 @@ export default function ProfileScreen() {
       ],
     );
 
+  // with the GIF perk the camera on the avatar asks which: a cropped photo, or a GIF that keeps moving
+  const handleAvatarPress = () =>
+    hasGifAvatar
+      ? UIAlert.show(t("app.changePhoto"), undefined, [
+          { text: t("chat.photo"), onPress: handleChangePhotoPress },
+          { text: t("rewards.gifAvatar"), onPress: handleGifAvatarPress },
+          { text: t("postComposer.cancel"), style: "cancel" },
+        ])
+      : handleChangePhotoPress();
   const handleSettingsPress = () => settingsRef.current?.present();
   const handleSettingsAction = (id: string) => {
-    if (id === "gifAvatar") return handleGifAvatarPress();
     if (id === "removePhoto") return handleRemovePhotoPress();
     if (id === "changeBanner") return handleChangeBannerPress();
     if (id === "removeBanner") return handleRemoveBannerPress();
@@ -256,16 +264,6 @@ export default function ProfileScreen() {
       icon: "image",
       isLoading: isUploadingBanner,
     },
-    ...(hasGifAvatar
-      ? [
-          {
-            id: "gifAvatar",
-            label: t("rewards.gifAvatarSet"),
-            icon: "sparkles" as const,
-            isLoading: isAvatarPending,
-          },
-        ]
-      : []),
     ...(profile?.avatarUrl && !isRemovingPhoto
       ? [
           {
@@ -335,7 +333,7 @@ export default function ProfileScreen() {
         isPending={isPending}
         isError={isError}
         onRetry={refetch}
-        onChangePhoto={handleChangePhotoPress}
+        onChangePhoto={handleAvatarPress}
         pendingAvatarUri={pendingAvatarUri}
         pendingBannerUri={pendingBannerUri}
         onTakePhoto={handleTakePhotoPress}
