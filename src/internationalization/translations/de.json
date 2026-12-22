@@ -925,6 +925,7 @@
     "giftMessage": "Für: {{name}}. Preis in Münzen: {{price}}.",
     "giftSend": "Schenken",
     "giftSent": "Geschenk verschickt",
+    "bought": "Gekauft",
     "giftAccountTooNew": "Schenken geht, sobald dein Konto 7 Tage alt ist.",
     "giftAlreadyOwned": "Das hat die Person schon. Wähle etwas anderes.",
     "itemGone": "Das ist nicht mehr im Verkauf.",

@@ -29,6 +29,7 @@ export const BuyItemSheet = ({ ref, item }: BuyItemSheetProps) => {
     try {
       await buy(item);
       dismiss();
+      toast.success(t("rewards.bought"));
       if (isWearable(item)) wear({ item, worn: true }, { onError: showError });
     } catch (error) {
       showError(error);

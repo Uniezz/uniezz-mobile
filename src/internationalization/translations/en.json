@@ -930,6 +930,7 @@
     "giftMessage": "For: {{name}}. Price in coins: {{price}}.",
     "giftSend": "Send",
     "giftSent": "Gift sent",
+    "bought": "Bought",
     "giftAccountTooNew": "You can send gifts once your account is 7 days old.",
     "giftAlreadyOwned": "They already have this. Choose something else.",
     "itemGone": "This is no longer on sale.",

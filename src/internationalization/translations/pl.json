@@ -950,6 +950,7 @@
     "giftMessage": "Dla: {{name}}. Cena w monetach: {{price}}.",
     "giftSend": "Podaruj",
     "giftSent": "Prezent wysłany",
+    "bought": "Kupione",
     "giftAccountTooNew": "Prezenty można wysyłać, gdy konto ma co najmniej 7 dni.",
     "giftAlreadyOwned": "Ta osoba już to ma. Wybierz coś innego.",
     "itemGone": "Tego nie ma już w sprzedaży.",

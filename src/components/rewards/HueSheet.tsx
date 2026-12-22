@@ -50,6 +50,7 @@ export const HueSheet = ({
     try {
       await onSave({ hue: shown, price });
       dismiss();
+      toast.success(t("rewards.bought"));
     } catch (error) {
       toast.error(t(apiErrorKey(error)));
     }
