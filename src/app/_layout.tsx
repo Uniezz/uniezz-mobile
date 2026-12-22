@@ -60,6 +60,7 @@ function RootNavigator(): React.JSX.Element {
   // the overlay stays until its logo has drawn over the native splash: a signed-out start is ready sooner,
   // and removing it first left the native splash up, or a black frame once it hid
   const [isSplashLogoShown, setIsSplashLogoShown] = useState(false);
+  const [isSplashLeft, setIsSplashLeft] = useState(false);
   useScreenTracking();
   useNotificationTaps(session?.token);
   useForegroundNotifications();
@@ -116,8 +117,12 @@ function RootNavigator(): React.JSX.Element {
         </Stack.Protected>
       </Stack>
       {/* every cold start, a deep link's too: the first screen is chosen once the session and a route are known */}
-      {isSplashLogoShown && !isLoading && segments.length > 0 ? null : (
-        <SplashOverlay onLogoShown={setIsSplashLogoShown} />
+      {isSplashLeft ? null : (
+        <SplashOverlay
+          isLeaving={isSplashLogoShown && !isLoading && segments.length > 0}
+          onLogoShown={setIsSplashLogoShown}
+          onLeft={setIsSplashLeft}
+        />
       )}
     </>
   );
