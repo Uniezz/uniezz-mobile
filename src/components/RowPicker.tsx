@@ -8,7 +8,7 @@ import { StyleSheet, UnistylesVariants } from "react-native-unistyles";
 export type RowItem = {
   leading?: ReactNode;
   topText: string;
-  /** a student's staff role: a badge after `topText` */
+  /** the student `topText` names: their staff badge, and the colour and badge they bought */
   staff?: StaffRole;
   bottomText?: string;
   /** sits before `bottomText`, e.g. a university logo */
@@ -181,6 +181,8 @@ const styles = StyleSheet.create((theme) => {
           plain: {
             ...insetItem(isItemSelected),
             borderRadius: theme.vs(12),
+            // selected rows are cards of their own; the gap keeps two in a row from reading as stacked
+            marginBottom: isLast ? 0 : theme.vs(4),
             borderBottomColor: isItemSelected
               ? theme.colors.white20
               : "transparent",
