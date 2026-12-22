@@ -27,6 +27,12 @@ export function redirectSystemPath({
       return `/invite/${encodeURIComponent(inviteCode)}`;
     }
 
+    // the coins page, from a campaign push's link; ?tab=spend opens the shop. Only links the app opens
+    // itself (a campaign's) land here: the web's app links do not claim it, so elsewhere it opens on the web
+    if (url.pathname === "/rewards") {
+      return `/rewards${url.search}`;
+    }
+
     // a shared post, student or course page opens its app screen; a page under it (an edit form)
     // opens the item itself, and one without an id (a new post) the app's start
     for (const [prefix, route] of WEB_LINK_ROUTES) {
