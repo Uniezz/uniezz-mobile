@@ -49,3 +49,12 @@ test("shared web pages open their app screen", () => {
     assert.equal(redirectSystemPath({ path, initial: true }), route, path);
   }
 });
+
+test("a campaign's coins link opens the coins page, and its shop with ?tab=spend", () => {
+  for (const [path, route] of [
+    ["https://uniezz.pl/rewards", "/rewards"],
+    ["https://uniezz.pl/rewards?tab=spend", "/rewards?tab=spend"],
+  ] as const) {
+    assert.equal(redirectSystemPath({ path, initial: false }), route, path);
+  }
+});
