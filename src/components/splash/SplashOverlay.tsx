@@ -14,9 +14,17 @@ import {
 } from "@/utils";
 import { SplashLogo } from "./SplashLogo";
 
+type SplashOverlayProps = {
+  onLogoShown: (isShown: boolean) => void;
+};
+
 // the native splash, carried on over the app as it starts, as in X's app. The root layout unmounts it once the
 // first screen is ready, and Reanimated plays the exit: it grows towards the student and fades, showing that screen
-export const SplashOverlay = () => {
+export const SplashOverlay = ({ onLogoShown }: SplashOverlayProps) => {
+  const handleLogoDisplay = () => {
+    SplashScreen.hide();
+    onLogoShown(true);
+  };
   // on Android the native U is smaller (SPLASH_ANDROID_LOGO_SCALE), so it is drawn at that size
   const startScale = Platform.OS === "android" ? SPLASH_ANDROID_LOGO_SCALE : 1;
   const flyOff = () => {
@@ -46,7 +54,7 @@ export const SplashOverlay = () => {
       exiting={flyOff}
       style={[styles.page, { transform: [{ scale: startScale }] }]}
     >
-      <SplashLogo onDisplay={SplashScreen.hide} />
+      <SplashLogo onDisplay={handleLogoDisplay} />
     </Animated.View>
   );
 };

@@ -14,7 +14,7 @@ import * as SystemUI from "expo-system-ui";
 import { dismissAllNotificationsAsync } from "expo-notifications";
 import { AppState, Image as NativeImage, LogBox, Platform } from "react-native";
 import { Image } from "expo-image";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StyleSheet } from "react-native-unistyles";
 import { PostHogProvider, useFeatureFlag } from "posthog-react-native";
@@ -34,7 +34,7 @@ import {
 } from "@/utils";
 
 // must run before the first render: iOS hides the splash as soon as any RN content appears,
-// unless prevent was already called. The splash overlay hides it once its logo is laid out.
+// unless prevent was already called. The splash overlay hides it once its logo has drawn.
 LogBox.ignoreLogs(IGNORED_DEV_LOGS);
 SplashScreen.preventAutoHideAsync();
 
@@ -57,6 +57,9 @@ function RootNavigator(): React.JSX.Element {
   const chatEnabled = useFeatureFlag("chat") === true;
   const coinsEnabled = useFeatureFlag("coins") !== false;
   const segments = useSegments();
+  // the overlay stays until its logo has drawn over the native splash: a signed-out start is ready sooner,
+  // and removing it first left the native splash up, or a black frame once it hid
+  const [isSplashLogoShown, setIsSplashLogoShown] = useState(false);
   useScreenTracking();
   useNotificationTaps(session?.token);
   useForegroundNotifications();
@@ -113,7 +116,9 @@ function RootNavigator(): React.JSX.Element {
         </Stack.Protected>
       </Stack>
       {/* every cold start, a deep link's too: the first screen is chosen once the session and a route are known */}
-      {!isLoading && segments.length > 0 ? null : <SplashOverlay />}
+      {isSplashLogoShown && !isLoading && segments.length > 0 ? null : (
+        <SplashOverlay onLogoShown={setIsSplashLogoShown} />
+      )}
     </>
   );
 }
