@@ -130,11 +130,16 @@ export default function PublicProfileScreen() {
   const menuActions: MenuAction[] = [
     ...(areCoinsEnabled ? [{ id: "gift", title: t("rewards.giftTitle") }] : []),
     { id: "report", title: t("report.user") },
-    {
-      id: "block",
-      title: t("students.block"),
-      attributes: { destructive: true },
-    },
+    // staff cannot be blocked (the API answers target_is_staff); their badge comes from the same roles
+    ...(profile?.roles?.length
+      ? []
+      : [
+          {
+            id: "block",
+            title: t("students.block"),
+            attributes: { destructive: true },
+          },
+        ]),
   ];
   const handleMessagePress = () =>
     fromChat ? router.back() : openChat(id, true);
