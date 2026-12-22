@@ -1,6 +1,6 @@
 import { Control, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { TextInput, View } from "react-native";
+import { Platform, TextInput, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { CommentFormValues } from "@/@types";
 import { UICharCounter, UIPressable, Icon, UISpinner, UIText } from "@/ui";
@@ -151,10 +151,13 @@ const styles = StyleSheet.create((theme) => ({
     bottom: theme.vs(2),
   },
   // a fixed line height fits an emoji line, so adding or removing emoji doesn't change the height. A multiline
-  // TextInput cleared from code (after a send) keeps its old height on iOS, so an empty one is capped at one
-  // line, as in the chat composer
+  // TextInput cleared from code (after a send) keeps its old height on iOS, so an empty one there is capped at
+  // exactly one line, as in the chat composer
   input: (isEmpty: boolean) => ({
-    maxHeight: isEmpty ? theme.vs(22) + theme.vs(12) * 2 + 4 : theme.vs(118),
+    maxHeight:
+      isEmpty && Platform.OS === "ios"
+        ? theme.vs(22) + theme.vs(12) * 2
+        : theme.vs(118),
     lineHeight: theme.vs(22),
     paddingTop: theme.vs(12),
     paddingBottom: theme.vs(12),

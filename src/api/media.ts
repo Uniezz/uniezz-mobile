@@ -11,6 +11,7 @@ import {
   compressImage,
   MAX_CHAT_FILE_MB,
   MAX_EXAM_PDF_MB,
+  MAX_GIF_MB,
   MAX_IMAGE_MB,
   readFileBytes,
 } from "@/utils/media";
@@ -24,12 +25,26 @@ export async function uploadImage(
 ) {
   const startedAt = Date.now();
   const isPdf = kind === "exam" && image.mimeType === "application/pdf";
-  const contentType = isPdf ? "application/pdf" : "image/jpeg";
-  const errorKey =
-    kind === "exam" ? "study.materialsHint" : "postComposer.photosError";
-  // anything but a PDF is decoded as an image and sent as JPEG, so any photo format the device makes uploads
+  const contentType = isPdf
+    ? "application/pdf"
+    : image.isGif
+      ? "image/gif"
+      : "image/jpeg";
+  const maxMb = isPdf
+    ? MAX_EXAM_PDF_MB
+    : image.isGif
+      ? MAX_GIF_MB
+      : MAX_IMAGE_MB[kind];
+  const errorKey = image.isGif
+    ? "rewards.gifError"
+    : kind === "exam"
+      ? "study.materialsHint"
+      : "postComposer.photosError";
+  // anything but a PDF or a GIF is decoded as an image and sent as JPEG, so any photo format the device makes uploads
   const file = await (
-    isPdf ? readFileBytes(image.uri) : compressImage(image.uri, kind)
+    isPdf || image.isGif
+      ? readFileBytes(image.uri)
+      : compressImage(image.uri, kind)
   ).catch((error: unknown) => {
     throw new ApiRequestError(
       "POST /media/uploads",
@@ -40,10 +55,7 @@ export async function uploadImage(
   });
   const preparedAt = Date.now();
   const size = file.byteLength;
-  if (
-    size === 0 ||
-    size > (isPdf ? MAX_EXAM_PDF_MB : MAX_IMAGE_MB[kind]) * 1024 * 1024
-  ) {
+  if (size === 0 || size > maxMb * 1024 * 1024) {
     throw new ApiRequestError(
       "POST /media/uploads",
       "file size is not allowed",

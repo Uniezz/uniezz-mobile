@@ -2,7 +2,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiSharedProfile } from "@/@types";
 import { UniversityCard } from "@/components/profile";
-import { UIAvatar, UIText } from "@/ui";
+import { UIAvatar, UIStudentName, UIText } from "@/ui";
 
 type SharedProfileCardProps = {
   profile: ApiSharedProfile;
@@ -17,16 +17,23 @@ export const SharedProfileCard = ({
 }: SharedProfileCardProps) => (
   <View style={styles.card}>
     <View style={styles.identity}>
-      <UIAvatar size="xxl" color="borderless" imageSrc={profile.avatarUrl} />
+      <UIAvatar
+        size="xxl"
+        color="borderless"
+        imageSrc={profile.avatarUrl}
+        frame={profile.style?.frame}
+      />
       <View style={styles.text}>
-        <UIText
-          size="title1"
-          weight="semibold"
-          numberOfLines={2}
-          style={styles.center}
-        >
-          {name}
-        </UIText>
+        <View style={styles.name}>
+          <UIStudentName
+            name={name}
+            look={profile.style}
+            size="title1"
+            weight="semibold"
+            numberOfLines={2}
+            style={styles.center}
+          />
+        </View>
         {profile.programme ? (
           <UIText
             size="body"
@@ -65,7 +72,13 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.vs(6),
   },
+  name: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(6),
+  },
   center: {
+    flexShrink: 1,
     textAlign: "center",
   },
 }));

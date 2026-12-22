@@ -19,6 +19,7 @@ import type {
 import { getChatMessageChanges } from "@/api/chat";
 import { $api } from "@/api/client";
 import { authorName } from "./feed";
+import { NO_STYLE } from "./style";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -487,12 +488,6 @@ export const MESSAGE_BUMP_TRANSITION: Transition = {
   easing: "easeOut",
 };
 
-// the same emojis in rows of 4 for the message menu on iOS: a compact row there holds at most 4 and
-// wraps the rest into one line each
-export const CHAT_REACTION_ROWS = [0, 4, 8].map((start) =>
-  CHAT_REACTION_EMOJIS.slice(start, start + 4),
-);
-
 // the reactions the app can draw; the API may add emojis an older app skips
 export const shownChatReactions = (message?: ApiChatMessage) =>
   (message?.reactions ?? []).filter(({ emoji }) =>
@@ -634,6 +629,7 @@ export const pendingChatSender = (
   universityId: me?.universityId ?? null,
   roles: me?.roles ?? null,
   roleName: me?.roleName ?? null,
+  style: me?.style ?? NO_STYLE,
   deleted: false,
 });
 
@@ -695,8 +691,8 @@ const queuedChoiceCount = (queryClient: QueryClient, messageId: string) =>
   );
 
 // a stream event leaves out what only the viewer sees: their reaction, vote and answer, the voters and
-// attendees, and the quote of a replied message and a shared card, which the API resolves per viewer and
-// sends as unavailable; the cached message keeps them until a fetch brings the real ones
+// attendees, and the quote of a replied message, a shared card and a forward's author, which the API
+// resolves per viewer and sends as unavailable; the cached message keeps them until a fetch brings them
 export const withViewerState = (
   event: ApiChatMessage,
   cached: ApiChatMessage,
@@ -712,6 +708,10 @@ export const withViewerState = (
       event.card && !event.card.available && cached.card
         ? cached.card
         : event.card,
+    forward:
+      event.forward && !event.forward.available && cached.forward
+        ? cached.forward
+        : event.forward,
     reactions:
       event.reactions?.map((reaction) => ({
         ...reaction,

@@ -34,6 +34,10 @@ export const CANDIDATE_ERRORS: Record<number, string> = {
   429: "connections.likeLimit",
 };
 
+export const CANDIDATE_CODES: Record<string, string> = {
+  super_like_limit: "connections.superLikeLimit",
+};
+
 export const CONNECTION_PREFERENCES_ERRORS: Record<number, string> = {
   400: "connections.datingRequiresAdult",
 };

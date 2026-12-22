@@ -1,4 +1,4 @@
-import { usePostHog } from "posthog-react-native";
+import { useFeatureFlag, usePostHog } from "posthog-react-native";
 import {
   captureAction,
   defaultEventStart,
@@ -25,11 +25,13 @@ import {
   PostAudienceField,
   PostEventField,
   PostField,
+  PostFrameField,
   PostPhotosField,
   PostTagsField,
 } from "@/components/feed";
 import {
   useUploadImages,
+  useCoinRate,
   useCreateFeedPost,
   useMyProfile,
   useUniversities,
@@ -70,12 +72,15 @@ export default function NewPostScreen() {
       eventDate: null,
       tags: [],
       photos: [],
+      frameHue: null,
     },
   });
   const [title, content, type] = useWatch({
     control,
     name: ["title", "content", "type"],
   });
+  const areCoinsEnabled = useFeatureFlag("coins") !== false;
+  const { data: framePrice } = useCoinRate("post_frame", areCoinsEnabled);
   const universityName =
     universities.find(({ id }) => id === profile?.universityId)?.name ??
     profile?.universityId.toUpperCase() ??
@@ -108,6 +113,10 @@ export default function NewPostScreen() {
               : undefined,
           tags: values.tags.length ? values.tags : undefined,
           mediaIds: mediaIds.length ? mediaIds : undefined,
+          frame:
+            values.frameHue !== null && framePrice !== undefined
+              ? { hue: values.frameHue, price: framePrice }
+              : undefined,
         });
         toast.success(t("postComposer.published"), { id: toastId });
         router.back();
@@ -260,6 +269,15 @@ export default function NewPostScreen() {
             />
           )}
         />
+        {areCoinsEnabled ? (
+          <Controller
+            control={control}
+            name="frameHue"
+            render={({ field }) => (
+              <PostFrameField value={field.value} onChange={field.onChange} />
+            )}
+          />
+        ) : null}
       </KeyboardAwareScrollView>
     </UIPage>
   );

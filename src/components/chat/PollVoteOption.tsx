@@ -50,6 +50,7 @@ export const PollVoteOption = ({
                   key={student.id ?? index}
                   size="xs"
                   imageSrc={student.avatarUrl}
+                  frame={student.style?.frame}
                   style={styles.avatar(index)}
                 />
               ))}

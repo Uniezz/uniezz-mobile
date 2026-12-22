@@ -27,6 +27,8 @@ export type NewPostFormValues = {
   eventDate: Date | null;
   tags: string[];
   photos: PickedImage[];
+  /** the bought frame's colour, or null for none */
+  frameHue: number | null;
 };
 export type UpdatePostInput = components["schemas"]["UpdatePostInputBody"];
 export type FeedFilters = Omit<

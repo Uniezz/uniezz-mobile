@@ -1,3 +1,5 @@
+import type { ComponentProps, ReactNode } from "react";
+import type { Icon } from "@/ui";
 import type { PickedImage } from "./media";
 import type { components } from "./schema";
 
@@ -128,3 +130,23 @@ export type ChatStreamEvent =
 
 // the chat list row whose swipe shows Delete; `close` shuts it when another row opens or a row is tapped
 export type ChatRowSwipe = { id: string; close: () => void };
+
+// one row of the message menu: what it does, its label and icon; a destructive one is red
+export type ChatMessageMenuAction = {
+  id: string;
+  title: string;
+  icon: ComponentProps<typeof Icon>["name"];
+  isDestructive?: boolean;
+};
+
+// the bubble the long press lifted, where it sits on screen, and what its menu offers
+export type ChatMessageMenu = {
+  messageId: string;
+  frame: { x: number; y: number; width: number; height: number };
+  preview: ReactNode;
+  isMine: boolean;
+  myEmoji?: string;
+  actions: ChatMessageMenuAction[];
+  onAction: (id: string) => void;
+  onReact: (emoji: ChatReactionEmoji) => void;
+};

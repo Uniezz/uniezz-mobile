@@ -1,7 +1,10 @@
 export { ChallengesCard } from "./ChallengesCard";
 export { CoinBalance } from "./CoinBalance";
 export { GrantRow } from "./GrantRow";
+export { InviteCard } from "./InviteCard";
 export { QuestCard } from "./QuestCard";
 export { RedeemInviteCard } from "./RedeemInviteCard";
-export { ShopPreview } from "./ShopPreview";
+export { GiftSheet } from "./GiftSheet";
+export { HueSheet } from "./HueSheet";
+export { Shop } from "./Shop";
 export { RewardsPinnedBar } from "./RewardsPinnedBar";

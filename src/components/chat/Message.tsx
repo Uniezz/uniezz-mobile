@@ -1,14 +1,10 @@
-import {
-  type MenuAction,
-  type MenuComponentRef,
-  MenuView,
-  type NativeActionEvent,
-} from "@react-native-menu/menu";
 import * as Clipboard from "expo-clipboard";
+import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import { memo, useRef, useState } from "react";
+import { memo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, View } from "react-native";
+import { View } from "react-native";
+import { KeyboardController } from "react-native-keyboard-controller";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { EaseView } from "react-native-ease";
 import Animated, {
@@ -17,7 +13,12 @@ import Animated, {
 } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
-import type { ApiChatMessage, ChatReactionEmoji } from "@/@types";
+import type {
+  ApiChatMessage,
+  ChatMessageMenuAction,
+  ChatReactionEmoji,
+} from "@/@types";
+import { openMessageMenu, useHapticsStore } from "@/store";
 import {
   Icon,
   UIAvatar,
@@ -29,8 +30,6 @@ import {
 import {
   MESSAGE_HIGHLIGHT_IN,
   MESSAGE_HIGHLIGHT_OUT,
-  CHAT_REACTION_EMOJIS,
-  CHAT_REACTION_ROWS,
   MESSAGE_BUMP_SCALE,
   MESSAGE_BUMP_TRANSITION,
   apiErrorKey,
@@ -44,6 +43,7 @@ import {
   isPendingChatMessage,
   myChatReaction,
   shownChatCard,
+  chatBubbleColor,
   isChatImage,
   isEmojiMessage,
   shownChatReactions,
@@ -72,6 +72,8 @@ type MessageProps = {
   isRunStart: boolean;
   /** sent by the signed-in student, on the right */
   isMine: boolean;
+  /** the colour the chat bought for the messages on the right */
+  colorHue?: number | null;
   /** a group chat names who wrote each run of messages from someone else */
   isGroup: boolean;
   /** the other student has read this one: two ticks beside the time instead of one */
@@ -129,6 +131,7 @@ export const Message = memo(function Message({
   isNewDay,
   isRunStart,
   isMine,
+  colorHue = null,
   isGroup,
   isRead = false,
   onDelete,
@@ -210,58 +213,56 @@ export const Message = memo(function Message({
     Clipboard.setStringAsync(message.body ?? "").then(() =>
       toast.success(t("chat.copied")),
     );
-  // the emojis on top: three compact rows of 4 on iOS, a submenu on Android, which has no row; the
-  // viewer's own is checked
-  const reactionAction = (emoji: string): MenuAction => ({
-    id: `react:${emoji}`,
-    title: emoji,
-    state: emoji === myEmoji ? "on" : "off",
-  });
-  const reactionActions: MenuAction[] =
-    Platform.OS === "ios"
-      ? CHAT_REACTION_ROWS.map((row, index) => ({
-          id: `reactions:${index}`,
-          title: "",
-          displayInline: true,
-          preferredElementSize: "small",
-          subactions: row.map(reactionAction),
-        }))
-      : [
-          {
-            id: "reactions",
-            title: t("chat.react"),
-            subactions: CHAT_REACTION_EMOJIS.map(reactionAction),
-          },
-        ];
-  // then Reply and Forward, as in Telegram; Copy for text; Delete on your own message, Report on
-  // someone else's
-  const menuActions: MenuAction[] = [
-    ...reactionActions,
-    { id: "reply", title: t("chat.reply") },
+  // Reply and Forward first, as in Telegram; Copy for text; Delete on your own message, Report on
+  // someone else's. The emojis sit in their own bar above the bubble (MessageMenu)
+  const menuActions: ChatMessageMenuAction[] = [
+    { id: "reply", title: t("chat.reply"), icon: "reply" },
     ...(canForwardChatMessage(message)
-      ? [{ id: "forward", title: t("chat.forward") }]
+      ? [{ id: "forward", title: t("chat.forward"), icon: "forward" as const }]
       : []),
-    ...(hasText && message.body ? [{ id: "copy", title: t("chat.copy") }] : []),
+    ...(hasText && message.body
+      ? [{ id: "copy", title: t("chat.copy"), icon: "copy" as const }]
+      : []),
     ...(isMine && canEditChatMessage(message)
-      ? [{ id: "edit", title: t("chat.edit") }]
+      ? [{ id: "edit", title: t("chat.edit"), icon: "pencil" as const }]
       : []),
     // the creator closes their poll; votes stop from then on
     ...(poll && isMine && !poll.closed
-      ? [{ id: "closePoll", title: t("chat.closePoll") }]
+      ? [{ id: "closePoll", title: t("chat.closePoll"), icon: "x" as const }]
       : []),
     // and their event, until it is canceled or over
     ...(event && isMine && !event.canceledAt && !event.ended
-      ? [{ id: "cancelEvent", title: t("chat.cancelEvent") }]
+      ? [
+          {
+            id: "cancelEvent",
+            title: t("chat.cancelEvent"),
+            icon: "x" as const,
+          },
+        ]
       : []),
     // who reacted: from the menu, as the chips sit inside it and a long press on one opened both
     ...(reactions.length > 0
-      ? [{ id: "whoReacted", title: t("chat.reactions") }]
+      ? [
+          {
+            id: "whoReacted",
+            title: t("chat.reactions"),
+            icon: "heart" as const,
+          },
+        ]
       : []),
-    {
-      id: isMine ? "delete" : "report",
-      title: t(isMine ? "chat.delete" : "chat.report"),
-      attributes: { destructive: true },
-    },
+    isMine
+      ? {
+          id: "delete",
+          title: t("chat.delete"),
+          icon: "trash",
+          isDestructive: true,
+        }
+      : {
+          id: "report",
+          title: t("chat.report"),
+          icon: "flag",
+          isDestructive: true,
+        },
   ];
   // choosing the emoji the viewer already reacted with takes it back; the bubble bumps (ChatThread)
   const bumpReact = (emoji: ChatReactionEmoji | null) =>
@@ -273,46 +274,19 @@ export const Message = memo(function Message({
   // itself, or a double tap's first tap closed the keyboard and moved the thread away from the second.
   // Links, chips and quotes inside still get theirs first
   const handleClaimTouch = () => hasMenu;
-  // on iOS a reaction picked in the menu waits for it to close (onCloseMenu fires once the dismiss
-  // animation ends, patches/@react-native-menu): set under that animation, the bubble jumped as the
-  // menu's snapshot of it gave way to the resized one. Android's menu has no snapshot
-  // undefined: nothing picked; null: your reaction taken back
-  const [pendingReaction, setPendingReaction] = useState<
-    ChatReactionEmoji | null | undefined
-  >(undefined);
-  const handleReact = (emoji: ChatReactionEmoji) => {
-    const next = emoji === myEmoji ? null : emoji;
-    if (Platform.OS === "ios") setPendingReaction(next);
-    else bumpReact(next);
-  };
-  // Android's menu drops its own long press at the slightest finger move, so a still finger was needed;
-  // this one allows the gesture handler's 10pt. iOS's menu has its own, and there the detector, even
-  // with its gesture off, swallowed every tap inside the bubble (the reply quote, photos, cards)
-  const menuRef = useRef<MenuComponentRef>(null);
-  const menuLongPress = Gesture.LongPress()
-    .runOnJS(true)
-    .onStart(() => menuRef.current?.show());
-  const handleMenuClose = () => {
-    if (pendingReaction === undefined) return;
-    bumpReact(pendingReaction);
-    setPendingReaction(undefined);
-  };
-  const handleMenuAction = ({ nativeEvent }: NativeActionEvent) => {
-    const emoji = CHAT_REACTION_EMOJIS.find(
-      (item) => nativeEvent.event === `react:${item}`,
-    );
-    if (emoji) return handleReact(emoji);
-    if (nativeEvent.event === "reply") return onReply(message);
-    if (nativeEvent.event === "forward") return onForward(message);
-    if (nativeEvent.event === "copy") return handleCopy();
-    if (nativeEvent.event === "edit") return onEdit(message);
-    if (nativeEvent.event === "whoReacted") return onReactionsPress(message);
-    if (nativeEvent.event === "closePoll")
-      return closePoll(message.id).catch(showError);
-    if (nativeEvent.event === "cancelEvent")
-      return cancelEvent(message.id).catch(showError);
-    if (nativeEvent.event === "delete") return onDelete(message);
-    if (nativeEvent.event === "report") return onReport(message);
+  // the reaction the viewer already gave, picked again, is taken back
+  const handleReact = (emoji: ChatReactionEmoji) =>
+    bumpReact(emoji === myEmoji ? null : emoji);
+  const handleMenuAction = (id: string) => {
+    if (id === "reply") return onReply(message);
+    if (id === "forward") return onForward(message);
+    if (id === "copy") return handleCopy();
+    if (id === "edit") return onEdit(message);
+    if (id === "whoReacted") return onReactionsPress(message);
+    if (id === "closePoll") return closePoll(message.id).catch(showError);
+    if (id === "cancelEvent") return cancelEvent(message.id).catch(showError);
+    if (id === "delete") return onDelete(message);
+    if (id === "report") return onReport(message);
   };
   const handlePhotoError = () => onPhotoError(message);
   const handleHighlightEnd = () => {
@@ -403,7 +377,7 @@ export const Message = memo(function Message({
       animate={{ scale: isBumped ? MESSAGE_BUMP_SCALE : 1 }}
       transition={MESSAGE_BUMP_TRANSITION}
       onTransitionEnd={handleBumpEnd}
-      style={styles.bubble(isMine, hasPhotos, isPending, isEmoji)}
+      style={styles.bubble(isMine, hasPhotos, isPending, isEmoji, colorHue)}
     >
       {/* a lighter layer under the content; from hidden on mount too, so a match whose cell appears
           with the scroll still lights up */}
@@ -507,19 +481,31 @@ export const Message = memo(function Message({
       ) : null}
     </EaseView>
   );
-  const menu = (
-    <MenuView
-      ref={menuRef}
-      shouldOpenOnLongPress
-      // Reply stays first even when the menu opens upward near the composer
-      preferredMenuElementOrder="fixed"
-      actions={menuActions}
-      onPressAction={handleMenuAction}
-      onCloseMenu={handleMenuClose}
-    >
-      {bubble}
-    </MenuView>
-  );
+  // after the bubble: the compiler keeps declaration order, so the menu gets the bubble itself
+  // the menu shows a copy of the bubble where it sits on screen, so its place is measured on opening
+  const bubbleRef = useRef<View>(null);
+  // the keyboard closes first, as the thread moves with it: the bubble is measured where it then sits
+  const openMenu = async () => {
+    if (useHapticsStore.getState().enabled)
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    await KeyboardController.dismiss();
+    bubbleRef.current?.measureInWindow((x, y, width, height) =>
+      openMessageMenu({
+        messageId: message.id,
+        frame: { x, y, width, height },
+        preview: bubble,
+        isMine,
+        myEmoji,
+        actions: menuActions,
+        onAction: handleMenuAction,
+        onReact: handleReact,
+      }),
+    );
+  };
+  // the gesture handler's long press allows a 10pt move; links, photos and cards inside keep their taps
+  const menuLongPress = Gesture.LongPress().runOnJS(true).onStart(openMenu);
+  // VoiceOver and TalkBack open it with their own long-press action
+  const handleAccessibilityAction = () => openMenu();
 
   return (
     <View
@@ -549,7 +535,11 @@ export const Message = memo(function Message({
               onPress={handleSenderPress}
               style={styles.sender}
             >
-              <UIAvatar size="xs" imageSrc={message.sender.avatarUrl} />
+              <UIAvatar
+                size="xs"
+                imageSrc={message.sender.avatarUrl}
+                frame={message.sender.style?.frame}
+              />
               <UIStaffName
                 name={chatStudentName(message.sender, t)}
                 staff={message.sender}
@@ -566,13 +556,16 @@ export const Message = memo(function Message({
               onStartShouldSetResponder={handleClaimTouch}
               style={swipeStyle}
             >
-              {Platform.OS === "android" ? (
-                <GestureDetector gesture={menuLongPress}>
-                  {menu}
-                </GestureDetector>
-              ) : (
-                menu
-              )}
+              <GestureDetector gesture={menuLongPress}>
+                <View
+                  ref={bubbleRef}
+                  collapsable={false}
+                  accessibilityActions={[{ name: "longpress" }]}
+                  onAccessibilityAction={handleAccessibilityAction}
+                >
+                  {bubble}
+                </View>
+              </GestureDetector>
               <View style={styles.replyAction}>
                 <Icon
                   name="reply"
@@ -666,6 +659,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     hasPhotos: boolean,
     isPending: boolean,
     isEmoji: boolean,
+    colorHue: number | null,
   ) => ({
     alignSelf: mine ? "flex-end" : "flex-start",
     // with photos too: a one-line reply quote or forward label would otherwise stretch it to the screen
@@ -674,9 +668,11 @@ const styles = StyleSheet.create((theme, rt) => ({
     borderRadius: theme.vs(16),
     backgroundColor: isEmoji
       ? "transparent"
-      : mine
-        ? theme.colors.purpleDeep
-        : theme.colors.surface,
+      : colorHue !== null
+        ? chatBubbleColor(colorHue)
+        : mine
+          ? theme.colors.purpleDeep
+          : theme.colors.surface,
     opacity: isPending ? 0.6 : 1,
   }),
   // the time under files without text, at the text's insets

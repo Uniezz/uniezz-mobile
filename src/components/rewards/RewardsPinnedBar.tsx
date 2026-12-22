@@ -3,13 +3,11 @@ import { View } from "react-native";
 import { EaseView } from "react-native-ease";
 import { StyleSheet } from "react-native-unistyles";
 import type { DailyQuests } from "@/@types";
+import { useInviteShare } from "@/hooks";
 import { Icon, UIButton, UIGlass, UIPressable, UIText } from "@/ui";
 import { HEADER_TRANSITION, PINNED_LINE_SLIDE } from "@/utils";
 
 type RewardsPinnedBarProps = {
-  inviteCode?: string;
-  onInvitePress: () => void;
-  onCopyPress: () => void;
   /** once the invite card scrolls under the header */
   isInviteShown: boolean;
   quests?: DailyQuests;
@@ -19,14 +17,13 @@ type RewardsPinnedBarProps = {
 
 // the invite and today's quests in one line each, pinned under the tabs once their cards scroll away
 export const RewardsPinnedBar = ({
-  inviteCode,
-  onInvitePress,
-  onCopyPress,
   isInviteShown,
   quests,
   areQuestsShown,
 }: RewardsPinnedBarProps) => {
   const { t } = useTranslation();
+  const { invite, share, copy } = useInviteShare();
+  const inviteCode = invite?.code;
   const questList = quests?.quests ?? [];
   const doneCount = questList.filter(({ done }) => done).length;
 
@@ -48,7 +45,7 @@ export const RewardsPinnedBar = ({
             style={styles.invite}
             accessibilityRole="button"
             accessibilityLabel={`${t("rewards.inviteFriends")}: ${inviteCode}`}
-            onPress={onInvitePress}
+            onPress={share}
           >
             <UIText weight="semibold" color="black">
               {inviteCode}
@@ -58,7 +55,7 @@ export const RewardsPinnedBar = ({
               hitSlop={12}
               accessibilityRole="button"
               accessibilityLabel={`${t("chat.copy")}: ${inviteCode}`}
-              onPress={onCopyPress}
+              onPress={copy}
             >
               <Icon
                 name="copy"

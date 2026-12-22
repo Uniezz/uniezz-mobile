@@ -39,6 +39,7 @@ const message = (seq: number, body = `m${seq}`): ApiChatMessage => ({
     universityId: "umcs",
     roles: null,
     roleName: null,
+    style: { nameHue: null, messageHue: null, badge: null, frame: null },
   },
 });
 
@@ -198,4 +199,26 @@ test("a stream event keeps the quote of the replied message, which it reports as
     pages: { items: ApiChatMessage[] }[];
   };
   assert.deepEqual(data.pages[0]?.items[0]?.replyTo, quote(true));
+});
+
+test("a stream event keeps a forward's author, which it reports as unavailable", () => {
+  const { queryClient } = setup();
+  const forward = {
+    available: true,
+    sender: { id: "s-2", firstName: "Ola" } as ApiChatMessage["sender"],
+  };
+  mergeChatMessages(queryClient, "c", [{ ...message(5), forward }]);
+
+  mergeChatMessages(
+    queryClient,
+    "c",
+    [{ ...message(5), forward: { available: false } }],
+    undefined,
+    true,
+  );
+
+  const data = queryClient.getQueryData(key) as {
+    pages: { items: ApiChatMessage[] }[];
+  };
+  assert.deepEqual(data.pages[0]?.items[0]?.forward, forward);
 });

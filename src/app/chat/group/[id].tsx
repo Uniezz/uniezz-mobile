@@ -166,7 +166,8 @@ export default function GroupScreen() {
     const confirmLeave = async () => {
       try {
         await leave();
-        router.dismissTo("/(tabs)/chat");
+        if (router.canDismiss()) router.dismissAll();
+        router.navigate("/(tabs)/chat");
       } catch (error) {
         toast.error(t(apiErrorKey(error)));
       }

@@ -337,14 +337,17 @@ export function usePickProfileImage(kind: keyof typeof PROFILE_IMAGE_ASPECTS) {
   // the picker resolves a while after it closes, as it prepares the photos: callers spin meanwhile
   const [isPicking, setIsPicking] = useState(false);
 
-  const pickImage = async () => {
+  const pickImage = () => pick(false);
+  // for an avatar, once the GIF perk is bought: cropping or compressing would keep only its first frame
+  const pickGif = () => pick(true);
+  const pick = async (isGif: boolean) => {
     captureAction(posthog, `${kind}_pick`, "attempted");
     setIsPicking(true);
     const result = await launchImageLibraryAsync({
       mediaTypes: ["images"],
-      allowsEditing: true,
+      allowsEditing: !isGif,
       aspect: [...PROFILE_IMAGE_ASPECTS[kind]],
-      quality: 0.8,
+      quality: isGif ? 1 : 0.8,
     })
       .catch((error: unknown) => {
         captureAction(posthog, `${kind}_pick`, "failed");
@@ -358,10 +361,14 @@ export function usePickProfileImage(kind: keyof typeof PROFILE_IMAGE_ASPECTS) {
     captureAction(posthog, `${kind}_pick`, "succeeded");
     if (!result.assets[0]) return;
     const { uri, mimeType, fileSize } = result.assets[0];
+    if (isGif && mimeType !== "image/gif")
+      return toast.error(t("rewards.gifError"));
     // one toast: it shows the work, then turns into the outcome
     const toastId = toast.loading(t("app.processingPhotos"));
     try {
-      const [mediaId] = await uploadImages([{ uri, mimeType, fileSize }]);
+      const [mediaId] = await uploadImages([
+        { uri, mimeType, fileSize, isGif },
+      ]);
       await updateProfile(
         kind === "avatar"
           ? { avatarMediaId: mediaId }
@@ -379,6 +386,7 @@ export function usePickProfileImage(kind: keyof typeof PROFILE_IMAGE_ASPECTS) {
   // the picked image shows at once, with a spinner, until the profile has the uploaded one
   return {
     pickImage,
+    pickGif,
     isPending: isPicking || isPending,
     pendingUri: isPending ? uploading?.[0]?.uri : undefined,
   };

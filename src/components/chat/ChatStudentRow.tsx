@@ -4,7 +4,13 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatStudent } from "@/@types";
 import { useMyProfile } from "@/hooks";
-import { UIAvatar, UIPressable, UIText, UIUniversityLogo } from "@/ui";
+import {
+  UIAvatar,
+  UIPressable,
+  UIStudentName,
+  UIText,
+  UIUniversityLogo,
+} from "@/ui";
 import { chatStudentName, profileHref, studentSubtitle } from "@/utils";
 
 type ChatStudentRowProps = {
@@ -34,11 +40,21 @@ export const ChatStudentRow = ({ student, emoji }: ChatStudentRowProps) => {
       onPress={handlePress}
       style={styles.row}
     >
-      <UIAvatar size="lg" imageSrc={student.avatarUrl} />
+      <UIAvatar
+        size="lg"
+        imageSrc={student.avatarUrl}
+        frame={student.style?.frame}
+      />
       <View style={styles.text}>
-        <UIText size="rg" weight="semibold">
-          {name}
-        </UIText>
+        <View style={styles.name}>
+          <UIStudentName
+            name={name}
+            look={student.style}
+            size="rg"
+            weight="semibold"
+            style={styles.shrink}
+          />
+        </View>
         {student.universityId ? (
           <View style={styles.university}>
             <UIUniversityLogo id={student.universityId} size="xxs" />
@@ -68,6 +84,12 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
     gap: theme.vs(3),
   },
+  name: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(4),
+  },
+  shrink: { flexShrink: 1 },
   university: {
     flexDirection: "row",
     alignItems: "center",

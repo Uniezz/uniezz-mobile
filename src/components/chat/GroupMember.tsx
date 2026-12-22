@@ -56,7 +56,7 @@ export const GroupMember = ({
       onPress={handlePress}
       style={styles.row}
     >
-      <UIAvatar imageSrc={student.avatarUrl} />
+      <UIAvatar imageSrc={student.avatarUrl} frame={student.style?.frame} />
       <View style={styles.text}>
         <UIStaffName name={name} staff={student} size="rg" weight="semibold">
           <VerifiedTick size="md" />

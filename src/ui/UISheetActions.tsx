@@ -3,12 +3,15 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Icon } from "./icons";
 import { UIButton } from "./UIButton";
+import { UICoin } from "./UICoin";
 import { UIText } from "./UIText";
 
 export type UISheetActionsProps = {
   actionLabel: string;
   /** drawn left of the action's label, e.g. a paper plane on Send */
   actionIcon?: ComponentProps<typeof Icon>["name"];
+  /** what the action costs in coins, after its label */
+  actionPrice?: number;
   isActionDisabled?: boolean;
   /** a spinner on the action while it saves */
   isActionLoading?: boolean;
@@ -25,6 +28,7 @@ export type UISheetActionsProps = {
 export const UISheetActions = ({
   actionLabel,
   actionIcon,
+  actionPrice,
   isActionDisabled,
   isActionLoading,
   onActionPress,
@@ -63,6 +67,14 @@ export const UISheetActions = ({
       <UIText size="md" color="black" weight="semibold">
         {actionLabel}
       </UIText>
+      {actionPrice === undefined ? null : (
+        <View style={styles.price}>
+          <UICoin size="sm" />
+          <UIText size="md" color="black" weight="semibold">
+            {actionPrice}
+          </UIText>
+        </View>
+      )}
     </UIButton>
   </View>
 );
@@ -71,6 +83,11 @@ const styles = StyleSheet.create((theme) => ({
   row: {
     flexDirection: "row",
     gap: theme.s(10),
+  },
+  price: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(4),
   },
   destructive: {
     width: "auto",

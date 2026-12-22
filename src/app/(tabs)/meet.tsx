@@ -3,7 +3,8 @@ import {
   type BottomSheetModal,
 } from "@gorhom/bottom-sheet";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
+import { useFeatureFlag } from "posthog-react-native";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -29,6 +30,7 @@ import {
 import { ReportSheet } from "@/components/report";
 import {
   useActOnCandidate,
+  useCoinRate,
   useStudentGate,
   useConnectionPreferences,
   useDiscoverCards,
@@ -75,8 +77,14 @@ export default function MeetScreen() {
     tabBarInset > (initialWindowMetrics?.insets.bottom ?? 0);
   const reportRef = useRef<BottomSheetModal>(null);
   const filtersRef = useRef<BottomSheetModal>(null);
+  // the mode lives in the route, so a superlike's notification opens the deck it came from
+  const { mode: routeMode } = useLocalSearchParams<{ mode?: string }>();
+  const [mode, modeLabel] =
+    CONNECTION_MODES.find(([value]) => value === routeMode) ??
+    CONNECTION_MODES[0];
   // the sheet edits the form; the deck uses `filterValues`, copied across when the sheet closes
-  const [filterValues, setFilterValues] = useState(INITIAL_CONNECTION_FILTERS);
+  const [savedFilters, setSavedFilters] = useState(INITIAL_CONNECTION_FILTERS);
+  const filterValues = { ...savedFilters, mode };
   const {
     control,
     reset,
@@ -89,7 +97,6 @@ export default function MeetScreen() {
   });
   // the mode applies on close like the filters, but saves nothing, so it alone leaves Save off
   const isFiltersDirty = Object.keys(dirtyFields).some((key) => key !== "mode");
-  const { mode } = filterValues;
   const filters = toDiscoverFilters(filterValues);
   const { data: deck, isPending, isError, refetch } = useDiscoverCards(filters);
   const { data: preferences } = useConnectionPreferences();
@@ -118,7 +125,8 @@ export default function MeetScreen() {
   const handleStudentsPress = () => router.push("/students");
   const handleFiltersOpen = () => reset(filterValues);
   const handleFiltersClose = handleSubmit((values) => {
-    setFilterValues(values);
+    setSavedFilters(values);
+    router.setParams({ mode: values.mode });
   });
   // as on the web: saving the preferences opens the student to this mode, then the sheet closes and applies the filters
   const handleSavePress = handlePreferencesSubmit(async ({ intent }) => {
@@ -135,8 +143,6 @@ export default function MeetScreen() {
       showError(error);
     }
   });
-  const modeLabel =
-    CONNECTION_MODES.find(([value]) => value === mode)?.[1] ?? "app.friends";
   // the mode is the title and the filters' first row; tapping the title opens the filters
   const handleModePress = () => {
     handleFiltersOpen();
@@ -148,16 +154,28 @@ export default function MeetScreen() {
   const { data: profile } = useMyProfile();
   const canSwipe = !isGuest && profile?.verified !== false;
   const canLike = (deck?.likesRemaining ?? 1) > 0;
+  const canSuperLike = canLike && (deck?.superLikesRemaining ?? 1) > 0;
+  const areCoinsEnabled = useFeatureFlag("coins") !== false;
+  const { data: superLikePrice } = useCoinRate("super_like", areCoinsEnabled);
   const handleBlocked = (action: CandidateAction) => {
-    if (studentGate() || action !== "like" || !deck) return;
+    if (studentGate() || action === "pass" || !deck) return;
     // the deck is never refetched on its own: once the count starts over, a fresh one brings the likes
     if (Date.now() >= Date.parse(deck.likesResetAt)) return refetch();
-    toast.error(t("connections.likeLimit", { limit: DAILY_LIKE_LIMIT }));
+    toast.error(
+      canLike
+        ? t("connections.superLikeLimit")
+        : t("connections.likeLimit", { limit: DAILY_LIKE_LIMIT }),
+    );
   };
   const handleSwipe = async (action: CandidateAction) => {
     if (!card) return;
     try {
-      const { connection } = await act({ id: card.candidateId, mode, action });
+      const { connection } = await act({
+        id: card.candidateId,
+        mode,
+        action,
+        price: action === "superLike" ? superLikePrice : undefined,
+      });
       if (!connection) return;
       const { profile } = connection;
       // the toast opens the chat with the new match, over the chat list, so Back leads to the list
@@ -253,6 +271,8 @@ export default function MeetScreen() {
               cards={deck?.items ?? []}
               canSwipe={canSwipe}
               canLike={canLike}
+              canSuperLike={canSuperLike}
+              superLikePrice={areCoinsEnabled ? superLikePrice : undefined}
               onBlocked={handleBlocked}
               onSwipe={handleSwipe}
               onReportPress={handleReportPress}

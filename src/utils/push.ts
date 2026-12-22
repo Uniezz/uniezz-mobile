@@ -7,6 +7,7 @@ export const PUSH_CATEGORIES: readonly (readonly [PushCategory, string])[] = [
   ["matches", "app.pushMatches"],
   ["social", "app.pushSocial"],
   ["rewards", "app.pushRewards"],
+  ["campaigns", "app.pushCampaigns"],
 ];
 
 // the in-app notification list's query, every page and cursor under it
@@ -22,16 +23,35 @@ export const NOTIFICATION_EVENTS = [
   "comment_like",
   "course_comment",
   "referral",
+  "gift",
+  "super_like",
+  "campaign",
 ];
 
+// the shop, on the rewards screen's second tab
+export const SHOP_HREF: Href = {
+  pathname: "/rewards",
+  params: { tab: "spend" },
+};
+
+// the Meet tab with the deck a superlike came from
+export const superLikeHref = (mode: unknown): Href => ({
+  pathname: "/(tabs)/meet",
+  params: typeof mode === "string" ? { mode } : {},
+});
+
 // where a notification leads: the post for comments and likes, the course for its comments, and the
-// actor's profile for a match, a follow or an invite
+// actor's profile for a match, a follow or an invite; the shop for a gift, and the deck of its mode for a superlike,
+// whose sender is the first card
 export const notificationHref = ({
   event,
   actor,
   postId,
   courseId,
+  mode,
 }: ApiNotification): Href => {
+  if (event === "gift") return SHOP_HREF;
+  if (event === "super_like") return superLikeHref(mode);
   if (postId) return { pathname: "/post/[id]", params: { id: postId } };
   if (event === "course_comment" && courseId)
     return { pathname: "/course/[id]", params: { id: courseId } };

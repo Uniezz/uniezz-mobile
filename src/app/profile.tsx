@@ -2,6 +2,7 @@ import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import {
   HEADER_COMPACT_OFFSET,
   apiErrorKey,
+  GIF_AVATAR_PERK,
   MAX_PROFILE_PHOTOS,
 } from "@/utils";
 import type { FlashListRef } from "@shopify/flash-list";
@@ -35,6 +36,7 @@ import {
   useMyProfile,
   useMyProfilePhotos,
   useDeleteMyPushToken,
+  useMyShopItems,
   usePickProfileImage,
   usePickProfilePhotos,
   useMyNotifications,
@@ -53,6 +55,7 @@ export default function ProfileScreen() {
     useDeleteMyProfile();
   const {
     pickImage: handleChangePhotoPress,
+    pickGif: handleGifAvatarPress,
     isPending: isAvatarPending,
     pendingUri: pendingAvatarUri,
   } = usePickProfileImage("avatar");
@@ -83,6 +86,11 @@ export default function ProfileScreen() {
   const { mutateAsync: deletePushToken } = useDeleteMyPushToken();
   const { clearSession } = useSession();
   const coinsEnabled = useFeatureFlag("coins") !== false;
+  // the perks are a handful, so the first page holds the GIF right
+  const { data: perkPages } = useMyShopItems("perk", coinsEnabled);
+  const hasGifAvatar = perkPages?.pages[0]?.items?.some(
+    ({ value, owned }) => value === GIF_AVATAR_PERK && owned,
+  );
   const settingsRef = useRef<BottomSheetModal>(null);
   const isChatEnabled = useFeatureFlag("chat") === true;
   const shareRef = useRef<BottomSheetModal>(null);
@@ -232,6 +240,15 @@ export default function ProfileScreen() {
       ],
     );
 
+  // with the GIF perk the camera on the avatar asks which: a cropped photo, or a GIF that keeps moving
+  const handleAvatarPress = () =>
+    hasGifAvatar
+      ? UIAlert.show(t("app.changePhoto"), undefined, [
+          { text: t("chat.photo"), onPress: handleChangePhotoPress },
+          { text: t("rewards.gifAvatar"), onPress: handleGifAvatarPress },
+          { text: t("postComposer.cancel"), style: "cancel" },
+        ])
+      : handleChangePhotoPress();
   const handleSettingsPress = () => settingsRef.current?.present();
   const handleSettingsAction = (id: string) => {
     if (id === "removePhoto") return handleRemovePhotoPress();
@@ -316,7 +333,7 @@ export default function ProfileScreen() {
         isPending={isPending}
         isError={isError}
         onRetry={refetch}
-        onChangePhoto={handleChangePhotoPress}
+        onChangePhoto={handleAvatarPress}
         pendingAvatarUri={pendingAvatarUri}
         pendingBannerUri={pendingBannerUri}
         onTakePhoto={handleTakePhotoPress}

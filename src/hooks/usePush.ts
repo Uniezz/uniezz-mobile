@@ -10,14 +10,19 @@ import {
   setNotificationChannelAsync,
   useLastNotificationResponse,
 } from "expo-notifications";
-import { router, usePathname, useSegments } from "expo-router";
+import { type Href, router, usePathname, useSegments } from "expo-router";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
 import i18n from "@/internationalization";
-import { $api, registerMyPushToken } from "@/api";
+import { redirectSystemPath } from "@/app/+native-intent";
+import { $api, markCampaignOpened, registerMyPushToken } from "@/api";
+import { openLink } from "@/ui";
 import {
   notificationKeys,
   removeFromLists,
+  SHOP_HREF,
+  superLikeHref,
   PERSISTED_QUERY_MAX_AGE,
 } from "@/utils";
 import { openConversation } from "./useChat";
@@ -137,8 +142,38 @@ export function useRegisterPushToken() {
   });
 }
 
+// a campaign opened from its push or the list: counted, then its link opens, a uniezz.pl page the app has
+// inside it and any other in the browser. A count that failed must not keep the link from opening
+export function useOpenCampaign() {
+  const { t } = useTranslation();
+  const { mutate } = useMutation({
+    meta: { analyticsAction: "campaign_open" },
+    mutationFn: markCampaignOpened,
+  });
+  return {
+    openCampaign: (id: string, link: unknown) => {
+      mutate(id);
+      if (typeof link !== "string") return;
+      const path = redirectSystemPath({ path: link, initial: false });
+      if (path === link) return openLink(link, t);
+      router.push(path as Href);
+    },
+  };
+}
+
+// a superlike's sender is dealt first, so the decks are dealt again; the Meet tab is already mounted under this screen
+export function useOpenSuperLike() {
+  const queryClient = useQueryClient();
+  return {
+    openSuperLike: (mode: unknown) => {
+      queryClient.invalidateQueries({ queryKey: ["connections", "discover"] });
+      router.dismissTo(superLikeHref(mode));
+    },
+  };
+}
+
 // a tap on a push opens what it is about, also when it started the app: the chat, the post, the course,
-// the profile of whoever did it, or the student verification; one that is also in the notification list leaves it.
+// the profile of whoever did it, the decks or the rewards for a reminder, or the student verification; one that is also in the notification list leaves it.
 export function useNotificationTaps(sessionToken: string | undefined) {
   const queryClient = useQueryClient();
   const response = useLastNotificationResponse();
@@ -146,6 +181,8 @@ export function useNotificationTaps(sessionToken: string | undefined) {
   // would replace a chat opened before that; the tap waits for it and opens on top of the feed
   const isPastSplash = useSegments().length > 0;
   const { deleteNotification } = useDeleteMyNotification();
+  const { openCampaign } = useOpenCampaign();
+  const { openSuperLike } = useOpenSuperLike();
 
   useEffect(() => {
     if (
@@ -156,10 +193,35 @@ export function useNotificationTaps(sessionToken: string | undefined) {
     )
       return;
     clearLastNotificationResponse();
-    const { conversationId, postId, courseId, userId, notificationId, event } =
-      response.notification.request.content.data ?? {};
+    const {
+      conversationId,
+      postId,
+      courseId,
+      userId,
+      notificationId,
+      event,
+      mode,
+      campaignId,
+      link,
+    } = response.notification.request.content.data ?? {};
     if (typeof notificationId === "string") deleteNotification(notificationId);
-    if (typeof conversationId === "string") {
+    // these name their sender too, so they go before the profile
+    if (typeof campaignId === "string") {
+      openCampaign(campaignId, link);
+    } else if (event === "gift") {
+      router.push(SHOP_HREF);
+    } else if (event === "super_like") {
+      openSuperLike(mode);
+    } else if (event === "nudge") {
+      router.push("/students");
+    } else if (event === "likes_waiting") {
+      // whoever liked the student is in the decks. dismissTo("/(tabs)/meet") alone only sets the tabs' params,
+      // which the tabs ignore: close what is over the tabs (the stack's first screen), then switch the tab
+      if (router.canDismiss()) router.dismissAll();
+      router.navigate("/(tabs)/meet");
+    } else if (event === "quests_waiting" || event === "weekly_digest") {
+      router.push("/rewards");
+    } else if (typeof conversationId === "string") {
       openConversation(conversationId);
     } else if (typeof postId === "string") {
       router.push({ pathname: "/post/[id]", params: { id: postId } });
@@ -175,7 +237,15 @@ export function useNotificationTaps(sessionToken: string | undefined) {
       refreshVerification(queryClient, event);
       router.push("/verify");
     }
-  }, [sessionToken, isPastSplash, response, deleteNotification, queryClient]);
+  }, [
+    sessionToken,
+    isPastSplash,
+    response,
+    deleteNotification,
+    openCampaign,
+    openSuperLike,
+    queryClient,
+  ]);
 }
 
 // pushes show in the open app too, as a banner, except a message to the chat on screen

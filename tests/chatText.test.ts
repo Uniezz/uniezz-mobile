@@ -41,6 +41,7 @@ const system = (
     universityId: null,
     roles: null,
     roleName: null,
+    style: { nameHue: null, messageHue: null, badge: null, frame: null },
   },
 });
 

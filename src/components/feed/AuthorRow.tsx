@@ -9,6 +9,7 @@ import {
   type UIPressableProps,
   UIAvatar,
   UIStaffBadge,
+  UIStudentName,
   UIText,
   UIUniversityLogo,
 } from "@/ui";
@@ -56,17 +57,21 @@ export const AuthorRow = ({
       style={[styles.row, style]}
       {...accessibilityProps}
     >
-      <UIAvatar size={inline ? "xs" : "sm"} imageSrc={author.avatarUrl} />
+      <UIAvatar
+        size={inline ? "xs" : "sm"}
+        imageSrc={author.avatarUrl}
+        frame={author.style?.frame}
+      />
       <View style={styles.text}>
         <View style={styles.nameLine}>
-          <UIText
+          <UIStudentName
+            name={name}
+            look={author.style}
             size="sm"
             weight="medium"
             numberOfLines={1}
             style={styles.name}
-          >
-            {name}
-          </UIText>
+          />
           {nameOnly ? null : (
             <>
               <UIUniversityLogo id={author.universityId} size="xxs" />

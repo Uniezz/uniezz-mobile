@@ -31,7 +31,7 @@ export const ProfileButton = () => {
         .join(", ")}
       onPress={handlePress}
     >
-      <UIAvatar imageSrc={profile?.avatarUrl} />
+      <UIAvatar imageSrc={profile?.avatarUrl} frame={profile?.style?.frame} />
       {hasNotifications ? <View style={styles.newDot} /> : null}
       {profile && coinsEnabled ? (
         // overlaps the avatar's bottom edge, so the header keeps its height

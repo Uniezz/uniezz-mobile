@@ -4,7 +4,7 @@ import { Platform, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiFeedPost, FeedFilters } from "@/@types";
 import { Icon, UIImage, UILinkText, UIPressable, UIText } from "@/ui";
-import { formatCompactCount, postDate } from "@/utils";
+import { formatCompactCount, postDate, postFrameColor } from "@/utils";
 import { AuthorRow } from "./AuthorRow";
 import { LikeButton } from "./LikeButton";
 import { PostEventBadge } from "./PostEventBadge";
@@ -136,6 +136,9 @@ export const FeedPostCard = ({
             ) : null}
           </View>
         </View>
+        {typeof post.frameHue === "number" ? (
+          <View pointerEvents="none" style={styles.frame(post.frameHue)} />
+        ) : null}
       </View>
     </UIPressable>
   );
@@ -156,6 +159,13 @@ const styles = StyleSheet.create((theme) => ({
     experimental_backgroundImage: hasCover
       ? undefined
       : `linear-gradient(to bottom, ${theme.colors.white5}, ${theme.colors.white0} 70%)`,
+  }),
+  // a bought border, over the card's own, so the card keeps its size
+  frame: (hue: number) => ({
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: theme.vs(23),
+    borderWidth: theme.vs(1.5),
+    borderColor: postFrameColor(hue),
   }),
   // dark at the top under the author and solid under the text, so a busy photo never fights the title
   shade: {

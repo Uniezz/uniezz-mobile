@@ -1,5 +1,6 @@
 import type { paths } from "@/@types/schema";
 import {
+  CANDIDATE_CODES,
   CANDIDATE_ERRORS,
   CONNECTION_PREFERENCES_CODES,
   CONNECTION_PREFERENCES_ERRORS,
@@ -16,6 +17,7 @@ import { FAQ_PROPOSAL_ERRORS } from "./faq";
 import { PROFILE_UPDATE_CODES } from "./username";
 import { OTP_REQUEST_ERRORS, OTP_VERIFY_ERRORS } from "./otp";
 import { REDEEM_INVITE_CODES } from "./invites";
+import { GIFT_CODES } from "./shop";
 import { REPORT_ERRORS } from "./report";
 import { COURSE_CREATE_CODES, STUDY_CREATE_ERRORS } from "./study";
 import {
@@ -32,6 +34,12 @@ type EndpointErrors = {
   codes?: Record<string, string>;
   // used for unmapped statuses and for network failures
   fallback?: string;
+};
+
+// the codes of everything that costs coins, whichever endpoint sells it
+export const PURCHASE_ERRORS: Record<string, string> = {
+  not_enough_coins: "rewards.notEnoughCoins",
+  price_changed: "rewards.priceChanged",
 };
 
 // keys are checked against the schema; lookups take the middleware's plain string path
@@ -85,7 +93,15 @@ export const ENDPOINT_ERRORS: Partial<Record<string, EndpointErrors>> = {
     statuses: CHAT_SEARCH_ERRORS,
     codes: CHAT_SEARCH_CODES,
   },
-  "/connections/candidates/{id}": { statuses: CANDIDATE_ERRORS },
+  "/connections/candidates/{id}": {
+    statuses: CANDIDATE_ERRORS,
+    codes: CANDIDATE_CODES,
+  },
+  "/rewards/me/items/{id}": { statuses: { 404: "rewards.itemGone" } },
+  "/profiles/{id}/gifts/{itemId}": {
+    statuses: { 404: "rewards.itemGone" },
+    codes: GIFT_CODES,
+  },
   "/connections/me": {
     statuses: CONNECTION_PREFERENCES_ERRORS,
     codes: CONNECTION_PREFERENCES_CODES,

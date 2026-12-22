@@ -16,6 +16,9 @@ export const MAX_IMAGE_MB: Record<UploadKind, number> = {
   student_id: 10,
 };
 
+// a GIF avatar goes up uncompressed, so its limit is the API's own
+export const MAX_GIF_MB = 2;
+
 export const MAX_POST_PHOTOS = 10;
 
 // exam uploads also take PDFs, with a larger limit than images

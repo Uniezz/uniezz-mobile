@@ -5,7 +5,7 @@ export type Connection = components["schemas"]["Connection"];
 export type ConnectionMode = Connection["mode"];
 export type CandidateActionInput =
   components["schemas"]["ActOnCandidateInputBody"];
-// a swipe on a discover card: right likes, left passes
+// a swipe on a discover card: right likes, left passes; superLike is its star button, thrown to the right
 export type CandidateAction = CandidateActionInput["action"];
 export type CandidateActionResult = components["schemas"]["ActionResult"];
 export type ConnectionPreferences = components["schemas"]["Preferences"];

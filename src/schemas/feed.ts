@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { MAX_HUE } from "@/utils/style";
 import { countChars } from "@/utils/text";
 
 export const postTagsSchema = z
@@ -40,6 +41,7 @@ export const newPostSchema = z
         }),
       )
       .max(10, "postComposer.photosError"),
+    frameHue: z.number().int().min(0).max(MAX_HUE).nullable(),
   })
   .refine((post) => post.type !== "event" || post.eventDate !== null, {
     path: ["eventDate"],

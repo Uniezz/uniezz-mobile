@@ -347,7 +347,12 @@
     "removeDescription": "Ya no veréis el perfil completo del otro.",
     "removeHint": "Mantén pulsado para eliminar la conexión",
     "removeTitle": "¿Eliminar esta conexión?",
-    "pickBirthDate": "Elige una fecha"
+    "pickBirthDate": "Elige una fecha",
+    "superLike": "Superlike",
+    "superLikeLimit": "Has gastado los superlikes de hoy. Inténtalo mañana.",
+    "superLikeMessage": "Esa persona verá que has sido tú y tu tarjeta saldrá primero. Precio en monedas: {{price}}.",
+    "superLikeSend": "Enviar",
+    "superLikedYou": "Te ha enviado un superlike"
   },
   "exams": {
     "action": "Subir",
@@ -637,7 +642,9 @@
     "takePhoto": "Hacer foto",
     "photoLibrary": "Galería",
     "cameraDenied": "Permite el acceso a la cámara en Ajustes para hacer una foto.",
-    "ok": "Aceptar"
+    "ok": "Aceptar",
+    "emailNews": "Novedades por correo",
+    "pushCampaigns": "Novedades de uniezz"
   },
   "postComposer": {
     "duplicatePhoto": "Esta foto ya está añadida.",
@@ -877,11 +884,9 @@
     "earned": "Monedas: +{{count}}",
     "earnTab": "Ganar",
     "spendTab": "Gastar",
-    "shopSoonTitle": "La tienda llegará pronto",
-    "shopSoonDescription": "Pronto gastarás aquí tus monedas. ¡Sigue ganándolas!",
     "invitePitch": "Únete a Uniezz",
     "redeemTitle": "¿Tienes un código?",
-    "redeemHint": "Usa el código de un amigo en tus primeros 7 días. Tú ganas 50 monedas y él 100.",
+    "redeemHint": "Introduce el código de un amigo en tus primeros 7 días.",
     "redeemSubmit": "Aplicar",
     "redeemApplied": "Código aplicado.",
     "redeemInvalid": "Ese código no existe. Revísalo.",
@@ -890,7 +895,54 @@
     "challengesTitle": "Retos",
     "challengeDaily": "Diario",
     "challengeWeekly": "Semanal",
-    "challengeEnds": "Hasta el {{date}}"
+    "challengeEnds": "Hasta el {{date}}",
+    "badgeName": "Insignia {{badge}}",
+    "badges": "Insignias junto al nombre",
+    "frames": "Marcos de avatar",
+    "perks": "Extras",
+    "colors": "Colores",
+    "colorSample": "¡Hola!",
+    "buy": "Comprar",
+    "owned": "Tuyo",
+    "wear": "Ponerse",
+    "takeOff": "Quitarse",
+    "until": "Hasta el {{date}}",
+    "nameColor": "Color del nombre",
+    "nameColorHint": "Todos en la app ven este color. Cada cambio cuesta monedas, quitarlo es gratis.",
+    "chatColor": "Color de los mensajes",
+    "chatColorHint": "Tus mensajes tendrán este color en todos los chats, y todos lo verán. Cada cambio cuesta monedas, quitarlo es gratis.",
+    "chatColorPreview": "Así se verán tus mensajes",
+    "postFrame": "Marco de la publicación",
+    "postFrameHint": "Hace que la publicación destaque",
+    "removeColor": "Quitar",
+    "removeColorTitle": "¿Quitar el color?",
+    "removeColorMessage": "Recuperarlo volverá a costar monedas.",
+    "itemForever": "Lo compras una vez y es tuyo para siempre. Ponerlo y quitarlo es gratis.",
+    "gifAvatar": "Avatar GIF",
+    "gifAvatarHint": "Usa un GIF de hasta 2 MB como avatar, cuantas veces quieras. Se mueve en todos los sitios donde aparece tu avatar. Elígelo con el botón de la cámara en tu foto.",
+    "gifError": "Elige un GIF de hasta 2 MB.",
+    "giftTitle": "Enviar un regalo",
+    "giftMessage": "Para: {{name}}. Precio en monedas: {{price}}.",
+    "giftSend": "Enviar",
+    "giftSent": "Regalo enviado",
+    "bought": "Comprado",
+    "giftAccountTooNew": "Podrás enviar regalos cuando tu cuenta tenga 7 días.",
+    "giftAlreadyOwned": "Esa persona ya lo tiene. Elige otra cosa.",
+    "itemGone": "Esto ya no está a la venta.",
+    "notEnoughCoins": "No tienes suficientes monedas.",
+    "priceChanged": "El precio ha cambiado. Compruébalo e inténtalo de nuevo.",
+    "spendItem": "Compra en la tienda",
+    "spendGift": "Regalo",
+    "spendsTitle": "Gastos",
+    "spendsEmpty": "Aún no has gastado monedas",
+    "frame": {
+      "cat": "Orejas de gato",
+      "neon": "Neón",
+      "fire": "Fuego",
+      "flowers": "Flores",
+      "exams": "Exámenes"
+    },
+    "redeemAmounts": "Monedas: {{joined}} para ti, {{inviter}} para tu amigo."
   },
   "guide": {
     "action": "Sugerir lugar",
@@ -915,7 +967,7 @@
     },
     "skip": "Omitir",
     "invite": {
-      "description": "¿Te invitó un amigo? Escribe su código: tú ganas 50 monedas y él 100. Puedes saltar este paso.",
+      "description": "¿Vienes de parte de un amigo? Introduce su código. Puedes saltarte este paso.",
       "title": "¿Tienes un código?"
     },
     "username": {
@@ -952,7 +1004,9 @@
     "referral": "{{who}} se unió con tu invitación",
     "new": "Notificaciones nuevas",
     "clearAll": "Borrar todas",
-    "clearAllTitle": "¿Borrar todas las notificaciones?"
+    "clearAllTitle": "¿Borrar todas las notificaciones?",
+    "gift": "{{who}} te ha enviado un regalo",
+    "super_like": "{{who}} te ha enviado un superlike"
   },
   "housing": {
     "tab": "Residencias",

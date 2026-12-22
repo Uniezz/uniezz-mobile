@@ -101,6 +101,12 @@ export const applyChatMessageEvent = (
     ({ id }) => id === conversationId,
   );
   if (!listed) return false;
+  // a deleted last message: the list shows the one before it, which only the server knows
+  if (message.deletedAt && listed.lastMessage?.id === message.id) {
+    refreshChatConversation(queryClient, conversationId).catch(() =>
+      refetchChatLists(queryClient),
+    );
+  }
   if (!isNew) {
     patchConversation(queryClient, conversationId, (conversation) => ({
       ...conversation,

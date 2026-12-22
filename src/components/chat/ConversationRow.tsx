@@ -20,7 +20,15 @@ import {
 } from "@/hooks";
 import { useChatDraftStore, useChatTyping } from "@/store";
 import { useHapticsStore } from "@/store/hapticsStore";
-import { Icon, UIAvatar, UIPressable, UISpinner, UIText, UIAlert } from "@/ui";
+import {
+  Icon,
+  UIAvatar,
+  UIPressable,
+  UISpinner,
+  UIStudentName,
+  UIText,
+  UIAlert,
+} from "@/ui";
 import {
   apiErrorKey,
   chatDraftPreview,
@@ -232,6 +240,7 @@ export const ConversationRow = ({
           <UIAvatar
             size="lg"
             imageSrc={conversation.avatarUrl ?? conversation.peer?.avatarUrl}
+            frame={conversation.peer?.style?.frame}
           />
           {conversation.presence?.online ? (
             <View
@@ -242,14 +251,16 @@ export const ConversationRow = ({
         </View>
         <View style={styles.text}>
           <View style={styles.line}>
-            <UIText
-              size="rg"
-              weight="semibold"
-              numberOfLines={1}
-              style={styles.name}
-            >
-              {title}
-            </UIText>
+            <View style={styles.name}>
+              <UIStudentName
+                name={title}
+                look={conversation.peer?.style}
+                size="rg"
+                weight="semibold"
+                numberOfLines={1}
+                style={styles.nameText}
+              />
+            </View>
             {muted ? (
               <Icon
                 name="bell-off"
@@ -376,7 +387,11 @@ const styles = StyleSheet.create((theme) => ({
   },
   name: {
     flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(4),
   },
+  nameText: { flexShrink: 1 },
   // badge sits right after the preview, not pinned to the edge
   preview: {
     flexShrink: 1,

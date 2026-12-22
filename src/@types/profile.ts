@@ -29,9 +29,13 @@ export type ProgrammeFormValues = { programmeId: string } & Pick<
 /** programmes sheet: a programme's id to edit it, "new" for an empty form, null for the list */
 export type ProgrammeSelection = Programme["id"] | "new" | null;
 export type ProfileSummary = components["schemas"]["ProfileSummary"];
-// a student's staff role as every profile shape carries it: built-in keys in roles, a role made in the
-// admin panel by its name
-export type StaffRole = Pick<Profile, "roles" | "roleName">;
+// what a student bought for coins: the name's hue, the badge after it and the avatar's frame
+export type StudentStyle = components["schemas"]["StudentStyle"];
+// what every profile shape carries beside a name: the staff role, built-in keys in roles and a role made in
+// the admin panel by its name, and the bought style, missing from a profile saved by an older version
+export type StaffRole = Pick<Profile, "roles" | "roleName"> & {
+  style?: StudentStyle;
+};
 export type PublicProfile = components["schemas"]["PublicProfile"];
 export type FollowList = "followers" | "following";
 export type PublicProgramme = components["schemas"]["PublicProgramme"];

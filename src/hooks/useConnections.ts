@@ -19,8 +19,8 @@ import {
   setStudentBlocked,
   updateConnectionPreferences,
 } from "@/api";
-import { removeFromLists } from "@/utils";
-import { invalidateRewards } from "./useRewards";
+import { CANDIDATE_CODES, removeFromLists } from "@/utils";
+import { invalidateRewards, refreshBalance, refreshPrices } from "./useRewards";
 
 export function useDiscoverCards(filters: DiscoverFilters, isEnabled = true) {
   return useQuery({
@@ -52,23 +52,29 @@ export function useActOnCandidate(filters: DiscoverFilters) {
             ...deck,
             items:
               deck.items?.filter((item) => item.candidateId !== id) ?? null,
-            likesRemaining: deck.likesRemaining - (action === "like" ? 1 : 0),
+            // a superlike takes a like too
+            likesRemaining: deck.likesRemaining - (action === "pass" ? 0 : 1),
+            superLikesRemaining:
+              deck.superLikesRemaining - (action === "superLike" ? 1 : 0),
           },
       );
       return { card };
     },
-    onSuccess: (result) => {
-      if (result.matched) {
-        return queryClient.invalidateQueries({
-          queryKey: ["connections", "list"],
-        });
-      }
-    },
+    onSuccess: (result, { action }) =>
+      Promise.all([
+        result.matched &&
+          queryClient.invalidateQueries({ queryKey: ["connections", "list"] }),
+        action === "superLike" && refreshBalance(queryClient),
+      ]),
     // a refused action brings the card back on top and its like back; an expired card (404) cannot be
-    // acted on again, and the daily limit (429) leaves no likes
+    // acted on again, and the daily limit (429) leaves none of what
+    // ran out. A refused superlike may mean a new price
     onError: (error, { action }, context) => {
       const status = error instanceof ApiRequestError ? error.status : 0;
       const card = status === 404 ? undefined : context?.card;
+      const isOutOfSuperLikes =
+        error instanceof ApiRequestError &&
+        error.translationKey === CANDIDATE_CODES.super_like_limit;
       queryClient.setQueryData<DiscoverDeck>(
         queryKey,
         (deck) =>
@@ -76,11 +82,15 @@ export function useActOnCandidate(filters: DiscoverFilters) {
             ...deck,
             items: card ? [card, ...(deck.items ?? [])] : deck.items,
             likesRemaining:
-              status === 429
+              status === 429 && !isOutOfSuperLikes
                 ? 0
-                : deck.likesRemaining + (action === "like" ? 1 : 0),
+                : deck.likesRemaining + (action === "pass" ? 0 : 1),
+            superLikesRemaining: isOutOfSuperLikes
+              ? 0
+              : deck.superLikesRemaining + (action === "superLike" ? 1 : 0),
           },
       );
+      if (action === "superLike") return refreshPrices(queryClient);
     },
   });
 }

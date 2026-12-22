@@ -49,3 +49,6 @@ export * from "./textReveal";
 export * from "./text";
 export * from "./devLogs";
 export * from "./staff";
+export * from "./style";
+export * from "./shop";
+export * from "./frames";

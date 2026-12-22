@@ -139,9 +139,11 @@ export const ShareToChatSheet = ({ ref, content }: ShareToChatSheetProps) => {
                         <UIAvatar
                           size="sm"
                           imageSrc={item.avatarUrl ?? item.peer?.avatarUrl}
+                          frame={item.peer?.style?.frame}
                         />
                       ),
                       topText: conversationTitle(item, t),
+                      staff: item.peer ?? undefined,
                     }}
                     isSelected={item.id === value}
                     isLast={index === conversations.length - 1}
