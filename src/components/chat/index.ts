@@ -25,3 +25,4 @@ export { LocationCard } from "./LocationCard";
 export { MessageReaction } from "./MessageReaction";
 export { ReactionsSheet } from "./ReactionsSheet";
 export { TypingDots } from "./TypingDots";
+export { MessageMenu } from "./MessageMenu";

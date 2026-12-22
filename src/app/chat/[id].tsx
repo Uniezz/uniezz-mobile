@@ -36,6 +36,7 @@ import {
   TypingDots,
   EventFormSheet,
   MessageComposer,
+  MessageMenu,
   PollFormSheet,
   PollVotesSheet,
   ReactionsSheet,
@@ -831,6 +832,8 @@ export default function ConversationScreen() {
           targetType="message"
           onDismiss={handleSheetDismiss}
         />
+        {/* over the header and the thread */}
+        <MessageMenu />
       </UIPage>
     </BottomSheetModalProvider>
   );
