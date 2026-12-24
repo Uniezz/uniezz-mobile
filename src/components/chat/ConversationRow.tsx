@@ -13,7 +13,6 @@ import { toast } from "sonner-native";
 import type { ApiConversation, ChatRowSwipe } from "@/@types";
 import {
   useDeleteChatConversation,
-  useChatMembers,
   useLeaveChatGroup,
   useMyProfile,
   useUpdateMyChatConversation,
@@ -32,7 +31,6 @@ import {
 import {
   apiErrorKey,
   chatDraftPreview,
-  chatMemberNames,
   chatStatusLine,
   chatMessageText,
   chatTime,
@@ -82,13 +80,11 @@ export const ConversationRow = ({
   const { updateMyConversation } = useUpdateMyChatConversation(conversation.id);
   const { lastMessage, unreadCount, muted, pinned } = conversation;
   const { data: profile } = useMyProfile();
-  // someone typing replaces the last message, as in Telegram: in a group by name, or how many type. Names
-  // come from members already loaded by opening the group; the list loads none itself
-  const typingIds = useChatTyping(conversation.id).filter(
-    (userId) => userId !== profile?.id,
+  // someone typing replaces the last message, as in Telegram: in a group by name, or how many type
+  const typists = useChatTyping(conversation.id).filter(
+    ({ userId }) => userId !== profile?.id,
   );
-  const isTyping = typingIds.length > 0;
-  const { data: memberPages } = useChatMembers(conversation.id, false);
+  const isTyping = typists.length > 0;
   // an unsent draft replaces the last message, in red "Draft:", as in Telegram; the open chat's as it
   // was when it opened, so typing there does not redraw this row
   const draft = useChatDraftStore(({ drafts, openChat }) =>
@@ -304,12 +300,7 @@ export const ConversationRow = ({
                 {isTyping ? (
                   chatStatusLine(
                     conversation,
-                    typingIds,
-                    chatMemberNames(
-                      memberPages?.pages.flatMap((page) => page.items ?? []) ??
-                        [],
-                      t,
-                    ),
+                    typists,
                     t,
                     i18n.resolvedLanguage ?? "en",
                   )

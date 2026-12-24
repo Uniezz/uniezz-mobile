@@ -45,7 +45,6 @@ import {
 import { ReportSheet } from "@/components/report";
 import {
   useChatConversation,
-  useChatMembers,
   useChatPeerRead,
   useChatThreadMessages,
   useChatThreadSearch,
@@ -64,7 +63,6 @@ import {
   apiErrorKey,
   authorName,
   chatMessageText,
-  chatMemberNames,
   chatStatusLine,
   chatStudentName,
   conversationTitle,
@@ -163,8 +161,8 @@ export default function ConversationScreen() {
   const { editMessage, isPending: isEditingMessage } = useEditChatMessage(id);
   const { markRead } = useMarkChatRead(id);
   const notifyTyping = useSendChatTyping(id);
-  const typingIds = useChatTyping(id).filter(
-    (typingId) => typingId !== profile?.id,
+  const typists = useChatTyping(id).filter(
+    ({ userId }) => userId !== profile?.id,
   );
   const { data: streamPeerReadSeq = 0 } = useChatPeerRead(id);
   // the saved position covers a direct chat from launch; the stream's moves it on, and is a group's only one
@@ -172,13 +170,7 @@ export default function ConversationScreen() {
     conversation?.peerLastReadSeq ?? 0,
     streamPeerReadSeq,
   );
-  // who is typing in a group comes by id; the first page of members names them
   const isGroup = conversation?.kind === "group";
-  const { data: memberPages } = useChatMembers(id, isGroup);
-  const memberNames = chatMemberNames(
-    memberPages?.pages.flatMap((page) => page.items ?? []) ?? [],
-    t,
-  );
   const queryClient = useQueryClient();
   const reportRef = useRef<BottomSheetModal>(null);
   const pollRef = useRef<BottomSheetModal>(null);
@@ -516,13 +508,7 @@ export default function ConversationScreen() {
   // the other student of a direct chat, or of a draft; a group has none
   const peer = conversation ? conversation.peer : student;
   const statusLine = conversation
-    ? chatStatusLine(
-        conversation,
-        typingIds,
-        memberNames,
-        t,
-        i18n.resolvedLanguage ?? "en",
-      )
+    ? chatStatusLine(conversation, typists, t, i18n.resolvedLanguage ?? "en")
     : undefined;
 
   // a group opens its members and settings; a direct chat opens the other student's profile
@@ -592,11 +578,11 @@ export default function ConversationScreen() {
                   </UIStaffName>
                   {statusLine ? (
                     <View style={styles.status}>
-                      {typingIds.length ? <TypingDots /> : null}
+                      {typists.length ? <TypingDots /> : null}
                       <UIText
                         size="xs"
                         color={
-                          typingIds.length || conversation?.presence?.online
+                          typists.length || conversation?.presence?.online
                             ? "link"
                             : "secondary"
                         }

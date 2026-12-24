@@ -180,17 +180,6 @@ export const chatStudentName = (
     ? t("chat.deletedAccount")
     : authorName(student ?? undefined) || t("apiState.student");
 
-// a group's loaded members by id, to name who is typing; members past the loaded pages stay unnamed
-export const chatMemberNames = (
-  members: { student: ApiChatStudent }[],
-  t: TFunction,
-) =>
-  new Map(
-    members.flatMap(({ student }) =>
-      student.id ? [[student.id, chatStudentName(student, t)] as const] : [],
-    ),
-  );
-
 // a direct conversation has no name of its own; it shows the other student's
 export const conversationTitle = (
   conversation: Pick<ApiConversation, "name" | "peer">,

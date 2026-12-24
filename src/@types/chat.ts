@@ -76,6 +76,13 @@ export type WhoCanMessage = ChatSettings["whoCanMessage"];
 export type SendChatMessageInput =
   components["schemas"]["SendChatMessageInputBody"];
 
+// a typing event, kept as it came while the student types
+export type ChatTyping = {
+  conversationId: string;
+  userId: string;
+  student: ApiChatStudent;
+};
+
 // GET /chat/stream frames; the schema types the stream only as a string, so these follow the backend's chat/event.go
 export type ChatStreamEvent =
   | { event: "ready" }
@@ -98,7 +105,7 @@ export type ChatStreamEvent =
       data: { conversationId: string; name: string; scope: string };
     }
   // someone else is typing; it is never stored, and it lapses CHAT_TYPING_TTL after the last one
-  | { event: "typing"; data: { conversationId: string; userId: string } }
+  | { event: "typing"; data: ChatTyping }
   | {
       event: "presence.updated";
       data: { userId: string; online: boolean; lastSeenAt?: string };

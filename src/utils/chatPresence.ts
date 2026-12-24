@@ -1,7 +1,8 @@
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
-import type { ApiConversation, ApiPresence } from "@/@types";
+import type { ApiConversation, ApiPresence, ChatTyping } from "@/@types";
 import { chatKeys } from "./chat";
+import { authorName } from "./feed";
 
 // typing: the composer tells the others at most this often while the student types, as the API asks
 export const CHAT_TYPING_INTERVAL = 4_000;
@@ -41,19 +42,18 @@ export const patchChatPresence = (
 // else the member count of a group
 export const chatStatusLine = (
   conversation: Pick<ApiConversation, "kind" | "presence" | "memberCount">,
-  typingIds: string[],
-  names: ReadonlyMap<string, string>,
+  typists: ChatTyping[],
   t: TFunction,
   locale: string,
 ) => {
-  const [firstTyping] = typingIds;
-  if (firstTyping) {
+  const [firstTypist] = typists;
+  if (firstTypist) {
     if (conversation.kind !== "group") return t("chat.typing");
-    if (typingIds.length > 1) {
-      return t("chat.typingMany", { count: typingIds.length });
+    if (typists.length > 1) {
+      return t("chat.typingMany", { count: typists.length });
     }
-    // a member not loaded yet, as in the chat list, which loads none: "typing…" rather than "Student typing…"
-    const name = names.get(firstTyping);
+    // a student with neither name nor username: "typing…" rather than "Student typing…"
+    const name = authorName(firstTypist.student);
     return name ? t("chat.typingName", { name }) : t("chat.typing");
   }
   if (conversation.kind === "group") {

@@ -174,9 +174,7 @@ export function useChatStream(isEnabled: boolean) {
         case "group.joined":
           return refetchChatLists(queryClient);
         case "typing":
-          return useChatTypingStore
-            .getState()
-            .setTyping(event.data.conversationId, event.data.userId);
+          return useChatTypingStore.getState().setTyping(event.data);
         case "presence.updated": {
           const { userId, online, lastSeenAt } = event.data;
           return patchChatPresence(queryClient, userId, {
