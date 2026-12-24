@@ -1144,6 +1144,7 @@
     "you": "you",
     "placeApprox": "Approximate place, within 300 m",
     "map": "Map",
+    "byBus": "Bus route",
     "ask": "Ask to join",
     "requested": "Waiting",
     "requestSent": "Request sent. We will let you know when you get a place.",

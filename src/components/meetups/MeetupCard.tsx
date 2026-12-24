@@ -10,13 +10,14 @@ import type { MeetupCardPage, MeetupPin, MeetupPoint } from "@/@types";
 import { ReportSheet } from "@/components/report";
 import { isMeetupGone, useMeetup, useMyProfile } from "@/hooks";
 import { closeMeetup, useMeetupStore } from "@/store";
-import { Icon, UIBottomSheet, UIButton, UIQueryError, UIText } from "@/ui";
-import { formatCompactCount, openInMaps } from "@/utils";
+import { UIBottomSheet, UIQueryError, UIText } from "@/ui";
+import { formatCompactCount } from "@/utils";
 import { MeetupActions } from "./MeetupActions";
 import { MeetupCardActions } from "./MeetupCardActions";
 import { MeetupCardHeader } from "./MeetupCardHeader";
 import { MeetupCardSkeleton } from "./MeetupCardSkeleton";
 import { MeetupDetails } from "./MeetupDetails";
+import { MeetupMapButton } from "./MeetupMapButton";
 import { MeetupNearby } from "./MeetupNearby";
 import { MeetupPeople } from "./MeetupPeople";
 import { MeetupRequests } from "./MeetupRequests";
@@ -53,13 +54,6 @@ export const MeetupCard = ({ pin, point }: MeetupCardProps) => {
     if (id) setOpened({ id, page: next });
   };
   const handleClosePress = () => sheetRef.current?.dismiss();
-  const handleMapPress = () =>
-    meetup &&
-    openInMaps(
-      meetup.exactLatitude ?? meetup.latitude,
-      meetup.exactLongitude ?? meetup.longitude,
-      meetup.place ?? meetup.goal,
-    );
   const handleReportPress = () => reportRef.current?.present();
   // the first page is titled by the goal, known from the pin before the rest loads
   const titles: Record<MeetupCardPage, string> = {
@@ -131,17 +125,7 @@ export const MeetupCard = ({ pin, point }: MeetupCardProps) => {
           {/* in the card, not in gorhom's footer: that one stays on the screen while the card is dragged */}
           {meetup && !isGone && page === "details" ? (
             <View style={styles.actions}>
-              {meetup.place ? (
-                <UIButton
-                  type="secondary"
-                  accessibilityRole="button"
-                  onPress={handleMapPress}
-                  style={styles.map}
-                >
-                  <Icon name="map" size={18} />
-                  <UIText weight="semibold">{t("meetups.map")}</UIText>
-                </UIButton>
-              ) : null}
+              {meetup.place ? <MeetupMapButton meetup={meetup} /> : null}
               <MeetupActions key={meetup.id} meetup={meetup} />
             </View>
           ) : null}
@@ -169,11 +153,5 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "flex-end",
     gap: theme.s(8),
     paddingTop: theme.vs(12),
-  },
-  // a third of the main button beside it, or the whole row when there is none
-  map: {
-    flex: 1,
-    flexDirection: "row",
-    gap: theme.s(6),
   },
 }));

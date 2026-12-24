@@ -1144,6 +1144,7 @@
     "you": "du",
     "placeApprox": "Ungefährer Ort, bis 300 m",
     "map": "Karte",
+    "byBus": "Route mit dem Bus",
     "ask": "Um Teilnahme bitten",
     "requested": "Wartet",
     "requestSent": "Anfrage gesendet. Wir sagen dir Bescheid, wenn du einen Platz hast.",

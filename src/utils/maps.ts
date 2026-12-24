@@ -10,3 +10,10 @@ export const openInMaps = (lat: number, lng: number, label: string) => {
       : `geo:${lat},${lng}?q=${lat},${lng}(${query})`,
   );
 };
+
+// opens Jedź Lublin with the place as the destination; without the app the link is a page with its store button.
+// A development build uses the app's own scheme: a simulator opens no app from a site's link
+export const openInJedzLublin = (lat: number, lng: number, name: string) =>
+  Linking.openURL(
+    `${__DEV__ ? "lublinbuswidget://" : "https://jedz.app/"}do?lat=${lat}&lng=${lng}&name=${encodeURIComponent(name)}`,
+  );
