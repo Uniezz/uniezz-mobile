@@ -119,9 +119,9 @@
     "universityEmailRequired": "Укажите почту, выданную вузом."
   },
   "tabs": {
-    "feed": "Лента",
+    "feed": "Посты",
     "chat": "Чат",
-    "connections": "Знакомства",
+    "connections": "Люди",
     "exams": "Учёба",
     "faq": "FAQ"
   },

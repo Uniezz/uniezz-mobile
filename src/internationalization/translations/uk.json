@@ -119,10 +119,10 @@
     "universityEmailRequired": "Вкажи пошту від університету."
   },
   "tabs": {
-    "feed": "Стрічка",
+    "feed": "Пости",
     "chat": "Чат",
-    "connections": "Знайомства",
-    "exams": "Навчання",
+    "connections": "Люди",
+    "exams": "Наука",
     "faq": "FAQ"
   },
   "feed": {
