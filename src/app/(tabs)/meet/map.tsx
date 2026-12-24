@@ -59,7 +59,7 @@ export default function MapScreen() {
   const legendRef = useRef<BottomSheetModal>(null);
   const openId = useMeetupStore((state) => state.id);
   // the card floats over every tab, so it shows only on this one; under a screen over the tabs, as a chat, it stays
-  const [group, tab] = useSegments();
+  const [group, tab]: string[] = useSegments();
   const isOtherTab = group === "(tabs)" && tab !== "meet";
   // a card opened by a push meanwhile goes first; closing it goes back to picking
   const isPicking = isCreating && !openId;
