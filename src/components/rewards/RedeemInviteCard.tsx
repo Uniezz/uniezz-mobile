@@ -47,11 +47,12 @@ export const RedeemInviteCard = ({
 
   const form = (
     <View style={styles.form}>
-      {joined === undefined || inviter === undefined ? null : (
-        <UIText size="sm" color="secondary">
-          {t("rewards.redeemAmounts", { joined, inviter })}
-        </UIText>
-      )}
+      {/* the line keeps its height until the rates load, so the field does not jump */}
+      <UIText size="sm" color="secondary">
+        {joined === undefined || inviter === undefined
+          ? " "
+          : t("rewards.redeemAmounts", { joined, inviter })}
+      </UIText>
       <Controller
         control={control}
         name="code"

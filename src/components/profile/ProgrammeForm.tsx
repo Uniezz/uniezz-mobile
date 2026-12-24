@@ -145,7 +145,7 @@ export const ProgrammeForm = ({
             universityId={universityId}
             value={field.value}
             onChange={field.onChange}
-            initialSearch={programme?.programme}
+            savedProgramme={programme}
             errorText={fieldState.error?.message && t(fieldState.error.message)}
           />
         )}

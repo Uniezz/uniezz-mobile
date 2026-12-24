@@ -1,10 +1,11 @@
 import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
+import { LayoutAnimationConfig } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
 import { RowPicker } from "@/components/RowPicker";
 import { useCatalogueProgrammes } from "@/hooks";
-import type { CatalogueProgramme } from "@/@types";
+import type { CatalogueProgramme, Programme } from "@/@types";
 import {
   UIChip,
   UIFadeScrollView,
@@ -21,8 +22,8 @@ type CatalogueProgrammePickerProps = {
   /** the picked programme's id, or "" before one is picked */
   value: string;
   onChange: (programmeId: string) => void;
-  /** starts the search, e.g. with the name of the programme being edited, so it shows in the list */
-  initialSearch?: string;
+  /** the programme being edited: its row shows at once, and its name starts the search */
+  savedProgramme?: Programme;
   errorText?: string;
 };
 
@@ -33,11 +34,11 @@ export const CatalogueProgrammePicker = ({
   universityId,
   value,
   onChange,
-  initialSearch = "",
+  savedProgramme,
   errorText,
 }: CatalogueProgrammePickerProps) => {
   const { t } = useTranslation();
-  const [search, setSearch] = useState(initialSearch);
+  const [search, setSearch] = useState(savedProgramme?.programme ?? "");
   const [level, setLevel] = useState<CatalogueProgramme["level"]>();
   const [isSearching, setIsSearching] = useState(!value);
   // searched as the student types; React defers the value while it is busy, so fast typing skips requests
@@ -45,7 +46,12 @@ export const CatalogueProgrammePicker = ({
   const { data, isPending, isError, refetch, hasNextPage } =
     useCatalogueProgrammes(universityId, query, level);
   const programmes = data?.pages.flatMap((page) => page.items ?? []) ?? [];
-  const toItem = ({ name, faculty, level }: CatalogueProgramme) => {
+  const toItem = ({
+    name,
+    faculty,
+    level,
+  }: Pick<CatalogueProgramme, "name"> &
+    Pick<Programme, "faculty" | "level">) => {
     const levelLabel = STUDY_LEVELS.find(([id]) => id === level)?.[1];
     return {
       topText: name,
@@ -56,8 +62,11 @@ export const CatalogueProgrammePicker = ({
     };
   };
   const items = programmes.map(toItem);
-  // an edited programme is found by its name, the search it starts with; until it loads the search shows
-  const picked = programmes.find(({ id }) => id === value);
+  // the profile already has the edited programme's row, so it does not wait for the catalogue
+  const picked =
+    savedProgramme?.programmeId === value
+      ? { ...savedProgramme, name: savedProgramme.programme }
+      : programmes.find(({ id }) => id === value);
 
   const handleItemPress = (index: number) => {
     const next = programmes[index];
@@ -86,12 +95,15 @@ export const CatalogueProgrammePicker = ({
             </UIText>
           </UIPressable>
         </View>
-        <RowPicker
-          appearance="inset"
-          items={[toItem(picked)]}
-          selectedItem={0}
-          onItemPress={handlePickedPress}
-        />
+        {/* the row comes in with the form, not after it */}
+        <LayoutAnimationConfig skipEntering>
+          <RowPicker
+            appearance="inset"
+            items={[toItem(picked)]}
+            selectedItem={0}
+            onItemPress={handlePickedPress}
+          />
+        </LayoutAnimationConfig>
       </View>
     );
   }
