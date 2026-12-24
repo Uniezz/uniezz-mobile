@@ -392,9 +392,9 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.s(4),
   },
   nameText: { flexShrink: 1 },
-  // badge sits right after the preview, not pinned to the edge
+  // fills the line, so the badge and the pin stay at the right edge, under the time
   preview: {
-    flexShrink: 1,
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(4),
