@@ -83,6 +83,15 @@ export const MEETUP_MAP_REVEAL: Transition = {
   easing: "easeOut",
 };
 
+// what stands at the bottom of the map, a panel or the plus, rises into place as it appears
+export const MEETUP_BOTTOM_START = { opacity: 0, translateY: 16 };
+export const MEETUP_BOTTOM_SHOWN = { opacity: 1, translateY: 0 };
+export const MEETUP_BOTTOM_ENTER: Transition = {
+  type: "timing",
+  duration: 220,
+  easing: "easeOut",
+};
+
 // places in total, the author's included, as the API allows them
 export const MEETUP_MIN_CAPACITY = 2;
 export const MEETUP_MAX_CAPACITY = 20;

@@ -1,7 +1,13 @@
 import type { ReactNode } from "react";
-import { Platform, View } from "react-native";
+import { Platform } from "react-native";
+import { EaseView } from "react-native-ease";
 import { StyleSheet } from "react-native-unistyles";
 import { useTabBarInset } from "@/hooks";
+import {
+  MEETUP_BOTTOM_ENTER,
+  MEETUP_BOTTOM_SHOWN,
+  MEETUP_BOTTOM_START,
+} from "@/utils";
 
 type MeetupMapBottomProps = {
   children: ReactNode;
@@ -13,9 +19,15 @@ export const MeetupMapBottom = ({ children }: MeetupMapBottomProps) => {
   if (!isMeasured) return null;
 
   return (
-    <View pointerEvents="box-none" style={styles.bottom(tabBarInset)}>
+    <EaseView
+      pointerEvents="box-none"
+      initialAnimate={MEETUP_BOTTOM_START}
+      animate={MEETUP_BOTTOM_SHOWN}
+      transition={MEETUP_BOTTOM_ENTER}
+      style={styles.bottom(tabBarInset)}
+    >
       {children}
-    </View>
+    </EaseView>
   );
 };
 
