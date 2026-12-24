@@ -72,7 +72,7 @@ export default function MapScreen() {
     onMapReady,
     onRegionChangeComplete,
   } = useMeetupCamera(isBrowsing);
-  const { data, isError, error, isPlaceholderData, refetch } = useMeetups(
+  const { data, isError, error, refetch } = useMeetups(
     box,
     meetupFilterTo(filter),
   );
@@ -93,8 +93,8 @@ export default function MapScreen() {
         circles: [],
       };
   const { markers, missingLooks, onDraw } = useMeetupMarkers(marks);
-  const isEmpty =
-    isBrowsing && !!data && !isError && !isPlaceholderData && !marks.length;
+  // while a moved map loads, `data` is still the previous area's, so the panel or the plus stays until the answer
+  const isEmpty = isBrowsing && !!data && !isError && !marks.length;
 
   useMeetupInView(isMapReady ? open : undefined, showAboveCard);
 
