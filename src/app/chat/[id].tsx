@@ -293,9 +293,12 @@ export default function ConversationScreen() {
     // down to the sent message from wherever the student scrolled, as in Telegram. A grown composer
     // (photos, a quote, lines) first shrinks back over a few frames, and the keyboard library shifts the
     // thread on each of them; on Android it shifts it off the end, as the end there is always offset 0.
-    // So it scrolls once the composer is back to its height (handleComposerLayout)
-    if (composerGrowth.get() > 0) isScrollAfterSendRef.current = true;
-    else scrollToLatest(0);
+    // So it scrolls once the composer is back to its height (handleComposerLayout). At the end already, the
+    // library keeps it there itself: a second scroll landed short by the shrink on a slow first send
+    if (!isLatestVisible || isAroundMatch) {
+      if (composerGrowth.get() > 0) isScrollAfterSendRef.current = true;
+      else scrollToLatest(0);
+    }
     sendMessage(
       { text, photos, replyTo: replyTo ?? undefined },
       {
