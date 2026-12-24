@@ -21,6 +21,7 @@ import {
   FeedFilters,
   FeedPostCard,
   PostCardSkeleton,
+  FeedScrollView,
 } from "@/components/feed";
 import type { FeedFilterValues, SearchFormValues } from "@/@types";
 import { useFeedPosts, useStudentGate } from "@/hooks";
@@ -195,7 +196,7 @@ export default function FeedScreen() {
   );
 
   return (
-    <UIPage>
+    <UIPage style={styles.page}>
       <UICollapsingHeader
         title={t("feed.title")}
         isCompact={isHeaderCompact}
@@ -204,6 +205,7 @@ export default function FeedScreen() {
       />
       <FlashList
         ref={listRef}
+        renderScrollComponent={FeedScrollView}
         onScroll={handleScroll}
         // Keep the visible post anchored while pages are prepended or evicted.
         maintainVisibleContentPosition={{ disabled: false }}
@@ -280,6 +282,8 @@ export default function FeedScreen() {
 }
 
 const styles = StyleSheet.create((theme, rt) => ({
+  // the posts run to the screen's bottom edge: a shrunk tab bar no longer covers a gap there
+  page: { paddingBottom: 0 },
   // same spacing as the header row the actions sit in
   actions: {
     flexDirection: "row",
@@ -295,7 +299,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   list: (headerHeight: number) => ({
     paddingTop: Math.max(headerHeight - rt.insets.top, 0),
     paddingHorizontal: theme.s(16),
-    paddingBottom: theme.vs(110),
+    paddingBottom: theme.vs(110) + rt.insets.bottom,
   }),
   header: {
     paddingBottom: theme.vs(20),

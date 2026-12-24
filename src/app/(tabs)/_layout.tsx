@@ -68,7 +68,18 @@ export default function TabLayout() {
     <ThemedNativeTabs
       backBehavior="history"
       unstable_nativeProps={tabsHostNativeProps}
+      // iOS 26: scrolling a list marked with ScrollViewMarker down shrinks the bar to the open tab
+      minimizeBehavior="onScrollDown"
     >
+      <NativeTabs.Trigger name="meet" {...lockedTabProps("meet", isGuest)}>
+        <NativeTabs.Trigger.Icon
+          src={TAB_ICONS.meet}
+          renderingMode="template"
+        />
+        <NativeTabs.Trigger.Label>
+          {t("tabs.connections")}
+        </NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="feed" {...lockedTabProps("feed", isGuest)}>
         <NativeTabs.Trigger.Icon
           src={TAB_ICONS.feed}
@@ -91,15 +102,6 @@ export default function TabLayout() {
         <NativeTabs.Trigger.Badge hidden={!unread?.totalUnread}>
           {unread?.totalUnread ? unreadBadge(unread.totalUnread) : undefined}
         </NativeTabs.Trigger.Badge>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="meet" {...lockedTabProps("meet", isGuest)}>
-        <NativeTabs.Trigger.Icon
-          src={TAB_ICONS.meet}
-          renderingMode="template"
-        />
-        <NativeTabs.Trigger.Label>
-          {t("tabs.connections")}
-        </NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="study">
         <NativeTabs.Trigger.Icon

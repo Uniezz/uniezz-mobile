@@ -37,6 +37,11 @@ export default function TabLayout() {
       tabBar={(props) => <GlassTabBar {...props} />}
     >
       <Tabs.Screen
+        name="meet"
+        options={{ title: t("tabs.connections") }}
+        listeners={lockedTabListeners("meet", isGuest)}
+      />
+      <Tabs.Screen
         name="feed"
         options={{ title: t("tabs.feed") }}
         listeners={lockedTabListeners("feed", isGuest)}
@@ -51,11 +56,6 @@ export default function TabLayout() {
           listeners={lockedTabListeners("chat", isGuest)}
         />
       </Tabs.Protected>
-      <Tabs.Screen
-        name="meet"
-        options={{ title: t("tabs.connections") }}
-        listeners={lockedTabListeners("meet", isGuest)}
-      />
       <Tabs.Screen name="study" options={{ title: t("tabs.exams") }} />
     </Tabs>
   );
