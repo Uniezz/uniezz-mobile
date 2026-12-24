@@ -1,4 +1,5 @@
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
+import { useSegments } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -57,6 +58,9 @@ export default function MapScreen() {
   const [poi, setPoi] = useState<PoiPressEvent | null>(null);
   const legendRef = useRef<BottomSheetModal>(null);
   const openId = useMeetupStore((state) => state.id);
+  // the card floats over every tab, so it shows only on this one; under a screen over the tabs, as a chat, it stays
+  const [group, tab] = useSegments();
+  const isOtherTab = group === "(tabs)" && tab !== "meet";
   // a card opened by a push meanwhile goes first; closing it goes back to picking
   const isPicking = isCreating && !openId;
   const isBrowsing = !isCreating && !openId;
@@ -212,7 +216,9 @@ export default function MapScreen() {
         // stays under an open card, which slides over it
         <MeetupNewButton onPress={handleNewPress} />
       )}
-      <MeetupCard pin={openPin} point={meetupBoxCenter(box)} />
+      {isOtherTab ? null : (
+        <MeetupCard pin={openPin} point={meetupBoxCenter(box)} />
+      )}
       <MeetupLegendSheet ref={legendRef} />
       {isCreating ? (
         <MeetupNew

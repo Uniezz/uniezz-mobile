@@ -1,11 +1,10 @@
-import { useBottomSheetModal } from "@gorhom/bottom-sheet";
+import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { Meetup } from "@/@types";
 import {
-  openConversation,
   useJoinMeetup,
   useLeaveMeetup,
   useMeetup,
@@ -27,7 +26,6 @@ type MeetupActionsProps = {
 // reason above it when it cannot be pressed or did not work
 export const MeetupActions = ({ meetup }: MeetupActionsProps) => {
   const { t } = useTranslation();
-  const { dismiss } = useBottomSheetModal();
   const studentGate = useStudentGate();
   const { refetch } = useMeetup(meetup.id);
   const { joinMeetup, isPending, error } = useJoinMeetup(meetup.id);
@@ -40,8 +38,11 @@ export const MeetupActions = ({ meetup }: MeetupActionsProps) => {
       toast(t("meetups.chatPending"));
       return refetch();
     }
-    dismiss();
-    return openConversation(meetup.conversationId);
+    // over the open card, not over the Chat tab as openConversation does, so Back returns to the card
+    router.push({
+      pathname: "/chat/[id]",
+      params: { id: meetup.conversationId },
+    });
   };
   const handleJoinPress = () => {
     if (studentGate()) return;
