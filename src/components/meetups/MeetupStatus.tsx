@@ -37,6 +37,8 @@ export const MeetupStatus = ({ meetup, isMine }: MeetupStatusProps) => {
 
 const styles = StyleSheet.create((theme) => ({
   chip: {
+    // level with the first line of the row
+    marginTop: -theme.vs(3),
     paddingVertical: theme.vs(5),
     paddingHorizontal: theme.s(11),
     borderRadius: theme.vs(999),

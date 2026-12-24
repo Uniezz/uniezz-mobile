@@ -1153,7 +1153,6 @@
     "refused": "Esta vez no ha podido ser.",
     "nearby": "Estos planes están cerca:",
     "gone": "Este plan ya no existe",
-    "mine": "Tuyo",
     "joined": "Vas",
     "ended": "Terminado",
     "requests_one": "{{count}} solicitud para unirse",

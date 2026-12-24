@@ -92,6 +92,7 @@ export const MeetupDetails = ({
         <MeetupFact
           icon="map-pin"
           title={meetup.place}
+          isLong
           trailing={
             <UIButton
               size="sm"

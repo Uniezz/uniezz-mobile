@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { Icon, UIIconButton, UIText } from "@/ui";
+import { Icon, UIIconButton } from "@/ui";
+import { MeetupLongText } from "./MeetupLongText";
 
 type MeetupCardHeaderProps = {
   title: string;
@@ -34,14 +35,14 @@ export const MeetupCardHeader = ({
           <Icon name="chevron-left" size={24} />
         </UIIconButton>
       ) : null}
-      <UIText
+      <MeetupLongText
         size="lg"
         weight="semibold"
         accessibilityRole="header"
         style={styles.title}
       >
         {title}
-      </UIText>
+      </MeetupLongText>
       {actions}
       <UIIconButton
         accessibilityRole="button"

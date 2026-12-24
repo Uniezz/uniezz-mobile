@@ -348,15 +348,18 @@ export const meetupPhase = (
 export const isMeetupOver = (meetup: Parameters<typeof meetupPhase>[0]) =>
   ["ended", "canceled"].includes(meetupPhase(meetup));
 
+// how many lines of a goal and of a place show before a tap opens the rest
+export const MEETUP_TEXT_LINES = 2;
+
 // the chip beside the date, by what is going on with the meetup, else by what the student has to do with it; none for
-// a meetup they have not asked to join. "uniezz" is the brand, not a key, so t gives it back as it is
+// their own, whose card has the cancel button, or for one they have not asked to join. "uniezz" is the brand, not a
+// key, so t gives it back as it is
 export const MEETUP_CHIPS: Partial<
   Record<MeetupPhase | MeetupPinKind, MeetupChip>
 > = {
   canceled: { label: "meetups.canceled", color: "error" },
   ended: { label: "meetups.ended", color: "secondary" },
   live: { label: "meetups.live", color: "success" },
-  mine: { label: "meetups.mine", color: "success" },
   joined: { label: "meetups.joined", color: "success" },
   requested: { label: "meetups.requested", color: "link" },
   official: { label: "uniezz", color: "amber" },

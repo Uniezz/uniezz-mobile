@@ -2,11 +2,14 @@ import type { ComponentProps, ReactNode } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Icon, UIPressable, UIText } from "@/ui";
+import { MeetupLongText } from "./MeetupLongText";
 
 type MeetupFactProps = {
   icon: ComponentProps<typeof Icon>["name"];
   title: string;
   detail?: string;
+  /** a title that may take many lines: the icon and the button stay beside its first one */
+  isLong?: boolean;
   /** a status, faces or a button at the end of the row */
   trailing?: ReactNode;
   /** opens a page of the card; the row then ends with a chevron */
@@ -18,20 +21,29 @@ export const MeetupFact = ({
   icon,
   title,
   detail,
+  isLong = false,
   trailing,
   onPress,
 }: MeetupFactProps) => {
+  styles.useVariants({ isLong, hasDetail: Boolean(detail) });
   const content = (
     <>
       <Icon
         name={icon}
         size={22}
+        style={styles.icon}
         uniProps={(theme) => ({ color: theme.colors.lavender })}
       />
       <View style={styles.text}>
-        <UIText size="rg" weight="semibold">
-          {title}
-        </UIText>
+        {isLong ? (
+          <MeetupLongText size="rg" weight="semibold" style={styles.long}>
+            {title}
+          </MeetupLongText>
+        ) : (
+          <UIText size="rg" weight="semibold" style={styles.title}>
+            {title}
+          </UIText>
+        )}
         {detail ? (
           <UIText size="sm" color="secondary">
             {detail}
@@ -66,6 +78,23 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.s(14),
     minHeight: theme.vs(44),
     paddingVertical: theme.vs(6),
+    // with more than one line, all sits beside the first
+    variants: {
+      isLong: { true: { alignItems: "flex-start" } },
+      hasDetail: { true: { alignItems: "flex-start" } },
+    },
+  },
+  // a long title's first line is as tall as the small button beside it, so one line of text looks centered
+  icon: {
+    variants: {
+      isLong: { true: { marginTop: theme.vs(4.5) } },
+    },
+  },
+  // as tall as the icon, so they are level on both platforms
+  title: { lineHeight: 22 },
+  long: {
+    lineHeight: theme.vs(21),
+    paddingVertical: theme.vs(5),
   },
   text: {
     flex: 1,
