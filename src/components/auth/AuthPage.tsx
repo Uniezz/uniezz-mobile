@@ -1,6 +1,6 @@
 import { AuthLogo } from "./AuthLogo";
 import { LanguagePicker } from "@/components/LanguagePicker";
-import { UIPage, UIText } from "@/ui";
+import { UIPage, UIText, UITextReveal } from "@/ui";
 import { ReactNode } from "react";
 import { Keyboard, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
@@ -10,7 +10,7 @@ import { StyleSheet } from "react-native-unistyles";
 const headlineEntering = FadeInDown.duration(380).delay(70);
 
 type AuthPageProps = {
-  children: ReactNode;
+  children?: ReactNode;
   topText: string;
   bottomText: string;
   /** beside the headline, on its right, e.g. Skip */
@@ -19,6 +19,8 @@ type AuthPageProps = {
   noticeText?: string;
   /** small caps line above the headline, e.g. onboarding's step */
   labelText?: string;
+  /** a changed headline rises out of a blur, for a page whose steps change it (onboarding) */
+  revealsTitle?: boolean;
   /** lift the content above the keyboard, for a page with its own input (e.g. the email code) */
   avoidsKeyboard?: boolean;
   /** a picture centred in the free space between the headline and the buttons, e.g. the drawn student ID */
@@ -32,11 +34,17 @@ export const AuthPage = ({
   noticeText,
   titleAction,
   labelText,
+  revealsTitle = false,
   // off unless asked: the keyboard controller's view avoids the keyboard by default, so a page without
   // inputs rose when USOS's login closed with its keyboard still open
   avoidsKeyboard = false,
   illustration,
 }: AuthPageProps) => {
+  const title = (
+    <UIText weight="bold" size="xxl">
+      {topText}
+    </UIText>
+  );
   return (
     <UIPage style={styles.page}>
       <View style={styles.topBar}>
@@ -61,9 +69,13 @@ export const AuthPage = ({
             </UIText>
           ) : null}
           <View style={styles.titleRow}>
-            <UIText weight="bold" size="xxl" style={styles.title}>
-              {topText}
-            </UIText>
+            {revealsTitle ? (
+              <UITextReveal key={topText} style={styles.title}>
+                {title}
+              </UITextReveal>
+            ) : (
+              <View style={styles.title}>{title}</View>
+            )}
             {titleAction}
           </View>
           <UIText color="soft" style={styles.sub}>
@@ -115,9 +127,10 @@ const styles = StyleSheet.create((theme, rt) => ({
     // leaves it none
     marginBottom: "auto",
   },
+  // the action sits on the headline's first line, also when it wraps
   titleRow: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "baseline",
     gap: theme.s(12),
   },
   title: {

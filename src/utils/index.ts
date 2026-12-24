@@ -54,3 +54,4 @@ export * from "./frames";
 export * from "./meetups";
 export * from "./meetupErrors";
 export * from "./maps";
+export * from "./textReveal";

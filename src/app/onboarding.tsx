@@ -178,6 +178,7 @@ export default function OnboardingScreen() {
   return (
     <AuthPage
       topText={t(`onboarding.${key}.title`)}
+      revealsTitle
       bottomText={t(`onboarding.${key}.description`)}
       // Skip sits beside the title, where it is looked for, so the footer holds one choice
       titleAction={
