@@ -3,13 +3,8 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { Meetup, MeetupCardPage } from "@/@types";
 import { StudentRow } from "@/components/meet";
-import { UIAvatar, UIButton, UIText } from "@/ui";
-import {
-  formatCompactCount,
-  meetupPeople,
-  meetupWhen,
-  openInMaps,
-} from "@/utils";
+import { UIAvatar, UIText } from "@/ui";
+import { formatCompactCount, meetupPeople, meetupWhen } from "@/utils";
 import { MeetupFact } from "./MeetupFact";
 import { MeetupNearby } from "./MeetupNearby";
 import { MeetupStatus } from "./MeetupStatus";
@@ -33,12 +28,6 @@ export const MeetupDetails = ({
 
   const handlePeoplePress = () => onPagePress("people");
   const handleRequestsPress = () => onPagePress("requests");
-  const handleRoutePress = () =>
-    openInMaps(
-      meetup.exactLatitude ?? meetup.latitude,
-      meetup.exactLongitude ?? meetup.longitude,
-      meetup.place ?? meetup.goal,
-    );
 
   if (meetup.requestStatus === "refused" && !meetup.joined)
     return (
@@ -89,24 +78,7 @@ export const MeetupDetails = ({
         onPress={faces.length ? handlePeoplePress : undefined}
       />
       {meetup.place ? (
-        <MeetupFact
-          icon="map-pin"
-          title={meetup.place}
-          isLong
-          trailing={
-            <UIButton
-              size="sm"
-              type="secondary"
-              accessibilityRole="button"
-              onPress={handleRoutePress}
-              style={styles.route}
-            >
-              <UIText size="sm" weight="semibold">
-                {t("meetups.route")}
-              </UIText>
-            </UIButton>
-          }
-        />
+        <MeetupFact icon="map-pin" title={meetup.place} isLong />
       ) : (
         <MeetupFact
           icon="map-pin"
@@ -129,8 +101,4 @@ const styles = StyleSheet.create((theme) => ({
   faces: { flexDirection: "row" },
   // the faces overlap
   face: { marginLeft: -theme.s(8) },
-  route: {
-    width: "auto",
-    paddingHorizontal: theme.s(14),
-  },
 }));

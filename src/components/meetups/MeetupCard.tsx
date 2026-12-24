@@ -1,10 +1,7 @@
 import {
-  BottomSheetFooter,
-  type BottomSheetFooterProps,
   type BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
-import { Portal, PortalHost } from "@gorhom/portal";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -13,8 +10,8 @@ import type { MeetupCardPage, MeetupPin, MeetupPoint } from "@/@types";
 import { ReportSheet } from "@/components/report";
 import { isMeetupGone, useMeetup, useMyProfile } from "@/hooks";
 import { closeMeetup, useMeetupStore } from "@/store";
-import { UIBottomSheet, UIQueryError, UIText } from "@/ui";
-import { formatCompactCount, MEETUP_CARD_FOOTER_HOST } from "@/utils";
+import { Icon, UIBottomSheet, UIButton, UIQueryError, UIText } from "@/ui";
+import { formatCompactCount, openInMaps } from "@/utils";
 import { MeetupActions } from "./MeetupActions";
 import { MeetupCardActions } from "./MeetupCardActions";
 import { MeetupCardHeader } from "./MeetupCardHeader";
@@ -56,6 +53,13 @@ export const MeetupCard = ({ pin, point }: MeetupCardProps) => {
     if (id) setOpened({ id, page: next });
   };
   const handleClosePress = () => sheetRef.current?.dismiss();
+  const handleMapPress = () =>
+    meetup &&
+    openInMaps(
+      meetup.exactLatitude ?? meetup.latitude,
+      meetup.exactLongitude ?? meetup.longitude,
+      meetup.place ?? meetup.goal,
+    );
   const handleReportPress = () => reportRef.current?.present();
   // the first page is titled by the goal, known from the pin before the rest loads
   const titles: Record<MeetupCardPage, string> = {
@@ -87,12 +91,10 @@ export const MeetupCard = ({ pin, point }: MeetupCardProps) => {
         isDetached
         // the map behind shows where the meetup is
         isDimmed={false}
-        footerComponent={CardFooter}
         onDismiss={closeMeetup}
       >
         <BottomSheetScrollView
           key={`${id}${page}`}
-          enableFooterMarginAdjustment
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.content}
         >
@@ -126,31 +128,34 @@ export const MeetupCard = ({ pin, point }: MeetupCardProps) => {
           ) : (
             <MeetupCardSkeleton pin={pin} />
           )}
-        </BottomSheetScrollView>
-        {meetup && !isGone && page !== "requests" ? (
-          <Portal hostName={MEETUP_CARD_FOOTER_HOST}>
-            <View style={styles.footer}>
+          {/* in the card, not in gorhom's footer: that one stays on the screen while the card is dragged */}
+          {meetup && !isGone && page === "details" ? (
+            <View style={styles.actions}>
+              {meetup.place ? (
+                <UIButton
+                  type="secondary"
+                  accessibilityRole="button"
+                  onPress={handleMapPress}
+                  style={styles.map}
+                >
+                  <Icon name="map" size={18} />
+                  <UIText weight="semibold">{t("meetups.map")}</UIText>
+                </UIButton>
+              ) : null}
               <MeetupActions key={meetup.id} meetup={meetup} />
             </View>
-          </Portal>
-        ) : null}
+          ) : null}
+        </BottomSheetScrollView>
       </UIBottomSheet>
       <ReportSheet ref={reportRef} targetId={id ?? ""} targetType="meetup" />
     </>
   );
 };
 
-// the buttons stay under a long list; they are drawn by the card and only shown here
-const CardFooter = (props: BottomSheetFooterProps) => (
-  <BottomSheetFooter {...props}>
-    <PortalHost name={MEETUP_CARD_FOOTER_HOST} />
-  </BottomSheetFooter>
-);
-
 const styles = StyleSheet.create((theme) => ({
   content: {
     paddingHorizontal: theme.s(16),
-    paddingBottom: theme.vs(12),
+    paddingBottom: theme.vs(16),
   },
   accepted: {
     padding: theme.vs(12),
@@ -158,13 +163,17 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.vs(16),
     backgroundColor: theme.colors.green15,
   },
-  // fades a long list out behind the button; rounded as the card, whose corners it would cover
-  footer: {
-    paddingHorizontal: theme.s(16),
+  // an error or a note above the main button leaves the map button level with it
+  actions: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: theme.s(8),
     paddingTop: theme.vs(12),
-    paddingBottom: theme.vs(16),
-    borderBottomLeftRadius: theme.vs(28),
-    borderBottomRightRadius: theme.vs(28),
-    experimental_backgroundImage: `linear-gradient(to bottom, ${theme.colors.surface0}, ${theme.colors.surface} 30%)`,
+  },
+  // a third of the main button beside it, or the whole row when there is none
+  map: {
+    flex: 1,
+    flexDirection: "row",
+    gap: theme.s(6),
   },
 }));

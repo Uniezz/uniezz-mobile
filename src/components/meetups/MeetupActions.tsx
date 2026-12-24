@@ -124,8 +124,10 @@ export const MeetupActions = ({ meetup }: MeetupActionsProps) => {
 };
 
 const styles = StyleSheet.create((theme) => ({
-  actions: { gap: theme.vs(10) },
+  // three times the map button beside it
+  actions: { flex: 3, gap: theme.vs(10) },
   button: {
+    flex: 3,
     flexDirection: "row",
     gap: theme.s(8),
   },

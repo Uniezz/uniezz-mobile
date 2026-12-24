@@ -230,9 +230,6 @@ export const MEETUP_PIN_WHITE = "#ffffff";
 export const MEETUP_PIN_RED = "#e5484d";
 export const MEETUP_AREA_COLORS = { fill: "#a855f738", stroke: "#d8b4fe" };
 
-// where MeetupCard's buttons show, apart from the form sheets' footer: a report opens over the card
-export const MEETUP_CARD_FOOTER_HOST = "meetup-card-footer";
-
 // a pin's picture, in points: a 44pt circle with room for the badge above it and the label under it
 export const MEETUP_PIN = {
   height: 82,

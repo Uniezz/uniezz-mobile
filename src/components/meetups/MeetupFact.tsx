@@ -84,14 +84,14 @@ const styles = StyleSheet.create((theme) => ({
       hasDetail: { true: { alignItems: "flex-start" } },
     },
   },
-  // a long title's first line is as tall as the small button beside it, so one line of text looks centered
+  // a long title's first line is padded, so one line of text looks centered in the row
   icon: {
     variants: {
       isLong: { true: { marginTop: theme.vs(4.5) } },
     },
   },
   // as tall as the icon, so they are level on both platforms
-  title: { lineHeight: 22 },
+  title: { lineHeight: theme.vs(22) },
   long: {
     lineHeight: theme.vs(21),
     paddingVertical: theme.vs(5),
