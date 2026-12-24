@@ -95,9 +95,6 @@ export const meetupLatestStart = () =>
 // how long a meetup lasts, in minutes, offered as chips
 export const MEETUP_DURATIONS = [60, 90, 120, 180] as const;
 
-// picking a new meetup's place zooms in to at least this: streets and labelled places show
-export const MEETUP_PICK_ZOOM = 14;
-
 // a count pressed on the map zooms in to this share of the area in view
 export const MEETUP_CELL_ZOOM = 0.25;
 // starts the id of a count's pin; its place in the list follows

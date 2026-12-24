@@ -67,7 +67,6 @@ export default function MapScreen() {
     moveTo,
     getCenter,
     showAboveCard,
-    zoomToPick,
     zoomIntoCell,
     onMapReady,
     onRegionChangeComplete,
@@ -104,7 +103,6 @@ export default function MapScreen() {
     if (studentGate()) return;
     setPoi(null);
     setIsCreating(true);
-    return zoomToPick();
   };
   const handleLegendPress = () => legendRef.current?.present();
   const handlePickClose = () => setIsCreating(false);

@@ -4,7 +4,6 @@ import type { MeetupBox, MeetupPin, MeetupPoint } from "@/@types";
 import {
   isMeetupExact,
   MEETUP_CELL_ZOOM,
-  MEETUP_PICK_ZOOM,
   MEETUP_START_REGION,
   meetupBoxOf,
   meetupBoxOfView,
@@ -54,15 +53,6 @@ export function useMeetupCamera(isBrowsing: boolean) {
         undefined,
         true,
       );
-    },
-    // close enough for streets and labelled places
-    zoomToPick: async () => {
-      const camera = await mapRef.current?.getCamera();
-      if (camera && (camera.zoom ?? 0) < MEETUP_PICK_ZOOM)
-        return mapRef.current?.animateCamera({
-          center: camera.center,
-          zoom: MEETUP_PICK_ZOOM,
-        });
     },
     zoomIntoCell: async ({ latitude, longitude }: MeetupPoint) => {
       const camera = await mapRef.current?.getCamera();
