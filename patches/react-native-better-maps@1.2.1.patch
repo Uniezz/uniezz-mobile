@@ -1,0 +1,13 @@
+diff --git a/android/build.gradle b/android/build.gradle
+index 646a4b0fa141846b8aa023ee9b33615f8fc2fac9..df989e3e1fe9f42e9f7e9c7274cedf2ad4022c0e 100644
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -42,7 +42,7 @@ android {
+         externalNativeBuild {
+             cmake {
+                 cppFlags "-frtti -fexceptions -Wall -fstack-protector-all"
+-                arguments "-DANDROID_STL=c++_shared"
++                arguments "-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+                 abiFilters (*reactNativeArchitectures())
+             }
+         }

@@ -24,13 +24,10 @@ import { DEFAULT_OPEN_TO, toCalendarDay, apiErrorKey } from "@/utils";
 
 type BirthDateSheetProps = {
   ref: Ref<BottomSheetModal>;
-  /** fires on every close, Save's included */
-  onDismiss: () => void;
 };
 
 // as on the web: discovery stays locked until the birth date is set, and it can be set only once.
-// Closing it unsaved leaves the tab (the screen decides), as the web's Cancel does.
-export const BirthDateSheet = ({ ref, onDismiss }: BirthDateSheetProps) => {
+export const BirthDateSheet = ({ ref }: BirthDateSheetProps) => {
   const { t, i18n } = useTranslation();
   const today = new Date();
   // the calendar opens on a typical student's year, not today, so picking needs no long scroll back
@@ -56,7 +53,6 @@ export const BirthDateSheet = ({ ref, onDismiss }: BirthDateSheetProps) => {
         ? undefined
         : [...DEFAULT_OPEN_TO];
       await savePreferences({ birthDate: toCalendarDay(birthDate), openTo });
-      toast.success(t("connections.ageSubmitted"));
       dismiss();
     } catch (error) {
       toast.error(t(apiErrorKey(error)));
@@ -71,11 +67,10 @@ export const BirthDateSheet = ({ ref, onDismiss }: BirthDateSheetProps) => {
       actionLabel={t("apiState.save")}
       isActionDisabled={isPending}
       isActionLoading={isPending}
-      onDismiss={onDismiss}
       onActionPress={handleSubmitPress}
     >
       <UIText size="sm" color="secondary">
-        {t("connections.birthDateHint")}
+        {t("connections.birthDateHint")} {t("connections.birthDateVisible")}
       </UIText>
       <Controller
         control={control}

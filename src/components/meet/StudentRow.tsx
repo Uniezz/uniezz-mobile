@@ -2,11 +2,10 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import type { ProfileSummary } from "@/@types";
+import type { Author } from "@/@types";
 import { useMyProfile } from "@/hooks";
 import {
   UIPressable,
-  Icon,
   UIAvatar,
   UIStaffName,
   UIText,
@@ -21,8 +20,14 @@ import {
 // the file, not the @/components/profile barrel: profile imports this feature back
 import { VerifiedTick } from "@/components/profile/VerifiedTick";
 
+type StudentRowProps = {
+  student: Author;
+  /** before the university, e.g. "organizer" */
+  note?: string;
+};
+
 // a student in the directory; opens their profile, or your own
-export const StudentRow = ({ student }: { student: ProfileSummary }) => {
+export const StudentRow = ({ student, note }: StudentRowProps) => {
   const { t } = useTranslation();
   const name = authorName(student) || t("apiState.student");
   const { data: me } = useMyProfile();
@@ -53,15 +58,10 @@ export const StudentRow = ({ student }: { student: ProfileSummary }) => {
           <UIUniversityLogo id={student.universityId} size="xxs" />
           {/* wraps instead of cutting: a 30-character @username fills the line on a small phone */}
           <UIText size="sm" color="secondary" style={styles.universityName}>
-            {studentSubtitle(student)}
+            {[note, studentSubtitle(student)].filter(Boolean).join(" · ")}
           </UIText>
         </View>
       </View>
-      <Icon
-        name="chevron-right"
-        size={18}
-        uniProps={(theme) => ({ color: theme.colors.white40 })}
-      />
     </UIPressable>
   );
 };

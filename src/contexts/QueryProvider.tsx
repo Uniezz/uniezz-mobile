@@ -63,10 +63,10 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
       }
     });
     // a refetch that fails over data already on screen (pull to refresh offline) says so; a first
-    // load shows its own error state
+    // load shows its own error state, and a query with hasOwnError always does
     const queryCache = new QueryCache({
       onError: (error, query) => {
-        if (query.state.data !== undefined)
+        if (query.state.data !== undefined && !query.meta?.hasOwnError)
           toast.error(i18n.t(apiErrorKey(error)));
       },
     });

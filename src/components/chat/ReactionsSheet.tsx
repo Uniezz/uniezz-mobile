@@ -1,11 +1,8 @@
-import {
-  BottomSheetScrollView,
-  type BottomSheetModal,
-} from "@gorhom/bottom-sheet";
+import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { FlashList } from "@shopify/flash-list";
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { type ScrollViewProps, View } from "react-native";
+import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatReactionCount, ChatReactionEmoji } from "@/@types";
 import { useChatReactions } from "@/hooks";
@@ -15,20 +12,11 @@ import {
   UIEmpty,
   UIFadeScrollView,
   UIQueryError,
+  UISheetScrollView,
   UISpinner,
 } from "@/ui";
 import { formatCompactCount } from "@/utils";
 import { ChatStudentRow } from "./ChatStudentRow";
-
-// FlashList scrolls through the sheet's own scroll view, so the list and the sheet's drag work
-// together, as in ShareToChatSheet
-const SheetScrollView = ({
-  data: _data,
-  children,
-  ...props
-}: ScrollViewProps & { data?: unknown }) => (
-  <BottomSheetScrollView {...props}>{children}</BottomSheetScrollView>
-);
 
 type ReactionsSheetProps = {
   ref: Ref<BottomSheetModal>;
@@ -108,7 +96,7 @@ export const ReactionsSheet = ({
           keyExtractor={(reaction) =>
             `${reaction.student.id ?? ""}${reaction.reactedAt}`
           }
-          renderScrollComponent={SheetScrollView}
+          renderScrollComponent={UISheetScrollView}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.content}
           onEndReached={handleEndReached}

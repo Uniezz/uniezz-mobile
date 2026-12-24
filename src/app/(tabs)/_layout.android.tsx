@@ -1,10 +1,9 @@
 import { Tabs } from "expo-router";
 import { useFeatureFlag } from "posthog-react-native";
 import { useTranslation } from "react-i18next";
-import { BirthDateSheet } from "@/components/meet";
 import { GlassTabBar } from "@/components/tabs";
 import { useSession } from "@/contexts";
-import { useBirthDateGate, useChatStream, useChatUnread } from "@/hooks";
+import { useChatStream, useChatUnread } from "@/hooks";
 import { showGuestSheet } from "@/store";
 import { GUEST_TAB_REASONS } from "@/utils";
 
@@ -17,7 +16,6 @@ export default function TabLayout() {
   const hasChat = chatEnabled && !isGuest;
   useChatStream(hasChat);
   const { data: unread } = useChatUnread(hasChat);
-  const { birthDateRef, requestBirthDate, handleDismiss } = useBirthDateGate();
 
   // a guest sees every tab, but only Nauka opens; the others say why and offer to sign in. An unverified
   // account opens every tab and is asked to verify only when it acts (useStudentGate)
@@ -32,41 +30,33 @@ export default function TabLayout() {
     isLocked: boolean,
   ) => (isLocked ? { tabPress: handleLockedTabPress(tab) } : undefined);
 
-  const handleMeetTabPress = (event: { preventDefault: () => void }) => {
-    if (isGuest) return handleLockedTabPress("meet")(event);
-    if (requestBirthDate()) event.preventDefault();
-  };
-
   return (
-    <>
-      <Tabs
-        backBehavior="history"
-        screenOptions={{ headerShown: false }}
-        tabBar={(props) => <GlassTabBar {...props} />}
-      >
+    <Tabs
+      backBehavior="history"
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => <GlassTabBar {...props} />}
+    >
+      <Tabs.Screen
+        name="meet"
+        options={{ title: t("tabs.connections") }}
+        listeners={lockedTabListeners("meet", isGuest)}
+      />
+      <Tabs.Screen
+        name="feed"
+        options={{ title: t("tabs.feed") }}
+        listeners={lockedTabListeners("feed", isGuest)}
+      />
+      <Tabs.Protected guard={chatEnabled}>
         <Tabs.Screen
-          name="feed"
-          options={{ title: t("tabs.feed") }}
-          listeners={lockedTabListeners("feed", isGuest)}
+          name="chat"
+          options={{
+            title: t("tabs.chat"),
+            tabBarBadge: unread?.totalUnread || undefined,
+          }}
+          listeners={lockedTabListeners("chat", isGuest)}
         />
-        <Tabs.Protected guard={chatEnabled}>
-          <Tabs.Screen
-            name="chat"
-            options={{
-              title: t("tabs.chat"),
-              tabBarBadge: unread?.totalUnread || undefined,
-            }}
-            listeners={lockedTabListeners("chat", isGuest)}
-          />
-        </Tabs.Protected>
-        <Tabs.Screen
-          name="meet"
-          options={{ title: t("tabs.connections") }}
-          listeners={{ tabPress: handleMeetTabPress }}
-        />
-        <Tabs.Screen name="study" options={{ title: t("tabs.exams") }} />
-      </Tabs>
-      <BirthDateSheet ref={birthDateRef} onDismiss={handleDismiss} />
-    </>
+      </Tabs.Protected>
+      <Tabs.Screen name="study" options={{ title: t("tabs.exams") }} />
+    </Tabs>
   );
 }

@@ -55,7 +55,7 @@
 - Do not repeat the screen title as a section heading on the same screen.
 - Render a student, a notification or a conversation in a list as a plain row like `ConversationRow`: avatar beside the text, no card background, border or dividers. Show the university as its logo plus the short code (`UNIVERSITY_SHORT_NAMES[universityId] ?? universityId.toUpperCase()`), not the full name.
 - Make a student's avatar and name open their profile wherever they appear, including under group chat messages.
-- Open an existing chat over the Chat tab (`router.dismissTo("/(tabs)/chat")`, then push it), so Back leads to the chat list, not the screen it was opened from.
+- Open an existing chat over the Chat tab (`router.dismissTo("/(tabs)/chat")`, then push it), so Back leads to the chat list, not the screen it was opened from. The one exception is a plan's card: its chat opens over the open card, and Back returns to it.
 - Format every displayed count with `formatCompactCount`. Keep the exact number in the accessibility label.
 - Keep a control the same size in every state: use a constant border width and change only its color. Use an icon-only button with an `accessibilityLabel` when a label overflows in longer languages, such as Polish.
 - Do not list universities or their number in copy, such as "the five Lublin universities": there are more, and the list grows. Say "Lublin universities"; the university list comes from the API (`useUniversities`).

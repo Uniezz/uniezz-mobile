@@ -10,15 +10,21 @@ import { Icon, UIPressable, UIText } from "@/ui";
 type PickerMode = "date" | "time";
 
 type PostEventFieldProps = {
+  /** above the date; "Event details" by default */
+  label?: string;
   value: Date | null;
   onChange: (date: Date) => void;
   errorText?: string;
+  /** the last day that can be picked */
+  maximumDate?: Date;
 } & UnistylesVariants<typeof styles>;
 
 export const PostEventField = ({
+  label,
   value,
   onChange,
   errorText,
+  maximumDate,
   appearance,
 }: PostEventFieldProps) => {
   styles.useVariants({ appearance });
@@ -35,6 +41,7 @@ export const PostEventField = ({
       value: date,
       mode,
       minimumDate: mode === "date" ? new Date() : undefined,
+      maximumDate: mode === "date" ? maximumDate : undefined,
       onValueChange: handleChange,
     });
 
@@ -75,6 +82,7 @@ export const PostEventField = ({
         display="compact"
         locale={locale}
         minimumDate={mode === "date" ? new Date() : undefined}
+        maximumDate={mode === "date" ? maximumDate : undefined}
         onValueChange={handleChange}
       />
     </View>
@@ -88,7 +96,7 @@ export const PostEventField = ({
         color={appearance === "input" ? "secondary" : "soft"}
         style={styles.label}
       >
-        {t("postComposer.eventDetails")}
+        {label ?? t("postComposer.eventDetails")}
       </UIText>
       {Platform.OS === "android" ? (
         <>

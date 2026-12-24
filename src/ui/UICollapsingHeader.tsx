@@ -16,7 +16,8 @@ import { UIIconButton } from "./UIIconButton";
 import { UIText } from "./UIText";
 
 type UICollapsingHeaderProps = {
-  title: string;
+  /** text, or a control in its place, such as a switch between pages */
+  title: ReactNode;
   /** small line above the title; hidden once compact */
   subtitle?: string;
   /** compact once the list is scrolled: blurred backdrop, no subtitle, smaller title */
@@ -28,7 +29,7 @@ type UICollapsingHeaderProps = {
   actions?: ReactNode;
   /** pinned under the title row, e.g. filter chips; full width, so a horizontal scroller reaches the screen edges */
   children?: ReactNode;
-  onLayout: (event: LayoutChangeEvent) => void;
+  onLayout?: (event: LayoutChangeEvent) => void;
 };
 
 // a screen's pinned large-title header; switches between resting and compact with native (react-native-ease) animations
@@ -100,9 +101,18 @@ export const UICollapsingHeader = ({
             transition={HEADER_TRANSITION}
             transformOrigin={HEADER_TITLE_ORIGIN}
           >
-            <UIText size="xl" weight="bold" numberOfLines={1} style={styles.h1}>
-              {title}
-            </UIText>
+            {typeof title === "string" ? (
+              <UIText
+                size="xl"
+                weight="bold"
+                numberOfLines={1}
+                style={styles.h1}
+              >
+                {title}
+              </UIText>
+            ) : (
+              title
+            )}
           </EaseView>
         </View>
         {actions}

@@ -15,3 +15,5 @@ export * from "./lastLoginStore";
 export * from "./socialLoginStore";
 export * from "./swipeHintStore";
 export * from "./messageMenuStore";
+export * from "./meetupStore";
+export * from "./meetPageStore";

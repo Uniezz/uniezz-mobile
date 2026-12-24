@@ -27,6 +27,7 @@ import { ShareToChatSheet } from "@/components/chat";
 import {
   AuthorRow,
   CommentComposer,
+  PostLikesSheet,
   PostPage,
   PostPageSkeleton,
 } from "@/components/feed";
@@ -90,6 +91,7 @@ export default function PostScreen() {
     useDeleteFeedPost();
   const pagerRef = useRef<FlashListRef<string>>(null);
   const postReportRef = useRef<BottomSheetModal>(null);
+  const likesRef = useRef<BottomSheetModal>(null);
   const shareRef = useRef<BottomSheetModal>(null);
   const isChatEnabled = useFeatureFlag("chat") === true;
   const commentReportRef = useRef<BottomSheetModal>(null);
@@ -154,6 +156,12 @@ export default function PostScreen() {
   const handleSharePress = () => {
     Keyboard.dismiss();
     shareRef.current?.present();
+  };
+  // the API shows the list to verified students only
+  const handleLikesPress = () => {
+    if (studentGate()) return;
+    Keyboard.dismiss();
+    likesRef.current?.present();
   };
   const handleCommentReport = async (comment: FeedComment) => {
     // freeze the screen only once the keyboard is gone, or the list and the composer miss it closing
@@ -353,6 +361,7 @@ export default function PostScreen() {
                   onEdit={handleEdit}
                   onReport={handleCommentReport}
                   onSharePress={isChatEnabled ? handleSharePress : undefined}
+                  onLikesPress={handleLikesPress}
                   listRef={item === id ? commentsRef : undefined}
                 />
               )}
@@ -394,6 +403,7 @@ export default function PostScreen() {
         targetType="post"
         onDismiss={handleSheetDismiss}
       />
+      <PostLikesSheet ref={likesRef} postId={id} />
       {isChatEnabled ? (
         <ShareToChatSheet
           ref={shareRef}

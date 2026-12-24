@@ -33,12 +33,18 @@ type PostCardProps = {
   post: ApiFeedPost;
   /** Send to chat, beside Save; left out while chat is off */
   onSharePress?: () => void;
+  /** opens who liked the post */
+  onLikesPress: () => void;
 };
 
 // the full post on its own screen, as on Instagram: the photos in a square across the screen (or the
 // title on a square of colour when there are none), the actions, then the text. The author is in the
 // screen's header
-export const PostCard = ({ post, onSharePress }: PostCardProps) => {
+export const PostCard = ({
+  post,
+  onSharePress,
+  onLikesPress,
+}: PostCardProps) => {
   const { t, i18n } = useTranslation();
   const eventDate =
     post.type === "event" && post.eventDate
@@ -132,6 +138,7 @@ export const PostCard = ({ post, onSharePress }: PostCardProps) => {
           kind="post"
           liked={post.likedByMe}
           count={post.likesCount}
+          onCountPress={onLikesPress}
         />
         <View
           accessible

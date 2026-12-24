@@ -4,7 +4,10 @@
     "strict": true,
     "paths": {
       "@/*": ["./src/*"],
-      "@/assets/*": ["./assets/*"]
+      "@/assets/*": ["./assets/*"],
+      "react-native-better-maps": [
+        "./node_modules/react-native-better-maps/lib/typescript/index.d.ts"
+      ]
     },
     "moduleResolution": "bundler",
     "skipLibCheck": true,

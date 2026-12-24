@@ -55,10 +55,7 @@ const GlassTabItem = ({
     >
       <View>
         {/* the same images as the iOS tab bar, tinted here */}
-        <Image
-          source={isFocused ? icon.selected : icon.default}
-          style={styles.icon(isFocused)}
-        />
+        <Image source={icon} style={styles.icon(isFocused)} />
         {typeof badge === "number" ? (
           <View style={styles.badge}>
             <UIBadge count={badge} />

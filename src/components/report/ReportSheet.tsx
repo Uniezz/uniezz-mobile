@@ -76,6 +76,8 @@ export const ReportSheet = ({
   return (
     <UIFormSheet
       ref={ref}
+      // opened from a meetup's card, which stays under it
+      stackBehavior="push"
       title={t(`report.${targetType}`)}
       actionLabel={t("report.submit")}
       isActionDisabled={isPending}
