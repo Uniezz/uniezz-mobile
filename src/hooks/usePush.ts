@@ -27,6 +27,7 @@ import {
   PERSISTED_QUERY_MAX_AGE,
 } from "@/utils";
 import { openConversation } from "./useChat";
+import { openMeetup } from "./useMeetups";
 
 const projectId: string | undefined =
   Constants.expoConfig?.extra?.eas?.projectId;
@@ -173,7 +174,7 @@ export function useOpenSuperLike() {
   };
 }
 
-// a tap on a push opens what it is about, also when it started the app: the chat, the post, the course,
+// a tap on a push opens what it is about, also when it started the app: the meetup, the chat, the post, the course,
 // the profile of whoever did it, the decks or the rewards for a reminder, or the student verification; one that is also in the notification list leaves it.
 export function useNotificationTaps(sessionToken: string | undefined) {
   const queryClient = useQueryClient();
@@ -196,8 +197,11 @@ export function useNotificationTaps(sessionToken: string | undefined) {
     clearLastNotificationResponse();
     const {
       conversationId,
+      meetupId,
       postId,
       courseId,
+      professorId,
+      dormId,
       userId,
       notificationId,
       event,
@@ -217,15 +221,23 @@ export function useNotificationTaps(sessionToken: string | undefined) {
       router.push("/students");
     } else if (event === "likes_waiting") {
       // whoever liked the student is in the decks
-      openTab("/(tabs)/meet");
+      openTab("/(tabs)/meet/people");
+    } else if (event === "meetups_nearby") {
+      openTab("/(tabs)/meet/map");
     } else if (event === "quests_waiting" || event === "weekly_digest") {
       router.push("/rewards");
+    } else if (typeof meetupId === "string") {
+      openMeetup(meetupId, event === "meetup_accepted");
     } else if (typeof conversationId === "string") {
       openConversation(conversationId);
     } else if (typeof postId === "string") {
       router.push({ pathname: "/post/[id]", params: { id: postId } });
     } else if (typeof courseId === "string") {
       router.push({ pathname: "/course/[id]", params: { id: courseId } });
+    } else if (typeof professorId === "string") {
+      router.push({ pathname: "/professor/[id]", params: { id: professorId } });
+    } else if (typeof dormId === "string") {
+      router.push({ pathname: "/dorm/[id]", params: { id: dormId } });
     } else if (typeof userId === "string") {
       router.push({ pathname: "/student/[id]", params: { id: userId } });
     } else if (
@@ -255,8 +267,13 @@ export function useForegroundNotifications() {
   useEffect(() => {
     setNotificationHandler({
       handleNotification: async ({ request }) => {
-        const { conversationId, event } = request.content.data ?? {};
+        const { conversationId, event, meetupId } = request.content.data ?? {};
         refreshVerification(queryClient, event);
+        // someone asked, was let in or left: an open map or card shows it at once
+        if (meetupId) {
+          queryClient.invalidateQueries({ queryKey: ["get", "/meetups"] });
+          queryClient.invalidateQueries({ queryKey: ["get", "/meetups/{id}"] });
+        }
         const show = pathname !== `/chat/${String(conversationId)}`;
         return {
           shouldShowBanner: show,
