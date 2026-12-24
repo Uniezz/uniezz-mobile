@@ -1333,7 +1333,7 @@ export interface paths {
     get?: never;
     /**
      * Block a student
-     * @description Each student stops seeing the other in discovery, the profile list, the profile, connections, and the feed: posts, comments and the featured list. Blocking also removes follows in both directions and prevents new ones until unblocked. Blocking twice changes nothing.
+     * @description Each student stops seeing the other in discovery, the profile list, the profile, connections, and the feed: posts, comments and the featured list. Blocking also removes follows in both directions and prevents new ones until unblocked. Blocking twice changes nothing. A student with a staff role cannot be blocked: 409 target_is_staff.
      */
     put: operations["blockStudent"];
     post?: never;
@@ -1736,6 +1736,26 @@ export interface paths {
      * @description Idempotent: repeating it changes nothing.
      */
     delete: operations["unlikeFeedPost"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/feed/posts/{id}/likes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List who liked a post
+     * @description Latest like first. Only students who verified their student status may call it; others get 403 not_verified. Students blocked either way, banned or deleted are left out here but may still be counted in the post's likesCount.
+     */
+    get: operations["listFeedPostLikes"];
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -2145,6 +2165,162 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/meetups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the meetups on the visible part of the map
+     * @description A fixed-size answer without a cursor: every meetup in the box that is on and has not ended, by start time, without meetups of blocked students. With more than 500 it returns counts per grid cell instead, to draw as clusters until the map is zoomed in.
+     */
+    get: operations["listMeetups"];
+    put?: never;
+    /**
+     * Put a meetup on the map
+     * @description The author takes part and gets the meetup's group chat. Only students with a birth date of 18 or more years ago; at most 5 meetups that have not ended and 10 new ones a day. The map shows a point 150–300 m from the real place.
+     */
+    post: operations["createMeetup"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/meetups/official": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Put an official Uniezz meetup on the map
+     * @description Like createMeetup, marked as official: everyone sees the real place and joins without asking, and the limits of active and new meetups do not apply.
+     */
+    post: operations["createOfficialMeetup"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/meetups/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get a meetup
+     * @description The participants and the chat are shown only to students who take part, and so is the real place unless the meetup is official. Canceled and ended meetups are still returned; a meetup of a blocked student is not found.
+     */
+    get: operations["getMeetup"];
+    put?: never;
+    post?: never;
+    /**
+     * Cancel the student's own meetup
+     * @description Takes the meetup off the map and notifies the students who take part or ask to. The chat is archived 48 hours later, or at once when only the author is in it. Canceling it again changes nothing.
+     */
+    delete: operations["cancelMyMeetup"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/meetups/{id}/participants/{userId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Accept a request to join the student's own meetup
+     * @description The student who asked takes a place, sees the real place and, a moment later, gets the group chat. Before the start and while places are free. Accepting a student who already takes part changes nothing; without a waiting request it is 404.
+     */
+    put: operations["acceptMeetupRequest"];
+    post?: never;
+    /**
+     * Remove a student from the student's own meetup
+     * @description Frees the place, takes the student out of the chat and notifies them; they cannot ask to join this meetup again. Removing a student who does not take part changes nothing.
+     */
+    delete: operations["removeMeetupParticipant"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/meetups/{id}/participation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Ask to join a meetup
+     * @description Sends the author a request, which takes no place until it is accepted; an official meetup is joined at once. Only students with a birth date of 18 or more years ago, before the start and while places are free; at most 30 requests a day, and none after a refusal. Asking again changes nothing.
+     */
+    put: operations["joinMeetup"];
+    post?: never;
+    /**
+     * Leave a meetup or withdraw the request to join it
+     * @description Frees the place and takes the student out of the meetup's chat; the student may ask to join again. The author cancels instead of leaving. Leaving a meetup the student is not in, or one that is gone, changes nothing.
+     */
+    delete: operations["leaveMeetup"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/meetups/{id}/requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List who asks to join the student's own meetup
+     * @description Requests that wait for an answer, earliest first, without blocked students. Empty once the meetup has started or was canceled; another student's meetup is not found.
+     */
+    get: operations["listMeetupRequests"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/meetups/{id}/requests/{userId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Decline a request to join the student's own meetup
+     * @description Final: the student cannot ask to join this meetup again, and gets no notification. A request that is gone or already declined changes nothing.
+     */
+    delete: operations["declineMeetupRequest"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/moderation/actions": {
     parameters: {
       query?: never;
@@ -2260,6 +2436,26 @@ export interface paths {
      * @description Deletes the file and marks its pending reports reviewed. Removing a file that is already gone succeeds. Moderators and admins only.
      */
     delete: operations["removeCourseFile"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/moderation/meetups/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Remove any student's meetup from the map
+     * @description Deletes the meetup and marks its pending reports reviewed; its chat stays. Removing a meetup that is already gone succeeds. Moderators and admins only.
+     */
+    delete: operations["removeMeetup"];
     options?: never;
     head?: never;
     patch?: never;
@@ -4116,7 +4312,7 @@ export interface components {
       amount: number;
       /** Format: date-time */
       createdAt: string;
-      /** @description What earned the coins. welcome: the new account. like_given: liking another student's post. like_received: another student liked your post. comment: the first comment or reply on another student's post. profile_complete: filling every profile field. birth_date: the first birth date saved in connections. referral: inviting another student who signs up. referral_joined: signing up with an invitation code. daily_quests: finishing every daily quest. faq_approved: a moderator approved your FAQ proposal. challenge: finishing a challenge. More values may be added; show a generic label for unknown ones. */
+      /** @description What earned the coins. welcome: the new account. like_given: liking another student's post. like_received: another student liked your post. comment: the first comment or reply on another student's post. profile_complete: filling every profile field. birth_date: the first birth date saved in connections. referral: inviting another student who signs up. referral_joined: signing up with an invitation code. daily_quests: finishing every daily quest. faq_approved: a moderator approved your FAQ proposal. challenge: finishing a challenge. course_rated: the first rating of a course. professor_rated: the first rating of a professor. file_uploaded: uploading a file to a course. dorm_reviewed: the first review of a dorm. More values may be added; show a generic label for unknown ones. */
       reason: string;
     };
     CoinRate: {
@@ -4555,7 +4751,7 @@ export interface components {
       /** Format: uuid */
       targetId: string;
       /**
-       * @description group reports a group conversation the caller is a member of, with its name, description and photo
+       * @description group reports a group conversation the caller is a member of, with its name, description and photo; meetup reports a pin on the meetups map
        * @enum {string}
        */
       targetType:
@@ -4569,7 +4765,8 @@ export interface components {
         | "course_comment"
         | "professor_review"
         | "dorm_review"
-        | "group";
+        | "group"
+        | "meetup";
     };
     CreateRoleInputBody: {
       /**
@@ -5390,6 +5587,17 @@ export interface components {
       /** @description Pass as cursor to get the next page; null on the last page */
       nextCursor: string | null;
     };
+    ListMeetupRequestsOutputBody: {
+      items: components["schemas"]["MeetupJoinRequest"][] | null;
+      /** @description Pass as cursor to get later requests; null on the last page */
+      nextCursor: string | null;
+    };
+    ListMeetupsOutputBody: {
+      /** @description Counts on an 8×8 grid over the box, returned instead of items when the box holds more than 500 meetups */
+      cells: components["schemas"]["MeetupCell"][] | null;
+      /** @description Meetups in the box by start time; empty when cells are returned */
+      items: components["schemas"]["MeetupPin"][] | null;
+    };
     ListModeratorsOutputBody: {
       items: components["schemas"]["Moderator"][] | null;
       /** @description Pass as cursor to get the next page; null on the last page */
@@ -5432,6 +5640,11 @@ export interface components {
     };
     ListPermissionsOutputBody: {
       items: components["schemas"]["PermissionInfo"][] | null;
+    };
+    ListPostLikesOutputBody: {
+      items: components["schemas"]["PostLike"][] | null;
+      /** @description Pass as cursor to get earlier likes; null on the last page */
+      nextCursor: string | null;
     };
     ListPostsOutputBody: {
       items: components["schemas"]["Post"][] | null;
@@ -5576,6 +5789,191 @@ export interface components {
       lastReadSeq: number;
       /** Format: int64 */
       unreadCount: number;
+    };
+    Meetup: {
+      author: components["schemas"]["ProfileSummary"];
+      /**
+       * Format: date-time
+       * @description When the author canceled the meetup; null while it is on
+       */
+      canceledAt: string | null;
+      /**
+       * Format: int64
+       * @description Places in total, the author's included
+       * @example 6
+       */
+      capacity: number;
+      /**
+       * Format: uuid
+       * @description The meetup's group chat; null unless the viewer takes part, for a moment after joining while the chat is made, and once the chat is archived 48 hours after the end or the cancellation
+       */
+      conversationId: string | null;
+      /** Format: date-time */
+      endsAt: string;
+      /**
+       * Format: double
+       * @description The real place; null unless the viewer takes part or the meetup is official
+       */
+      exactLatitude: number | null;
+      /**
+       * Format: double
+       * @description The real place; null unless the viewer takes part or the meetup is official
+       */
+      exactLongitude: number | null;
+      /** @example Kawa po zajęciach */
+      goal: string;
+      /** Format: uuid */
+      id: string;
+      /** @description The viewer takes part; always true for the author */
+      joined: boolean;
+      /**
+       * Format: double
+       * @description The public point shown on the map, 150–300 m from the real place, or the real place of an official meetup
+       * @example 51.2465
+       */
+      latitude: number;
+      /**
+       * Format: double
+       * @description The public point shown on the map, 150–300 m from the real place, or the real place of an official meetup
+       * @example 22.5684
+       */
+      longitude: number;
+      /** @description Put on the map by Uniezz */
+      official: boolean;
+      /**
+       * Format: int64
+       * @description Students who take part, the author included
+       * @example 3
+       */
+      participantCount: number;
+      /** @description Students who take part, the author included, without blocked ones; empty unless the viewer takes part */
+      participants: components["schemas"]["ProfileSummary"][] | null;
+      /**
+       * @description Where exactly the students meet; null unless the viewer takes part or the meetup is official
+       * @example Costa Coffee, Krakowskie Przedmieście 5
+       */
+      place: string | null;
+      /**
+       * Format: int64
+       * @description Requests that wait for an answer, for the author; 0 for others
+       * @example 2
+       */
+      requestCount: number;
+      /**
+       * @description The viewer's request to join: pending while the author has not answered; refused after a decline, a removal by the author or a start without an answer, and then the viewer cannot ask again; null without a request
+       * @enum {string|null}
+       */
+      requestStatus: "pending" | "refused" | null;
+      /** Format: date-time */
+      startsAt: string;
+    };
+    MeetupCell: {
+      /**
+       * Format: int64
+       * @example 42
+       */
+      count: number;
+      /**
+       * Format: double
+       * @description The average public point of the meetups in the cell
+       * @example 51.2465
+       */
+      latitude: number;
+      /**
+       * Format: double
+       * @description The average public point of the meetups in the cell
+       * @example 22.5684
+       */
+      longitude: number;
+    };
+    MeetupJoinRequest: {
+      /** Format: date-time */
+      createdAt: string;
+      student: components["schemas"]["ProfileSummary"];
+    };
+    MeetupPin: {
+      /**
+       * Format: int64
+       * @example 6
+       */
+      capacity: number;
+      /** Format: date-time */
+      endsAt: string;
+      /** @example Kawa po zajęciach */
+      goal: string;
+      /** Format: uuid */
+      id: string;
+      joined: boolean;
+      /**
+       * Format: double
+       * @description The real place for those who take part and of an official meetup; for others the public point, 150–300 m from it
+       * @example 51.2465
+       */
+      latitude: number;
+      /**
+       * Format: double
+       * @description The real place for those who take part and of an official meetup; for others the public point, 150–300 m from it
+       * @example 22.5684
+       */
+      longitude: number;
+      /** @description The viewer is the author */
+      mine: boolean;
+      official: boolean;
+      /**
+       * Format: int64
+       * @example 3
+       */
+      participantCount: number;
+      /**
+       * Format: int64
+       * @description Requests that wait for an answer, for the author; 0 for others
+       * @example 2
+       */
+      requestCount: number;
+      /** @description The viewer's request to join waits for an answer */
+      requested: boolean;
+      /** Format: date-time */
+      startsAt: string;
+    };
+    MeetupRequest: {
+      /**
+       * Format: int64
+       * @description Places in total, the author's included
+       * @example 6
+       */
+      capacity: number;
+      /**
+       * Format: int64
+       * @example 90
+       */
+      durationMinutes: number;
+      /**
+       * @description 1–100 characters after HTML is stripped
+       * @example Kawa po zajęciach
+       */
+      goal: string;
+      /**
+       * Format: double
+       * @description The real place
+       * @example 51.2465
+       */
+      latitude: number;
+      /**
+       * Format: double
+       * @description The real place
+       * @example 22.5684
+       */
+      longitude: number;
+      /**
+       * @description 1–100 characters after HTML is stripped; shown only to students who take part
+       * @example Costa Coffee, Krakowskie Przedmieście 5
+       */
+      place: string;
+      /**
+       * Format: date-time
+       * @description In the future and at most 92 days ahead
+       */
+      startsAt: string;
     };
     Member: {
       /** Format: date-time */
@@ -5954,6 +6352,11 @@ export interface components {
        * @description The post_frame rate the student saw
        */
       price: number;
+    };
+    PostLike: {
+      /** Format: date-time */
+      likedAt: string;
+      student: components["schemas"]["Author"];
     };
     PostNavigation: {
       /**
@@ -13194,6 +13597,15 @@ export interface operations {
           "application/json": components["schemas"]["ErrorBody"];
         };
       };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
       /** @description Unprocessable Entity */
       422: {
         headers: {
@@ -15218,6 +15630,87 @@ export interface operations {
       };
     };
   };
+  listFeedPostLikes: {
+    parameters: {
+      query?: {
+        /** @description nextCursor from the previous page; omit for the first page */
+        cursor?: string;
+        /** @description Maximum number of items in the page */
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListPostLikesOutputBody"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
   getFeedPostNavigation: {
     parameters: {
       query?: {
@@ -16917,6 +17410,805 @@ export interface operations {
       };
     };
   };
+  listMeetups: {
+    parameters: {
+      query: {
+        /** @description South edge of the visible map */
+        minLatitude: number;
+        /** @description North edge of the visible map */
+        maxLatitude: number;
+        /** @description West edge of the visible map */
+        minLongitude: number;
+        /** @description East edge of the visible map */
+        maxLongitude: number;
+        /** @description Only meetups that have not ended by then; omitted for now */
+        from?: string;
+        /** @description Only meetups that start before then; omitted for 92 days ahead */
+        to?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListMeetupsOutputBody"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  createMeetup: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description A UUID. Repeating the request with the same key returns the meetup the first one created instead of creating another */
+        "Idempotency-Key"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MeetupRequest"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          "Idempotent-Replayed"?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Meetup"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  createOfficialMeetup: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description A UUID. Repeating the request with the same key returns the meetup the first one created instead of creating another */
+        "Idempotency-Key"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MeetupRequest"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          "Idempotent-Replayed"?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Meetup"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  getMeetup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Meetup"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  cancelMyMeetup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  acceptMeetupRequest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        /** @description The student who asks or takes part */
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Meetup"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  removeMeetupParticipant: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        /** @description The student who asks or takes part */
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  joinMeetup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Meetup"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  leaveMeetup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  listMeetupRequests: {
+    parameters: {
+      query?: {
+        /** @description nextCursor from the previous page; omit for the first page */
+        cursor?: string;
+        /** @description Maximum number of items in the page */
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListMeetupRequestsOutputBody"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  declineMeetupRequest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        /** @description The student who asks or takes part */
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
   listModerationActions: {
     parameters: {
       query?: {
@@ -17304,6 +18596,85 @@ export interface operations {
     };
   };
   removeCourseFile: {
+    parameters: {
+      query: {
+        /** @description The ground of the decision, named in the statement of reasons the author gets */
+        reason:
+          | "spam"
+          | "harassment"
+          | "hate_speech"
+          | "sexual_content"
+          | "csae"
+          | "illegal_content"
+          | "impersonation"
+          | "intellectual_property"
+          | "other";
+        /** @description Optional explanation for the author; up to 500 characters after HTML is stripped. It travels in the URL, so leave out names and other personal data */
+        note?: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+    };
+  };
+  removeMeetup: {
     parameters: {
       query: {
         /** @description The ground of the decision, named in the statement of reasons the author gets */
