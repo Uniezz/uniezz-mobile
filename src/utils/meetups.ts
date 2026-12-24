@@ -404,10 +404,9 @@ export const meetupWhen = (
   };
 };
 
-// the short text under a pin; the hour alone when the map shows only today
+// the short text under a pin, the same under every filter: another text is another picture, and the pin blinks
 export const meetupPinLabel = (
   startsAt: string,
-  filter: MeetupFilter,
   locale: string,
   t: TFunction,
   now = Date.now(),
@@ -415,10 +414,7 @@ export const meetupPinLabel = (
   const start = Date.parse(startsAt);
   if (start <= now) return t("meetups.now");
   const days = daysUntil(start, now);
-  if (days === 0)
-    return filter === "today"
-      ? timeOf(startsAt, locale)
-      : `${t("meetups.today")} ${timeOf(startsAt, locale)}`;
+  if (days === 0) return `${t("meetups.today")} ${timeOf(startsAt, locale)}`;
   if (days === 1) return t("meetups.tomorrow");
   return days < 14
     ? t("meetups.inDays", { count: days })
@@ -429,14 +425,13 @@ export const meetupPinLabel = (
 export const meetupMarks = (
   pins: MeetupPin[],
   cells: MeetupCell[],
-  filter: MeetupFilter,
   locale: string,
   t: TFunction,
 ): MeetupMark[] => [
   ...pins.map((pin) => ({
     id: pin.id,
     point: pin,
-    look: meetupPinLook(pin, meetupPinLabel(pin.startsAt, filter, locale, t)),
+    look: meetupPinLook(pin, meetupPinLabel(pin.startsAt, locale, t)),
   })),
   ...cells.map((cell, index) => ({
     id: `${MEETUP_CELL_ID}${index}`,

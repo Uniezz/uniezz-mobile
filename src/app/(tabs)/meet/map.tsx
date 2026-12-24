@@ -85,10 +85,10 @@ export default function MapScreen() {
 
   const locale = i18n.resolvedLanguage ?? "en";
   const { marks, circles } = open
-    ? openMeetupMarks(open, meetupPinLabel(open.startsAt, filter, locale, t))
+    ? openMeetupMarks(open, meetupPinLabel(open.startsAt, locale, t))
     : {
         // the map is clear while a place is picked or the open meetup loads
-        marks: isBrowsing ? meetupMarks(pins, cells, filter, locale, t) : [],
+        marks: isBrowsing ? meetupMarks(pins, cells, locale, t) : [],
         circles: [],
       };
   const { markers, missingLooks, onDraw } = useMeetupMarkers(marks);

@@ -98,13 +98,11 @@ test("says how soon a meetup is first, then its date and hours", () => {
   assert.equal(when(at(44, 18), at(44, 21), at(22, 1)).title, "13 Jan");
 });
 
-test("labels a pin with the hour alone when only today is shown", () => {
-  const label = (startsAt: string, filter: "today" | "all") =>
-    meetupPinLabel(startsAt, filter, "en-GB", t, now);
-  assert.equal(label(at(23, 18), "today"), "18:00");
-  assert.equal(label(at(23, 18), "all"), "today 18:00");
-  assert.equal(label(at(23, 11), "all"), "now");
-  assert.equal(label(at(44, 18), "all"), "inWeeksShort 3");
+test("labels a pin with when it starts", () => {
+  const label = (startsAt: string) => meetupPinLabel(startsAt, "en-GB", t, now);
+  assert.equal(label(at(23, 18)), "today 18:00");
+  assert.equal(label(at(23, 11)), "now");
+  assert.equal(label(at(44, 18)), "inWeeksShort 3");
 });
 
 test("ends the filters at midnight today and after Sunday", () => {
@@ -212,10 +210,7 @@ test("marks each meetup and count, and an open one by its exact place or only it
   } as unknown as Parameters<typeof openMeetupMarks>[0];
   const cell = { latitude: 52, longitude: 21, count: 640 };
   assert.deepEqual(
-    meetupMarks([pin], [cell], "all", "en", t).map(({ id, look }) => [
-      id,
-      look.kind,
-    ]),
+    meetupMarks([pin], [cell], "en", t).map(({ id, look }) => [id, look.kind]),
     [
       ["a", "plain"],
       ["cell:0", "count"],

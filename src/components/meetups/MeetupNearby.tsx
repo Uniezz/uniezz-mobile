@@ -33,7 +33,6 @@ export const MeetupNearby = ({ meetupId, point }: MeetupNearbyProps) => {
         const handlePress = () => showMeetup(pin.id);
         const when = meetupPinLabel(
           pin.startsAt,
-          "all",
           i18n.resolvedLanguage ?? "en",
           t,
         );
