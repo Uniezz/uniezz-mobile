@@ -1,3 +1,4 @@
+import { router, type Href } from "expo-router";
 import { darkTheme } from "@/theme";
 
 // expo-router mounts react-navigation's light default theme, which paints the area behind every
@@ -10,6 +11,13 @@ export const stackScreenOptions = {
 export const stackHostNativeProps = {
   nativeContainerStyle: { backgroundColor: darkTheme.colors.ink },
 } as const;
+
+// opens a tab from anywhere, such as a push: closes what is over the tabs (the stack's first screen), then switches.
+// dismissTo alone leaves the tab that was open, or stacks a second copy of the tabs over a post
+export const openTab = (href: Href) => {
+  if (router.canDismiss()) router.dismissAll();
+  router.navigate(href);
+};
 
 export const tabsHostNativeProps = {
   nativeContainerStyle: { backgroundColor: darkTheme.colors.ink },

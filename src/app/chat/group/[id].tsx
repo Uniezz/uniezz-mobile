@@ -56,6 +56,7 @@ import {
   apiErrorKey,
   GROUP_SAVE_BAR_HEIGHT,
   HEADER_COMPACT_OFFSET,
+  openTab,
 } from "@/utils";
 
 // a group's details: its photo, name and description, its members, and leaving or reporting it
@@ -166,8 +167,7 @@ export default function GroupScreen() {
     const confirmLeave = async () => {
       try {
         await leave();
-        if (router.canDismiss()) router.dismissAll();
-        router.navigate("/(tabs)/chat");
+        openTab("/(tabs)/chat");
       } catch (error) {
         toast.error(t(apiErrorKey(error)));
       }

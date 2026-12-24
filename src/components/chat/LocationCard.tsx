@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { Linking, Platform, View } from "react-native";
+import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { ApiChatLocation } from "@/@types";
 import { Icon, UIButton, UIText } from "@/ui";
-import { isLiveChatLocation } from "@/utils";
+import { isLiveChatLocation, openInMaps } from "@/utils";
 
 type LocationCardProps = {
   location: ApiChatLocation;
@@ -28,16 +28,9 @@ export const LocationCard = ({ location }: LocationCardProps) => {
       : t("chat.liveEnded")
     : null;
 
-  // Apple Maps on iOS; a geo: link on Android opens whichever maps app the student uses
   const handleOpenPress = async () => {
-    const { lat, lng } = location;
-    const query = encodeURIComponent(label);
-    const url =
-      Platform.OS === "ios"
-        ? `https://maps.apple.com/?ll=${lat},${lng}&q=${query}`
-        : `geo:${lat},${lng}?q=${lat},${lng}(${query})`;
     try {
-      await Linking.openURL(url);
+      await openInMaps(location.lat, location.lng, label);
     } catch {
       toast.error(t("apiState.error"));
     }
