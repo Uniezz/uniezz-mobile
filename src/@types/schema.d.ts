@@ -1403,7 +1403,7 @@ export interface paths {
     head?: never;
     /**
      * Set what Connections may show about the logged-in student
-     * @description A missing field keeps its current value. Birth date is used only to compute age; saving it for the first time pays 10 Uniezz coins.
+     * @description A missing field keeps its current value. Birth date is used only to compute age; saving it for the first time pays 10 Uniezz coins. Students who have not verified their student status may call it too.
      */
     patch: operations["updateMyConnectionPreferences"];
     trace?: never;
@@ -2453,7 +2453,7 @@ export interface paths {
     post?: never;
     /**
      * Remove any student's meetup from the map
-     * @description Deletes the meetup and marks its pending reports reviewed; its chat stays. Removing a meetup that is already gone succeeds. Moderators and admins only.
+     * @description Deletes the meetup, tells the students who take part or ask to that it is canceled, and marks its pending reports reviewed; its chat stays. Removing a meetup that is already gone succeeds. Moderators and admins only.
      */
     delete: operations["removeMeetup"];
     options?: never;
@@ -2623,7 +2623,7 @@ export interface paths {
     get: operations["getBan"];
     /**
      * Ban a student
-     * @description Ends every session of the student at once, refuses new sign-ins with 403 banned, and marks pending reports about the student reviewed. Banning again changes nothing. Moderators and admins cannot be banned: an admin revokes the role first.
+     * @description Ends every session of the student at once, refuses new sign-ins with 403 banned, cancels the student's meetups that are not over, and marks pending reports about the student reviewed. Banning again changes nothing. Moderators and admins cannot be banned: an admin revokes the role first.
      */
     put: operations["banUser"];
     post?: never;
@@ -2933,7 +2933,7 @@ export interface paths {
     put?: never;
     /**
      * Add a study programme
-     * @description The programme must be one of the student's university in listProgrammes; any other id is invalid input. An onboarded student joins the programme's group chat, even one they left before.
+     * @description The programme must be one of the student's university in listProgrammes; any other id is invalid input. One the student already has is refused with 409 programme_exists. An onboarded student joins the programme's group chat, even one they left before.
      */
     post: operations["createMyProgramme"];
     delete?: never;
@@ -2952,7 +2952,7 @@ export interface paths {
     get?: never;
     /**
      * Replace a study programme
-     * @description Overwrites every field; omitted optional fields become null. The programme must be one of the student's university in listProgrammes.
+     * @description Overwrites every field; omitted optional fields become null. The programme must be one of the student's university in listProgrammes. One the student has in another entry is refused with 409 programme_exists.
      */
     put: operations["replaceMyProgramme"];
     post?: never;
@@ -5938,7 +5938,7 @@ export interface components {
     MeetupRequest: {
       /**
        * Format: int64
-       * @description Places in total, the author's included
+       * @description Places in total, the author's included; at most 20 unless the meetup is official
        * @example 6
        */
       capacity: number;
@@ -13926,15 +13926,6 @@ export interface operations {
           "application/json": components["schemas"]["ErrorBody"];
         };
       };
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorBody"];
-        };
-      };
       /** @description Unprocessable Entity */
       422: {
         headers: {
@@ -20799,6 +20790,15 @@ export interface operations {
           "application/json": components["schemas"]["ErrorBody"];
         };
       };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
       /** @description Unprocessable Entity */
       422: {
         headers: {
@@ -20863,6 +20863,15 @@ export interface operations {
       };
       /** @description Not Found */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorBody"];
+        };
+      };
+      /** @description Conflict */
+      409: {
         headers: {
           [name: string]: unknown;
         };
