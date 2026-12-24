@@ -55,6 +55,8 @@ export const ENDPOINT_ERRORS: Partial<Record<string, EndpointErrors>> = {
   },
   "/auth/invites/redeem": { statuses: {}, codes: REDEEM_INVITE_CODES },
   "/profile/me": { statuses: {}, codes: PROFILE_UPDATE_CODES },
+  "/profile/programmes": { statuses: { 409: "app.programmeExists" } },
+  "/profile/programmes/{id}": { statuses: { 409: "app.programmeExists" } },
   "/auth/google": {
     statuses: {},
     codes: SOCIAL_LOGIN_CODES,
