@@ -9,3 +9,7 @@ export const apiErrorKey = (error: unknown, fallback = "apiState.error") =>
   i18n.exists(error.translationKey)
     ? error.translationKey
     : fallback;
+
+// the request never reached the API
+export const isOfflineError = (error: unknown) =>
+  error instanceof ApiRequestError && error.status === undefined;

@@ -14,3 +14,4 @@ export * from "./housing";
 export * from "./universities";
 export * from "./push";
 export * from "./alert";
+export * from "./meetups";

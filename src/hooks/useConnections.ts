@@ -158,9 +158,13 @@ export function useBlockStudent() {
     // a block hides both students from each other everywhere
     onSuccess: () =>
       Promise.all(
-        [["connections"], ["profiles"], ["feed"]].map((queryKey) =>
-          queryClient.invalidateQueries({ queryKey }),
-        ),
+        [
+          ["connections"],
+          ["profiles"],
+          ["feed"],
+          ["get", "/meetups"],
+          ["get", "/meetups/{id}"],
+        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       ),
   });
 }

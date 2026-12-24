@@ -14,6 +14,7 @@ import {
   CHAT_SEND_CODES,
 } from "./chatErrors";
 import { FAQ_PROPOSAL_ERRORS } from "./faq";
+import { MEETUP_CODES } from "./meetupErrors";
 import { PROFILE_UPDATE_CODES } from "./username";
 import { OTP_REQUEST_ERRORS, OTP_VERIFY_ERRORS } from "./otp";
 import { REDEEM_INVITE_CODES } from "./invites";
@@ -112,6 +113,20 @@ export const ENDPOINT_ERRORS: Partial<Record<string, EndpointErrors>> = {
   },
   "/study/courses/{id}/comments": { statuses: STUDY_CREATE_ERRORS },
   "/study/courses/{id}/files": { statuses: STUDY_CREATE_ERRORS },
+  "/meetups": { statuses: {}, codes: MEETUP_CODES },
+  "/meetups/{id}/participation": {
+    statuses: {},
+    codes: {
+      ...MEETUP_CODES,
+      meetup_full: "meetups.lastPlaceTaken",
+      rate_limited: "meetups.requestsLimited",
+    },
+  },
+  "/meetups/{id}/participants/{userId}": {
+    statuses: {},
+    codes: MEETUP_CODES,
+  },
+  "/meetups/{id}/requests/{userId}": { statuses: {}, codes: MEETUP_CODES },
   "/faq/proposals": {
     statuses: FAQ_PROPOSAL_ERRORS,
     fallback: "faq.proposalFailed",

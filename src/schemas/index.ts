@@ -10,3 +10,4 @@ export * from "./search";
 export * from "./faq";
 export * from "./connections";
 export * from "./rewards";
+export * from "./meetups";

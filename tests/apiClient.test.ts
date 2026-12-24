@@ -152,6 +152,17 @@ test("accepts the 204 from declining a chat request", async () => {
   assert.equal(result.response.status, 204);
 });
 
+test("accepts the 204 from canceling and leaving a meetup", async () => {
+  handleFetch = async () => new Response(null, { status: 204 });
+
+  const params = { params: { path: { id: "meetup-1" } } };
+  const canceled = await api.DELETE("/meetups/{id}", params);
+  const left = await api.DELETE("/meetups/{id}/participation", params);
+
+  assert.equal(canceled.response.status, 204);
+  assert.equal(left.response.status, 204);
+});
+
 test("accepts the empty 201 from adding a profile photo", async () => {
   handleFetch = async () => new Response(null, { status: 201 });
 

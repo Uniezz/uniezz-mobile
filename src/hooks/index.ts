@@ -25,3 +25,4 @@ export * from "./useInviteShare";
 export * from "./usePush";
 export * from "./useChatThread";
 export * from "./useVerification";
+export * from "./useMeetups";
