@@ -315,8 +315,6 @@
     "groupDescription": "Descripción del grupo"
   },
   "connections": {
-    "subtitle": "Estudiantes de las universidades de Lublin",
-    "title": "Conexiones",
     "filters": "Filtros",
     "resetFilters": "Reiniciar",
     "anyFaculty": "Cualquier facultad",
@@ -333,12 +331,13 @@
     "interests": "Intereses",
     "preferences": "Preferencias",
     "birthDate": "Fecha de nacimiento",
-    "birthDateHint": "Para comprobar tu edad: conocer gente desde 16; citas desde 18.",
+    "birthDateAsk": "¿Cuándo naciste?",
+    "birthDateHint": "Para comprobar tu edad: conocer gente desde 16; quedadas y citas desde 18.",
+    "birthDateVisible": "Después, otros estudiantes te verán en Gente.",
     "intent": "Quiero…",
     "intentPlaceholder": "p. ej., tomar un café",
     "preferencesSaved": "Preferencias guardadas.",
     "closedToMode": "Este modo está desactivado. Guarda tus preferencias en Filtros para ver estudiantes.",
-    "ageSubmitted": "Edad enviada",
     "birthDateInvalid": "Fecha no válida. Debes tener al menos 16 años.",
     "birthDateOnce": "Pon tu fecha real: solo se puede poner una vez.",
     "birthDateImmutable": "Tu fecha de nacimiento ya está puesta y no se puede cambiar.",
@@ -353,7 +352,8 @@
     "superLikeLimit": "Has gastado los superlikes de hoy. Inténtalo mañana.",
     "superLikeMessage": "Esa persona verá que has sido tú y tu tarjeta saldrá primero. Precio en monedas: {{price}}.",
     "superLikeSend": "Enviar",
-    "superLikedYou": "Te ha enviado un superlike"
+    "superLikedYou": "Te ha enviado un superlike",
+    "people": "Gente"
   },
   "exams": {
     "action": "Subir",

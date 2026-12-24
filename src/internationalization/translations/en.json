@@ -319,8 +319,6 @@
     "groupDescription": "Group description"
   },
   "connections": {
-    "subtitle": "Meet students from Lublin universities",
-    "title": "Connections",
     "filters": "Filters",
     "resetFilters": "Reset",
     "anyFaculty": "Any faculty",
@@ -344,11 +342,12 @@
     "removeHint": "Long press to remove",
     "preferences": "Preferences",
     "birthDate": "Birth date",
-    "birthDateHint": "Used to check age: connections are 16+, dating is 18+.",
+    "birthDateAsk": "When were you born?",
+    "birthDateHint": "Used to check age: connections are 16+, meetups and dating are 18+.",
+    "birthDateVisible": "After that, other students can see you in People.",
     "intent": "I want to…",
     "intentPlaceholder": "e.g. Get coffee",
     "preferencesSaved": "Preferences saved.",
-    "ageSubmitted": "Age saved",
     "birthDateInvalid": "Enter a valid birth date. You must be 16 or older.",
     "birthDateOnce": "Enter your real birth date. You can set it only once.",
     "birthDateImmutable": "Your birth date is set and can't be changed.",
@@ -357,7 +356,8 @@
     "superLikeLimit": "You've used today's superlikes. Try again tomorrow.",
     "superLikeMessage": "They will see that it was you, and your card comes first. Price in coins: {{price}}.",
     "superLikeSend": "Send",
-    "superLikedYou": "Superliked you"
+    "superLikedYou": "Superliked you",
+    "people": "People"
   },
   "exams": {
     "nextExam": "Your next exam",

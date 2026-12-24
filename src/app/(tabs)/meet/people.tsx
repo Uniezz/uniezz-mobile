@@ -9,10 +9,6 @@ import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Platform, View } from "react-native";
-import {
-  initialWindowMetrics,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import * as Haptics from "expo-haptics";
@@ -26,12 +22,14 @@ import {
   ConnectionPreferencesForm,
   DiscoverDeck,
   MatchToast,
+  MeetSwitch,
 } from "@/components/meet";
 import { ReportSheet } from "@/components/report";
 import {
   useActOnCandidate,
   useCoinRate,
   useStudentGate,
+  useTabBarInset,
   useConnectionPreferences,
   useDiscoverCards,
   useMyProfile,
@@ -41,7 +39,6 @@ import {
 import { ProfileButton } from "@/components/profile";
 import { useSession } from "@/contexts";
 import {
-  UIPressable,
   Icon,
   UIEmpty,
   UIFormSheet,
@@ -49,8 +46,6 @@ import {
   UIPage,
   UIQueryError,
   UISkeleton,
-  UIText,
-  UITextReveal,
 } from "@/ui";
 import {
   connectionFiltersSchema,
@@ -67,14 +62,10 @@ import {
 } from "@/utils";
 import { useHapticsStore } from "@/store/hapticsStore";
 
-export default function MeetScreen() {
+// the Meet tab's cards of students to like or pass
+export default function PeopleScreen() {
   const { t } = useTranslation();
-  // inside a tab the bottom inset is the native tab bar's real height, which Display Zoom makes taller.
-  // Its first frame still holds the window's inset, so the deck waits a frame instead of jumping up
-  const { bottom: tabBarInset } = useSafeAreaInsets();
-  const isTabBarMeasured =
-    Platform.OS !== "ios" ||
-    tabBarInset > (initialWindowMetrics?.insets.bottom ?? 0);
+  const { tabBarInset, isMeasured: isTabBarMeasured } = useTabBarInset();
   const reportRef = useRef<BottomSheetModal>(null);
   const filtersRef = useRef<BottomSheetModal>(null);
   // the mode lives in the route, so a superlike's notification opens the deck it came from
@@ -98,8 +89,14 @@ export default function MeetScreen() {
   // the mode applies on close like the filters, but saves nothing, so it alone leaves Save off
   const isFiltersDirty = Object.keys(dirtyFields).some((key) => key !== "mode");
   const filters = toDiscoverFilters(filterValues);
-  const { data: deck, isPending, isError, refetch } = useDiscoverCards(filters);
-  const { data: preferences } = useConnectionPreferences();
+  const { data: preferences, isPending: isPreferencesPending } =
+    useConnectionPreferences();
+  const {
+    data: deck,
+    isPending,
+    isError,
+    refetch,
+  } = useDiscoverCards(filters, !isPreferencesPending);
   const { dismiss } = useBottomSheetModal();
   const { mutateAsync: savePreferences, isPending: isSaving } =
     useUpdateConnectionPreferences();
@@ -143,8 +140,8 @@ export default function MeetScreen() {
       showError(error);
     }
   });
-  // the mode is the title and the filters' first row; tapping the title opens the filters
-  const handleModePress = () => {
+  // what the student looks for is the filters' first row
+  const handleFiltersPress = () => {
     handleFiltersOpen();
     filtersRef.current?.present();
   };
@@ -216,25 +213,14 @@ export default function MeetScreen() {
     <UIPage>
       <View style={styles.page(tabBarInset)}>
         <View style={styles.header}>
-          <UIPressable
+          <MeetSwitch page="people" />
+          <UIIconButton
             accessibilityRole="button"
-            accessibilityLabel={`${t("connections.lookingFor")}: ${t(modeLabel)}`}
-            accessibilityHint={t("connections.filters")}
-            onPress={handleModePress}
-            style={styles.titleButton}
+            accessibilityLabel={`${t("connections.filters")}, ${t("connections.lookingFor")}: ${t(modeLabel)}`}
+            onPress={handleFiltersPress}
           >
-            <UITextReveal key={mode} style={styles.titleReveal}>
-              <UIText
-                size="xl"
-                weight="bold"
-                numberOfLines={1}
-                style={styles.title}
-              >
-                {t(modeLabel)}
-              </UIText>
-            </UITextReveal>
-            <Icon name="chevron-down" size={20} />
-          </UIPressable>
+            <Icon name="sliders-horizontal" size={20} />
+          </UIIconButton>
           <UIIconButton
             accessibilityRole="button"
             accessibilityLabel={t("app.searchStudents")}
@@ -312,19 +298,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(8),
-  },
-  titleButton: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.s(4),
-  },
-  titleReveal: {
-    flexShrink: 1,
-  },
-  title: {
-    flexShrink: 1,
-    lineHeight: theme.vs(36),
   },
   // the card, or its skeleton while the deck loads, fills the space nearly edge to edge; 4pt keeps its
   // rounded corners off the screen's edge

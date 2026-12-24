@@ -118,7 +118,7 @@
     "feed": "Feed",
     "chat": "Chat",
     "faq": "FAQ",
-    "connections": "Leute",
+    "connections": "Entdecken",
     "exams": "Lernen"
   },
   "feed": {
@@ -315,8 +315,6 @@
     "groupDescription": "Gruppenbeschreibung"
   },
   "connections": {
-    "subtitle": "Studierende Lubliner Hochschulen",
-    "title": "Leute",
     "filters": "Filter",
     "resetFilters": "Zurücksetzen",
     "anyFaculty": "Alle Fakultäten",
@@ -333,12 +331,13 @@
     "interests": "Interessen",
     "preferences": "Vorlieben",
     "birthDate": "Geburtsdatum",
-    "birthDateHint": "Zur Altersprüfung: Kontakte ab 16, Dating ab 18.",
+    "birthDateAsk": "Wann bist du geboren?",
+    "birthDateHint": "Zur Altersprüfung: Kontakte ab 16, Treffen und Dating ab 18.",
+    "birthDateVisible": "Danach sehen dich andere Studierende unter „Leute“.",
     "intent": "Ich möchte…",
     "intentPlaceholder": "z. B. Kaffee trinken",
     "preferencesSaved": "Gespeichert.",
     "closedToMode": "Du bist für diesen Modus nicht offen. Speichere deine Vorlieben in den Filtern.",
-    "ageSubmitted": "Alter gespeichert",
     "birthDateInvalid": "Ungültiges Datum. Du musst mindestens 16 sein.",
     "birthDateOnce": "Gib dein echtes Geburtsdatum ein. Es geht nur einmal.",
     "birthDateImmutable": "Dein Geburtsdatum ist gesetzt und nicht änderbar.",
@@ -353,7 +352,8 @@
     "superLikeLimit": "Deine Superlikes für heute sind aufgebraucht. Versuch es morgen wieder.",
     "superLikeMessage": "Die Person sieht, dass du es warst, und deine Karte kommt zuerst. Preis in Münzen: {{price}}.",
     "superLikeSend": "Senden",
-    "superLikedYou": "Hat dir ein Superlike geschickt"
+    "superLikedYou": "Hat dir ein Superlike geschickt",
+    "people": "Leute"
   },
   "exams": {
     "action": "Hochladen",

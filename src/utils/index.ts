@@ -45,7 +45,6 @@ export * from "./moveItem";
 export * from "./queryPersist";
 export * from "./alert";
 export * from "./rollingNumber";
-export * from "./textReveal";
 export * from "./text";
 export * from "./devLogs";
 export * from "./staff";

@@ -335,8 +335,6 @@
     "groupDescription": "Opis grupy"
   },
   "connections": {
-    "subtitle": "Poznawaj studentów lubelskich uczelni",
-    "title": "Znajomości",
     "filters": "Filtry",
     "resetFilters": "Wyczyść",
     "anyFaculty": "Dowolny wydział",
@@ -360,11 +358,12 @@
     "removeHint": "Przytrzymaj, aby usunąć",
     "preferences": "Preferencje",
     "birthDate": "Data urodzenia",
-    "birthDateHint": "Sprawdzamy wiek: znajomości od 16 lat, randki od 18.",
+    "birthDateAsk": "Podaj datę urodzenia",
+    "birthDateHint": "Sprawdzamy wiek: znajomości od 16 lat, spotkania i randki od 18.",
+    "birthDateVisible": "Potem inni studenci zobaczą Cię w zakładce Ludzie.",
     "intent": "Chcę…",
     "intentPlaceholder": "np. Kawa",
     "preferencesSaved": "Preferencje zapisane.",
-    "ageSubmitted": "Wiek zapisany",
     "birthDateInvalid": "Podaj poprawną datę. Musisz mieć min. 16 lat.",
     "birthDateOnce": "Podaj prawdziwą datę urodzenia — ustawisz ją tylko raz.",
     "birthDateImmutable": "Data urodzenia jest już ustawiona i nie da się jej zmienić.",
@@ -373,7 +372,8 @@
     "superLikeLimit": "Dzisiejsze superlajki się skończyły. Spróbuj jutro.",
     "superLikeMessage": "Ta osoba zobaczy, że to Ty, a Twoja karta będzie pierwsza. Cena w monetach: {{price}}.",
     "superLikeSend": "Wyślij",
-    "superLikedYou": "Masz superlajka"
+    "superLikedYou": "Masz superlajka",
+    "people": "Ludzie"
   },
   "exams": {
     "nextExam": "Najbliższy egzamin",

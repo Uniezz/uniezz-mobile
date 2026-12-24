@@ -31,3 +31,5 @@ export type ConnectionPreferencesFormValues = {
 export type BirthDateFormValues = {
   birthDate: Date | null;
 };
+// the Meet tab's pages: the meetups map, and the cards of students
+export type MeetPage = "map" | "people";

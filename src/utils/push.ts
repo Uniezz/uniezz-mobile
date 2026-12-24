@@ -36,7 +36,7 @@ export const SHOP_HREF: Href = {
 
 // the Meet tab with the deck a superlike came from
 export const superLikeHref = (mode: unknown): Href => ({
-  pathname: "/(tabs)/meet",
+  pathname: "/(tabs)/meet/people",
   params: typeof mode === "string" ? { mode } : {},
 });
 

@@ -1,9 +1,11 @@
+import type { Href } from "expo-router";
 import type {
   ConnectionFilterValues,
   ConnectionMode,
   ConnectionPreferences,
   ConnectionPreferencesFormValues,
   DiscoverFilters,
+  MeetPage,
   StudyLevel,
 } from "@/@types";
 
@@ -18,6 +20,12 @@ export const CONNECTION_MODES = [
   string,
   string,
 ])[];
+
+// the Meet tab's pages with their labels, in the switch's order
+export const MEET_PAGES = [
+  ["map", "meetups.title", "/(tabs)/meet/map"],
+  ["people", "connections.people", "/(tabs)/meet/people"],
+] as const satisfies readonly (readonly [MeetPage, string, Href])[];
 
 // opened together with the birth date, so the deck has cards without a trip to the filters;
 // dating stays off: the backend needs an adult with a complete profile for it
