@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { UIBlur } from "./UIBlur";
 import { StyleSheet } from "react-native-unistyles";
 import { Icon } from "./icons";
-import { SHEET_MAX_HEIGHT_RATIO } from "@/utils";
+import { SHEET_DETACHED_INSET, SHEET_MAX_HEIGHT_RATIO } from "@/utils";
 import { UIPressable } from "./UIPressable";
 import { UIText } from "./UIText";
 
@@ -28,6 +28,8 @@ export type UIBottomSheetProps = {
   /** off for a sheet whose pages change its height: gorhom's dim flashes for a frame as it grows (gorhom #436);
    * the clear backdrop still closes the sheet on a tap outside */
   isDimmed?: boolean;
+  /** a card floating off the screen's edges, over the tab bar */
+  isDetached?: boolean;
   children: ReactNode;
 } & Omit<BottomSheetModalProps, "children">;
 
@@ -42,6 +44,7 @@ export const UIBottomSheet = ({
   backLabel,
   onDismissAttempt,
   isDimmed = true,
+  isDetached = false,
   children,
   ...props
 }: UIBottomSheetProps) => {
@@ -100,7 +103,12 @@ export const UIBottomSheet = ({
       activeOffsetY={[-1, 1]}
       failOffsetX={[-5, 5]}
       handleComponent={renderHandle}
-      backgroundComponent={renderBackground}
+      // a detached card floats over the map, which would show through the blur in patches: gorhom's own plain fill
+      backgroundComponent={isDetached ? undefined : renderBackground}
+      backgroundStyle={isDetached ? styles.solid : undefined}
+      detached={isDetached}
+      bottomInset={isDetached ? SHEET_DETACHED_INSET : 0}
+      style={isDetached ? styles.detached : undefined}
       maxDynamicContentSize={height * SHEET_MAX_HEIGHT_RATIO}
       // a keyboard can push the sheet up; it stops below the status bar
       topInset={top}
@@ -123,6 +131,12 @@ const styles = StyleSheet.create((theme) => ({
       Platform.OS === "ios" ? theme.colors.surface85 : theme.colors.surface,
     borderTopLeftRadius: theme.vs(28),
     borderTopRightRadius: theme.vs(28),
+  },
+  solid: { backgroundColor: theme.colors.surface },
+  detached: {
+    marginHorizontal: theme.s(12),
+    borderRadius: theme.vs(28),
+    overflow: "hidden",
   },
   // the title lines up with the sheets' 8pt content inset
   handle: {

@@ -8,3 +8,6 @@ export const SHEET_FOOTER_FADE = 24;
 // shortcut: one name for every form sheet, so two of them open at once would share it; give each its own
 // (useId through a context) if form sheets ever stack
 export const SHEET_FOOTER_HOST = "form-sheet-footer";
+
+// how far a detached sheet floats from the screen's bottom, in points
+export const SHEET_DETACHED_INSET = 16;

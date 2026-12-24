@@ -14,7 +14,7 @@ import * as SystemUI from "expo-system-ui";
 import { dismissAllNotificationsAsync } from "expo-notifications";
 import { AppState, Image as NativeImage, LogBox, Platform } from "react-native";
 import { Image } from "expo-image";
-import { useEffect, useState } from "react";
+import { type ReactElement, useEffect, useState } from "react";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StyleSheet } from "react-native-unistyles";
 import { PostHogProvider, useFeatureFlag } from "posthog-react-native";
@@ -75,6 +75,7 @@ function RootNavigator(): React.JSX.Element {
       <Stack
         screenOptions={stackScreenOptions}
         unstable_nativeProps={stackHostNativeProps}
+        screenLayout={ScreenSheetLayer}
       >
         <Stack.Screen name="index" />
         <Stack.Screen name="finish" />
@@ -126,6 +127,11 @@ function RootNavigator(): React.JSX.Element {
       )}
     </>
   );
+}
+
+// each screen has its own sheet layer: a screen opened from a sheet covers the sheet, and Back returns to it
+function ScreenSheetLayer({ children }: { children: ReactElement }) {
+  return <BottomSheetModalProvider>{children}</BottomSheetModalProvider>;
 }
 
 export default function RootLayout() {

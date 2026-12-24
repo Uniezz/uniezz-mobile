@@ -3,6 +3,7 @@ import {
   BottomSheetFooter,
   BottomSheetFooterProps,
   BottomSheetModal,
+  type BottomSheetModalProps,
   BottomSheetScrollView,
   useBottomSheetModal,
 } from "@gorhom/bottom-sheet";
@@ -35,6 +36,8 @@ export type UIFormSheetProps = {
   hasOwnScroll?: boolean;
   /** see UIBottomSheet */
   isDimmed?: boolean;
+  /** "push" keeps a sheet already open under this one; by default it closes */
+  stackBehavior?: BottomSheetModalProps["stackBehavior"];
   children: ReactNode;
   /** the footer buttons; a sheet without them (a list of settings, switches that save at once) has no footer */
 } & Partial<UISheetActionsProps>;
@@ -51,6 +54,7 @@ export const UIFormSheet = ({
   isDirty,
   hasOwnScroll,
   isDimmed,
+  stackBehavior,
   children,
   ...actions
 }: UIFormSheetProps) => {
@@ -103,6 +107,7 @@ export const UIFormSheet = ({
       onDismiss={onDismiss}
       onDismissAttempt={isDirty ? handleDismissAttempt : undefined}
       isDimmed={isDimmed}
+      stackBehavior={stackBehavior}
     >
       {footer}
       {hasOwnScroll ? (
