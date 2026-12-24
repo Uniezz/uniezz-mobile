@@ -8,6 +8,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import {
+  $api,
   deleteFeedPost,
   getFeaturedFeedPosts,
   getFeedPost,
@@ -140,6 +141,20 @@ export function useFeedSave(id: string) {
     },
   });
 }
+
+// who liked a post, latest first; always asked again, so a like given a moment ago is in it
+export const useFeedPostLikes = (id: string) =>
+  $api.useInfiniteQuery(
+    "get",
+    "/feed/posts/{id}/likes",
+    { params: { path: { id }, query: { limit: 30 } } },
+    {
+      staleTime: 0,
+      gcTime: 5 * 60_000,
+      initialPageParam: null,
+      getNextPageParam: (page) => page.nextCursor,
+    },
+  );
 
 export function useFeedPosts(
   filters: FeedFilters = {},

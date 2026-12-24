@@ -133,6 +133,7 @@
     "commentsCount_other": "{{count}} comments",
     "likesCount_one": "{{count}} like",
     "likesCount_other": "{{count}} likes",
+    "likes": "Likes",
     "search": "Search...",
     "filtersTitle": "Filters",
     "filters": {

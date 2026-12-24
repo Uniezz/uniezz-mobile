@@ -137,6 +137,7 @@
     "likesCount_few": "{{count}} вподобання",
     "likesCount_many": "{{count}} вподобань",
     "likesCount_other": "{{count}} вподобання",
+    "likes": "Вподобання",
     "search": "Пошук...",
     "filtersTitle": "Фільтри",
     "filters": {

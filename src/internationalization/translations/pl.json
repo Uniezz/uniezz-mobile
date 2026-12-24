@@ -137,6 +137,7 @@
     "likesCount_few": "{{count}} polubienia",
     "likesCount_many": "{{count}} polubień",
     "likesCount_other": "{{count}} polubienia",
+    "likes": "Polubienia",
     "search": "Szukaj...",
     "filtersTitle": "Filtry",
     "filters": {

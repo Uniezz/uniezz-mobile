@@ -147,6 +147,7 @@
     "commentsCount_other": "{{count}} Kommentare",
     "likesCount_one": "{{count}} Like",
     "likesCount_other": "{{count}} Likes",
+    "likes": "Likes",
     "lastMonth": "Letzte 30 Tage",
     "lastWeek": "Letzte 7 Tage",
     "search": "Suchen…"

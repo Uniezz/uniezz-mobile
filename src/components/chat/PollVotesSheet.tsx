@@ -1,28 +1,21 @@
-import {
-  BottomSheetScrollView,
-  type BottomSheetModal,
-} from "@gorhom/bottom-sheet";
+import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { FlashList } from "@shopify/flash-list";
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { type ScrollViewProps } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
 import type { ApiChatMessage } from "@/@types";
 import { useChatPollVoters, useChatPollVotes } from "@/hooks";
-import { UIEmpty, UIFormSheet, UIQueryError, UISpinner, UIText } from "@/ui";
+import {
+  UIEmpty,
+  UIFormSheet,
+  UIQueryError,
+  UISheetScrollView,
+  UISpinner,
+  UIText,
+} from "@/ui";
 import { ChatStudentRow } from "./ChatStudentRow";
 import { PollVoteOption } from "./PollVoteOption";
-
-// FlashList scrolls through the sheet's own scroll view, so the list and the sheet's drag work
-// together, as in ShareToChatSheet
-const SheetScrollView = ({
-  data: _data,
-  children,
-  ...props
-}: ScrollViewProps & { data?: unknown }) => (
-  <BottomSheetScrollView {...props}>{children}</BottomSheetScrollView>
-);
 
 type PollVotesSheetProps = {
   ref: Ref<BottomSheetModal>;
@@ -90,7 +83,7 @@ export const PollVotesSheet = ({
           <FlashList
             data={votes}
             keyExtractor={(vote) => `${vote.student.id ?? ""}${vote.votedAt}`}
-            renderScrollComponent={SheetScrollView}
+            renderScrollComponent={UISheetScrollView}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.content}
             onEndReached={handleEndReached}

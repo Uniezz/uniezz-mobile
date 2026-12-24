@@ -137,6 +137,7 @@
     "likesCount_few": "{{count}} лайка",
     "likesCount_many": "{{count}} лайков",
     "likesCount_other": "{{count}} лайка",
+    "likes": "Лайки",
     "search": "Поиск...",
     "filtersTitle": "Фильтры",
     "filters": {

@@ -50,6 +50,8 @@ type PostPageProps = {
   onReport: (comment: FeedComment) => void;
   /** Send to chat from the post's card; left out while chat is off */
   onSharePress?: () => void;
+  /** opens who liked the post */
+  onLikesPress: () => void;
   /** the page on screen's comments, which the route scrolls to the top after a send */
   listRef?: Ref<FlashListRef<FeedComment>>;
 };
@@ -65,6 +67,7 @@ export const PostPage = ({
   onEdit,
   onReport,
   onSharePress,
+  onLikesPress,
   listRef,
 }: PostPageProps) => {
   const { t } = useTranslation();
@@ -108,7 +111,11 @@ export const PostPage = ({
     <UIQueryError message={t("apiState.error")} onRetry={refetch} />
   ) : (
     <View style={styles.listHeader}>
-      <PostCard post={post} onSharePress={onSharePress} />
+      <PostCard
+        post={post}
+        onSharePress={onSharePress}
+        onLikesPress={onLikesPress}
+      />
       <View style={styles.commentsHeading}>
         <UIText size="title3" weight="semibold">
           {t("app.comments")}
