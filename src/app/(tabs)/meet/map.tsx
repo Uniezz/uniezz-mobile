@@ -39,6 +39,7 @@ import {
   MEETUP_START_REGION,
   meetupBoxCenter,
   meetupFilterTo,
+  meetupAreas,
   meetupMarks,
   meetupPinLabel,
   meetupToPin,
@@ -89,7 +90,7 @@ export default function MapScreen() {
     : {
         // the map is clear while a place is picked or the open meetup loads
         marks: isBrowsing ? meetupMarks(pins, cells, locale, t) : [],
-        circles: [],
+        circles: isBrowsing ? meetupAreas(pins) : [],
       };
   const { markers, missingLooks, onDraw } = useMeetupMarkers(marks);
   // while a moved map loads, `data` is still the previous area's, so the panel or the plus stays until the answer

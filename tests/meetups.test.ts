@@ -11,6 +11,7 @@ const {
   meetupBoxOfView,
   meetupCardCenter,
   meetupFilterTo,
+  meetupAreas,
   meetupMarks,
   meetupPeople,
   meetupPhase,
@@ -215,6 +216,14 @@ test("marks each meetup and count, and an open one by its exact place or only it
       ["a", "plain"],
       ["cell:0", "count"],
     ],
+  );
+  assert.deepEqual(
+    meetupAreas([
+      pin,
+      { ...pin, id: "b", joined: true },
+      { ...pin, id: "c", official: true },
+    ]).map(({ id, radius }) => [id, radius]),
+    [["a", 300]],
   );
   const hidden = openMeetupMarks(pin);
   assert.deepEqual([hidden.marks.length, hidden.circles[0]?.radius], [0, 300]);

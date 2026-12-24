@@ -228,7 +228,12 @@ export const MEETUP_PIN_COLORS: Record<
 export const MEETUP_PIN_INK = "#0f0612";
 export const MEETUP_PIN_WHITE = "#ffffff";
 export const MEETUP_PIN_RED = "#e5484d";
-export const MEETUP_AREA_COLORS = { fill: "#a855f738", stroke: "#d8b4fe" };
+// soft: many areas at once, paler than the one of an open meetup
+export const MEETUP_AREA_COLORS = {
+  fill: "#a855f738",
+  soft: "#a855f726",
+  stroke: "#d8b4fe",
+};
 
 // a pin's picture, in points: a 44pt circle with room for the badge above it and the label under it
 export const MEETUP_PIN = {
@@ -294,13 +299,13 @@ export const meetupToPin = (meetup: Meetup, myId?: string): MeetupPin => ({
 
 export const isMeetupExact = (pin: MeetupPin) => pin.joined || pin.official;
 
-// around the open meetup: a glow at an exact place, else the area it is somewhere in
+// around a meetup: a glow at an exact place, else the area it is somewhere in
 export const meetupCircle = (
-  { latitude, longitude }: MeetupPoint,
+  { id, latitude, longitude }: MeetupPoint & Pick<MeetupPin, "id">,
   kind: MeetupPinKind,
   isExact: boolean,
 ): NonNullable<MapViewProps["circles"]>[number] => ({
-  id: "open",
+  id,
   center: { latitude, longitude },
   ...(isExact
     ? {
@@ -439,6 +444,16 @@ export const meetupMarks = (
     look: { kind: "count" as const, label: formatCompactCount(cell.count) },
   })),
 ];
+
+// a pin that is not at the exact place shows it: the area around it, before the meetup is opened too
+export const meetupAreas = (pins: MeetupPin[]) =>
+  pins
+    .filter((pin) => !isMeetupExact(pin))
+    .map((pin) => ({
+      ...meetupCircle(pin, "plain", false),
+      fillColor: MEETUP_AREA_COLORS.soft,
+      strokeWidth: 0,
+    }));
 
 // an open meetup is alone on the map: the exact place for those who go, a circle around it for the others.
 // Its pin keeps the label: a picture of another size makes the pin blink on iOS
