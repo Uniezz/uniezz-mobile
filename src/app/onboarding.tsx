@@ -1,6 +1,6 @@
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Redirect } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { usePostHog } from "posthog-react-native";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -22,8 +22,10 @@ import {
   ProgrammesSheet,
   UsernameField,
 } from "@/components/profile";
+import { StudentIdCard } from "@/components/verify";
 import {
   useCompleteOnboarding,
+  useMyVerification,
   useMyProfile,
   usePickProfileImage,
   useRequestNotificationPermission,
@@ -58,7 +60,8 @@ import {
   apiErrorKey,
 } from "@/utils";
 
-// first sign-in onboarding, as on web: photo, details, programmes, then an optional invite code. It shows until the profile's
+// first sign-in onboarding, as on web: photo, details, programmes, an optional invite code, then the
+// verification for a Google or Apple account. It shows until the profile's
 // onboardedAt is set; finishing sets it for good, on every device, and Skip passes over one step
 export default function OnboardingScreen() {
   const { t } = useTranslation();
@@ -70,6 +73,8 @@ export default function OnboardingScreen() {
     usePickProfileImage("avatar");
   const { mutateAsync: completeOnboarding, isPending: isCompleting } =
     useCompleteOnboarding();
+  // loaded ahead, so the verification opens without a spinner
+  useMyVerification(profile?.verified === false);
   const { mutate: requestNotifications } = useRequestNotificationPermission();
   const programmesRef = useRef<BottomSheetModal>(null);
   const { bottom: bottomInset } = useSafeAreaInsets();
@@ -111,21 +116,34 @@ export default function OnboardingScreen() {
   // above takes over
   const steps = profile.onboardedAt
     ? (["username"] as const)
-    : ONBOARDING_STEPS;
+    : ONBOARDING_STEPS.filter(
+        (item) => item !== "verify" || profile.verified === false,
+      );
   const key = steps[step]!;
   const isLast = step === steps.length - 1;
+  const nextLabel =
+    key === "verify"
+      ? "verify.verify"
+      : isLast
+        ? "onboarding.finish"
+        : "onboarding.next";
   const programmes = profile.programmes ?? [];
   const isBusy = isSaving || isUploadingPhoto || isCompleting;
   // Skip moves on without saving; the API needs the username before onboarding can finish, so that step
-  // has none, and the last step finishes instead
-  const canSkip = !isLast && key !== "username";
+  // has none, and the last step finishes instead; skipping the verification finishes too
+  const canSkip = key === "verify" || (!isLast && key !== "username");
   // the API rejects changing a saved gender (gender_immutable)
   const isGenderLocked = Boolean(profile.gender);
 
   // once the API stored it, onboardedAt is in the profile and the Redirect above takes over
-  const goToFeed = async () => {
+  const goToFeed = async (opensVerify = false) => {
     // asked before the feed replaces this screen; a refusal still lets the student in
     requestNotifications();
+    // both at once, not after the save, so the feed never flashes first; Back leads to it
+    if (opensVerify) {
+      router.replace("/feed");
+      router.push("/verify");
+    }
     try {
       await completeOnboarding();
     } catch {
@@ -163,12 +181,14 @@ export default function OnboardingScreen() {
   });
   const handleNextPress = () => {
     if (key === "username") return saveUsername();
+    if (key === "verify") return goToFeed(true);
     if (isLast) return goToFeed();
     if (key === "details") return saveDetails();
     setStep(step + 1);
   };
   const handleBackPress = () => setStep(step - 1);
-  const handleSkipPress = () => setStep(step + 1);
+  const handleSkipPress = () =>
+    key === "verify" ? goToFeed() : setStep(step + 1);
   // a field's keyboard would cover the sheet
   const handleProgrammesPress = () => {
     Keyboard.dismiss();
@@ -190,7 +210,7 @@ export default function OnboardingScreen() {
             onPress={handleSkipPress}
           >
             <UIText weight="semibold" color="secondary" style={styles.skip}>
-              {t("onboarding.skip")}
+              {t(key === "verify" ? "guest.later" : "onboarding.skip")}
             </UIText>
           </UIPressable>
         ) : null
@@ -384,6 +404,11 @@ export default function OnboardingScreen() {
           </>
         ) : null}
         {key === "invite" ? <RedeemInviteCard isPlain /> : null}
+        {key === "verify" ? (
+          <View style={styles.verifyStep}>
+            <StudentIdCard side="front" />
+          </View>
+        ) : null}
         {key === "programmes" ? (
           <>
             {programmes.map((item) => (
@@ -430,10 +455,10 @@ export default function OnboardingScreen() {
             style={styles.next}
           >
             <UIText weight="semibold" color="black">
-              {t(isLast ? "onboarding.finish" : "onboarding.next")}
+              {t(nextLabel)}
             </UIText>
             <Icon
-              name={isLast ? "check" : "chevron-right"}
+              name={isLast && key !== "verify" ? "check" : "chevron-right"}
               size={20}
               uniProps={(theme) => ({ color: theme.colors.ink })}
             />
@@ -475,6 +500,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   },
   // the footer floats over the end of the content
   fields: {
+    flexGrow: 1,
     gap: theme.vs(16),
     paddingBottom: theme.vs(ONBOARDING_FOOTER_HEIGHT + 16),
   },
@@ -511,6 +537,11 @@ const styles = StyleSheet.create((theme, rt) => ({
   photoHint: {
     maxWidth: theme.s(240),
     textAlign: "center",
+  },
+  // the card in the middle of the free space above the footer
+  verifyStep: {
+    flex: 1,
+    justifyContent: "center",
   },
   programmesButton: {
     flexDirection: "row",

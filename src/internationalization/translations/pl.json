@@ -991,6 +991,10 @@
       "description": "Ktoś Cię tu zaprosił? Wpisz kod tej osoby. Możesz to pominąć.",
       "title": "Masz kod zaproszenia?"
     },
+    "verify": {
+      "description": "Tu piszą tylko prawdziwi studenci. Potwierdź, że studiujesz, a potem pisz, lajkuj i dołączaj do planów.",
+      "title": "Tylko dla studentów."
+    },
     "username": {
       "caption": "Nazwa użytkownika",
       "description": "Po niej inni znajdą Cię w uniezz. Możesz ją zmienić raz na 30 dni.",

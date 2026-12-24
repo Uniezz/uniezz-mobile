@@ -972,6 +972,10 @@
       "description": "¿Vienes de parte de un amigo? Introduce su código. Puedes saltarte este paso.",
       "title": "¿Tienes un código?"
     },
+    "verify": {
+      "description": "Aquí solo escriben estudiantes de verdad. Confirma que estudias y luego escribe, da me gusta y únete a planes.",
+      "title": "Solo para estudiantes."
+    },
     "username": {
       "caption": "Nombre de usuario",
       "description": "Con él te encontrarán en uniezz. Puedes cambiarlo una vez cada 30 días.",

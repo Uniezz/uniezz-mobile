@@ -96,6 +96,8 @@ export const ONBOARDING_STEPS = [
   "programmes",
   // optional: a friend's code, for someone who didn't sign up through their link
   "invite",
+  // only for an account not verified yet (Google or Apple); one signed in through the university is
+  "verify",
 ] as const;
 
 // how far the header titles slide while crossfading

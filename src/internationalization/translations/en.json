@@ -971,6 +971,10 @@
       "description": "Came here from a friend? Enter their code. You can skip this.",
       "title": "Got an invite code?"
     },
+    "verify": {
+      "description": "Only real students post here. Confirm that you study, then write, like and join plans.",
+      "title": "Students only."
+    },
     "username": {
       "caption": "Username",
       "description": "Others will find you in uniezz by it. You can change it once every 30 days.",

@@ -72,9 +72,12 @@ export default function VerifyScreen() {
   // a request already sent shows its review, never the picker for a moment first
   if (isVerificationPending) {
     return (
-      <AuthPage topText={t("verify.title")} bottomText={t("verify.subtitle")}>
-        <UISpinner />
-      </AuthPage>
+      <AuthPage
+        topText={t("verify.title")}
+        bottomText={t("verify.subtitle")}
+        // centred in the free space, not at the bottom among the buttons
+        illustration={<UISpinner />}
+      />
     );
   }
 

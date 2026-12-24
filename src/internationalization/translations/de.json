@@ -971,6 +971,10 @@
       "description": "Hat dich jemand eingeladen? Gib den Code ein. Du kannst das überspringen.",
       "title": "Einladungscode?"
     },
+    "verify": {
+      "description": "Hier schreiben nur echte Studierende. Bestätige, dass du studierst, dann kannst du schreiben, liken und bei Plänen mitmachen.",
+      "title": "Nur für Studierende."
+    },
     "username": {
       "caption": "Benutzername",
       "description": "Darüber finden dich andere in uniezz. Du kannst ihn alle 30 Tage ändern.",
