@@ -1,7 +1,7 @@
 {
   "main": "index.ts",
   "name": "uniezz",
-  "version": "3.0.4",
+  "version": "4.0.0",
   "scripts": {
     "ios": "doppler run -p mobile -c stg -- bun run expo run:ios",
     "android": "doppler run -p mobile -c stg -- bun run expo run:android",
@@ -88,6 +88,7 @@
     "react-hook-form": "^7.88.0",
     "react-i18next": "^17.0.14",
     "react-native": "0.86.3",
+    "react-native-better-maps": "1.2.1",
     "react-native-confirmation-code-field": "^9.0.0",
     "react-native-ease": "^0.9.0",
     "react-native-ease-skeleton": "^0.7.0",
@@ -95,7 +96,7 @@
     "react-native-keyboard-controller": "1.24.0",
     "react-native-mmkv": "^4.3.2",
     "react-native-nano-icons": "1.0.0-nightly-20260930-72cdd6ae4",
-    "react-native-nitro-modules": "^0.37.1",
+    "react-native-nitro-modules": "^0.37.2",
     "react-native-pager-view": "8.0.2",
     "react-native-reanimated": "4.5.1",
     "react-native-safe-area-context": "~5.7.0",
@@ -125,6 +126,7 @@
     "@react-native-menu/menu@2.3.3": "patches/@react-native-menu%2Fmenu@2.3.3.patch",
     "react-native-gesture-handler@2.32.0": "patches/react-native-gesture-handler@2.32.0.patch",
     "react-native-keyboard-controller@1.24.0": "patches/react-native-keyboard-controller@1.24.0.patch",
-    "expo-camera@57.0.6": "patches/expo-camera@57.0.6.patch"
+    "expo-camera@57.0.6": "patches/expo-camera@57.0.6.patch",
+    "react-native-better-maps@1.2.1": "patches/react-native-better-maps@1.2.1.patch"
   }
 }
