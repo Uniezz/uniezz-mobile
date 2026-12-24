@@ -141,6 +141,7 @@ export const MeetupNew = ({
           name="startsAt"
           render={({ field, fieldState }) => (
             <PostEventField
+              label={t("meetups.when")}
               appearance="input"
               maximumDate={meetupLatestStart()}
               value={field.value}

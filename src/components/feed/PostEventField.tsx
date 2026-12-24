@@ -10,6 +10,8 @@ import { Icon, UIPressable, UIText } from "@/ui";
 type PickerMode = "date" | "time";
 
 type PostEventFieldProps = {
+  /** above the date; "Event details" by default */
+  label?: string;
   value: Date | null;
   onChange: (date: Date) => void;
   errorText?: string;
@@ -18,6 +20,7 @@ type PostEventFieldProps = {
 } & UnistylesVariants<typeof styles>;
 
 export const PostEventField = ({
+  label,
   value,
   onChange,
   errorText,
@@ -93,7 +96,7 @@ export const PostEventField = ({
         color={appearance === "input" ? "secondary" : "soft"}
         style={styles.label}
       >
-        {t("postComposer.eventDetails")}
+        {label ?? t("postComposer.eventDetails")}
       </UIText>
       {Platform.OS === "android" ? (
         <>

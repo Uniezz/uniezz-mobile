@@ -1117,6 +1117,7 @@
     "pickConfirm": "Wybierz to miejsce",
     "pointHint": "Dokładne miejsce zobaczą tylko osoby, które przyjmiesz. Inni widzą okolicę, do 300 m.",
     "tooLong": "Maksymalnie 100 znaków.",
+    "when": "Kiedy",
     "duration": "Czas trwania",
     "hours": "{{count}} h",
     "capacity": "Ile osób może dołączyć: {{count}}",
