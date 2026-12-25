@@ -204,8 +204,8 @@ export default function PublicProfileScreen() {
                   name={authorName(profile) || t("apiState.student")}
                   username={profile.username}
                   staff={profile}
-                  // other students see only verified students
-                  isVerified
+                  // only staff open an unverified profile; a cached one from before the field keeps its tick
+                  isVerified={profile.verified !== false}
                   subtitle={profile.email}
                   universityId={profile.universityId}
                   songUrl={profile.songUrl}

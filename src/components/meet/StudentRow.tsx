@@ -21,7 +21,8 @@ import {
 import { VerifiedTick } from "@/components/profile/VerifiedTick";
 
 type StudentRowProps = {
-  student: Author;
+  /** staff also see unverified students, who get no tick */
+  student: Author & { verified?: boolean };
   /** before the university, e.g. "organizer" */
   note?: string;
 };
@@ -52,7 +53,7 @@ export const StudentRow = ({ student, note }: StudentRowProps) => {
           weight="semibold"
           badgeSize="md"
         >
-          <VerifiedTick size="md" />
+          {student.verified === false ? null : <VerifiedTick size="md" />}
         </UIStaffName>
         <View style={styles.university}>
           <UIUniversityLogo id={student.universityId} size="xxs" />

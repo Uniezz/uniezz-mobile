@@ -899,7 +899,7 @@ export interface paths {
     put?: never;
     /**
      * Tell the other members that the caller is typing in a conversation
-     * @description Send it about every 5 seconds while typing; other members receive a typing event and should hide the indicator 6 seconds after the last one. Nothing is stored; repeats within 3 seconds and message requests not yet accepted are ignored.
+     * @description Send it about every 5 seconds while typing; other members receive a typing event with the student and should hide the indicator 6 seconds after the last one. Nothing is stored; repeats within 3 seconds and message requests not yet accepted are ignored.
      */
     post: operations["sendChatTyping"];
     delete?: never;
@@ -2975,7 +2975,7 @@ export interface paths {
     };
     /**
      * List students
-     * @description Newest accounts first, paginated by cursor. Students who have not finished onboarding are left out; names are optional. Gender is included (null until set) and has no privacy toggle.
+     * @description Newest accounts first, paginated by cursor. Students who have not finished onboarding are left out, and so are unverified ones, except for staff with the verifications permission; names are optional. Gender is included (null until set) and has no privacy toggle.
      */
     get: operations["listProfiles"];
     put?: never;
@@ -6590,6 +6590,8 @@ export interface components {
       universityId: string;
       /** @description Null until set; shown when the student has no first or last name */
       username: string | null;
+      /** @description Whether the student has verified their student status */
+      verified: boolean;
     };
     Programme: {
       /**
@@ -6703,6 +6705,8 @@ export interface components {
       universityId: string;
       /** @description Null until set; shown when the student has no first or last name */
       username: string | null;
+      /** @description Whether the student has verified their student status */
+      verified: boolean;
     };
     PublicProgramme: {
       /** @description Null when the student hides it */
