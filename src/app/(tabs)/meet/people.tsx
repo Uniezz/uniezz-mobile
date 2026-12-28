@@ -94,6 +94,7 @@ export default function PeopleScreen() {
   const {
     data: deck,
     isPending,
+    isFetching,
     isError,
     refetch,
   } = useDiscoverCards(filters, !isPreferencesPending);
@@ -108,10 +109,12 @@ export default function PeopleScreen() {
     resolver: zodResolver(connectionPreferencesSchema),
     values: toPreferencesValues(preferences),
   });
-  const { mutateAsync: act } = useActOnCandidate(filters);
+  const { mutateAsync: act, isPending: isActing } = useActOnCandidate(filters);
   const { openChat } = useOpenDirectChat();
   const studentGate = useStudentGate();
   const card = deck?.items?.[0];
+  // also while the next cards are dealt after the last one, so "nobody left" shows only when it is true
+  const isDealing = isPending || (!card && (isFetching || isActing));
   const openTo = preferences?.openTo ?? [];
   // the server only deals cards for a mode the student is open to
   const isClosedToMode = preferences !== undefined && !openTo.includes(mode);
@@ -245,7 +248,7 @@ export default function PeopleScreen() {
           </UIFormSheet>
           <ProfileButton />
         </View>
-        {!isTabBarMeasured ? null : isPending ? (
+        {!isTabBarMeasured ? null : isDealing ? (
           <View style={styles.deck}>
             <UISkeleton height="100%" />
           </View>
@@ -267,7 +270,7 @@ export default function PeopleScreen() {
         ) : null}
       </View>
       {/* a direct child of UIPage, so the cat centres like every other empty state */}
-      {!isPending && !isError && !card ? emptyState : null}
+      {!isDealing && !isError && !card ? emptyState : null}
       {card ? (
         <ReportSheet
           ref={reportRef}

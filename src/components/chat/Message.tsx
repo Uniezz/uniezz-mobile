@@ -292,8 +292,8 @@ export const Message = memo(function Message({
   const handleHighlightEnd = () => {
     if (isHighlighted) onHighlightEnd?.();
   };
-  // pending and deleted messages have nothing to act on
-  const hasMenu = !isPending && !message.deletedAt;
+  // pending and deleted messages and system lines have nothing to act on
+  const hasMenu = !isPending && !message.deletedAt && message.kind !== "system";
   // the row tells the list's swipe and double tap that a touch started on it: the capture runs on every
   // row a touch starts in, even when a link or chip inside then takes it, and it takes nothing itself
   const handleTouchCapture = () => {

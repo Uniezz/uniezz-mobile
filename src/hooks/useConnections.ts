@@ -25,8 +25,9 @@ import { invalidateRewards, refreshBalance, refreshPrices } from "./useRewards";
 export function useDiscoverCards(filters: DiscoverFilters, isEnabled = true) {
   return useQuery({
     enabled: isEnabled,
-    // a deck has no cursor; each fetch issues new candidate ids, so it is not refetched on focus
-    staleTime: Infinity,
+    // a deck has no cursor; each fetch issues new candidate ids, so it is not refetched on focus. An empty one is:
+    // new students and those passed days ago can be dealt again
+    staleTime: ({ state }) => (state.data?.items?.length ? Infinity : 0),
     gcTime: 10 * 60_000,
     queryKey: ["connections", "discover", filters],
     queryFn: () => getDiscoverCards(filters),
@@ -38,6 +39,7 @@ export function useActOnCandidate(filters: DiscoverFilters) {
   const queryKey = ["connections", "discover", filters];
 
   return useMutation({
+    mutationKey: ["connections", "act"],
     meta: { analyticsAction: "connection_act" },
     mutationFn: actOnCandidate,
     // the swiped card is gone at once, so the next one swipes while the API answers; a like is counted
@@ -91,6 +93,15 @@ export function useActOnCandidate(filters: DiscoverFilters) {
           },
       );
       if (action === "superLike") return refreshPrices(queryClient);
+    },
+    // the last card is gone: the next ones are dealt, once the API has every swipe, so none of them comes back.
+    // Not returned: the toast of a match does not wait for them
+    onSettled: () => {
+      if (
+        queryClient.isMutating({ mutationKey: ["connections", "act"] }) === 1 &&
+        !queryClient.getQueryData<DiscoverDeck>(queryKey)?.items?.length
+      )
+        queryClient.invalidateQueries({ queryKey });
     },
   });
 }

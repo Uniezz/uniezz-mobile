@@ -68,7 +68,9 @@ export const MessageMenu = () => {
                   onPress={() => handleReact(emoji)}
                   style={styles.emoji(emoji === menu.myEmoji)}
                 >
-                  <UIText size="title1">{emoji}</UIText>
+                  <UIText size="title1" emoji>
+                    {emoji}
+                  </UIText>
                 </UIPressable>
               ))}
             </ScrollView>

@@ -7,13 +7,16 @@ import { Platform, View } from "react-native";
 import { StyleSheet, type UnistylesVariants } from "react-native-unistyles";
 import { Icon, UIPressable, UIText } from "@/ui";
 
-type PickerMode = "date" | "time";
+type PickerMode = "date" | "time" | "end";
 
 type PostEventFieldProps = {
   /** above the date; "Event details" by default */
   label?: string;
   value: Date | null;
   onChange: (date: Date) => void;
+  /** when it ends; with onEndChange, adds a row with the hour of the end */
+  endValue?: Date | null;
+  onEndChange?: (date: Date) => void;
   errorText?: string;
   /** the last day that can be picked */
   maximumDate?: Date;
@@ -23,6 +26,8 @@ export const PostEventField = ({
   label,
   value,
   onChange,
+  endValue,
+  onEndChange,
   errorText,
   maximumDate,
   appearance,
@@ -34,21 +39,30 @@ export const PostEventField = ({
 
   const handleChange = (_event: DateTimePickerChangeEvent, next: Date) =>
     onChange(next);
+  const handleEndChange = (_event: DateTimePickerChangeEvent, next: Date) =>
+    onEndChange?.(next);
+  const startLabel = t(onEndChange ? "meetups.from" : "postComposer.time");
+  // an end past midnight says which day it is
+  const endLabel =
+    endValue && endValue.toDateString() !== date.toDateString()
+      ? `${t("meetups.to")} · ${new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(endValue)}`
+      : t("meetups.to");
 
   // Android has no inline picker: rendering one opens a dialog, so open it on demand
   const openAndroidPicker = (mode: PickerMode) =>
     DateTimePickerAndroid.open({
-      value: date,
-      mode,
+      value: mode === "end" ? (endValue ?? date) : date,
+      mode: mode === "date" ? "date" : "time",
       minimumDate: mode === "date" ? new Date() : undefined,
       maximumDate: mode === "date" ? maximumDate : undefined,
-      onValueChange: handleChange,
+      onValueChange: mode === "end" ? handleEndChange : handleChange,
     });
 
   // Android has no inline picker, so a field like the birth date's opens its dialog: the value, or the
   // label while empty, with a calendar or clock icon, and a red border on an error
   const renderAndroidField = (mode: PickerMode, label: string) => {
     const handleAndroidPress = () => openAndroidPicker(mode);
+    const shown = mode === "end" ? endValue : value;
     return (
       <UIPressable
         accessibilityRole="button"
@@ -56,12 +70,12 @@ export const PostEventField = ({
         onPress={handleAndroidPress}
         style={styles.androidField(Boolean(errorText))}
       >
-        <UIText color={value ? "white" : "secondary"}>
-          {value
+        <UIText color={shown ? "white" : "secondary"}>
+          {shown
             ? new Intl.DateTimeFormat(locale, {
                 dateStyle: mode === "date" ? "long" : undefined,
-                timeStyle: mode === "time" ? "short" : undefined,
-              }).format(value)
+                timeStyle: mode === "date" ? undefined : "short",
+              }).format(shown)
             : label}
         </UIText>
         <Icon
@@ -77,13 +91,13 @@ export const PostEventField = ({
     <View style={[styles.row, isDivided && styles.divided]}>
       <UIText weight="medium">{label}</UIText>
       <DateTimePicker
-        value={date}
-        mode={mode}
+        value={mode === "end" ? (endValue ?? date) : date}
+        mode={mode === "date" ? "date" : "time"}
         display="compact"
         locale={locale}
         minimumDate={mode === "date" ? new Date() : undefined}
         maximumDate={mode === "date" ? maximumDate : undefined}
-        onValueChange={handleChange}
+        onValueChange={mode === "end" ? handleEndChange : handleChange}
       />
     </View>
   );
@@ -101,12 +115,14 @@ export const PostEventField = ({
       {Platform.OS === "android" ? (
         <>
           {renderAndroidField("date", t("postComposer.date"))}
-          {renderAndroidField("time", t("postComposer.time"))}
+          {renderAndroidField("time", startLabel)}
+          {onEndChange ? renderAndroidField("end", endLabel) : null}
         </>
       ) : (
         <View style={styles.card}>
           {renderRow("date", t("postComposer.date"), false)}
-          {renderRow("time", t("postComposer.time"), true)}
+          {renderRow("time", startLabel, true)}
+          {onEndChange ? renderRow("end", endLabel, true) : null}
         </View>
       )}
       {errorText ? (

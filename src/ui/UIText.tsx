@@ -11,11 +11,12 @@ export const UIText = ({
   size,
   color,
   weight,
+  emoji,
   style,
   allowFontScaling = false,
   ...props
 }: UITextProps) => {
-  styles.useVariants({ size, color, weight });
+  styles.useVariants({ size, color, weight, emoji });
   return (
     <Text
       allowFontScaling={allowFontScaling}
@@ -82,6 +83,9 @@ const styles = StyleSheet.create((theme) => ({
           fontWeight: "800",
         },
       },
+      // for text that is only an emoji: iOS cuts its right edge off, by the big sizes' tight spacing and as it is
+      // drawn a little wider than its box. Stays last, over size
+      emoji: { true: { letterSpacing: 0, paddingHorizontal: 2 } },
     },
   },
 }));

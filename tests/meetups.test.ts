@@ -13,6 +13,7 @@ const {
   meetupFilterTo,
   meetupAreas,
   meetupMarks,
+  meetupMinutesTo,
   meetupPeople,
   meetupPhase,
   meetupPinKind,
@@ -233,4 +234,13 @@ test("marks each meetup and count, and an open one by its exact place or only it
     [exact.marks[0]?.look.kind, exact.circles[0]?.radius],
     ["joined", 70],
   );
+});
+
+test("the picked end is the next such hour after the start, past midnight too", () => {
+  const start = new Date(2026, 11, 31, 22, 30);
+  const picked = (hour: number, minute = 0) =>
+    meetupMinutesTo(start, new Date(2026, 11, 31, hour, minute));
+  assert.equal(picked(23, 45), 75);
+  assert.equal(picked(0, 30), 120);
+  assert.equal(picked(22, 30), 1440);
 });

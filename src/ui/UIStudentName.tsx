@@ -21,6 +21,10 @@ export const UIStudentName = ({
     <UIText {...props} style={[style, nameColor(look)]}>
       {name}
     </UIText>
-    {look?.badge ? <UIText size={props.size}>{look.badge}</UIText> : null}
+    {look?.badge ? (
+      <UIText size={props.size} emoji>
+        {look.badge}
+      </UIText>
+    ) : null}
   </>
 );

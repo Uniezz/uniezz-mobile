@@ -49,7 +49,7 @@ export const ShopItemCard = ({ item, isGift, onPress }: ShopItemCardProps) => {
             frame={item.value}
           />
         ) : (
-          <UIText size="xl" weight="bold">
+          <UIText size="xl" weight="bold" emoji={item.kind === "badge"}>
             {item.kind === "badge" ? item.value : "GIF"}
           </UIText>
         )}

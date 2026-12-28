@@ -101,8 +101,9 @@ export const MEETUP_MAX_DAYS = 92;
 export const meetupLatestStart = () =>
   new Date(Date.now() + MEETUP_MAX_DAYS * 86_400_000);
 
-// how long a meetup lasts, in minutes, offered as chips
-export const MEETUP_DURATIONS = [60, 90, 120, 180] as const;
+// how long a meetup can last, in minutes, as the API allows it
+export const MEETUP_MIN_DURATION = 15;
+export const MEETUP_MAX_DURATION = 720;
 
 // a count pressed on the map zooms in to this share of the area in view
 export const MEETUP_CELL_ZOOM = 0.25;
@@ -376,6 +377,14 @@ const dayOf = (date: string, locale: string) =>
   new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(
     Date.parse(date),
   );
+
+// the minutes from a meetup's start to the hour picked for its end; an hour at or before the start is the next day's
+export const meetupMinutesTo = (start: Date, hour: Date) => {
+  const end = new Date(start);
+  end.setHours(hour.getHours(), hour.getMinutes(), 0, 0);
+  if (end <= start) end.setDate(end.getDate() + 1);
+  return Math.round((end.getTime() - start.getTime()) / 60_000);
+};
 
 // when a meetup is, on its card: how soon first, then the date and the hours, without the weekday
 export const meetupWhen = (

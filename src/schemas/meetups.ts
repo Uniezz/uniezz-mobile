@@ -1,7 +1,9 @@
 import * as z from "zod";
 import {
   MEETUP_MAX_CAPACITY,
+  MEETUP_MAX_DURATION,
   MEETUP_MIN_CAPACITY,
+  MEETUP_MIN_DURATION,
   meetupLatestStart,
 } from "@/utils/meetups";
 import { countChars } from "@/utils/text";
@@ -22,6 +24,10 @@ export const meetupSchema = z.object({
     .nullable()
     .refine((date) => date !== null && date > new Date(), "chat.eventInPast")
     .refine((date) => !date || date <= meetupLatestStart(), "meetups.tooFar"),
-  durationMinutes: z.number().int().min(15).max(720),
+  durationMinutes: z
+    .number()
+    .int()
+    .min(MEETUP_MIN_DURATION, "meetups.wrongLength")
+    .max(MEETUP_MAX_DURATION, "meetups.wrongLength"),
   capacity: z.number().int().min(MEETUP_MIN_CAPACITY).max(MEETUP_MAX_CAPACITY),
 });

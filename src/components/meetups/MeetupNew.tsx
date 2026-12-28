@@ -4,7 +4,7 @@ import {
 } from "@gorhom/bottom-sheet";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRef } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useController, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import type { PoiPressEvent } from "react-native-better-maps";
@@ -14,14 +14,14 @@ import type { MeetupFormValues, MeetupPoint } from "@/@types";
 import { PostEventField } from "@/components/feed";
 import { useCreateMeetup } from "@/hooks";
 import { meetupSchema } from "@/schemas";
-import { UIChip, UIFormSheet, UIInput, UISlider, UIText } from "@/ui";
+import { UIFormSheet, UIInput, UISlider, UIText } from "@/ui";
 import {
   apiErrorKey,
-  MEETUP_DURATIONS,
   MEETUP_MAX_CAPACITY,
   MEETUP_MIN_CAPACITY,
   meetupFormDefaults,
   meetupLatestStart,
+  meetupMinutesTo,
 } from "@/utils";
 import { MeetupPlacePicker } from "./MeetupPlacePicker";
 
@@ -53,6 +53,8 @@ export const MeetupNew = ({
       mode: "onTouched",
       defaultValues: meetupFormDefaults(),
     });
+  // the form keeps the length, so moving the start moves the end with it
+  const length = useController({ control, name: "durationMinutes" });
 
   const handlePickConfirm = async () => {
     const point = poi?.coordinate ?? (await getCenter());
@@ -139,42 +141,27 @@ export const MeetupNew = ({
         <Controller
           control={control}
           name="startsAt"
-          render={({ field, fieldState }) => (
-            <PostEventField
-              label={t("meetups.when")}
-              appearance="input"
-              maximumDate={meetupLatestStart()}
-              value={field.value}
-              onChange={field.onChange}
-              errorText={
-                fieldState.error?.message && t(fieldState.error.message)
-              }
-            />
-          )}
-        />
-        <Controller
-          control={control}
-          name="durationMinutes"
-          render={({ field }) => (
-            <View style={styles.field}>
-              <UIText size="sm" color="secondary">
-                {t("meetups.duration")}
-              </UIText>
-              <View style={styles.chips}>
-                {MEETUP_DURATIONS.map((minutes) => {
-                  const handlePress = () => field.onChange(minutes);
-                  return (
-                    <UIChip
-                      key={minutes}
-                      label={t("meetups.hours", { count: minutes / 60 })}
-                      selected={field.value === minutes}
-                      onPress={handlePress}
-                    />
-                  );
-                })}
-              </View>
-            </View>
-          )}
+          render={({ field, fieldState }) => {
+            const error = fieldState.error ?? length.fieldState.error;
+            const endsAt =
+              field.value &&
+              new Date(field.value.getTime() + length.field.value * 60_000);
+            const handleEndChange = (end: Date) =>
+              field.value &&
+              length.field.onChange(meetupMinutesTo(field.value, end));
+            return (
+              <PostEventField
+                label={t("meetups.when")}
+                appearance="input"
+                maximumDate={meetupLatestStart()}
+                value={field.value}
+                onChange={field.onChange}
+                endValue={endsAt}
+                onEndChange={handleEndChange}
+                errorText={error?.message && t(error.message)}
+              />
+            );
+          }}
         />
         <Controller
           control={control}
@@ -205,5 +192,4 @@ export const MeetupNew = ({
 
 const styles = StyleSheet.create((theme) => ({
   field: { gap: theme.vs(8) },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: theme.s(8) },
 }));

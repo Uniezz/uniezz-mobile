@@ -67,7 +67,11 @@ export const ChatStudentRow = ({ student, emoji }: ChatStudentRowProps) => {
           </View>
         ) : null}
       </View>
-      {emoji ? <UIText size="lg">{emoji}</UIText> : null}
+      {emoji ? (
+        <UIText size="lg" emoji>
+          {emoji}
+        </UIText>
+      ) : null}
     </UIPressable>
   );
 };
