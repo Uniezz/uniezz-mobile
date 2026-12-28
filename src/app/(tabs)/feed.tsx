@@ -211,10 +211,11 @@ export default function FeedScreen() {
         maintainVisibleContentPosition={{ disabled: false }}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        progressViewOffset={headerHeight}
         data={posts}
         keyExtractor={(post) => post.id}
-        contentContainerStyle={styles.list(headerHeight)}
+        style={styles.list(headerHeight)}
+        overrideProps={{ style: styles.unclipped }}
+        contentContainerStyle={styles.listContent}
         onRefresh={handleRefresh}
         refreshing={refreshing}
         onStartReached={handleStartReached}
@@ -295,12 +296,19 @@ const styles = StyleSheet.create((theme, rt) => ({
     right: "100%",
     marginRight: theme.s(8),
   },
-  // UIPage already pads the status bar; the rest of the header height is added here
+  // starts under the floating header (UIPage already pads the status bar), so the refresh spinner does too;
+  // the rows still show behind the header as they scroll up
   list: (headerHeight: number) => ({
-    paddingTop: Math.max(headerHeight - rt.insets.top, 0),
+    flex: 1,
+    marginTop: Math.max(headerHeight - rt.insets.top, 0),
+    overflow: "visible",
+  }),
+  // FlashList's inner scroll view clips on its own
+  unclipped: { overflow: "visible" },
+  listContent: {
     paddingHorizontal: theme.s(16),
     paddingBottom: theme.vs(110) + rt.insets.bottom,
-  }),
+  },
   header: {
     paddingBottom: theme.vs(20),
   },

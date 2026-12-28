@@ -169,8 +169,9 @@ export default function RewardsScreen() {
         onScroll={handlePageScroll(index)}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        progressViewOffset={headerHeight}
-        contentContainerStyle={styles.list(headerHeight)}
+        style={styles.list(headerHeight)}
+        overrideProps={{ style: styles.unclipped }}
+        contentContainerStyle={styles.listContent}
         onRefresh={handleRefresh}
         refreshing={refreshing}
         onEndReached={handleEndReached}
@@ -299,12 +300,21 @@ const styles = StyleSheet.create((theme, rt) => ({
     zIndex: 1,
     pointerEvents: "box-none",
   }),
+  // starts under the floating header (UIPage already pads the status bar), so the refresh spinner does too;
+  // the rows still show behind the header as they scroll up
   list: (headerHeight: number) => ({
-    paddingTop: Math.max(headerHeight - rt.insets.top, 0) + theme.vs(8),
+    flex: 1,
+    marginTop: Math.max(headerHeight - rt.insets.top, 0),
+    overflow: "visible",
+  }),
+  // FlashList's inner scroll view clips on its own
+  unclipped: { overflow: "visible" },
+  listContent: {
+    paddingTop: theme.vs(8),
     // cards sit 4pt from the screen edges, like the feed
     paddingHorizontal: theme.s(4),
     paddingBottom: theme.vs(40),
-  }),
+  },
   // rows, section titles and their skeletons stay 16pt from the screen edges, as plain rows do
   inset: { paddingHorizontal: theme.s(12) },
 

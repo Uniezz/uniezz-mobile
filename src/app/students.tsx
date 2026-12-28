@@ -112,8 +112,9 @@ export default function StudentsScreen() {
         onScroll={handleScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        progressViewOffset={headerHeight}
-        contentContainerStyle={styles.list(headerHeight)}
+        style={styles.list(headerHeight)}
+        overrideProps={{ style: styles.unclipped }}
+        contentContainerStyle={styles.listContent}
         onRefresh={handleRefresh}
         refreshing={refreshing}
         onEndReached={handleEndReached}
@@ -151,10 +152,18 @@ export default function StudentsScreen() {
 }
 
 const styles = StyleSheet.create((theme, rt) => ({
-  // UIPage already pads the status bar; the rest of the header height is added here
+  // starts under the floating header (UIPage already pads the status bar), so the refresh spinner does too;
+  // the rows still show behind the header as they scroll up
   list: (headerHeight: number) => ({
-    paddingTop: Math.max(headerHeight - rt.insets.top, 0) + theme.vs(8),
+    flex: 1,
+    marginTop: Math.max(headerHeight - rt.insets.top, 0),
+    overflow: "visible",
+  }),
+  // FlashList's inner scroll view clips on its own
+  unclipped: { overflow: "visible" },
+  listContent: {
+    paddingTop: theme.vs(8),
     paddingHorizontal: theme.s(16),
     paddingBottom: theme.vs(40),
-  }),
+  },
 }));

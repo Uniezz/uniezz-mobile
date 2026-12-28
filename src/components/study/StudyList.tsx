@@ -47,7 +47,8 @@ export function StudyList<T extends { id: string }>({
   return (
     <>
       <FlashList
-        style={styles.list}
+        style={styles.list(headerHeight)}
+        overrideProps={{ style: styles.unclipped }}
         data={items}
         maintainVisibleContentPosition={{ disabled: true }}
         keyExtractor={(item) => item.id}
@@ -55,8 +56,7 @@ export function StudyList<T extends { id: string }>({
         onScroll={onScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        progressViewOffset={headerHeight}
-        contentContainerStyle={styles.listContent(headerHeight)}
+        contentContainerStyle={styles.listContent}
         onRefresh={handleRefresh}
         refreshing={refreshing}
         onEndReached={onEndReached}
@@ -81,13 +81,20 @@ export function StudyList<T extends { id: string }>({
 }
 
 const styles = StyleSheet.create((theme, rt) => ({
-  list: { flex: 1 },
-  // UIPage already pads the status bar; the rest of the screen header's height (chips included) is added here
-  listContent: (headerHeight: number) => ({
+  // starts under the floating header (UIPage already pads the status bar), so the refresh spinner does too;
+  // the rows still show behind the header as they scroll up
+  list: (headerHeight: number) => ({
+    flex: 1,
+    marginTop: Math.max(headerHeight - rt.insets.top, 0),
+    overflow: "visible",
+  }),
+  // FlashList's inner scroll view clips on its own
+  unclipped: { overflow: "visible" },
+  listContent: {
     // the same gap under the subtabs as on FAQ
-    paddingTop: Math.max(headerHeight - rt.insets.top, 0) + theme.vs(12),
+    paddingTop: theme.vs(12),
     // 4pt, like the Meet card: nearly edge to edge with the rounded corners still off the screen's edge
     paddingHorizontal: theme.s(4),
     paddingBottom: theme.vs(110),
-  }),
+  },
 }));
