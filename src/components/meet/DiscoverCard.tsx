@@ -228,8 +228,6 @@ export function DiscoverCard({
             source={{ uri: url }}
             fallback={undefined}
             contentFit="cover"
-            // a GIF avatar plays only on its owner's profile
-            autoplay={false}
             style={[
               StyleSheet.absoluteFill,
               styles.image(!isAbout && index === photoIndex),
