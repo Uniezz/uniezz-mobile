@@ -16,7 +16,12 @@ import {
   UIText,
 } from "@/ui";
 import type { StaffRole } from "@/@types";
-import { atUsername, previewImages } from "@/utils";
+import {
+  atUsername,
+  nameColor,
+  previewImages,
+  PROFILE_NAME_LINE_LENGTH,
+} from "@/utils";
 import { UniversityCard } from "./UniversityCard";
 import { VerifiedTick } from "./VerifiedTick";
 
@@ -65,6 +70,7 @@ export const ProfileHero = ({
   // a student without a name already shows the @username as the name
   const usernameLabel = atUsername({ username });
   const { t } = useTranslation();
+  const isLongName = name.length > PROFILE_NAME_LINE_LENGTH;
   const handleAvatarPreviewPress = () => avatar && previewImages([avatar]);
   const handleSongPress = async () => {
     if (!songUrl) return;
@@ -141,16 +147,49 @@ export const ProfileHero = ({
             />
           )}
           <View style={styles.text}>
-            <View style={styles.nameRow}>
-              <UIStudentName
-                name={name}
-                look={staff?.style}
-                size="xxl"
+            {isLongName ? (
+              // one text that wraps in full, so the badge and tick follow the last word; the spaces do not
+              // break, so neither starts a line on its own
+              <UIText
+                size="title1"
                 weight="semibold"
-                style={[styles.onPhoto, styles.name]}
-              />
-              {isVerified ? <VerifiedTick size="lg" /> : null}
-            </View>
+                accessibilityLabel={
+                  isVerified ? `${name}, ${t("verify.verified")}` : name
+                }
+                style={styles.onPhoto}
+              >
+                <UIText
+                  size="title1"
+                  weight="semibold"
+                  style={nameColor(staff?.style)}
+                >
+                  {name}
+                </UIText>
+                {staff?.style?.badge ? `\u00A0${staff.style.badge}` : null}
+                {isVerified ? (
+                  <>
+                    {"\u00A0"}
+                    <View style={styles.tick}>
+                      <VerifiedTick size="lg" />
+                    </View>
+                  </>
+                ) : null}
+              </UIText>
+            ) : (
+              <View style={styles.nameRow}>
+                <UIStudentName
+                  name={name}
+                  look={staff?.style}
+                  size="xxl"
+                  weight="semibold"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.5}
+                  style={[styles.onPhoto, styles.name]}
+                />
+                {isVerified ? <VerifiedTick size="lg" /> : null}
+              </View>
+            )}
             {usernameLabel && usernameLabel !== name ? (
               <UIText
                 size="body"
@@ -259,8 +298,10 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.s(6),
   },
-  // a long name wraps beside its badge and tick
+  // gets smaller to stay on one line with its badge and tick
   name: { flexShrink: 1 },
+  // sits on the text's baseline, lifted to the middle of the letters
+  tick: { transform: [{ translateY: -theme.vs(3) }] },
   onPhoto: {
     textAlign: "center",
     textShadowColor: theme.colors.ink50,

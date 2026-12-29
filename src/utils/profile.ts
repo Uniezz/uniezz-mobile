@@ -162,3 +162,6 @@ export const ONBOARDING_FOOTER_HEIGHT = 80;
 // the glow around the onboarding photo, and the room above it that keeps it uncut
 export const ONBOARDING_PHOTO_GLOW_BLUR = 48;
 export const ONBOARDING_PHOTO_GLOW_SPREAD = 8;
+
+// ProfileHero: a name up to this many letters stays on one line; a longer one is smaller and wraps
+export const PROFILE_NAME_LINE_LENGTH = 24;
