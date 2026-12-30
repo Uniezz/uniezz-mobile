@@ -66,8 +66,8 @@ export function ProfessorRow({ professor, onPress }: ProfessorRowProps) {
         {/* in the list a tap opens the professor; the stars to rate are on their page */}
         {onPress ? null : (
           <View style={styles.myRating}>
-            <UIText size="sm" color="secondary">
-              {t("study.yourRating")}
+            <UIText size="sm" color="secondary" style={styles.ask}>
+              {t(myRating ? "study.yourRating" : "study.rateProfessor")}
             </UIText>
             <RatingInput
               value={myRating}
@@ -88,6 +88,7 @@ const styles = StyleSheet.create((theme) => ({
   card: { padding: theme.s(14), gap: theme.vs(12) },
   header: { flexDirection: "row", alignItems: "center", gap: theme.s(12) },
   text: { flex: 1, gap: theme.vs(3) },
+  ask: { flexShrink: 1 },
   myRating: {
     flexDirection: "row",
     alignItems: "center",

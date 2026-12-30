@@ -3,7 +3,7 @@ import DateTimePicker, {
   type DateTimePickerChangeEvent,
 } from "@react-native-community/datetimepicker";
 import { useTranslation } from "react-i18next";
-import { Platform, View } from "react-native";
+import { Keyboard, Platform, View } from "react-native";
 import { StyleSheet, type UnistylesVariants } from "react-native-unistyles";
 import { Icon, UIPressable, UIText } from "@/ui";
 
@@ -86,19 +86,23 @@ export const PostEventField = ({
       </UIPressable>
     );
   };
-  // iOS compact control sits in the row; no blur and no clipping, so its popup can open
+  // iOS compact control sits in the row; no blur and no clipping, so its popup can open.
+  // Touching it leaves the text field: iOS gives a field left focused its keyboard back for a moment when the popup
+  // closes, and a sheet around it stayed lifted over the bottom of the screen
   const renderRow = (mode: PickerMode, label: string, isDivided: boolean) => (
     <View style={[styles.row, isDivided && styles.divided]}>
       <UIText weight="medium">{label}</UIText>
-      <DateTimePicker
-        value={mode === "end" ? (endValue ?? date) : date}
-        mode={mode === "date" ? "date" : "time"}
-        display="compact"
-        locale={locale}
-        minimumDate={mode === "date" ? new Date() : undefined}
-        maximumDate={mode === "date" ? maximumDate : undefined}
-        onValueChange={mode === "end" ? handleEndChange : handleChange}
-      />
+      <View onTouchStart={Keyboard.dismiss}>
+        <DateTimePicker
+          value={mode === "end" ? (endValue ?? date) : date}
+          mode={mode === "date" ? "date" : "time"}
+          display="compact"
+          locale={locale}
+          minimumDate={mode === "date" ? new Date() : undefined}
+          maximumDate={mode === "date" ? maximumDate : undefined}
+          onValueChange={mode === "end" ? handleEndChange : handleChange}
+        />
+      </View>
     </View>
   );
 

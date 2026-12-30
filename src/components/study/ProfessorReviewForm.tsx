@@ -125,14 +125,9 @@ export const ProfessorReviewForm = ({
                 maxChars={1000}
                 style={styles.input}
               />
-              <View style={styles.line}>
-                <UIText size="xs" color="secondary" style={styles.grow}>
-                  {t("study.reviewHint")}
-                </UIText>
-                <UIText size="xs" color="secondary">
-                  {value.length} / 1000
-                </UIText>
-              </View>
+              <UIText size="xs" color="secondary">
+                {t("study.reviewHint")}
+              </UIText>
             </View>
           )}
         />
@@ -153,7 +148,6 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.s(12),
   },
-  grow: { flex: 1 },
   // the label and its chevron, the row's free width
   toggle: {
     flex: 1,

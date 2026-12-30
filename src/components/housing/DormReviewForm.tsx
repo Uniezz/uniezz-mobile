@@ -127,21 +127,16 @@ export const DormReviewForm = ({
             control={control}
             name="content"
             render={({ field: { value, onChange, onBlur } }) => (
-              <View style={styles.field}>
-                <UIInput
-                  multiline
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  editable={!isSaving}
-                  maxChars={1000}
-                  placeholder={t("housing.reviewPlaceholder")}
-                  style={styles.input}
-                />
-                <UIText size="xs" color="secondary" style={styles.count}>
-                  {value.length} / 1000
-                </UIText>
-              </View>
+              <UIInput
+                multiline
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                editable={!isSaving}
+                maxChars={1000}
+                placeholder={t("housing.reviewPlaceholder")}
+                style={styles.input}
+              />
             )}
           />
         </>
@@ -153,9 +148,6 @@ export const DormReviewForm = ({
 const styles = StyleSheet.create((theme) => ({
   form: {
     gap: theme.vs(10),
-  },
-  field: {
-    gap: theme.vs(6),
   },
   line: {
     flexDirection: "row",
@@ -174,5 +166,4 @@ const styles = StyleSheet.create((theme) => ({
     minHeight: theme.vs(48),
     maxHeight: theme.vs(120),
   },
-  count: { alignSelf: "flex-end" },
 }));
