@@ -37,15 +37,16 @@ export default function GreetScreen() {
 const styles = StyleSheet.create((theme) => ({
   header: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     gap: theme.s(12),
-    paddingHorizontal: theme.s(16),
+    paddingHorizontal: theme.s(20),
     paddingVertical: theme.vs(8),
   },
   title: { flex: 1 },
   content: {
-    gap: theme.vs(16),
-    paddingHorizontal: theme.s(16),
-    paddingBottom: theme.vs(40),
+    flexGrow: 1,
+    paddingHorizontal: theme.s(20),
+    paddingTop: theme.vs(12),
+    paddingBottom: theme.vs(12),
   },
 }));

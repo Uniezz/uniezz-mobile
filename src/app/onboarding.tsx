@@ -514,11 +514,14 @@ const styles = StyleSheet.create((theme, rt) => ({
   // fills the page, so the actions stay at the bottom on every step
   content: {
     flex: 1,
+    // edge to edge, so the students' cards scroll past the page's side padding
+    marginHorizontal: -theme.s(20),
   },
   // the footer floats over the end of the content
   fields: {
     flexGrow: 1,
     gap: theme.vs(16),
+    paddingHorizontal: theme.s(20),
     paddingBottom: theme.vs(ONBOARDING_FOOTER_HEIGHT + 16),
   },
   group: {

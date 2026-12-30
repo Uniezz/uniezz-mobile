@@ -997,6 +997,8 @@ export const canForwardChatMessage = (message: ApiChatMessage) =>
 
 // onboarding's first message: how many rows stand in while the suggested students load
 export const SUGGESTED_STUDENT_COUNT = 5;
+// a suggested student's card takes this part of the screen's width, so both neighbours show at the edges
+export const GREET_CARD_WIDTH = 0.76;
 
 // the messages offered over the field until the student writes first: to someone new, and in answer to them
 export const CHAT_STARTERS = [
