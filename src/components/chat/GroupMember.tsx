@@ -9,7 +9,8 @@ import {
   UIAvatar,
   UIIconButton,
   UIPressable,
-  UIStaffName,
+  UIStaffBadge,
+  UIStudentName,
   UIText,
   UIUniversityLogo,
 } from "@/ui";
@@ -58,9 +59,17 @@ export const GroupMember = ({
     >
       <UIAvatar imageSrc={student.avatarUrl} frame={student.style?.frame} />
       <View style={styles.text}>
-        <UIStaffName name={name} staff={student} size="rg" weight="semibold">
+        <View style={styles.name}>
+          <UIStudentName
+            name={name}
+            look={student.style}
+            size="rg"
+            weight="semibold"
+            numberOfLines={1}
+            style={styles.shrink}
+          />
           <VerifiedTick size="md" />
-        </UIStaffName>
+        </View>
         {student.universityId ? (
           <View style={styles.university}>
             <UIUniversityLogo id={student.universityId} size="xxs" />
@@ -70,6 +79,7 @@ export const GroupMember = ({
                 universityId: student.universityId,
               })}
             </UIText>
+            <UIStaffBadge staff={student} size="sm" />
           </View>
         ) : null}
       </View>
@@ -104,13 +114,21 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
     gap: theme.vs(2),
   },
+  name: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(4),
+  },
+  shrink: { flexShrink: 1 },
   university: {
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(6),
   },
-  // Geist's caps sit below the middle of its line box, so beside the logo the text looks low
+  // fills the line, so the staff badge sits at its right end. Geist's caps sit below the middle of its line
+  // box, so beside the logo the text looks low
   universityCode: {
+    flex: 1,
     transform: [{ translateY: -theme.vs(1) }],
   },
 }));

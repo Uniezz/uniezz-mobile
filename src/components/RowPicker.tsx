@@ -1,6 +1,12 @@
 import { ReactNode } from "react";
 import type { StaffRole } from "@/@types";
-import { UIPressable, UIGlass, UIStaffName, UIText } from "@/ui";
+import {
+  UIPressable,
+  UIGlass,
+  UIStaffBadge,
+  UIStudentName,
+  UIText,
+} from "@/ui";
 import { View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { StyleSheet, UnistylesVariants } from "react-native-unistyles";
@@ -51,18 +57,26 @@ export const RowPickerItem = ({
     >
       {item.leading}
       <View style={styles.textContainer}>
-        <UIStaffName
-          name={item.topText}
-          staff={item.staff}
-          size="rg"
-          weight="semibold"
-        />
+        <View style={styles.line}>
+          <UIStudentName
+            name={item.topText}
+            look={item.staff?.style}
+            size="rg"
+            weight="semibold"
+            numberOfLines={1}
+            style={styles.name}
+          />
+          {item.bottomText ? null : (
+            <UIStaffBadge staff={item.staff} size="sm" />
+          )}
+        </View>
         {item.bottomText ? (
-          <View style={styles.bottom}>
+          <View style={styles.line}>
             {item.bottomLeading}
             <UIText size="sm" color="secondary" style={styles.bottomText}>
               {item.bottomText}
             </UIText>
+            <UIStaffBadge staff={item.staff} size="sm" />
           </View>
         ) : null}
       </View>
@@ -146,14 +160,16 @@ const styles = StyleSheet.create((theme) => {
       flex: 1,
       gap: theme.vs(2),
     },
-    bottom: {
+    name: { flexShrink: 1 },
+    line: {
       flexDirection: "row",
       alignItems: "center",
       gap: theme.s(6),
     },
-    // Geist's caps sit below the middle of its line box, so beside the logo the text looks low
+    // fills the line, so the staff badge sits at its right end. Geist's caps sit below the middle of its line
+    // box, so beside the logo the text looks low
     bottomText: {
-      flexShrink: 1,
+      flex: 1,
       transform: [{ translateY: -theme.vs(1) }],
     },
     item: (isItemSelected: boolean, isLast: boolean) => ({

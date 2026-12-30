@@ -38,12 +38,7 @@ export const SharedPostCard = ({
             contentFit="cover"
             style={StyleSheet.absoluteFill}
           />
-          <AuthorRow
-            author={post.author}
-            inline
-            nameOnly
-            style={styles.author}
-          />
+          <AuthorRow author={post.author} nameOnly style={styles.author} />
         </View>
       ) : null}
       <View style={styles.body(Boolean(imageUrl))}>

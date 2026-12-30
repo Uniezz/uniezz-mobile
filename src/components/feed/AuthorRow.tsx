@@ -19,25 +19,22 @@ import { VerifiedTick } from "@/components/profile/VerifiedTick";
 
 type AuthorRowProps = {
   author: Author;
-  /** shown after the university, e.g. the post date */
+  /** shown under the name, e.g. the post date */
   meta?: string;
   /** e.g. inside the author's own posts, where their profile is the screen behind */
   disabled?: boolean;
-  /** a smaller avatar and the meta on the name line, e.g. on a post card without a photo */
-  inline?: boolean;
-  /** the avatar and name alone, where a university and a role don't fit, e.g. the chip over a shared
+  /** a smaller avatar and the name alone, where a university and a role don't fit, e.g. the chip over a shared
    *  post's photo in a chat */
   nameOnly?: boolean;
   style?: StyleProp<ViewStyle>;
 } & Pick<UIPressableProps, "accessibilityActions" | "onAccessibilityAction">;
 
-// avatar, name, university and a staff member's role badge, the meta under them; the whole row opens the
+// avatar, name and university, a staff member's role badge and the meta under them; the whole row opens the
 // author's profile
 export const AuthorRow = ({
   author,
   meta,
   disabled,
-  inline,
   nameOnly,
   style,
   ...accessibilityProps
@@ -58,7 +55,7 @@ export const AuthorRow = ({
       {...accessibilityProps}
     >
       <UIAvatar
-        size={inline ? "xs" : "sm"}
+        size={nameOnly ? "xs" : "sm"}
         imageSrc={author.avatarUrl}
         frame={author.style?.frame}
       />
@@ -75,21 +72,24 @@ export const AuthorRow = ({
           {nameOnly ? null : (
             <>
               <UIUniversityLogo id={author.universityId} size="xxs" />
-              <UIStaffBadge staff={author} size="sm" />
               <VerifiedTick />
             </>
           )}
-          {inline && meta ? (
-            <UIText size="xs" color="secondary" numberOfLines={1}>
-              · {meta}
-            </UIText>
-          ) : null}
         </View>
-        {!inline && meta ? (
-          <UIText size="xs" color="secondary" numberOfLines={1}>
-            {meta}
-          </UIText>
-        ) : null}
+        {nameOnly ? null : (
+          <View style={styles.nameLine}>
+            {/* here, not beside the name, which it cut short next to a header's buttons */}
+            <UIStaffBadge staff={author} size="sm" />
+            <UIText
+              size="xs"
+              color="secondary"
+              numberOfLines={1}
+              style={styles.name}
+            >
+              {meta}
+            </UIText>
+          </View>
+        )}
       </View>
     </UIPressable>
   );

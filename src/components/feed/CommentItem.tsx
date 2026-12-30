@@ -123,15 +123,17 @@ export const CommentItem = ({
               {comment.author ? (
                 <UIUniversityLogo id={comment.author.universityId} size="xxs" />
               ) : null}
-              <UIStaffBadge staff={comment.author} size="sm" />
               {comment.author ? <VerifiedTick /> : null}
             </View>
-            <UIText size="xs" color="secondary">
-              {postDate(
-                { eventDate: null, createdAt: comment.createdAt },
-                i18n.resolvedLanguage ?? "en",
-              )}
-            </UIText>
+            <View style={styles.nameLine}>
+              <UIStaffBadge staff={comment.author} size="sm" />
+              <UIText size="xs" color="secondary">
+                {postDate(
+                  { eventDate: null, createdAt: comment.createdAt },
+                  i18n.resolvedLanguage ?? "en",
+                )}
+              </UIText>
+            </View>
           </UIPressable>
           {comment.deleted ? (
             <UIText color="secondary" style={styles.text}>

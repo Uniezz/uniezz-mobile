@@ -76,7 +76,6 @@ export const FeedPostCard = ({
           <AuthorRow
             author={post.author}
             meta={createdAt}
-            inline={!hasCover}
             // an author-scoped list sits on that author's profile
             disabled={Boolean(filters?.authorId)}
           />

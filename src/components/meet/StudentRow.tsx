@@ -7,7 +7,8 @@ import { useMyProfile } from "@/hooks";
 import {
   UIPressable,
   UIAvatar,
-  UIStaffName,
+  UIStaffBadge,
+  UIStudentName,
   UIText,
   UIUniversityLogo,
 } from "@/ui";
@@ -47,20 +48,23 @@ export const StudentRow = ({ student, note }: StudentRowProps) => {
         style={styles.avatar}
       />
       <View style={styles.text}>
-        <UIStaffName
-          name={name}
-          staff={student}
-          weight="semibold"
-          badgeSize="md"
-        >
+        <View style={styles.name}>
+          <UIStudentName
+            name={name}
+            look={student.style}
+            weight="semibold"
+            numberOfLines={1}
+            style={styles.shrink}
+          />
           {student.verified === false ? null : <VerifiedTick size="md" />}
-        </UIStaffName>
+        </View>
         <View style={styles.university}>
           <UIUniversityLogo id={student.universityId} size="xxs" />
           {/* wraps instead of cutting: a 30-character @username fills the line on a small phone */}
           <UIText size="sm" color="secondary" style={styles.universityName}>
             {[note, studentSubtitle(student)].filter(Boolean).join(" · ")}
           </UIText>
+          <UIStaffBadge staff={student} size="sm" />
         </View>
       </View>
     </UIPressable>
@@ -80,12 +84,19 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
     gap: theme.vs(4),
   },
+  name: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.s(4),
+  },
+  shrink: { flexShrink: 1 },
   university: {
     flexDirection: "row",
     alignItems: "center",
     gap: theme.s(6),
   },
+  // fills the line, so the staff badge sits at its right end
   universityName: {
-    flexShrink: 1,
+    flex: 1,
   },
 }));
