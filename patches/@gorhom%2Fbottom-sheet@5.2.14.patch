@@ -1,0 +1,120 @@
+diff --git a/src/components/bottomSheetModal/BottomSheetModal.tsx b/src/components/bottomSheetModal/BottomSheetModal.tsx
+index 2954b3f4282e28c1973ab88f479eb2d7889913c5..c02caf9791e71593e8a5420b0310afb9554448a1 100644
+--- a/src/components/bottomSheetModal/BottomSheetModal.tsx
++++ b/src/components/bottomSheetModal/BottomSheetModal.tsx
+@@ -5,6 +5,7 @@ import React, {
+   memo,
+   type RefObject,
+   useCallback,
++  useEffect,
+   useImperativeHandle,
+   useMemo,
+   useRef,
+@@ -85,6 +86,8 @@ function BottomSheetModalComponent<T = never>(
+   const currentIndexRef = useRef(!animateOnMount ? index : -1);
+   const nextIndexRef = useRef<number | null>(null);
+   const restoreIndexRef = useRef(-1);
++  // a `present` called while the modal was dismissing, kept until it is unmounted
++  const pendingPresentRef = useRef<{ data?: T } | null>(null);
+   //#endregion
+ 
+   //#region variables
+@@ -125,6 +128,11 @@ function BottomSheetModalComponent<T = never>(
+         setState(INITIAL_STATE);
+       }
+ 
++      // presented again meanwhile: the effect below mounts it anew
++      if (pendingPresentRef.current) {
++        return;
++      }
++
+       // fire `onDismiss` callback
+       if (_providedOnDismiss) {
+         _providedOnDismiss();
+@@ -240,6 +248,11 @@ function BottomSheetModalComponent<T = never>(
+         });
+       }
+ 
++      if (statusRef.current === MODAL_STATUS.DISMISSING) {
++        pendingPresentRef.current = { data: _data };
++        return;
++      }
++
+       requestAnimationFrame(() => {
+         if (mount && bottomSheetRef.current) {
+           statusRef.current = MODAL_STATUS.ANIMATING;
+@@ -272,6 +285,8 @@ function BottomSheetModalComponent<T = never>(
+         });
+       }
+ 
++      pendingPresentRef.current = null;
++
+       /**
+        * if the modal position is already in a closed position,
+        * then we unmount the node and early exit.
+@@ -513,6 +528,16 @@ function BottomSheetModalComponent<T = never>(
+   );
+   //#endregion
+ 
++  //#region effects
++  useEffect(() => {
++    const pending = pendingPresentRef.current;
++    if (!mount && pending) {
++      pendingPresentRef.current = null;
++      handlePresent(pending.data);
++    }
++  }, [mount, handlePresent]);
++  //#endregion
++
+   //#region expose methods
+   useImperativeHandle(ref, () => ({
+     // sheet
+diff --git a/src/hooks/useGestureEventsHandlersDefault.tsx b/src/hooks/useGestureEventsHandlersDefault.tsx
+index acf389032a56317107183ea0951acdb4802914b5..ca7ad4d42274a3682b08bf0b94d6fa7eb567c4c7 100644
+--- a/src/hooks/useGestureEventsHandlersDefault.tsx
++++ b/src/hooks/useGestureEventsHandlersDefault.tsx
+@@ -3,6 +3,7 @@ import { Keyboard, Platform } from 'react-native';
+ import { runOnJS, useSharedValue } from 'react-native-reanimated';
+ import {
+   ANIMATION_SOURCE,
++  ANIMATION_STATUS,
+   GESTURE_SOURCE,
+   KEYBOARD_STATUS,
+   SCROLLABLE_TYPE,
+@@ -53,6 +54,7 @@ export const useGestureEventsHandlersDefault: GestureEventsHandlersHookType =
+       enableBlurKeyboardOnGesture,
+       animateToPosition,
+       stopAnimation,
++      animatedAnimationState,
+     } = useBottomSheetInternal();
+ 
+     const context = useSharedValue<GestureEventContextType>({
+@@ -64,8 +66,19 @@ export const useGestureEventsHandlersDefault: GestureEventsHandlersHookType =
+     const handleOnStart: GestureEventHandlerCallbackType = useCallback(
+       function handleOnStart(__, _) {
+         'worklet';
++        const { status, source, nextPosition } = animatedAnimationState.get();
+         // cancel current animation
+         stopAnimation();
++        // a drag that stops the sheet on its way up with the keyboard puts it in place at once:
++        // short of its place, the sheet keeps its scrollable locked
++        if (
++          isInTemporaryPosition.value &&
++          status === ANIMATION_STATUS.RUNNING &&
++          source === ANIMATION_SOURCE.KEYBOARD &&
++          nextPosition !== undefined
++        ) {
++          animatedPosition.value = nextPosition;
++        }
+ 
+         let initialKeyboardStatus = animatedKeyboardState.get().status;
+         // blur the keyboard when user start dragging the bottom sheet
+@@ -98,6 +111,8 @@ export const useGestureEventsHandlersDefault: GestureEventsHandlersHookType =
+       [
+         stopAnimation,
+         context,
++        isInTemporaryPosition,
++        animatedAnimationState,
+         enableBlurKeyboardOnGesture,
+         animatedPosition,
+         animatedKeyboardState,

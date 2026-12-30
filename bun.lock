@@ -105,9 +105,10 @@
   "patchedDependencies": {
     "react-native-gesture-handler@2.32.0": "patches/react-native-gesture-handler@2.32.0.patch",
     "react-native-keyboard-controller@1.24.0": "patches/react-native-keyboard-controller@1.24.0.patch",
+    "react-native-ease-skeleton@0.7.0": "patches/react-native-ease-skeleton@0.7.0.patch",
     "expo-camera@57.0.6": "patches/expo-camera@57.0.6.patch",
     "react-native-better-maps@1.2.1": "patches/react-native-better-maps@1.2.1.patch",
-    "react-native-ease-skeleton@0.7.0": "patches/react-native-ease-skeleton@0.7.0.patch",
+    "@gorhom/bottom-sheet@5.2.14": "patches/@gorhom%2Fbottom-sheet@5.2.14.patch",
     "@react-native-menu/menu@2.3.3": "patches/@react-native-menu%2Fmenu@2.3.3.patch",
   },
   "overrides": {
