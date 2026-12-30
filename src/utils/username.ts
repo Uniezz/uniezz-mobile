@@ -2,6 +2,9 @@
 // a username as the API accepts it (internal/profile/profile.go): 3–30 lowercase letters, digits, _ or .
 export const USERNAME_PATTERN = /^[a-z0-9_.]{3,30}$/;
 
+// a first or last name: Latin letters with any accents (ą, ł, é), spaces, hyphens, apostrophes and dots; "" clears it
+export const NAME_PATTERN = /^[A-Za-zÀ-ÖØ-öø-ɏḀ-ỿ .'’-]*$/;
+
 // the longest username, so the field stops there
 export const USERNAME_MAX_LENGTH = 30;
 // the format rules listed under the username field; together they are USERNAME_PATTERN

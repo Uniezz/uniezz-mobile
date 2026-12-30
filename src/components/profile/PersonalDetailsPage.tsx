@@ -42,7 +42,7 @@ export function PersonalDetailsPage({
     control,
     handleSubmit,
     setError,
-    formState: { isDirty, isValid },
+    formState: { isDirty },
   } = useForm<ProfileDetailsFormValues>({
     resolver: zodResolver(profileDetailsSchema),
     // follows the saved profile, so the next opening starts from it
@@ -72,7 +72,12 @@ export function PersonalDetailsPage({
         toast.error(t(errorKey));
       }
     },
-    () => captureAction(posthog, "profile_form", "validation_failed"),
+    ({ firstName, lastName }) => {
+      captureAction(posthog, "profile_form", "validation_failed");
+      // a name saved before the Latin rule can be the only thing wrong, scrolled away: the toast says it too
+      const nameError = (firstName ?? lastName)?.message;
+      if (nameError) toast.error(t(nameError));
+    },
   );
   const isUnsaved = isDirty && !isPending;
   // the sheet's back chevron and backdrop live outside this page
@@ -106,6 +111,7 @@ export function PersonalDetailsPage({
             <UIInput
               isInSheet
               captionText={t("app.firstName")}
+              keyboardType="ascii-capable"
               value={field.value}
               onChangeText={field.onChange}
               onBlur={handleBlur}
@@ -130,6 +136,7 @@ export function PersonalDetailsPage({
             <UIInput
               isInSheet
               captionText={t("app.lastName")}
+              keyboardType="ascii-capable"
               value={field.value}
               onChangeText={field.onChange}
               onBlur={handleBlur}
@@ -226,7 +233,7 @@ export function PersonalDetailsPage({
       {isDirty ? (
         <UISheetFooter
           actionLabel={t("apiState.save")}
-          isActionDisabled={!isValid || isPending}
+          isActionDisabled={isPending}
           isActionLoading={isPending}
           onActionPress={handleSavePress}
         />

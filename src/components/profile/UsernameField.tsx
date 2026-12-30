@@ -45,6 +45,8 @@ export const UsernameField = ({
             ? t(errorKey)
             : undefined
         }
+        // iOS offers only keyboards with Latin letters
+        keyboardType="ascii-capable"
         maxChars={USERNAME_MAX_LENGTH}
       />
       <View style={styles.rules}>

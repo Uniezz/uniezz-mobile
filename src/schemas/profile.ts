@@ -3,6 +3,7 @@ import { countChars } from "@/utils/text";
 // a file, not the @/utils barrel: utils imports @/schemas back, so the barrel cycles
 import { splitInterests } from "@/utils/profile";
 import {
+  NAME_PATTERN,
   RESERVED_USERNAMES,
   USERNAME_FORMAT_ERROR,
   USERNAME_PATTERN,
@@ -13,10 +14,12 @@ export const personalDetailsSchema = z.object({
   firstName: z
     .string()
     .trim()
+    .regex(NAME_PATTERN, "students.nameError")
     .refine((text) => countChars(text) <= 100),
   lastName: z
     .string()
     .trim()
+    .regex(NAME_PATTERN, "students.nameError")
     .refine((text) => countChars(text) <= 100),
   bio: z
     .string()
