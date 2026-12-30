@@ -12,11 +12,10 @@ import {
   apiErrorKey,
   createAnalyticsMutationCache,
   PERSISTED_QUERY_MAX_AGE,
-  REVIEW_ACTIONS,
   shouldPersistQuery,
   toastCoinsEarned,
 } from "@/utils";
-import { requestReviewOnce, queryPersister } from "@/store";
+import { queryPersister } from "@/store";
 
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const posthog = usePostHog();
@@ -35,18 +34,6 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
       if (posthog.getFeatureFlag("coins") === false) return;
       if (event.type === "updated" && event.action.type === "success") {
         toastCoinsEarned(event.action.data);
-      }
-    });
-    // a first post or chat message is followed once by the store rating sheet
-    mutationCache.subscribe((event) => {
-      const action = event.mutation?.meta?.analyticsAction;
-      if (
-        event.type === "updated" &&
-        event.action.type === "success" &&
-        action &&
-        REVIEW_ACTIONS.has(action)
-      ) {
-        return requestReviewOnce();
       }
     });
     // a write refused with not_verified: a moderator took the verification back, so the profile refetches
