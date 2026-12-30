@@ -23,7 +23,7 @@ import {
   useNotificationTaps,
   useScreenTracking,
 } from "@/hooks";
-import { promptAppUpdate } from "@/store";
+import { countActiveDay, markGreetPromptShown, promptAppUpdate } from "@/store";
 import { darkTheme } from "@/theme";
 import {
   stackHostNativeProps,
@@ -47,14 +47,17 @@ SystemUI.setBackgroundColorAsync(darkTheme.colors.ink);
 // opening the app, cold or from the background, clears its pushes from the notification center.
 // The badge is left alone: the server sets it, and the app from GET /chat/unread (useChatUnread)
 dismissAllNotificationsAsync();
-AppState.addEventListener(
-  "change",
-  (state) => state === "active" && dismissAllNotificationsAsync(),
-);
+countActiveDay();
+AppState.addEventListener("change", (state) => {
+  if (state !== "active") return;
+  dismissAllNotificationsAsync();
+  countActiveDay();
+});
 
 function RootNavigator(): React.JSX.Element {
   const { session, isGuest, isLoading } = useSession();
-  const chatEnabled = useFeatureFlag("chat") === true;
+  // on until the flag says no: the flags load just after a launch, and a chat opened by a push meanwhile was dropped
+  const chatEnabled = useFeatureFlag("chat") !== false;
   const coinsEnabled = useFeatureFlag("coins") !== false;
   const segments = useSegments();
   // the overlay stays until its logo has drawn over the native splash: a signed-out start is ready sooner,
@@ -99,6 +102,12 @@ function RootNavigator(): React.JSX.Element {
           <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
           <Stack.Protected guard={chatEnabled}>
             <Stack.Screen name="chat" />
+            {/* counted as shown once it opens, however the student leaves it */}
+            <Stack.Screen
+              name="greet"
+              options={{ animation: "fade" }}
+              listeners={{ focus: markGreetPromptShown }}
+            />
           </Stack.Protected>
           {/* one of each profile in the stack: profile → follows → your own row moves it up, not a copy */}
           <Stack.Screen name="profile" dangerouslySingular />

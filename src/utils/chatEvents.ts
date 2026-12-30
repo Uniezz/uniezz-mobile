@@ -131,6 +131,11 @@ export const applyChatMessageEvent = (
       changeSeq: Math.max(conversation.changeSeq, changeSeq),
       lastSeq: Math.max(conversation.lastSeq, message.seq),
       lastMessage: message,
+      // an answer accepts a message request: yours to theirs, or theirs to yours
+      status:
+        conversation.status === "pending" && conversation.incoming === isMine
+          ? "approved"
+          : conversation.status,
       // your own message means you have read everything up to it
       lastReadSeq: isMine
         ? Math.max(conversation.lastReadSeq, message.seq)
@@ -250,8 +255,7 @@ export const refreshChatConversation = async (
 
 export const refetchChatLists = (queryClient: QueryClient) =>
   Promise.all(
-    [chatKeys.conversations, chatKeys.requests, chatKeys.unread].map(
-      (queryKey) =>
-        queryClient.invalidateQueries({ queryKey }, { cancelRefetch: false }),
+    [chatKeys.conversations, chatKeys.unread].map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey }, { cancelRefetch: false }),
     ),
   );

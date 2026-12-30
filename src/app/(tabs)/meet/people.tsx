@@ -179,7 +179,11 @@ export default function PeopleScreen() {
       if (!connection) return;
       const { profile } = connection;
       // the toast opens the chat with the new match, over the chat list, so Back leads to the list
-      const handleOpenChat = () => openChat(profile.id);
+      const handleOpenChat = () => {
+        // it would cover the chat's header
+        toast.dismiss();
+        return openChat(profile.id);
+      };
       toast.custom(
         <MatchToast
           name={authorName(profile) || t("apiState.student")}

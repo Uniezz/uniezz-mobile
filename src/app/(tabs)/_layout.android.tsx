@@ -10,7 +10,7 @@ import { GUEST_TAB_REASONS } from "@/utils";
 // Android draws its own floating tab bar; iOS keeps the system one (see _layout.tsx)
 export default function TabLayout() {
   const { t } = useTranslation();
-  const chatEnabled = useFeatureFlag("chat") === true;
+  const chatEnabled = useFeatureFlag("chat") !== false;
   const { isGuest } = useSession();
   // live chat updates while signed in, only where chat is switched on; a guest has no chat
   const hasChat = chatEnabled && !isGuest;

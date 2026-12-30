@@ -9,9 +9,9 @@ import { Keyboard, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { ApiConversation, ChatRowSwipe, SearchFormValues } from "@/@types";
-import { useChatConversations, useChatRequests } from "@/hooks";
+import { useChatConversations } from "@/hooks";
 import { listSearchSchema } from "@/schemas";
-import { formatCompactCount, toSearchQuery } from "@/utils";
+import { toSearchQuery } from "@/utils";
 import { ChatSettingsSheet } from "./ChatSettingsSheet";
 import { ConnectionAvatarList } from "./ConnectionAvatarList";
 import { ConversationRow } from "./ConversationRow";
@@ -29,7 +29,6 @@ import {
 const FILTERS = [
   ["all", "app.all"],
   ["groups", "app.groups"],
-  ["requests", "chat.requestsTab"],
 ] as const;
 
 type ConversationListProps = {
@@ -132,36 +131,6 @@ export function ConversationList({
   const handleGroupsEndReached = () => {
     if (hasMoreGroups && !isFetchingGroups) return fetchMoreGroups();
   };
-  // message requests stay out of the chat list; their tab reads them from their own endpoint.
-  // The badge counts every request, the list only those the search finds
-  const { data: allRequestPages, hasNextPage: hasMoreAllRequests } =
-    useChatRequests();
-  const allRequests =
-    allRequestPages?.pages.flatMap((page) => page.items ?? []) ?? [];
-  const {
-    data: requestPages,
-    isPending: areRequestsPending,
-    isError: isRequestsError,
-    refetch: refetchRequests,
-    fetchNextPage: fetchNextRequests,
-    hasNextPage: hasMoreRequests,
-    isFetchingNextPage: isFetchingRequests,
-  } = useChatRequests(query);
-  const requests =
-    requestPages?.pages.flatMap((page) => page.items ?? []) ?? [];
-  const isRequests = filter === "requests";
-  const [areRequestsRefreshing, setAreRequestsRefreshing] = useState(false);
-  const handleRequestsRefresh = () => {
-    setAreRequestsRefreshing(true);
-    return refetchRequests().finally(() => setAreRequestsRefreshing(false));
-  };
-  const handleRequestsEndReached = () => {
-    if (hasMoreRequests && !isFetchingRequests) return fetchNextRequests();
-  };
-  // counts the loaded pages only; the API has no request total
-  const requestsBadge = allRequests.length
-    ? `${formatCompactCount(allRequests.length)}${hasMoreAllRequests ? "+" : ""}`
-    : undefined;
   // each tab's list reads its own query
   const tabList = (tab: (typeof FILTERS)[number][0]) =>
     ({
@@ -182,15 +151,6 @@ export function ConversationList({
         refreshing: areGroupsRefreshing,
         onRefresh: handleGroupsRefresh,
         onEndReached: handleGroupsEndReached,
-      },
-      requests: {
-        items: requests,
-        isPending: areRequestsPending,
-        isError: isRequestsError,
-        onRetry: refetchRequests,
-        refreshing: areRequestsRefreshing,
-        onRefresh: handleRequestsRefresh,
-        onEndReached: handleRequestsEndReached,
       },
     })[tab];
   const shownList = tabList(filter);
@@ -227,9 +187,6 @@ export function ConversationList({
         <View style={styles.filters}>
           <UISubTabs
             items={FILTERS.map(([, label]) => t(label))}
-            badges={FILTERS.map(([value]) =>
-              value === "requests" ? requestsBadge : undefined,
-            )}
             selectedItemIndex={FILTERS.findIndex(([value]) => value === filter)}
             onPress={handleFilterPress}
           />
@@ -277,7 +234,7 @@ export function ConversationList({
                   <ConversationRow
                     conversation={item}
                     onOpen={onOpen}
-                    canDelete={tab !== "requests"}
+                    canDelete={!(item.status === "pending" && item.incoming)}
                     isSwipeShown={swipe !== undefined}
                     onSwipeOpen={handleSwipeOpen}
                     onSwipeClose={handleSwipeClose}
@@ -293,10 +250,7 @@ export function ConversationList({
       {!shownList.isPending &&
       !shownList.isError &&
       shownList.items.length === 0 ? (
-        <UIEmpty
-          isScreenCentred
-          message={t(isRequests ? "chat.noRequests" : "app.empty")}
-        />
+        <UIEmpty isScreenCentred message={t("app.empty")} />
       ) : null}
       <ChatSettingsSheet ref={settingsRef} />
       <Controller

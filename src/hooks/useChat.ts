@@ -96,6 +96,14 @@ export const useChatConversations = (
     },
   );
 
+// random students to write a first message to; the API picks others on each call, so they are asked for once
+// ("static": a reconnected chat stream, which marks every chat query stale, would swap them under a tap)
+export const useChatSuggestions = () =>
+  $api.useQuery("get", "/chat/requests/suggestions", undefined, {
+    staleTime: "static",
+    gcTime: 30 * 60_000,
+  });
+
 // who may send you a message request
 export const useMyChatSettings = () =>
   $api.useQuery("get", "/chat/settings/me", undefined, {
@@ -124,20 +132,6 @@ export function useUpdateMyChatSettings() {
   };
 }
 
-// message requests sent to you, newest first; they stay out of the chat list until you accept or reply
-export const useChatRequests = (q?: string) =>
-  $api.useInfiniteQuery(
-    "get",
-    "/chat/requests",
-    { params: { query: { limit: 20, q: toSearchQuery(q ?? "") } } },
-    {
-      staleTime: 15_000,
-      gcTime: 10 * 60_000,
-      initialPageParam: null,
-      getNextPageParam: (page) => page.nextCursor,
-    },
-  );
-
 // a message request is created together with its first message; a retry of the same failed text
 // reuses its key, so it is not sent twice
 export function useCreateChatRequest() {
@@ -153,6 +147,8 @@ export function useCreateChatRequest() {
   const previousKey = variables?.params?.header?.["Idempotency-Key"];
   return {
     isPending,
+    // the student being written to, for a spinner on what was tapped
+    sendingTo: isPending ? variables?.body.userId : undefined,
     createRequest: (userId: string, body: string) =>
       mutateAsync({
         body: { userId, body },
@@ -171,24 +167,7 @@ export function useCreateChatRequest() {
   };
 }
 
-// the request becomes a normal chat and moves into the list
-export function useAcceptChatRequest(id: string) {
-  const queryClient = useQueryClient();
-  const { mutateAsync, isPending } = $api.useMutation(
-    "put",
-    "/chat/requests/{id}/acceptance",
-    {
-      meta: { analyticsAction: "chat_request_accept" },
-      onSuccess: () => refetchChatConversation(queryClient, id),
-    },
-  );
-  return {
-    accept: () => mutateAsync({ params: { path: { id } } }),
-    isPending,
-  };
-}
-
-// silent: the sender still sees it pending; it leaves your requests with its cache
+// silent: the sender still sees it pending; it leaves your chat list with its cache
 export function useDeclineChatRequest(id: string) {
   const queryClient = useQueryClient();
   const { mutateAsync, isPending } = $api.useMutation(
@@ -955,7 +934,7 @@ export function useSendChatMessage(id: string) {
         ),
       }),
     ]);
-  const { mutate, isError, variables } = useMutation({
+  const { mutate, isPending, isError, variables } = useMutation({
     meta: { analyticsAction: "chat_message_send" },
     // photos upload one at a time: each is decoded into a bitmap of tens of MB while it is compressed
     mutationFn: async ({ text, photos, replyTo, key }: SendChatVariables) => {
@@ -1028,6 +1007,7 @@ export function useSendChatMessage(id: string) {
       ? variables.key
       : idempotencyKey();
   return {
+    isPending,
     sendMessage: (
       {
         text,

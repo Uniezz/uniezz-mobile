@@ -239,17 +239,13 @@
     "delete": "Delete",
     "report": "Report",
     "deletedAccount": "Deleted account",
-    "requestsTab": "Requests",
-    "requestFirstMessage": "Write to {{name}}. Until they accept, you can send one text message, no links.",
+    "requestFirstMessage": "Send {{name}} a first message. You can write more once they reply.",
     "whoCanMessage": "Who can message me",
     "whoCanMessageHint": "Only affects new requests. Existing chats stay.",
     "whoEveryone": "Everyone",
     "whoUniversity": "My university",
     "whoMatches": "Only matches",
-    "noRequests": "No requests",
-    "requestFrom": "{{name}} wants to message you",
-    "requestHint": "Accept to reply. If you decline, they won't know.",
-    "accept": "Accept",
+    "requestHint": "Reply to start chatting. If you decline, they won't know.",
     "decline": "Decline",
     "requestDeclined": "Request declined",
     "requestWaiting": "Request sent. You can write more once {{name}} accepts or replies.",
@@ -316,7 +312,15 @@
     "unpinnedToast": "Chat unpinned",
     "mutedToast": "Notifications muted",
     "unmutedToast": "Notifications on",
-    "groupDescription": "Group description"
+    "groupDescription": "Group description",
+    "greeting": "Hey! 👋 What do you study?",
+    "starters": {
+      "hi": "Hey! 👋",
+      "weekend": "Hey! Any plans for the weekend?",
+      "replyHowAreYou": "Hey! How's it going?",
+      "replyHi": "Oh, hey 😄",
+      "replyAboutYou": "Hey! Tell me about yourself 🙂"
+    }
   },
   "connections": {
     "filters": "Filters",
@@ -767,6 +771,7 @@
     "results": "Search results",
     "search": "Search students",
     "bio": "Bio",
+    "nameError": "Latin letters only.",
     "bioError": "Bio can be up to 500 characters.",
     "interests": "Interests",
     "interestsHint": "Separate with commas",
@@ -859,7 +864,8 @@
     "similarCourses": "This faculty already has courses with similar names.",
     "similarCoursesTitle": "Similar courses already exist",
     "createAnyway": "Create anyway",
-    "notesPhoto": "Notes photo"
+    "notesPhoto": "Notes photo",
+    "rateProfessor": "Been to their classes? Rate them"
   },
   "rewards": {
     "title": "Rewards",
@@ -985,7 +991,17 @@
     "usernameTooSoon": "You can change your username once every 30 days.",
     "usernameReserved": "This username is reserved.",
     "usernameRuleChars": "Only a-z, 0-9, _ and .",
-    "usernameRuleLength": "3–30 characters"
+    "usernameRuleLength": "3–30 characters",
+    "greet": {
+      "title": "Say hi first.",
+      "messages": {
+        "0": "Hey! 👋 What do you study?",
+        "1": "Hey! How's this semester going?",
+        "2": "Coffee or energy drinks before exams? ☕",
+        "3": "Hey! Any good places to eat near campus?",
+        "4": "Hey! Any plans for the weekend?"
+      }
+    }
   },
   "follows": {
     "follow": "Follow",

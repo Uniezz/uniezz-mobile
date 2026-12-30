@@ -235,17 +235,13 @@
     "delete": "Eliminar",
     "report": "Denunciar",
     "deletedAccount": "Cuenta eliminada",
-    "requestsTab": "Solicitudes",
-    "requestFirstMessage": "Escribe a {{name}}. Hasta que acepte, puedes enviar un solo mensaje de texto, sin enlaces.",
+    "requestFirstMessage": "Escribe a {{name}} un primer mensaje. Podrás enviar más cuando responda.",
     "whoCanMessage": "Quién puede escribirme",
     "whoCanMessageHint": "Solo afecta a nuevas solicitudes; los chats ya empezados siguen.",
     "whoEveryone": "Todos",
     "whoUniversity": "Mi universidad",
     "whoMatches": "Solo coincidencias",
-    "noRequests": "No hay solicitudes",
-    "requestFrom": "{{name}} quiere escribirte",
-    "requestHint": "Acepta para responder. Si rechazas, no se le avisa.",
-    "accept": "Aceptar",
+    "requestHint": "Responde para empezar a chatear. Si rechazas, no se le avisa.",
     "decline": "Rechazar",
     "requestDeclined": "Solicitud rechazada",
     "requestWaiting": "Solicitud enviada. Podrás escribir más cuando {{name}} acepte o responda.",
@@ -312,7 +308,15 @@
     "unpinnedToast": "Chat desfijado",
     "mutedToast": "Notificaciones silenciadas",
     "unmutedToast": "Notificaciones activadas",
-    "groupDescription": "Descripción del grupo"
+    "groupDescription": "Descripción del grupo",
+    "greeting": "¡Hola! 👋 ¿Qué estudias?",
+    "starters": {
+      "hi": "¡Hola! 👋",
+      "weekend": "¡Hola! ¿Qué planes tienes para el finde?",
+      "replyHowAreYou": "¡Hola! ¿Qué tal?",
+      "replyHi": "Anda, ¡hola! 😄",
+      "replyAboutYou": "¡Hola! Cuéntame algo de ti 🙂"
+    }
   },
   "connections": {
     "filters": "Filtros",
@@ -758,6 +762,7 @@
     "results": "Resultados",
     "search": "Buscar por nombre",
     "bio": "Sobre mí",
+    "nameError": "Solo letras latinas.",
     "bioError": "Máximo 500 caracteres.",
     "interests": "Intereses",
     "interestsHint": "Separa los intereses con comas",
@@ -851,7 +856,8 @@
     "similarCourses": "Esta facultad ya tiene cursos con nombres parecidos.",
     "similarCoursesTitle": "Ya existen cursos parecidos",
     "createAnyway": "Crear de todos modos",
-    "notesPhoto": "Foto de apuntes"
+    "notesPhoto": "Foto de apuntes",
+    "rateProfessor": "¿Has ido a sus clases? Valora"
   },
   "language": {
     "select": "Idioma de la app",
@@ -986,7 +992,17 @@
     "usernameTooSoon": "Puedes cambiar tu nombre de usuario una vez cada 30 días.",
     "usernameReserved": "Este nombre de usuario está reservado.",
     "usernameRuleChars": "Solo a-z, 0-9, _ y .",
-    "usernameRuleLength": "3–30 caracteres"
+    "usernameRuleLength": "3–30 caracteres",
+    "greet": {
+      "title": "Escribe el primer mensaje.",
+      "messages": {
+        "0": "¡Hola! 👋 ¿Qué estudias?",
+        "1": "¡Hola! ¿Qué tal el semestre?",
+        "2": "¿Café o bebida energética antes de los exámenes? ☕",
+        "3": "¡Hola! ¿Dónde se come bien cerca de la uni?",
+        "4": "¡Hola! ¿Qué planes tienes para el finde?"
+      }
+    }
   },
   "follows": {
     "follow": "Seguir",

@@ -17,3 +17,4 @@ export * from "./swipeHintStore";
 export * from "./messageMenuStore";
 export * from "./meetupStore";
 export * from "./meetPageStore";
+export * from "./greetPromptStore";

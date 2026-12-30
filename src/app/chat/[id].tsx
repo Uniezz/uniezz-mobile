@@ -37,6 +37,7 @@ import {
   EventFormSheet,
   MessageComposer,
   MessageMenu,
+  MessageStarters,
   PollFormSheet,
   PollVotesSheet,
   ReactionsSheet,
@@ -62,6 +63,8 @@ import { chatSearchSchema, messageSchema } from "@/schemas";
 import {
   apiErrorKey,
   authorName,
+  CHAT_REPLY_STARTERS,
+  CHAT_STARTERS,
   chatMessageText,
   chatStatusLine,
   chatStudentName,
@@ -152,7 +155,18 @@ export default function ConversationScreen() {
     loadNewer,
     matchIndexInThread,
   } = useChatThreadMessages(id, targetId, !isDraft);
-  const { sendMessage } = useSendChatMessage(id);
+  // ready messages wait over the field in an empty chat and for a request not answered yet
+  const isEmptyChat =
+    isDraft ||
+    (conversation?.kind === "direct" &&
+      !areMessagesPending &&
+      !messages.length);
+  const isAnsweringRequest =
+    conversation?.status === "pending" &&
+    conversation.incoming &&
+    !areMessagesPending &&
+    messages[0]?.sender.id !== profile?.id;
+  const { sendMessage, isPending: isSendingMessage } = useSendChatMessage(id);
   const {
     deleteMessage,
     isPending: isDeletingMessage,
@@ -236,10 +250,11 @@ export default function ConversationScreen() {
     reset({ text, photos });
   };
   const { bottom: bottomInset } = useSafeAreaInsets();
-  // a message request: the recipient answers it first; the sender has one text message, then waits
+  // a message request: the sender has one text message, then waits; the recipient's answer accepts it
   const isRequestBlocking =
     conversation?.status === "pending" &&
-    (conversation.incoming === true || (conversation.lastSeq ?? 0) > 0);
+    !conversation.incoming &&
+    conversation.lastSeq > 0;
 
   // an open thread is read up to its newest message: on entering, and again as each new one arrives;
   // a failed mark waits for the next message rather than retrying
@@ -305,6 +320,8 @@ export default function ConversationScreen() {
       },
     );
   };
+  const handleStarterPress = (text: string) =>
+    send({ text, photos: getValues("photos") });
   // built on press: send scrolls the thread through its ref, which may not be read during render
   const handleSendPress = () => handleSubmit(send)();
   // an edit and a reply share the bar above the field: starting one drops the other, and an edit's
@@ -708,36 +725,52 @@ export default function ConversationScreen() {
               ) : conversation && isRequestBlocking ? (
                 <ChatRequestBar conversation={conversation} />
               ) : (
-                <MessageComposer
-                  control={control}
-                  // a request's first message is text only
-                  // and an edit changes the text alone
-                  isAttachHidden={isDraft || Boolean(editing)}
-                  isSendDisabled={
-                    !isMessageValid || isCreatingRequest || isEditingMessage
-                  }
-                  isSending={isCreatingRequest || isEditingMessage}
-                  onSendPress={handleSendPress}
-                  // a draft has no conversation to type into yet
-                  // an edit changes an old message: the others see no "typing…" for it
-                  onTyping={isDraft || editing ? undefined : notifyTyping}
-                  onDraftChange={editing ? undefined : handleDraftChange}
-                  replyTo={
-                    replyTo
-                      ? {
-                          name: chatStudentName(replyTo.sender, t),
-                          text: chatMessageText(replyTo, t),
-                        }
-                      : undefined
-                  }
-                  onReplyCancel={handleReplyCancel}
-                  editing={editing ? chatMessageText(editing, t) : undefined}
-                  onEditCancel={handleEditCancel}
-                  onPollPress={handlePollPress}
-                  // the API takes events in groups only
-                  onEventPress={isGroup ? handleEventPress : undefined}
-                  trayHeight={trayHeight}
-                />
+                <>
+                  {isAnsweringRequest ? (
+                    <ChatRequestBar conversation={conversation} />
+                  ) : null}
+                  {isEmptyChat || isAnsweringRequest ? (
+                    <MessageStarters
+                      control={control}
+                      starters={(isAnsweringRequest
+                        ? CHAT_REPLY_STARTERS
+                        : CHAT_STARTERS
+                      ).map((key) => t(key))}
+                      isDisabled={isCreatingRequest || isSendingMessage}
+                      onSend={handleStarterPress}
+                    />
+                  ) : null}
+                  <MessageComposer
+                    control={control}
+                    // a request's first message is text only
+                    // and an edit changes the text alone
+                    isAttachHidden={isDraft || Boolean(editing)}
+                    isSendDisabled={
+                      !isMessageValid || isCreatingRequest || isEditingMessage
+                    }
+                    isSending={isCreatingRequest || isEditingMessage}
+                    onSendPress={handleSendPress}
+                    // a draft has no conversation to type into yet
+                    // an edit changes an old message: the others see no "typing…" for it
+                    onTyping={isDraft || editing ? undefined : notifyTyping}
+                    onDraftChange={editing ? undefined : handleDraftChange}
+                    replyTo={
+                      replyTo
+                        ? {
+                            name: chatStudentName(replyTo.sender, t),
+                            text: chatMessageText(replyTo, t),
+                          }
+                        : undefined
+                    }
+                    onReplyCancel={handleReplyCancel}
+                    editing={editing ? chatMessageText(editing, t) : undefined}
+                    onEditCancel={handleEditCancel}
+                    onPollPress={handlePollPress}
+                    // the API takes events in groups only
+                    onEventPress={isGroup ? handleEventPress : undefined}
+                    trayHeight={trayHeight}
+                  />
+                </>
               )}
             </KeyboardStickyView>
           )}

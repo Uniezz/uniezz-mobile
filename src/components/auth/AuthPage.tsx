@@ -12,7 +12,7 @@ const headlineEntering = FadeInDown.duration(380).delay(70);
 type AuthPageProps = {
   children?: ReactNode;
   topText: string;
-  bottomText: string;
+  bottomText?: string;
   /** beside the headline, on its right, e.g. Skip */
   titleAction?: ReactNode;
   /** an amber heads-up under the headline, e.g. the way the student signed in last time */
@@ -78,9 +78,11 @@ export const AuthPage = ({
             )}
             {titleAction}
           </View>
-          <UIText color="soft" style={styles.sub}>
-            {bottomText}
-          </UIText>
+          {bottomText ? (
+            <UIText color="soft" style={styles.sub}>
+              {bottomText}
+            </UIText>
+          ) : null}
           {noticeText ? (
             <UIText size="sm" color="amber">
               {noticeText}

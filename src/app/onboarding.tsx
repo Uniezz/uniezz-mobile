@@ -1,7 +1,7 @@
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Redirect, router } from "expo-router";
-import { usePostHog } from "posthog-react-native";
+import { useFeatureFlag, usePostHog } from "posthog-react-native";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -15,6 +15,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { toast } from "sonner-native";
 import type { PersonalDetailsFormValues, UsernameFormValues } from "@/@types";
 import { AuthPage } from "@/components/auth";
+import { GreetStep } from "@/components/onboarding";
 import { RedeemInviteCard } from "@/components/rewards";
 import {
   GenderIcon,
@@ -32,6 +33,7 @@ import {
   useUpdateMyProfile,
 } from "@/hooks";
 import { personalDetailsSchema, usernameSchema } from "@/schemas";
+import { isGreetPromptDue, markGreetPromptShown } from "@/store";
 import { vs } from "@/theme/scale";
 import {
   UIPressable,
@@ -61,7 +63,7 @@ import {
 } from "@/utils";
 
 // first sign-in onboarding, as on web: photo, details, programmes, an optional invite code, then the
-// verification for a Google or Apple account. It shows until the profile's
+// verification for a Google or Apple account, or a first message for a verified one. It shows until the profile's
 // onboardedAt is set; finishing sets it for good, on every device, and Skip passes over one step
 export default function OnboardingScreen() {
   const { t } = useTranslation();
@@ -76,9 +78,10 @@ export default function OnboardingScreen() {
   // loaded ahead, so the verification opens without a spinner
   useMyVerification(profile?.verified === false);
   const { mutate: requestNotifications } = useRequestNotificationPermission();
+  const isChatEnabled = useFeatureFlag("chat") !== false;
   const programmesRef = useRef<BottomSheetModal>(null);
   const { bottom: bottomInset } = useSafeAreaInsets();
-  const [step, setStep] = useState(0);
+  const [openedStep, setStep] = useState(0);
   const {
     control,
     handleSubmit,
@@ -108,17 +111,24 @@ export default function OnboardingScreen() {
       </UIPage>
     );
   }
-  // finished or skipped (here or on another device), with a username: straight to the feed
-  if (isError || (profile.onboardedAt && profile.username))
-    return <Redirect href="/feed" />;
+  // finished or skipped (here or on another device), with a username: straight to the feed, for a verified
+  // student once in a few days through the students to write to
+  if (isError || (profile.onboardedAt && profile.username)) {
+    const opensGreet = isChatEnabled && profile?.verified && isGreetPromptDue();
+    return <Redirect href={opensGreet ? "/greet" : "/feed"} />;
+  }
 
   // a student who onboarded before usernames existed gets only that step; once it is saved, the Redirect
   // above takes over
   const steps = profile.onboardedAt
     ? (["username"] as const)
     : ONBOARDING_STEPS.filter(
-        (item) => item !== "verify" || profile.verified === false,
+        (item) =>
+          (item !== "verify" || profile.verified === false) &&
+          (item !== "greet" || (profile.verified && isChatEnabled)),
       );
+  // the chat flag can arrive late and take the last step away
+  const step = Math.min(openedStep, steps.length - 1);
   const key = steps[step]!;
   const isLast = step === steps.length - 1;
   const nextLabel =
@@ -137,6 +147,8 @@ export default function OnboardingScreen() {
 
   // once the API stored it, onboardedAt is in the profile and the Redirect above takes over
   const goToFeed = async (opensVerify = false) => {
+    // the Redirect above would open the same students again
+    if (key === "greet") markGreetPromptShown();
     // asked before the feed replaces this screen; a refusal still lets the student in
     requestNotifications();
     // both at once, not after the save, so the feed never flashes first; Back leads to it
@@ -199,7 +211,9 @@ export default function OnboardingScreen() {
     <AuthPage
       topText={t(`onboarding.${key}.title`)}
       revealsTitle
-      bottomText={t(`onboarding.${key}.description`)}
+      bottomText={
+        key === "greet" ? undefined : t(`onboarding.${key}.description`)
+      }
       // Skip sits beside the title, where it is looked for, so the footer holds one choice
       titleAction={
         canSkip ? (
@@ -284,6 +298,7 @@ export default function OnboardingScreen() {
                 return (
                   <UIInput
                     captionText={t("app.firstName")}
+                    keyboardType="ascii-capable"
                     value={field.value}
                     onChangeText={field.onChange}
                     onBlur={handleBlur}
@@ -307,6 +322,7 @@ export default function OnboardingScreen() {
                 return (
                   <UIInput
                     captionText={t("app.lastName")}
+                    keyboardType="ascii-capable"
                     value={field.value}
                     onChangeText={field.onChange}
                     onBlur={handleBlur}
@@ -409,6 +425,7 @@ export default function OnboardingScreen() {
             <StudentIdCard side="front" />
           </View>
         ) : null}
+        {key === "greet" ? <GreetStep /> : null}
         {key === "programmes" ? (
           <>
             {programmes.map((item) => (

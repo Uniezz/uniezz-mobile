@@ -235,17 +235,13 @@
     "delete": "Löschen",
     "report": "Melden",
     "deletedAccount": "Gelöschtes Konto",
-    "requestsTab": "Anfragen",
-    "requestFirstMessage": "Schreib {{name}}. Bis zur Annahme geht nur eine Nachricht, nur Text, ohne Links.",
+    "requestFirstMessage": "Schreib {{name}} eine erste Nachricht. Weitere gehen nach der ersten Antwort.",
     "whoCanMessage": "Wer mir schreiben darf",
     "whoCanMessageHint": "Gilt nur für neue Anfragen. Laufende Chats bleiben.",
     "whoEveryone": "Alle",
     "whoUniversity": "Meine Uni",
     "whoMatches": "Nur Matches",
-    "noRequests": "Keine Anfragen",
-    "requestFrom": "{{name}} möchte dir schreiben",
-    "requestHint": "Nimm an, um zu antworten. Ablehnen bleibt unbemerkt.",
-    "accept": "Annehmen",
+    "requestHint": "Antworte, um zu chatten. Ablehnen bleibt unbemerkt.",
     "decline": "Ablehnen",
     "requestDeclined": "Anfrage abgelehnt",
     "requestWaiting": "Anfrage gesendet. Mehr geht, sobald {{name}} annimmt oder antwortet.",
@@ -312,7 +308,15 @@
     "unpinnedToast": "Chat gelöst",
     "mutedToast": "Mitteilungen stumm",
     "unmutedToast": "Mitteilungen an",
-    "groupDescription": "Gruppenbeschreibung"
+    "groupDescription": "Gruppenbeschreibung",
+    "greeting": "Hey! 👋 Was studierst du?",
+    "starters": {
+      "hi": "Hey! 👋",
+      "weekend": "Hey! Was machst du am Wochenende?",
+      "replyHowAreYou": "Hey! Wie geht's?",
+      "replyHi": "Oh, hey 😄",
+      "replyAboutYou": "Hey! Erzähl was von dir 🙂"
+    }
   },
   "connections": {
     "filters": "Filter",
@@ -758,6 +762,7 @@
     "results": "Ergebnisse",
     "search": "Studierende suchen",
     "bio": "Bio",
+    "nameError": "Nur lateinische Buchstaben.",
     "bioError": "Max. 500 Zeichen.",
     "interests": "Interessen",
     "interestsHint": "Mit Kommas trennen",
@@ -850,7 +855,8 @@
     "similarCourses": "Diese Fakultät hat bereits Kurse mit ähnlichen Namen.",
     "similarCoursesTitle": "Ähnliche Kurse gibt es schon",
     "createAnyway": "Trotzdem erstellen",
-    "notesPhoto": "Notizfoto"
+    "notesPhoto": "Notizfoto",
+    "rateProfessor": "Kurs besucht? Jetzt bewerten"
   },
   "language": {
     "select": "Sprache wählen",
@@ -985,7 +991,17 @@
     "usernameTooSoon": "Du kannst deinen Benutzernamen alle 30 Tage ändern.",
     "usernameReserved": "Dieser Benutzername ist reserviert.",
     "usernameRuleChars": "Nur a-z, 0-9, _ und .",
-    "usernameRuleLength": "3–30 Zeichen"
+    "usernameRuleLength": "3–30 Zeichen",
+    "greet": {
+      "title": "Schreib die erste Nachricht.",
+      "messages": {
+        "0": "Hey! 👋 Was studierst du?",
+        "1": "Hey! Wie läuft dein Semester?",
+        "2": "Kaffee oder Energydrink vor den Prüfungen? ☕",
+        "3": "Hey! Wo kann man in Uninähe gut essen?",
+        "4": "Hey! Was machst du am Wochenende?"
+      }
+    }
   },
   "follows": {
     "follow": "Folgen",

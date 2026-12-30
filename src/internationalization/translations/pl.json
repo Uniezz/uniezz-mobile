@@ -251,17 +251,13 @@
     "delete": "Usuń",
     "report": "Zgłoś",
     "deletedAccount": "Usunięte konto",
-    "requestsTab": "Prośby",
-    "requestFirstMessage": "Napisz pierwszą wiadomość do {{name}}. Do akceptacji możesz wysłać jedną, sam tekst, bez linków.",
+    "requestFirstMessage": "Napisz pierwszą wiadomość do {{name}}. Kolejne wyślesz, gdy odpisze.",
     "whoCanMessage": "Kto może do mnie pisać",
     "whoCanMessageHint": "Dotyczy tylko nowych próśb. Trwające rozmowy zostają.",
     "whoEveryone": "Wszyscy",
     "whoUniversity": "Moja uczelnia",
     "whoMatches": "Tylko dopasowania",
-    "noRequests": "Brak próśb o wiadomość",
-    "requestFrom": "{{name}} chce do Ciebie napisać",
-    "requestHint": "Zaakceptuj, aby odpowiedzieć. Ta osoba nie dowie się o odrzuceniu.",
-    "accept": "Akceptuj",
+    "requestHint": "Odpisz, a zaczniecie rozmowę. O odrzuceniu ta osoba się nie dowie.",
     "decline": "Odrzuć",
     "requestDeclined": "Prośba odrzucona",
     "requestWaiting": "Prośba wysłana. Napiszesz więcej, gdy {{name}} ją przyjmie lub odpowie.",
@@ -332,7 +328,15 @@
     "unpinnedToast": "Czat odpięty",
     "mutedToast": "Powiadomienia wyciszone",
     "unmutedToast": "Powiadomienia włączone",
-    "groupDescription": "Opis grupy"
+    "groupDescription": "Opis grupy",
+    "greeting": "Hej! 👋 Co studiujesz?",
+    "starters": {
+      "hi": "Hej! 👋",
+      "weekend": "Hej! Jakie plany na weekend?",
+      "replyHowAreYou": "Hej! Co słychać?",
+      "replyHi": "O, hej 😄",
+      "replyAboutYou": "Hej! Opowiedz coś o sobie 🙂"
+    }
   },
   "connections": {
     "filters": "Filtry",
@@ -785,6 +789,7 @@
     "results": "Wyniki wyszukiwania",
     "search": "Szukaj studentów",
     "bio": "O mnie",
+    "nameError": "Tylko alfabet łaciński.",
     "bioError": "Maks. 500 znaków.",
     "interests": "Zainteresowania",
     "interestsHint": "Oddziel przecinkami",
@@ -879,7 +884,8 @@
     "similarCourses": "Ten wydział ma już kursy o podobnych nazwach.",
     "similarCoursesTitle": "Podobne kursy już istnieją",
     "createAnyway": "Utwórz mimo to",
-    "notesPhoto": "Zdjęcie notatek"
+    "notesPhoto": "Zdjęcie notatek",
+    "rateProfessor": "Znasz te zajęcia? Oceń"
   },
   "rewards": {
     "title": "Nagrody",
@@ -1005,7 +1011,17 @@
     "usernameTooSoon": "Nazwę można zmienić raz na 30 dni.",
     "usernameReserved": "Ta nazwa jest zarezerwowana.",
     "usernameRuleChars": "Tylko a-z, 0-9, _ oraz .",
-    "usernameRuleLength": "3–30 znaków"
+    "usernameRuleLength": "3–30 znaków",
+    "greet": {
+      "title": "Napisz pierwszą wiadomość.",
+      "messages": {
+        "0": "Hej! 👋 Co studiujesz?",
+        "1": "Hej! Jak Ci mija ten semestr?",
+        "2": "Kawa czy energetyk przed sesją? ☕",
+        "3": "Hej! Polecisz coś do jedzenia blisko uczelni?",
+        "4": "Hej! Jakie plany na weekend?"
+      }
+    }
   },
   "follows": {
     "follow": "Obserwuj",

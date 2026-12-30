@@ -34,7 +34,7 @@ const ThemedNativeTabs = withUnistyles(NativeTabs, (theme) => ({
 export default function TabLayout() {
   const { t } = useTranslation();
   const { isGuest } = useSession();
-  const chatEnabled = useFeatureFlag("chat") === true;
+  const chatEnabled = useFeatureFlag("chat") !== false;
   // live chat updates while signed in, only where chat is switched on; a guest has no chat
   const hasChat = chatEnabled && !isGuest;
   useChatStream(hasChat);

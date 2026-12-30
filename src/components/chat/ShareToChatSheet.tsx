@@ -52,16 +52,15 @@ export const ShareToChatSheet = ({ ref, content }: ShareToChatSheetProps) => {
     fetchNextPage,
   } = useChatConversations();
   const { sendContentAsync, isPending: isSending } = useSendChatContent();
-  const conversations = (
-    data?.pages.flatMap((page) => page.items ?? []) ?? []
-  ).filter(({ status }) => status !== "pending");
+  const conversations = data?.pages.flatMap((page) => page.items ?? []) ?? [];
+  const accepted = conversations.filter(({ status }) => status !== "pending");
   const { control, reset, handleSubmit } = useForm<ShareToChatFormValues>({
     defaultValues: { conversationId: "" },
   });
   // the Send button reacts to the pick, so it is watched
   const conversationId = useWatch({ control, name: "conversationId" });
   // a pick that left the list (the student was removed from that group meanwhile) no longer counts
-  const isPicked = conversations.some(({ id }) => id === conversationId);
+  const isPicked = accepted.some(({ id }) => id === conversationId);
 
   // a failed send keeps the pick, so Send can be tried again
   const onSubmit = handleSubmit(async (values) => {
@@ -98,7 +97,7 @@ export const ShareToChatSheet = ({ ref, content }: ShareToChatSheetProps) => {
       hasOwnScroll
     >
       {/* no chats yet: the cat in the middle of the sheet, as every other empty state */}
-      {!isPending && !isError && conversations.length === 0 ? (
+      {!isPending && !isError && !hasNextPage && accepted.length === 0 ? (
         <View style={styles.empty}>
           <UIEmpty message={t("chat.noChatsToShare")} />
         </View>
@@ -109,6 +108,7 @@ export const ShareToChatSheet = ({ ref, content }: ShareToChatSheetProps) => {
           render={({ field: { value, onChange } }) => (
             <FlashList
               style={styles.list}
+              // the pending ones too, drawn as nothing: an emptied list would not ask for the next page
               data={conversations}
               // the rows redraw their radio when the pick changes
               extraData={value}
@@ -129,6 +129,7 @@ export const ShareToChatSheet = ({ ref, content }: ShareToChatSheetProps) => {
               }
               ListFooterComponent={isFetchingNextPage ? <UISpinner /> : null}
               renderItem={({ item, index }) => {
+                if (item.status === "pending") return null;
                 // a tap on the picked chat keeps it picked, as a radio does
                 const handlePress = () => onChange(item.id);
                 return (

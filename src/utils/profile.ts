@@ -98,6 +98,8 @@ export const ONBOARDING_STEPS = [
   "invite",
   // only for an account not verified yet (Google or Apple); one signed in through the university is
   "verify",
+  // only for a verified account: the API lets no one else write
+  "greet",
 ] as const;
 
 // how far the header titles slide while crossfading

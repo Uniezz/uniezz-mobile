@@ -390,7 +390,6 @@ export const chatKeys = {
   // who may join a group; any change to a group's members changes it
   memberCandidates: ["get", "/chat/members/candidates"],
   unread: ["get", "/chat/unread"],
-  requests: ["get", "/chat/requests"],
   // the others' read position, filled by read.updated events while the app runs
   peerRead: (id: string) => ["chat-peer-read", id],
   // the pages around a search match, outside the thread's key so new messages never land in them
@@ -864,13 +863,40 @@ export const catchUpChatThread = async (
 // memory, and opening it again refetches one page instead of every one. Its freshness stays as it was.
 // The catch-up cursor can only drop with it, which fetches a few changes again but never skips one
 export const trimChatThread = (queryClient: QueryClient, id: string) => {
-  const queryKey = chatKeys.messages(id);
-  const data = queryClient.getQueryData<MessagePages>(queryKey);
-  if (!data || data.pages.length <= 1) return;
-  queryClient.setQueryData<MessagePages>(
-    queryKey,
-    { pages: data.pages.slice(0, 1), pageParams: data.pageParams.slice(0, 1) },
-    { updatedAt: queryClient.getQueryState(queryKey)?.dataUpdatedAt },
+  for (const [queryKey, data] of queryClient.getQueriesData<MessagePages>({
+    queryKey: chatKeys.messages(id),
+  })) {
+    if (!data || data.pages.length <= 1) continue;
+    queryClient.setQueryData<MessagePages>(
+      queryKey,
+      {
+        pages: data.pages.slice(0, 1),
+        pageParams: data.pageParams.slice(0, 1),
+      },
+      { updatedAt: queryClient.getQueryState(queryKey)?.dataUpdatedAt },
+    );
+  }
+};
+
+// the student and someone else both wrote in this chat today: a good moment to ask for the store rating
+export const isLiveChat = (
+  queryClient: QueryClient,
+  id: string,
+  now = Date.now(),
+) => {
+  const me = queryClient.getQueryData<Profile>(["profile", "me"]);
+  const today = queryClient
+    .getQueriesData<MessagePages>({ queryKey: chatKeys.messages(id) })
+    .flatMap(
+      ([, data]) => data?.pages.flatMap((page) => page.items ?? []) ?? [],
+    )
+    .filter(
+      ({ kind, createdAt }) =>
+        kind !== "system" && isSameDay(Date.parse(createdAt), now),
+    );
+  return (
+    today.some(({ sender }) => sender.id === me?.id) &&
+    today.some(({ sender }) => sender.id !== me?.id)
   );
 };
 
@@ -903,7 +929,6 @@ export const refetchChatConversation = (queryClient: QueryClient, id: string) =>
       chatKeys.memberCandidates,
       chatKeys.conversations,
       chatKeys.unread,
-      chatKeys.requests,
     ].map((queryKey) =>
       // a request already on its way is left to finish instead of being cancelled and started again
       queryClient.invalidateQueries({ queryKey }, { cancelRefetch: false }),
@@ -923,8 +948,8 @@ export const forgetChatConversation = (
     queryClient.removeQueries({ queryKey });
   }
   return Promise.all(
-    [chatKeys.conversations, chatKeys.unread, chatKeys.requests].map(
-      (queryKey) => queryClient.invalidateQueries({ queryKey }),
+    [chatKeys.conversations, chatKeys.unread].map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey }),
     ),
   );
 };
@@ -969,3 +994,21 @@ export const canForwardChatMessage = (message: ApiChatMessage) =>
   message.kind !== "system" &&
   !message.poll &&
   !message.event;
+
+// onboarding's first message: how many rows stand in while the suggested students load
+export const SUGGESTED_STUDENT_COUNT = 5;
+
+// the messages offered over the field until the student writes first: to someone new, and in answer to them
+export const CHAT_STARTERS = [
+  "chat.starters.hi",
+  "chat.greeting",
+  "chat.starters.weekend",
+] as const;
+export const CHAT_REPLY_STARTERS = [
+  "chat.starters.replyHowAreYou",
+  "chat.starters.replyHi",
+  "chat.starters.replyAboutYou",
+] as const;
+
+// at most this often a launch opens the page with students to write to (src/store/greetPromptStore.ts)
+export const GREET_PROMPT_INTERVAL = 3 * 24 * 60 * 60_000;

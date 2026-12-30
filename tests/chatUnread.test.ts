@@ -81,3 +81,35 @@ test("a reply's quote from the stream is filled from the loaded thread", async (
   assert.equal(filled?.replyTo?.available, true);
   assert.equal(filled?.replyTo?.body, "the answered text");
 });
+
+test("an answer accepts a message request, whoever sent it", () => {
+  for (const [incoming, sender, status] of [
+    [true, "me", "approved"],
+    [false, "peer", "approved"],
+    [false, "me", "pending"],
+  ] as const) {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData([...chatKeys.conversations, {}], {
+      pages: [
+        { items: [{ id: "c", lastSeq: 0, status: "pending", incoming }] },
+      ],
+      pageParams: [undefined],
+    });
+    const [key] = queryClient
+      .getQueriesData({ queryKey: chatKeys.conversations })
+      .map(([queryKey]) => queryKey);
+    applyChatMessageEvent(
+      queryClient,
+      "c",
+      2,
+      { ...message(1), sender: { id: sender } } as ApiChatMessage,
+      true,
+      "me",
+    );
+    assert.equal(
+      queryClient.getQueryData<{ pages: { items: ApiConversation[] }[] }>(key!)
+        ?.pages[0]?.items[0]?.status,
+      status,
+    );
+  }
+});
