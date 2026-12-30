@@ -7595,7 +7595,7 @@ export interface components {
        * @description Set once; age must be 16 to 100
        */
       birthDate?: string;
-      /** @description Optional; an empty string or null clears it */
+      /** @description Optional; an empty string or null clears it. A new value with Cyrillic letters returns 400 invalid_input */
       firstName?: string;
       /**
        * @description Can be set only once: when a gender is already saved, returns 400 gender_immutable
@@ -7608,7 +7608,7 @@ export interface components {
       interests?: string[];
       /** @enum {string} */
       language?: "en" | "pl" | "uk" | "ru" | "be" | "de" | "es";
-      /** @description Optional; an empty string or null clears it */
+      /** @description Optional; an empty string or null clears it. A new value with Cyrillic letters returns 400 invalid_input */
       lastName?: string;
       openTo?: ("friends" | "studyBuddy" | "dating")[];
       /** @description Which profile fields other students see. A missing setting keeps its current value. */
