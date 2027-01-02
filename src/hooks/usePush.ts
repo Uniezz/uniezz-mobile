@@ -224,7 +224,11 @@ export function useNotificationTaps(sessionToken: string | undefined) {
       openTab("/(tabs)/meet/people");
     } else if (event === "meetups_nearby") {
       openTab("/(tabs)/meet/map");
-    } else if (event === "quests_waiting" || event === "weekly_digest") {
+    } else if (
+      event === "quests_waiting" ||
+      event === "weekly_digest" ||
+      event === "coin_gift"
+    ) {
       router.push("/rewards");
     } else if (typeof meetupId === "string") {
       openMeetup(meetupId, event === "meetup_accepted");

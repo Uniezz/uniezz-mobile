@@ -910,6 +910,7 @@
     "reasonDailyQuests": "Задания дня выполнены",
     "reasonFaqApproved": "Ваш вопрос в FAQ",
     "reasonOther": "Награда",
+    "reasonStaffGift": "Подарок от uniezz",
     "earned": "Монеты: +{{count}}",
     "earnTab": "Заработать",
     "spendTab": "Потратить",

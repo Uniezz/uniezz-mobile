@@ -893,6 +893,7 @@
     "reasonDailyQuests": "Daily quests done",
     "reasonFaqApproved": "FAQ question published",
     "reasonOther": "Reward",
+    "reasonStaffGift": "Gift from uniezz",
     "earned": "Coins: +{{count}}",
     "earnTab": "Earn",
     "spendTab": "Spend",

@@ -23,6 +23,7 @@ export const COIN_GRANT_REASON_LABELS: Record<string, string> = {
   referral_joined: "rewards.reasonReferralJoined",
   daily_quests: "rewards.reasonDailyQuests",
   faq_approved: "rewards.reasonFaqApproved",
+  staff_gift: "rewards.reasonStaffGift",
 } satisfies Record<CoinGrant["reason"], string>;
 
 // keys are the backend's quest names; an unknown quest falls back to rewards.questOther
